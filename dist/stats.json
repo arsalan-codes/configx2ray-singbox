@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T23:22:57.187Z",
+  "generatedAt": "2026-12-09T23:24:55.244Z",
   "channel": "https://t.me/ConfigX2ray",
   "profileName": "arsalanConfs",
   "naming": {
@@ -10,8 +10,8 @@
   "totalOutbounds": 296,
   "byProtocol": {
     "trojan": 5,
-    "vless": 105,
     "vmess": 134,
+    "vless": 105,
     "shadowsocks": 51,
     "socks": 1
   },

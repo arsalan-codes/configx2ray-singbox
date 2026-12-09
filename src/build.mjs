@@ -41,11 +41,27 @@ function pad(value, width) {
 function orderParsed(parsed, order) {
   const copy = [...parsed];
   if (order === "latency") {
+    // Countries are grouped (so the client list reads US-01…US-79, then the next
+    // country) and the groups themselves are ordered by their fastest node.
+    const best = new Map();
+    for (const item of copy) {
+      const cc = item.entry.country ?? "XX";
+      const latency = item.entry.latencyMs ?? Number.MAX_SAFE_INTEGER;
+      if (!best.has(cc) || latency < best.get(cc)) best.set(cc, latency);
+    }
+    const rank = (cc) => (cc === "XX" ? Number.MAX_SAFE_INTEGER : best.get(cc) ?? Number.MAX_SAFE_INTEGER);
     copy.sort((a, b) => {
-      const left = a.entry.latencyMs ?? Number.MAX_SAFE_INTEGER;
-      const right = b.entry.latencyMs ?? Number.MAX_SAFE_INTEGER;
-      if (left !== right) return left - right;
-      return (a.entry.country ?? "ZZ").localeCompare(b.entry.country ?? "ZZ");
+      const left = a.entry.country ?? "XX";
+      const right = b.entry.country ?? "XX";
+      if (left !== right) {
+        const diff = rank(left) - rank(right);
+        if (diff !== 0) return diff;
+        return left.localeCompare(right);
+      }
+      return (
+        (a.entry.latencyMs ?? Number.MAX_SAFE_INTEGER) - (b.entry.latencyMs ?? Number.MAX_SAFE_INTEGER) ||
+        a.outbound.server.localeCompare(b.outbound.server)
+      );
     });
   } else if (order === "country") {
     copy.sort(
