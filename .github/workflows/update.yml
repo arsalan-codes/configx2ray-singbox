@@ -1,0 +1,92 @@
+name: update-configs
+
+on:
+  schedule:
+    # Hourly. The RSS window holds 60 posts, so even a delayed or failed run
+    # still sees every attachment published in the meantime.
+    - cron: "7 * * * *"
+  workflow_dispatch:
+    inputs:
+      keep_days:
+        description: "Retention window in days"
+        required: false
+        default: "3"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-configs
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests
+        run: npm test
+
+      - name: Collect, convert and probe configs
+        env:
+          CONFIG_KEEP_DAYS: ${{ inputs.keep_days || '3' }}
+          CONFIG_LOG_LEVEL: info
+        run: npm run update
+
+      - name: Validate the generated profile with sing-box
+        run: |
+          set -euo pipefail
+          VERSION="1.12.9"
+          echo "downloading sing-box ${VERSION}"
+          curl -fsSL --retry 3 -o /tmp/sing-box.tar.gz \
+            "https://github.com/SagerNet/sing-box/releases/download/v${VERSION}/sing-box-${VERSION}-linux-amd64.tar.gz"
+          tar -xzf /tmp/sing-box.tar.gz -C /tmp
+          "/tmp/sing-box-${VERSION}-linux-amd64/sing-box" version
+          "/tmp/sing-box-${VERSION}-linux-amd64/sing-box" check -c dist/singbox.json
+          echo "dist/singbox.json is a valid sing-box profile"
+
+      - name: Job summary
+        if: always()
+        run: |
+          if [ -f dist/stats.json ]; then
+            node -e '
+              const s = require("./dist/stats.json");
+              const lines = [
+                "### sing-box subscription",
+                "",
+                "| item | value |",
+                "| --- | --- |",
+                `| working outbounds | **${s.totalOutbounds}** |`,
+                `| protocols | ${Object.entries(s.byProtocol).map(([k, v]) => k + ":" + v).join(", ")} |`,
+                `| dropped (unreachable) | ${s.unreachable} |`,
+                `| skipped (unsupported) | ${s.skipped} |`,
+                `| generated | ${s.generatedAt} |`,
+              ];
+              if (s.urls) {
+                lines.push("", "```", s.urls.singbox, s.urls.subscription, "```");
+              }
+              console.log(lines.join("\n"));
+            ' >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Commit refreshed configs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data dist
+          if git diff --cached --quiet; then
+            echo "nothing to commit"
+          else
+            git commit -m "chore: refresh sing-box configs $(date -u +%Y-%m-%dT%H:%MZ)"
+            git push
+          fi

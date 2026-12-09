@@ -1,0 +1,21 @@
+{
+  "channel": "ConfigX2ray",
+  "rssLimit": 60,
+  "keepDays": 3,
+  "maxEntries": 400,
+  "maxFileBytes": 1048576,
+  "requestDelayMs": 350,
+  "dataDir": "data",
+  "outputDir": "dist",
+  "repo": "arsalan-codes/configx2ray-singbox",
+  "branch": "main",
+  "subUrlBase": "",
+  "logLevel": "info",
+  "probe": {
+    "enabled": true,
+    "timeoutMs": 3500,
+    "concurrency": 32,
+    "attempts": 2,
+    "minSuccessRate": 0.15
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "generatedAt": "2026-12-09T21:27:37.691Z",
+  "channel": "https://t.me/ConfigX2ray",
+  "totalOutbounds": 312,
+  "byProtocol": {
+    "vmess": 132,
+    "vless": 109,
+    "shadowsocks": 64,
+    "socks": 1,
+    "trojan": 6
+  },
+  "skipped": 38,
+  "skippedReasons": {
+    "vless post-quantum encryption is not supported by sing-box": 18,
+    "unsupported transport: xhttp": 15,
+    "reality link without public key (pbk)": 5
+  },
+  "unreachable": 50,
+  "probedAlive": 312,
+  "probedDead": 50,
+  "oldestEntry": "2026-12-09T19:56:02.442Z",
+  "newestEntry": "2026-12-09T21:19:26.795Z",
+  "files": {
+    "singbox": "singbox.json",
+    "links": "links.txt",
+    "subscription": "subscription.txt"
+  },
+  "urls": {
+    "singbox": "https://raw.githubusercontent.com/arsalan-codes/configx2ray-singbox/main/dist/singbox.json",
+    "subscription": "https://raw.githubusercontent.com/arsalan-codes/configx2ray-singbox/main/dist/subscription.txt",
+    "links": "https://raw.githubusercontent.com/arsalan-codes/configx2ray-singbox/main/dist/links.txt"
+  }
+}
