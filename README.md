@@ -22,7 +22,7 @@
                                           │
                         ۴. لینک → outbound در sing-box + حذف تکراری + هرس قدیمی‌ها
                                           ▼
-                              dist/singbox.json , dist/subscription.txt
+                              dist/arsalanConfs.json , dist/arsalanConfs.txt
 ```
 
 نکته‌های مهم پیاده‌سازی:
@@ -68,32 +68,45 @@ npm run update -- "--import=C:\Users\me\Downloads\NEW.npvt"
 
 | فایل | کاربرد |
 | --- | --- |
-| `dist/singbox.json` | **کانفیگ واحد sing-box**: tun + mixed + selector + urltest + همهٔ سرورهای سالم |
-| `dist/subscription.txt` | اشتراک عمومی Base64 از همان لینک‌های سالم (برای کلاینت‌های لینکی) |
+| `dist/arsalanConfs.json` | **کانفیگ واحد sing-box** (نام پروفایل: `arsalanConfs`) |
+| `dist/arsalanConfs.txt` | اشتراک عمومی Base64 از همان لینک‌های سالم |
 | `dist/links.txt` | لینک‌های خام و سالم |
-| `dist/stats.json` | آمار: تعداد سالم، تفکیک پروتکل، تعداد حذف‌شده‌ها، زمان ساخت، آدرس‌های اشتراک |
-| `data/configs.json` | لیست روزانهٔ کانفیگ‌ها (منبع اصلی ساخت) |
+| `dist/stats.json` | آمار: تعداد سالم، تفکیک پروتکل و کشور، اندازهٔ گروه‌ها، آدرس اشتراک |
+| `data/configs.json` | لیست روزانهٔ کانفیگ‌ها + کشور و وضعیت زندهٔ هر سرور |
+| `data/geo-cache.json` | کش IP→کشور تا هر ساعت جست‌وجوی تکراری انجام نشود |
 
-هر سه فایل خروجی از یک مجموعه ساخته می‌شوند: هر سروری که در تست TCP جواب نداده باشد، هم از `singbox.json`
-و هم از `links.txt` و `subscription.txt` حذف می‌شود. پس تعداد نودهای داخل کانفیگ و تعداد لینک‌های اشتراک همیشه یکی است.
+هر سه فایل خروجی از یک مجموعه ساخته می‌شوند: هر سروری که در تست TCP جواب نداده باشد، هم از `arsalanConfs.json`
+و هم از `links.txt` و `arsalanConfs.txt` حذف می‌شود. پس تعداد نودهای داخل کانفیگ و تعداد لینک‌های اشتراک همیشه یکی است.
+فایل‌های قدیمی `dist/singbox.json` و `dist/subscription.txt` هم به‌عنوان alias باقی می‌مانند.
+
+### گروه‌های داخل کانفیگ
+
+| گروه | معنی |
+| --- | --- |
+| `arsalanConfs` | انتخابگر اصلی. پیش‌فرضش `auto` است و همهٔ نودها را تکی هم دارد |
+| `auto` | urltest روی نودهایی که در کشورهای تحریم‌شده نیستند (پیش‌فرض) |
+| `gemini` | urltest فقط روی نودهایی که سرورشان در کشورهای پشتیبانی‌شدهٔ Google/Gemini است |
+
+دامنه‌های Google/Gemini/OpenAI/Anthropic (`google.com`, `gstatic.com`, `gemini.google.com`, `openai.com`, `claude.ai` …)
+به‌صورت خودکار از گروه `gemini` رد می‌شوند تا خطای «Gemini isn't currently supported in your country» پیش نیاید.
 
 ### استفاده (آماده)
 
 آدرس‌های زیر همین حالا کار می‌کنند (شاخهٔ `main`):
 
 ```
-# sing-box (SFI / SFA / Hiddify / NekoBox) — فایل کانفیگ واحد
-https://raw.githubusercontent.com/arsalan-codes/configx2ray-singbox/main/dist/singbox.json
+# sing-box (SFI / SFA / Hiddify / NekoBox) — کانفیگ واحد با نام arsalanConfs
+https://raw.githubusercontent.com/arsalan-codes/configx2ray-singbox/main/dist/arsalanConfs.json
 
 # اشتراک Base64 برای کلاینت‌هایی که فقط لینک می‌فهمند
-https://raw.githubusercontent.com/arsalan-codes/configx2ray-singbox/main/dist/subscription.txt
+https://raw.githubusercontent.com/arsalan-codes/configx2ray-singbox/main/dist/arsalanConfs.txt
 ```
 
 در sing-box for Windows/Android: `Profiles → New Profile → Remote` و آدرس اول را وارد کنید؛
 هر ساعت که اکشن‌گیت‌هاب لیست را تازه می‌کند، فقط یک `Update` در کلاینت کافی است.
 
 اگر GitHub Pages را روی شاخهٔ `main` (پوشهٔ `/`) فعال کنید، همین فایل‌ها با دامنهٔ Pages هم در دسترس‌اند.
-پروفایل تولیدشده برای **sing-box 1.11 یا بالاتر** نوشته شده است (سینتکس `action: sniff/hijack-dns`).
+پروفایل تولیدشده برای **sing-box 1.12 یا بالاتر** نوشته شده است (DNS جدید + `action: sniff/hijack-dns`).
 
 ## انتشار روی گیت‌هاب
 
@@ -104,8 +117,9 @@ https://raw.githubusercontent.com/arsalan-codes/configx2ray-singbox/main/dist/su
 2. تبدیل `.npvt`ها و اضافه کردن لینک‌های جدید به لیست
 3. هرس کانفیگ‌های قدیمی‌تر از `keepDays`
 4. **تست زندهٔ TCP** روی همهٔ `server:port`ها و حذف آن‌هایی که جواب نمی‌دهند
-5. `sing-box check` روی خروجی با باینری رسمی sing-box (اگر کانفیگ نامعتبر باشد، اکشن شکست می‌خورد و کامیت نمی‌کند)
-6. کامیت `data/` و `dist/` و نمایش آدرس اشتراک در Job Summary
+5. **تشخیص کشور** هر سرور (IP → کشور، با کش) و ساخت گروه `gemini` از کشورهای پشتیبانی‌شدهٔ Google
+6. `sing-box check` روی خروجی با باینری رسمی sing-box (اگر کانفیگ نامعتبر باشد، اکشن شکست می‌خورد و کامیت نمی‌کند)
+7. کامیت `data/` و `dist/` و نمایش آدرس اشتراک در Job Summary
 
 اجرای دستی: تب **Actions → update-configs → Run workflow**. اجرای محلی همان معادل:
 
@@ -132,8 +146,32 @@ npm run update
 | `probe.concurrency` | `32` | تعداد اتصال هم‌زمان |
 | `probe.attempts` | `2` | تلاش دوباره برای سرورهای بی‌جواب |
 | `probe.minSuccessRate` | `0.15` | اگر کمتر از ۱۵٪ سرورها جواب دهند، نتیجهٔ تست دور ریخته می‌شود (یعنی مشکل از شبکهٔ تست‌کننده است، نه کانفیگ‌ها) |
+| `profileName` | `arsalanConfs` | نام گروه اصلی/پروفایل که در کلاینت دیده می‌شود |
+| `files.singbox` / `files.subscription` | `arsalanConfs.json` / `arsalanConfs.txt` | نام فایل‌های خروجی (لینک اشتراک از همین ساخته می‌شود) |
+| `geo.enabled` | `true` | تشخیص کشور سرورها |
+| `geo.blockedCountries` | `IR, RU, CN, KP, SY, CU, BY, MM, SD, SS, VE, YE, AF, TM` | کشورهای تحریم‌شده؛ نودهایشان از `auto` و `gemini` حذف می‌شوند |
+| `geo.domesticCountries` | `IR` | سرورهای داخل ایران که برای عبور از فیلتر مناسب نیستند |
+| `geo.aiDomains` | فهرست گوگل/OpenAI/Anthropic | دامنه‌هایی که از گروه `gemini` رد می‌شوند |
 
 برای خاموش کردن تست زنده: `npm run update -- --no-probe` یا `CONFIG_PROBE=0`.
+برای خاموش کردن تشخیص کشور: `npm run update -- --no-geo`.
+
+## Gemini و سرویس‌های مشابه
+
+خطای `Gemini isn't currently supported in your country` ربطی به سرعت یا سالم بودن کانفیگ ندارد؛ Google بر اساس
+**IP خروجی** تصمیم می‌گیرد. کانفیگ‌های این کانال روی IPهای کشورهای تحریم‌شده (ایران، روسیه، بلاروس…) هم هستند و
+urltest معمولاً همان‌ها را به‌عنوان «سریع‌ترین» انتخاب می‌کند. کارهایی که این ابزار انجام می‌دهد:
+
+1. هر سرور GeoIP می‌شود و اسمش با کد کشور شروع می‌شود (`US 1.2.3.4`, `DE 5.6.7.8`) تا در لیست کلاینت معلوم باشد.
+2. گروه `gemini` فقط نودهای کشورهای مجاز را دارد و `auto` هم نودهای تحریم‌شده را کنار می‌گذارد.
+3. دامنه‌های Google/Gemini/OpenAI/Anthropic با rule به گروه `gemini` می‌روند.
+
+اگر در **Hiddify** باز هم خطا دیدید: Hiddify قوانین `route` داخل کانفیگ ریموت را بازنویسی می‌کند و فقط
+outboundها را می‌گیرد. در آن حالت در بخش انتخاب سرور، گروه `gemini` یا هر نودی که با `US`/`DE`/`NL` شروع می‌شود را
+دستی انتخاب کنید. در sing-box اصلی (SFI/SFA) قانون دامنه‌ها خودکار اعمال می‌شود.
+
+نکته: کشوری که GeoIP برای سرور نشان می‌دهد معمولاً همان کشور خروجی است، ولی در سرورهای CDN/relay ممکن است
+فرق کند؛ در آن صورت نود را از گروه `gemini` حذف کنید یا آن را نادیده بگیرید.
 
 ## محدودیت‌ها
 
@@ -157,7 +195,8 @@ src/converter.mjs           اجرای مبدل آفلاین داخل jsdom
 src/parse-link.mjs          لینک اشتراک → outbound استاندارد sing-box
 src/store.mjs               لیست روزانه، حذف تکراری، هرس
 src/probe.mjs               تست زندهٔ TCP و نگه‌داشتن فقط سرورهای سالم
-src/build.mjs               ساخت و اعتبارسنجی dist/singbox.json
+src/geo.mjs                 تشخیص کشور سرورها و ساخت گروه gemini
+src/build.mjs               ساخت و اعتبارسنجی dist/arsalanConfs.json
 vendor/converter.html       نسخهٔ آفلاین مبدل NPVT (بدون تغییر)
 test/                       تست‌های Node
 ```

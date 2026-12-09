@@ -16,6 +16,40 @@ const DEFAULTS = {
   branch: "main",
   subUrlBase: "",
   logLevel: "info",
+  profileName: "arsalanConfs",
+  files: {
+    singbox: "arsalanConfs.json",
+    subscription: "arsalanConfs.txt",
+    links: "links.txt",
+  },
+  geo: {
+    enabled: true,
+    concurrency: 16,
+    domesticCountries: ["IR"],
+    blockedCountries: ["IR", "RU", "CN", "KP", "SY", "CU", "BY", "MM", "SD", "SS", "VE", "YE", "AF", "TM"],
+    aiDomains: [
+      "google.com",
+      "googleapis.com",
+      "gstatic.com",
+      "googleusercontent.com",
+      "ggpht.com",
+      "googlesyndication.com",
+      "google-analytics.com",
+      "youtube.com",
+      "googlevideo.com",
+      "ytimg.com",
+      "withgoogle.com",
+      "gemini.google.com",
+      "openai.com",
+      "chatgpt.com",
+      "oaistatic.com",
+      "oaiusercontent.com",
+      "anthropic.com",
+      "claude.ai",
+      "x.ai",
+      "perplexity.ai",
+    ],
+  },
   probe: {
     enabled: true,
     timeoutMs: 3500,
@@ -37,6 +71,8 @@ export function loadConfig(root = process.cwd()) {
   const fileConfig = readFileConfig(resolve(root, "config.json"));
   const config = { ...DEFAULTS, ...fileConfig };
   config.probe = { ...DEFAULTS.probe, ...(fileConfig.probe ?? {}) };
+  config.geo = { ...DEFAULTS.geo, ...(fileConfig.geo ?? {}) };
+  config.files = { ...DEFAULTS.files, ...(fileConfig.files ?? {}) };
 
   // Environment overrides (handy for GitHub Actions).
   const env = process.env;

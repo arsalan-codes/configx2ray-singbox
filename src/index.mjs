@@ -6,13 +6,14 @@ import { ingestLinks, isFileSeen, isUrlSeen, loadStore, markFileSeen, pruneStore
 import { writeOutputs } from "./build.mjs";
 import { createConverter } from "./converter.mjs";
 import { applyProbeResults, probeEntries } from "./probe.mjs";
+import { annotateCountries } from "./geo.mjs";
 import { fetchBytes, log, setLogLevel, sha256Hex, sleep } from "./util.mjs";
 
 const FILE_EXTENSIONS = /\.(npvt|npvs|nm|json|txt|conf|yaml|yml|ini|base64)$/i;
 const LOCAL_EXTENSIONS = /\.(npvt|npvs|nm|json|txt|conf|yaml|yml|ini|base64)$/i;
 
 function parseArgs(argv) {
-  const args = { buildOnly: false, maxFiles: 40, prune: true, dryRun: false, noProbe: false, imports: [] };
+  const args = { buildOnly: false, maxFiles: 40, prune: true, dryRun: false, noProbe: false, noGeo: false, imports: [] };
   for (const raw of argv.slice(2)) {
     const eq = raw.indexOf("=");
     const flag = eq >= 0 ? raw.slice(0, eq) : raw;
@@ -26,6 +27,9 @@ function parseArgs(argv) {
         break;
       case "--no-probe":
         args.noProbe = true;
+        break;
+      case "--no-geo":
+        args.noGeo = true;
         break;
       case "--dry-run":
         args.dryRun = true;
@@ -227,6 +231,9 @@ async function main() {
           if (applied.applied) {
             log.info(`liveness check: ${applied.alive} reachable, ${applied.dead} unreachable (dropped from the profile)`);
           }
+        }
+        if (config.geo.enabled && !args.noGeo) {
+          await annotateCountries(store.entries, config.geo, resolve(config.dataPath, "geo-cache.json"));
         }
       }
       if (!args.dryRun) saveStore(config, store);

@@ -1,33 +1,66 @@
 {
-  "generatedAt": "2026-12-09T22:10:01.380Z",
+  "generatedAt": "2026-12-09T22:45:01.759Z",
   "channel": "https://t.me/ConfigX2ray",
-  "totalOutbounds": 305,
+  "profileName": "arsalanConfs",
+  "totalOutbounds": 328,
   "byProtocol": {
-    "vless": 110,
-    "shadowsocks": 51,
-    "vmess": 138,
+    "shadowsocks": 65,
+    "vless": 118,
+    "vmess": 137,
     "socks": 1,
-    "trojan": 5
+    "trojan": 7
   },
-  "skipped": 38,
+  "byCountry": {
+    "SC": 5,
+    "CH": 5,
+    "SE": 5,
+    "GB": 31,
+    "DE": 39,
+    "JP": 3,
+    "FR": 7,
+    "NL": 21,
+    "IT": 2,
+    "TR": 2,
+    "US": 73,
+    "RU": 7,
+    "AT": 15,
+    "MX": 1,
+    "CZ": 2,
+    "SG": 3,
+    "KZ": 3,
+    "BG": 2,
+    "FI": 4,
+    "BY": 1,
+    "PL": 2,
+    "IE": 1,
+    "CL": 11,
+    "BR": 5,
+    "EE": 1,
+    "VN": 2,
+    "ZA": 1,
+    "NZ": 1
+  },
+  "geminiGroup": 247,
+  "autoGroup": 320,
+  "skipped": 42,
   "skippedReasons": {
-    "reality link without public key (pbk)": 5,
+    "reality link without public key (pbk)": 9,
     "vless post-quantum encryption is not supported by sing-box": 18,
     "unsupported transport: xhttp": 15
   },
-  "unreachable": 57,
-  "probedAlive": 305,
-  "probedDead": 57,
+  "unreachable": 30,
+  "probedAlive": 328,
+  "probedDead": 30,
   "oldestEntry": "2026-12-09T19:56:25.059Z",
-  "newestEntry": "2026-12-09T22:07:57.497Z",
+  "newestEntry": "2026-12-09T22:30:09.933Z",
   "files": {
-    "singbox": "singbox.json",
-    "links": "links.txt",
-    "subscription": "subscription.txt"
+    "singbox": "arsalanConfs.json",
+    "subscription": "arsalanConfs.txt",
+    "links": "links.txt"
   },
   "urls": {
-    "singbox": "https://raw.githubusercontent.com/arsalan-codes/configx2ray-singbox/main/dist/singbox.json",
-    "subscription": "https://raw.githubusercontent.com/arsalan-codes/configx2ray-singbox/main/dist/subscription.txt",
+    "singbox": "https://raw.githubusercontent.com/arsalan-codes/configx2ray-singbox/main/dist/arsalanConfs.json",
+    "subscription": "https://raw.githubusercontent.com/arsalan-codes/configx2ray-singbox/main/dist/arsalanConfs.txt",
     "links": "https://raw.githubusercontent.com/arsalan-codes/configx2ray-singbox/main/dist/links.txt"
   }
 }

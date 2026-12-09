@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { encodeBase64, log } from "./util.mjs";
 import { linkToSingboxOutbound, SUPPORTED_PROTOCOLS } from "./parse-link.mjs";
 
-const RESERVED_TAGS = new Set(["proxy", "auto", "direct", "block", "dns-out", "tun-in", "mixed-in"]);
+const RESERVED_EXTRA = ["proxy", "direct", "block", "dns-out", "tun-in", "mixed-in", "auto", "gemini"];
 
 function cleanTag(raw, fallback) {
   const cleaned = String(raw ?? "")
@@ -18,7 +18,7 @@ function uniqueTag(base, used) {
   let tag = base;
   let index = 2;
   while (used.has(tag)) {
-    tag = `${base.slice(0, 55)} #${index}`;
+    tag = `${base.slice(0, 52)} #${index}`;
     index++;
   }
   used.add(tag);
@@ -27,10 +27,10 @@ function uniqueTag(base, used) {
 
 /**
  * Turn stored share links into sing-box outbounds.
- * Tags come from the server address (the channel's own remarks are just
- * "@ConfigX2ray🌐12" noise), with the port appended only when ambiguous.
+ * Tags come from "<country> <server>" because the channel's own remarks are just
+ * "@ConfigX2ray🌐12" noise, and users need to know where a node exits.
  */
-export function buildOutbounds(entries) {
+export function buildOutbounds(entries, { profileName = "proxy" } = {}) {
   const parsed = [];
   const skipped = [];
   let unreachable = 0;
@@ -47,7 +47,7 @@ export function buildOutbounds(entries) {
     }
     try {
       const result = linkToSingboxOutbound(entry.link);
-      parsed.push({ entry, outbound: result.outbound, name: entry.name || result.name || "" });
+      parsed.push({ entry, outbound: result.outbound });
     } catch (error) {
       skipped.push({ reason: error.message, link: entry.link });
     }
@@ -59,31 +59,75 @@ export function buildOutbounds(entries) {
     serverCount.set(server, (serverCount.get(server) ?? 0) + 1);
   }
 
-  const used = new Set(RESERVED_TAGS);
-  const outbounds = [];
+  const used = new Set([...RESERVED_EXTRA, profileName]);
+  const items = [];
   for (const item of parsed) {
-    const { outbound } = item;
+    const { outbound, entry } = item;
     const server = outbound.server;
     const base = (serverCount.get(server) ?? 0) > 1 ? `${server}:${outbound.server_port}` : server;
-    const tag = uniqueTag(cleanTag(base, `${item.entry.proto}-${item.entry.key}`), used);
-    outbounds.push({ ...outbound, tag });
+    const label = entry.country ? `${entry.country} ${base}` : base;
+    const tag = uniqueTag(cleanTag(label, `${entry.proto}-${entry.key}`), used);
+    items.push({ outbound: { ...outbound, tag }, country: entry.country ?? null, entry });
   }
 
-  return { outbounds, skipped, unreachable, used: parsed.map((item) => item.entry) };
+  return { items, outbounds: items.map((item) => item.outbound), skipped, unreachable, used: parsed.map((i) => i.entry) };
 }
 
-export function buildSingboxConfig(outbounds) {
-  const tags = outbounds.map((outbound) => outbound.tag);
+export function buildSingboxConfig(outbounds, options = {}) {
+  const {
+    profileName = "proxy",
+    autoTags = null,
+    geminiTags = [],
+    aiDomains = [],
+  } = options;
+
+  const allTags = outbounds.map((outbound) => outbound.tag);
+  const auto = Array.isArray(autoTags) && autoTags.length ? autoTags : allTags;
+  const gemini = geminiTags.length ? geminiTags : [];
+
+  const groupOutbounds = ["auto"];
+  if (gemini.length) groupOutbounds.push("gemini");
+  groupOutbounds.push(...allTags);
+
+  const groups = [
+    { type: "selector", tag: profileName, outbounds: groupOutbounds, default: "auto" },
+    {
+      type: "urltest",
+      tag: "auto",
+      outbounds: auto,
+      url: "https://cp.cloudflare.com/generate_204",
+      interval: "5m",
+      tolerance: 50,
+    },
+  ];
+
+  if (gemini.length) {
+    groups.push({
+      type: "urltest",
+      tag: "gemini",
+      outbounds: gemini,
+      url: "https://www.gstatic.com/generate_204",
+      interval: "5m",
+      tolerance: 50,
+    });
+  }
+
+  const rules = [
+    { action: "sniff" },
+    { protocol: "dns", action: "hijack-dns" },
+    { ip_is_private: true, outbound: "direct" },
+  ];
+  if (gemini.length && aiDomains.length) {
+    // Google/Gemini refuse sanctioned exit IPs; send those domains through the
+    // group that only holds nodes whose server sits in a supported country.
+    rules.push({ domain_suffix: aiDomains, outbound: "gemini" });
+  }
+
   return {
     log: { level: "warn", timestamp: true },
     dns: {
       servers: [
-        {
-          tag: "dns-remote",
-          type: "https",
-          server: "1.1.1.1",
-          detour: "proxy",
-        },
+        { tag: "dns-remote", type: "https", server: "1.1.1.1", detour: "proxy" },
         { tag: "dns-local", type: "local" },
       ],
       final: "dns-remote",
@@ -100,26 +144,10 @@ export function buildSingboxConfig(outbounds) {
       },
       { type: "mixed", tag: "mixed-in", listen: "127.0.0.1", listen_port: 2080 },
     ],
-    outbounds: [
-      { type: "selector", tag: "proxy", outbounds: ["auto", ...tags], default: "auto" },
-      {
-        type: "urltest",
-        tag: "auto",
-        outbounds: tags,
-        url: "https://cp.cloudflare.com/generate_204",
-        interval: "5m",
-        tolerance: 50,
-      },
-      ...outbounds,
-      { type: "direct", tag: "direct" },
-    ],
+    outbounds: [...groups, ...outbounds, { type: "direct", tag: "direct" }],
     route: {
-      rules: [
-        { action: "sniff" },
-        { protocol: "dns", action: "hijack-dns" },
-        { ip_is_private: true, outbound: "direct" },
-      ],
-      final: "proxy",
+      rules,
+      final: profileName,
       auto_detect_interface: true,
       default_domain_resolver: "dns-local",
     },
@@ -187,48 +215,76 @@ function countBy(items, key) {
 }
 
 export function writeOutputs(config, entries) {
-  const { outbounds, skipped, unreachable, used } = buildOutbounds(entries);
+  const profileName = config.profileName || "proxy";
+  const { items, outbounds, skipped, unreachable, used } = buildOutbounds(entries, { profileName });
   if (!outbounds.length) throw new Error("no usable outbounds were produced; keeping previous dist files");
 
-  const singbox = buildSingboxConfig(outbounds);
+  const domestic = new Set(config.geo?.domesticCountries ?? []);
+  const blocked = new Set(config.geo?.blockedCountries ?? []);
+
+  // `auto` is the default group: everything that is not a sanctioned/domestic exit.
+  // Unknown-country nodes stay in `auto` (speed) but not in `gemini` (correctness).
+  const autoTags = items
+    .filter((item) => !domestic.has(item.country) && !blocked.has(item.country))
+    .map((item) => item.outbound.tag);
+  const geminiTags = items
+    .filter((item) => item.country && !domestic.has(item.country) && !blocked.has(item.country))
+    .map((item) => item.outbound.tag);
+
+  const singbox = buildSingboxConfig(outbounds, {
+    profileName,
+    autoTags,
+    geminiTags,
+    aiDomains: config.geo?.aiDomains ?? [],
+  });
   const problems = validateSingboxConfig(singbox);
   if (problems.length) throw new Error(`generated sing-box config is invalid: ${problems.slice(0, 5).join("; ")}`);
 
   // The link list and the sing-box profile must describe the same set of nodes.
   const links = used.map((entry) => entry.link);
-  const subUrlBase = config.subUrlBase || "";
+  const files = config.files;
   const generatedAt = new Date().toISOString();
+  const subUrlBase = config.subUrlBase || "";
 
   const stats = {
     generatedAt,
     channel: `https://t.me/${config.channel}`,
+    profileName,
     totalOutbounds: outbounds.length,
     byProtocol: countBy(outbounds, "type"),
+    byCountry: countBy(items.filter((item) => item.country), "country"),
+    geminiGroup: geminiTags.length,
+    autoGroup: autoTags.length || outbounds.length,
     skipped: skipped.length,
     skippedReasons: countBy(skipped.map((item) => ({ reason: item.reason })), "reason"),
-    unreachable: unreachable,
+    unreachable,
     probedAlive: entries.filter((entry) => entry.alive === true).length,
     probedDead: entries.filter((entry) => entry.alive === false).length,
     oldestEntry: entries.length ? entries[entries.length - 1].addedAt : null,
     newestEntry: entries.length ? entries[0].addedAt : null,
-    files: {
-      singbox: "singbox.json",
-      links: "links.txt",
-      subscription: "subscription.txt",
-    },
+    files,
     urls: subUrlBase
       ? {
-          singbox: `${subUrlBase}/${config.outputDir}/singbox.json`,
-          subscription: `${subUrlBase}/${config.outputDir}/subscription.txt`,
-          links: `${subUrlBase}/${config.outputDir}/links.txt`,
+          singbox: `${subUrlBase}/${config.outputDir}/${files.singbox}`,
+          subscription: `${subUrlBase}/${config.outputDir}/${files.subscription}`,
+          links: `${subUrlBase}/${config.outputDir}/${files.links}`,
         }
       : null,
   };
 
   mkdirSync(config.outputPath, { recursive: true });
-  writeFileSync(join(config.outputPath, "singbox.json"), `${JSON.stringify(singbox, null, 2)}\n`, "utf8");
-  writeFileSync(join(config.outputPath, "links.txt"), `${links.join("\n")}\n`, "utf8");
-  writeFileSync(join(config.outputPath, "subscription.txt"), `${encodeBase64(links.join("\n"))}\n`, "utf8");
+  const singboxJson = `${JSON.stringify(singbox, null, 2)}\n`;
+  writeFileSync(join(config.outputPath, files.singbox), singboxJson, "utf8");
+  if (files.singbox !== "singbox.json") {
+    // Keep the very first published URL working for anyone who already added it.
+    writeFileSync(join(config.outputPath, "singbox.json"), singboxJson, "utf8");
+  }
+  const base64Links = `${encodeBase64(links.join("\n"))}\n`;
+  writeFileSync(join(config.outputPath, files.subscription), base64Links, "utf8");
+  if (files.subscription !== "subscription.txt") {
+    writeFileSync(join(config.outputPath, "subscription.txt"), base64Links, "utf8");
+  }
+  writeFileSync(join(config.outputPath, files.links), `${links.join("\n")}\n`, "utf8");
   writeFileSync(join(config.outputPath, "stats.json"), `${JSON.stringify(stats, null, 2)}\n`, "utf8");
 
   if (skipped.length) {
