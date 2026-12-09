@@ -82,13 +82,12 @@ export function buildSingboxConfig(outbounds) {
           tag: "dns-remote",
           type: "https",
           server: "1.1.1.1",
-          domain_resolver: "dns-local",
-          strategy: "prefer_ipv4",
           detour: "proxy",
         },
         { tag: "dns-local", type: "local" },
       ],
       final: "dns-remote",
+      strategy: "prefer_ipv4",
     },
     inbounds: [
       {
