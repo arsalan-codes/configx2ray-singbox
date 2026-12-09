@@ -1,9 +1,18 @@
-import { mkdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
 import { encodeBase64, log } from "./util.mjs";
 import { linkToSingboxOutbound, SUPPORTED_PROTOCOLS } from "./parse-link.mjs";
 
 const RESERVED_EXTRA = ["proxy", "direct", "block", "dns-out", "tun-in", "mixed-in", "auto", "gemini"];
+
+export const NAMING_DEFAULTS = {
+  scheme: "country-index",
+  prefix: "arsalanConfs",
+  pad: 2,
+  order: "latency",
+  includeServer: false,
+  overridesPath: "data/names.json",
+};
 
 function cleanTag(raw, fallback) {
   const cleaned = String(raw ?? "")
@@ -25,12 +34,84 @@ function uniqueTag(base, used) {
   return tag;
 }
 
+function pad(value, width) {
+  return String(value).padStart(width, "0");
+}
+
+function orderParsed(parsed, order) {
+  const copy = [...parsed];
+  if (order === "latency") {
+    copy.sort((a, b) => {
+      const left = a.entry.latencyMs ?? Number.MAX_SAFE_INTEGER;
+      const right = b.entry.latencyMs ?? Number.MAX_SAFE_INTEGER;
+      if (left !== right) return left - right;
+      return (a.entry.country ?? "ZZ").localeCompare(b.entry.country ?? "ZZ");
+    });
+  } else if (order === "country") {
+    copy.sort(
+      (a, b) =>
+        (a.entry.country ?? "ZZ").localeCompare(b.entry.country ?? "ZZ") ||
+        a.outbound.server.localeCompare(b.outbound.server)
+    );
+  } else if (order === "added") {
+    copy.sort((a, b) => Date.parse(b.entry.addedAt ?? 0) - Date.parse(a.entry.addedAt ?? 0));
+  }
+  return copy;
+}
+
+/**
+ * Node names are configurable: see `naming` in config.json.
+ * scheme=country-index -> "US-01", country-server -> "US 8.211.53.194",
+ * index -> "arsalanConfs-001", remark -> the channel's own label.
+ * data/names.json can override any single node by server address or link key.
+ */
+export function nameItems(parsed, { naming = {}, overrides = {}, profileName = "proxy" } = {}) {
+  const options = { ...NAMING_DEFAULTS, ...naming };
+  const ordered = orderParsed(parsed, options.order);
+  const used = new Set([...RESERVED_EXTRA, profileName]);
+  const counters = { all: 0 };
+  const items = [];
+
+  for (const item of ordered) {
+    const { outbound, entry } = item;
+    const country = entry.country ?? null;
+    const cc = country ?? "XX";
+    const server = outbound.server;
+
+    const override = overrides[server] ?? overrides[entry.key];
+    let base;
+    if (override) {
+      base = override;
+    } else if (options.scheme === "remark") {
+      base = entry.name || server;
+    } else if (options.scheme === "country-server") {
+      base = country ? `${country} ${server}` : server;
+    } else if (options.scheme === "index") {
+      counters.all++;
+      base = `${options.prefix}-${pad(counters.all, options.pad)}`;
+    } else {
+      // country-index (default)
+      counters[cc] = (counters[cc] ?? 0) + 1;
+      base = `${cc}-${pad(counters[cc], options.pad)}`;
+    }
+
+    if (options.includeServer && !override && options.scheme !== "country-server") {
+      base = `${base} ${server}`;
+    }
+
+    const tag = uniqueTag(cleanTag(base, `${entry.proto}-${entry.key}`), used);
+    items.push({ outbound: { ...outbound, tag }, country, entry });
+  }
+
+  return items;
+}
+
 /**
  * Turn stored share links into sing-box outbounds.
- * Tags come from "<country> <server>" because the channel's own remarks are just
- * "@ConfigX2ray🌐12" noise, and users need to know where a node exits.
+ * The channel's own remarks are just "@ConfigX2ray🌐12" noise, so names are
+ * generated from the server's country and address.
  */
-export function buildOutbounds(entries, { profileName = "proxy" } = {}) {
+export function buildOutbounds(entries, { profileName = "proxy", naming = {}, overrides = {} } = {}) {
   const parsed = [];
   const skipped = [];
   let unreachable = 0;
@@ -53,22 +134,7 @@ export function buildOutbounds(entries, { profileName = "proxy" } = {}) {
     }
   }
 
-  const serverCount = new Map();
-  for (const item of parsed) {
-    const server = item.outbound.server;
-    serverCount.set(server, (serverCount.get(server) ?? 0) + 1);
-  }
-
-  const used = new Set([...RESERVED_EXTRA, profileName]);
-  const items = [];
-  for (const item of parsed) {
-    const { outbound, entry } = item;
-    const server = outbound.server;
-    const base = (serverCount.get(server) ?? 0) > 1 ? `${server}:${outbound.server_port}` : server;
-    const label = entry.country ? `${entry.country} ${base}` : base;
-    const tag = uniqueTag(cleanTag(label, `${entry.proto}-${entry.key}`), used);
-    items.push({ outbound: { ...outbound, tag }, country: entry.country ?? null, entry });
-  }
+  const items = nameItems(parsed, { naming, overrides, profileName });
 
   return { items, outbounds: items.map((item) => item.outbound), skipped, unreachable, used: parsed.map((i) => i.entry) };
 }
@@ -214,9 +280,28 @@ function countBy(items, key) {
   }, {});
 }
 
+function loadNameOverrides(config) {
+  const path = resolve(config.root ?? process.cwd(), config.naming?.overridesPath ?? NAMING_DEFAULTS.overridesPath);
+  try {
+    const parsed = JSON.parse(readFileSync(path, "utf8"));
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+    const entries = Object.entries(parsed).filter(([, value]) => typeof value === "string" && value.trim());
+    if (entries.length) log.debug(`applied ${entries.length} custom node name(s) from ${path}`);
+    return Object.fromEntries(entries);
+  } catch {
+    return {};
+  }
+}
+
 export function writeOutputs(config, entries) {
   const profileName = config.profileName || "proxy";
-  const { items, outbounds, skipped, unreachable, used } = buildOutbounds(entries, { profileName });
+  const naming = { ...NAMING_DEFAULTS, ...(config.naming ?? {}) };
+  const overrides = loadNameOverrides(config);
+  const { items, outbounds, skipped, unreachable, used } = buildOutbounds(entries, {
+    profileName,
+    naming,
+    overrides,
+  });
   if (!outbounds.length) throw new Error("no usable outbounds were produced; keeping previous dist files");
 
   const domestic = new Set(config.geo?.domesticCountries ?? []);
@@ -250,6 +335,7 @@ export function writeOutputs(config, entries) {
     generatedAt,
     channel: `https://t.me/${config.channel}`,
     profileName,
+    naming: { scheme: naming.scheme, order: naming.order, customNames: Object.keys(overrides).length },
     totalOutbounds: outbounds.length,
     byProtocol: countBy(outbounds, "type"),
     byCountry: countBy(items.filter((item) => item.country), "country"),

@@ -90,6 +90,41 @@ npm run update -- "--import=C:\Users\me\Downloads\NEW.npvt"
 دامنه‌های Google/Gemini/OpenAI/Anthropic (`google.com`, `gstatic.com`, `gemini.google.com`, `openai.com`, `claude.ai` …)
 به‌صورت خودکار از گروه `gemini` رد می‌شوند تا خطای «Gemini isn't currently supported in your country» پیش نیاید.
 
+### نام نودها
+
+نام هر نود در هر اجرا از نو ساخته می‌شود (نام‌های خود کانال مثل `@ConfigX2ray🌐12` بی‌معنی‌اند). با `naming` در
+`config.json` کنترل می‌شود:
+
+| `naming.scheme` | خروجی نمونه |
+| --- | --- |
+| `country-index` (پیش‌فرض) | `US-01`, `US-02`, `DE-01` … شماره‌گذاری داخل هر کشور |
+| `country-server` | `US 8.211.53.194` (کشور + آدرس سرور) |
+| `index` | `arsalanConfs-01`, `arsalanConfs-02` … شمارندهٔ سراسری |
+| `remark` | همان نامی که در لینک داخل فایل بود |
+
+| کلید | پیش‌فرض | کار |
+| --- | --- | --- |
+| `naming.order` | `latency` | ترتیب شماره‌ها و ترتیب نمایش: `latency` (سریع‌ترین اول) · `country` (الفبای کشور) · `added` (تازه‌ترین اول) |
+| `naming.pad` | `2` | تعداد رقم شماره (`US-01` یا `US-001`) |
+| `naming.prefix` | `arsalanConfs` | پیشوند حالت `index` |
+| `naming.includeServer` | `false` | آدرس سرور را هم به انتهای نام بچسبان |
+| `naming.overridesPath` | `data/names.json` | نام‌های دستی |
+
+با `order: latency` شمارهٔ `01` یعنی سریع‌ترین نود آن کشور (بر اساس تأخیر TCP تست شده)، پس در Hiddify که باید دستی
+انتخاب کنی، بالای لیست بهترین گزینه‌ها هستند.
+
+نام دستی برای یک سرور خاص (کلید = آدرس سرور یا `key` لینک در `data/configs.json`):
+
+```json
+{
+  "8.211.53.194": "Germany Fast",
+  "31.77.144.255": "Sweden Backup"
+}
+```
+
+این نام‌ها در همهٔ حالت‌ها (`scheme` هر چه باشد) اولویت دارند و هر اجرا دوباره اعمال می‌شوند، چون فایل
+`data/names.json` جدا از داده‌های تولیدشده است و با هر به‌روزرسانی بازنویسی نمی‌شود.
+
 ### استفاده (آماده)
 
 آدرس‌های زیر همین حالا کار می‌کنند (شاخهٔ `main`):
@@ -152,6 +187,9 @@ npm run update
 | `geo.blockedCountries` | `IR, RU, CN, KP, SY, CU, BY, MM, SD, SS, VE, YE, AF, TM` | کشورهای تحریم‌شده؛ نودهایشان از `auto` و `gemini` حذف می‌شوند |
 | `geo.domesticCountries` | `IR` | سرورهای داخل ایران که برای عبور از فیلتر مناسب نیستند |
 | `geo.aiDomains` | فهرست گوگل/OpenAI/Anthropic | دامنه‌هایی که از گروه `gemini` رد می‌شوند |
+| `naming.scheme` | `country-index` | شکل نام نودها (`country-index`, `country-server`, `index`, `remark`) |
+| `naming.order` | `latency` | ترتیب شماره‌گذاری و نمایش: `latency` / `country` / `added` |
+| `naming.overridesPath` | `data/names.json` | نام‌های دلخواه برای سرورهای خاص |
 
 برای خاموش کردن تست زنده: `npm run update -- --no-probe` یا `CONFIG_PROBE=0`.
 برای خاموش کردن تشخیص کشور: `npm run update -- --no-geo`.

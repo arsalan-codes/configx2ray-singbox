@@ -40,7 +40,7 @@ test("buildOutbounds skips unsupported links but keeps the rest", () => {
       addedAt: new Date().toISOString(),
     },
   ];
-  const { outbounds, skipped } = buildOutbounds(entries);
+  const { outbounds, skipped } = buildOutbounds(entries, { naming: { scheme: "country-server" } });
   assert.equal(outbounds.length, 1);
   assert.equal(skipped.length, 1);
   // tags are server addresses so a reserved tag like "proxy" is never taken
@@ -64,17 +64,20 @@ test("generated sing-box config passes validation", () => {
       addedAt: new Date().toISOString(),
     },
   ];
-  const { outbounds } = buildOutbounds(entries);
+  const { outbounds } = buildOutbounds(entries, { naming: { scheme: "country-server" } });
   assert.equal(outbounds.length, 2);
   assert.notEqual(outbounds[0].tag, outbounds[1].tag);
 
   const config = buildSingboxConfig(outbounds);
   assert.deepEqual(validateSingboxConfig(config), []);
   assert.equal(config.route.final, "proxy");
-  assert.deepEqual(config.outbounds[0].outbounds, ["auto", "198.51.100.9", "198.51.100.4"]);
+  assert.deepEqual(
+    [...config.outbounds[0].outbounds].sort(),
+    ["198.51.100.4", "198.51.100.9", "auto"].sort()
+  );
 });
 
-test("duplicate servers keep the port so tags stay unique", () => {
+test("duplicate servers stay unique with a numeric suffix", () => {
   const base = {
     proto: "vless",
     name: "@ConfigX2ray1",
@@ -84,10 +87,10 @@ test("duplicate servers keep the port so tags stay unique", () => {
     { ...base, key: "a", link: "vless://11111111-2222-3333-4444-555555555555@203.0.113.5:443?security=tls&sni=x.com#a" },
     { ...base, key: "b", link: "vless://11111111-2222-3333-4444-666666666666@203.0.113.5:8443?security=tls&sni=x.com#b" },
   ];
-  const { outbounds } = buildOutbounds(entries);
+  const { outbounds } = buildOutbounds(entries, { naming: { scheme: "country-server" } });
   assert.deepEqual(
     outbounds.map((o) => o.tag),
-    ["203.0.113.5:443", "203.0.113.5:8443"]
+    ["203.0.113.5", "203.0.113.5 #2"]
   );
 });
 
@@ -98,10 +101,13 @@ test("profile name, auto group and gemini group follow the country data", () => 
     { ...base, key: "ru", country: "RU", link: "vless://11111111-2222-3333-4444-666666666666@203.0.113.2:443?security=tls&sni=a.com#ru" },
     { ...base, key: "de", country: "DE", link: "vless://11111111-2222-3333-4444-777777777777@203.0.113.3:443?security=tls&sni=a.com#de" },
   ];
-  const { items, outbounds } = buildOutbounds(entries, { profileName: "arsalanConfs" });
+  const { items, outbounds } = buildOutbounds(entries, {
+    profileName: "arsalanConfs",
+    naming: { scheme: "country-server", order: "country" },
+  });
   assert.deepEqual(
     items.map((item) => item.outbound.tag),
-    ["IR 203.0.113.1", "RU 203.0.113.2", "DE 203.0.113.3"]
+    ["DE 203.0.113.3", "IR 203.0.113.1", "RU 203.0.113.2"]
   );
 
   const autoTags = items.filter((item) => item.country !== "IR").map((item) => item.outbound.tag);
@@ -117,13 +123,47 @@ test("profile name, auto group and gemini group follow the country data", () => 
   assert.equal(config.outbounds[0].default, "auto");
   assert.deepEqual(config.outbounds[0].outbounds.slice(0, 2), ["auto", "gemini"]);
   const auto = config.outbounds.find((outbound) => outbound.tag === "auto");
-  assert.deepEqual(auto.outbounds, ["RU 203.0.113.2", "DE 203.0.113.3"]);
+  assert.deepEqual(auto.outbounds, ["DE 203.0.113.3", "RU 203.0.113.2"]);
   const gemini = config.outbounds.find((outbound) => outbound.tag === "gemini");
   assert.deepEqual(gemini.outbounds, ["DE 203.0.113.3"]);
   assert.equal(config.route.final, "arsalanConfs");
   const rule = config.route.rules.find((item) => item.outbound === "gemini");
   assert.deepEqual(rule.domain_suffix, ["google.com", "gemini.google.com"]);
   assert.deepEqual(validateSingboxConfig(config), []);
+});
+
+test("country-index naming numbers nodes per country, fastest first", () => {
+  const entries = [
+    { key: "a", proto: "vless", country: "US", latencyMs: 50, addedAt: new Date().toISOString(), link: "vless://11111111-2222-3333-4444-555555555555@203.0.113.1:443?security=tls&sni=a.com#a" },
+    { key: "b", proto: "vless", country: "US", latencyMs: 10, addedAt: new Date().toISOString(), link: "vless://11111111-2222-3333-4444-666666666666@203.0.113.2:443?security=tls&sni=a.com#b" },
+    { key: "c", proto: "vless", country: "DE", latencyMs: 80, addedAt: new Date().toISOString(), link: "vless://11111111-2222-3333-4444-777777777777@203.0.113.3:443?security=tls&sni=a.com#c" },
+  ];
+  const { outbounds } = buildOutbounds(entries, { naming: { scheme: "country-index", order: "latency", pad: 2 } });
+  assert.deepEqual(
+    outbounds.map((o) => o.tag),
+    ["US-01", "US-02", "DE-01"]
+  );
+});
+
+test("index naming prefixes a global counter and custom names win", () => {
+  const entries = [
+    { key: "a", proto: "vless", country: "US", addedAt: new Date().toISOString(), link: "vless://11111111-2222-3333-4444-555555555555@203.0.113.1:443?security=tls&sni=a.com#a" },
+    { key: "b", proto: "vless", country: "DE", addedAt: new Date().toISOString(), link: "vless://11111111-2222-3333-4444-666666666666@203.0.113.2:443?security=tls&sni=a.com#b" },
+  ];
+  const plain = buildOutbounds(entries, { naming: { scheme: "index", prefix: "arsalanConfs", pad: 3, order: "country" } });
+  assert.deepEqual(
+    plain.outbounds.map((o) => o.tag),
+    ["arsalanConfs-001", "arsalanConfs-002"]
+  );
+
+  const renamed = buildOutbounds(entries, {
+    naming: { scheme: "index", prefix: "arsalanConfs", order: "country" },
+    overrides: { "203.0.113.2": "Fast Germany" },
+  });
+  assert.deepEqual(
+    renamed.outbounds.map((o) => o.tag),
+    ["Fast Germany", "arsalanConfs-01"]
+  );
 });
 
 test("no gemini group is added when every node sits in a blocked country", () => {

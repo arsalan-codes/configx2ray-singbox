@@ -17,6 +17,14 @@
     "subscription": "arsalanConfs.txt",
     "links": "links.txt"
   },
+  "naming": {
+    "scheme": "country-index",
+    "prefix": "arsalanConfs",
+    "pad": 2,
+    "order": "latency",
+    "includeServer": false,
+    "overridesPath": "data/names.json"
+  },
   "geo": {
     "enabled": true,
     "concurrency": 16,

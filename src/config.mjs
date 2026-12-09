@@ -22,6 +22,14 @@ const DEFAULTS = {
     subscription: "arsalanConfs.txt",
     links: "links.txt",
   },
+  naming: {
+    scheme: "country-index",
+    prefix: "arsalanConfs",
+    pad: 2,
+    order: "latency",
+    includeServer: false,
+    overridesPath: "data/names.json",
+  },
   geo: {
     enabled: true,
     concurrency: 16,
@@ -72,6 +80,7 @@ export function loadConfig(root = process.cwd()) {
   const config = { ...DEFAULTS, ...fileConfig };
   config.probe = { ...DEFAULTS.probe, ...(fileConfig.probe ?? {}) };
   config.geo = { ...DEFAULTS.geo, ...(fileConfig.geo ?? {}) };
+  config.naming = { ...DEFAULTS.naming, ...(fileConfig.naming ?? {}) };
   config.files = { ...DEFAULTS.files, ...(fileConfig.files ?? {}) };
 
   // Environment overrides (handy for GitHub Actions).
