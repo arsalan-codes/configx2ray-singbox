@@ -1,25 +1,25 @@
 {
-  "generatedAt": "2026-12-09T21:57:01.879Z",
+  "generatedAt": "2026-12-09T21:59:22.828Z",
   "channel": "https://t.me/ConfigX2ray",
-  "totalOutbounds": 312,
+  "totalOutbounds": 297,
   "byProtocol": {
-    "vmess": 132,
-    "vless": 109,
-    "shadowsocks": 64,
+    "shadowsocks": 46,
+    "vless": 106,
+    "vmess": 139,
     "socks": 1,
-    "trojan": 6
+    "trojan": 5
   },
-  "skipped": 38,
+  "skipped": 41,
   "skippedReasons": {
+    "reality link without public key (pbk)": 8,
     "vless post-quantum encryption is not supported by sing-box": 18,
-    "unsupported transport: xhttp": 15,
-    "reality link without public key (pbk)": 5
+    "unsupported transport: xhttp": 15
   },
-  "unreachable": 50,
-  "probedAlive": 312,
-  "probedDead": 50,
+  "unreachable": 62,
+  "probedAlive": 297,
+  "probedDead": 62,
   "oldestEntry": "2026-12-09T19:56:02.442Z",
-  "newestEntry": "2026-12-09T21:19:26.795Z",
+  "newestEntry": "2026-12-09T21:57:26.165Z",
   "files": {
     "singbox": "singbox.json",
     "links": "links.txt",
