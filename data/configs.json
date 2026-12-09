@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-09T23:22:57.173Z",
+  "updatedAt": "2026-12-09T23:29:58.900Z",
   "seenFiles": {
     "4987a8413071ead3": {
       "at": "2026-12-09T19:56:25.059Z",
@@ -286,7 +286,7 @@
       "addedAt": "2026-12-09T22:30:09.933Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "CA"
     },
     {
@@ -301,8 +301,8 @@
       },
       "addedAt": "2026-12-09T22:30:09.933Z",
       "alive": true,
-      "latencyMs": 123,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 167,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "SE"
     },
     {
@@ -317,8 +317,8 @@
       },
       "addedAt": "2026-12-09T22:30:09.933Z",
       "alive": true,
-      "latencyMs": 95,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 150,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "DE"
     },
     {
@@ -334,7 +334,7 @@
       "addedAt": "2026-12-09T22:30:09.933Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "NL"
     },
     {
@@ -349,8 +349,8 @@
       },
       "addedAt": "2026-12-09T22:30:09.933Z",
       "alive": true,
-      "latencyMs": 105,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 160,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "CH"
     },
     {
@@ -365,8 +365,8 @@
       },
       "addedAt": "2026-12-09T22:30:09.933Z",
       "alive": true,
-      "latencyMs": 92,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 148,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "DE"
     },
     {
@@ -382,7 +382,7 @@
       "addedAt": "2026-12-09T22:30:09.933Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "DE"
     },
     {
@@ -409,8 +409,8 @@
       },
       "addedAt": "2026-12-09T22:30:09.933Z",
       "alive": true,
-      "latencyMs": 107,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 161,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "PL"
     },
     {
@@ -437,8 +437,8 @@
       },
       "addedAt": "2026-12-09T22:30:09.933Z",
       "alive": true,
-      "latencyMs": 120,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 183,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "NL"
     },
     {
@@ -453,8 +453,8 @@
       },
       "addedAt": "2026-12-09T22:30:09.933Z",
       "alive": true,
-      "latencyMs": 96,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 150,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "DE"
     },
     {
@@ -493,8 +493,8 @@
       },
       "addedAt": "2026-12-09T22:30:09.933Z",
       "alive": true,
-      "latencyMs": 102,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 156,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "CH"
     },
     {
@@ -509,8 +509,8 @@
       },
       "addedAt": "2026-12-09T22:07:57.497Z",
       "alive": true,
-      "latencyMs": 94,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 156,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "IT"
     },
     {
@@ -526,7 +526,7 @@
       "addedAt": "2026-12-09T22:07:57.497Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "IE"
     },
     {
@@ -541,8 +541,8 @@
       },
       "addedAt": "2026-12-09T22:07:57.497Z",
       "alive": true,
-      "latencyMs": 22,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 70,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "CA"
     },
     {
@@ -557,8 +557,8 @@
       },
       "addedAt": "2026-12-09T22:07:57.497Z",
       "alive": true,
-      "latencyMs": 101,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 144,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "NL"
     },
     {
@@ -573,8 +573,8 @@
       },
       "addedAt": "2026-12-09T22:07:57.497Z",
       "alive": true,
-      "latencyMs": 141,
-      "checkedAt": "2026-12-09T23:22:57.163Z"
+      "latencyMs": 212,
+      "checkedAt": "2026-12-09T23:29:58.891Z"
     },
     {
       "key": "06a8df83feea",
@@ -588,8 +588,8 @@
       },
       "addedAt": "2026-12-09T22:07:57.497Z",
       "alive": true,
-      "latencyMs": 95,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 156,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "SC"
     },
     {
@@ -604,8 +604,8 @@
       },
       "addedAt": "2026-12-09T22:07:57.497Z",
       "alive": true,
-      "latencyMs": 101,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 160,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "CH"
     },
     {
@@ -620,8 +620,8 @@
       },
       "addedAt": "2026-12-09T22:07:57.497Z",
       "alive": true,
-      "latencyMs": 102,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 158,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "CH"
     },
     {
@@ -636,8 +636,8 @@
       },
       "addedAt": "2026-12-09T22:07:57.497Z",
       "alive": true,
-      "latencyMs": 114,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 160,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "SE"
     },
     {
@@ -652,8 +652,8 @@
       },
       "addedAt": "2026-12-09T22:07:57.496Z",
       "alive": true,
-      "latencyMs": 95,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 138,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "GB"
     },
     {
@@ -668,8 +668,8 @@
       },
       "addedAt": "2026-12-09T22:07:57.496Z",
       "alive": true,
-      "latencyMs": 100,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 149,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "DE"
     },
     {
@@ -684,8 +684,8 @@
       },
       "addedAt": "2026-12-09T22:07:57.496Z",
       "alive": true,
-      "latencyMs": 162,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 109,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "JP"
     },
     {
@@ -700,8 +700,8 @@
       },
       "addedAt": "2026-12-09T22:07:57.496Z",
       "alive": true,
-      "latencyMs": 155,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 222,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "DE"
     },
     {
@@ -716,8 +716,8 @@
       },
       "addedAt": "2026-12-09T22:07:57.496Z",
       "alive": true,
-      "latencyMs": 95,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 188,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "FR"
     },
     {
@@ -732,8 +732,8 @@
       },
       "addedAt": "2026-12-09T22:07:57.496Z",
       "alive": true,
-      "latencyMs": 22,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 70,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "CA"
     },
     {
@@ -760,8 +760,8 @@
       },
       "addedAt": "2026-12-09T21:57:26.165Z",
       "alive": true,
-      "latencyMs": 104,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 168,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "NL"
     },
     {
@@ -776,8 +776,8 @@
       },
       "addedAt": "2026-12-09T21:57:26.165Z",
       "alive": true,
-      "latencyMs": 101,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 161,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "IT"
     },
     {
@@ -792,8 +792,8 @@
       },
       "addedAt": "2026-12-09T21:57:26.165Z",
       "alive": true,
-      "latencyMs": 95,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 138,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "GB"
     },
     {
@@ -809,7 +809,7 @@
       "addedAt": "2026-12-09T21:57:26.165Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "TR"
     },
     {
@@ -860,8 +860,8 @@
       },
       "addedAt": "2026-12-09T21:57:26.164Z",
       "alive": true,
-      "latencyMs": 91,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 154,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "DE"
     },
     {
@@ -889,7 +889,7 @@
       "addedAt": "2026-12-09T21:57:26.164Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-09T23:22:57.163Z"
+      "checkedAt": "2026-12-09T23:29:58.891Z"
     },
     {
       "key": "438be7e52383",
@@ -903,8 +903,8 @@
       },
       "addedAt": "2026-12-09T21:57:26.164Z",
       "alive": true,
-      "latencyMs": 13,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 3,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -919,8 +919,8 @@
       },
       "addedAt": "2026-12-09T21:57:26.164Z",
       "alive": true,
-      "latencyMs": 180,
-      "checkedAt": "2026-12-09T23:22:57.163Z"
+      "latencyMs": 344,
+      "checkedAt": "2026-12-09T23:29:58.891Z"
     },
     {
       "key": "923a6e4d2e33",
@@ -934,8 +934,8 @@
       },
       "addedAt": "2026-12-09T21:57:26.164Z",
       "alive": true,
-      "latencyMs": 67,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 8,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -950,8 +950,8 @@
       },
       "addedAt": "2026-12-09T21:57:26.164Z",
       "alive": true,
-      "latencyMs": 409,
-      "checkedAt": "2026-12-09T23:22:57.163Z"
+      "latencyMs": 247,
+      "checkedAt": "2026-12-09T23:29:58.891Z"
     },
     {
       "key": "7443ebfb24fa",
@@ -966,7 +966,7 @@
       "addedAt": "2026-12-09T21:57:26.164Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-09T23:22:57.163Z"
+      "checkedAt": "2026-12-09T23:29:58.891Z"
     },
     {
       "key": "11c21b45c79c",
@@ -980,8 +980,8 @@
       },
       "addedAt": "2026-12-09T21:57:26.164Z",
       "alive": true,
-      "latencyMs": 117,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 172,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "RU"
     },
     {
@@ -996,8 +996,8 @@
       },
       "addedAt": "2026-12-09T21:19:26.795Z",
       "alive": true,
-      "latencyMs": 111,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 159,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "AT"
     },
     {
@@ -1012,8 +1012,8 @@
       },
       "addedAt": "2026-12-09T21:19:26.795Z",
       "alive": true,
-      "latencyMs": 54,
-      "checkedAt": "2026-12-09T23:22:57.163Z"
+      "latencyMs": 37,
+      "checkedAt": "2026-12-09T23:29:58.891Z"
     },
     {
       "key": "4efe178a2156",
@@ -1027,8 +1027,8 @@
       },
       "addedAt": "2026-12-09T21:19:26.795Z",
       "alive": true,
-      "latencyMs": 54,
-      "checkedAt": "2026-12-09T23:22:57.163Z"
+      "latencyMs": 37,
+      "checkedAt": "2026-12-09T23:29:58.891Z"
     },
     {
       "key": "2e5e99e50472",
@@ -1043,7 +1043,7 @@
       "addedAt": "2026-12-09T20:44:35.136Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "DE"
     },
     {
@@ -1058,8 +1058,8 @@
       },
       "addedAt": "2026-12-09T20:44:35.136Z",
       "alive": true,
-      "latencyMs": 168,
-      "checkedAt": "2026-12-09T23:22:57.163Z"
+      "latencyMs": 196,
+      "checkedAt": "2026-12-09T23:29:58.891Z"
     },
     {
       "key": "6aa5ee685a09",
@@ -1073,8 +1073,8 @@
       },
       "addedAt": "2026-12-09T20:44:35.136Z",
       "alive": true,
-      "latencyMs": 168,
-      "checkedAt": "2026-12-09T23:22:57.163Z"
+      "latencyMs": 196,
+      "checkedAt": "2026-12-09T23:29:58.891Z"
     },
     {
       "key": "1f161d5b1c18",
@@ -1088,8 +1088,8 @@
       },
       "addedAt": "2026-12-09T20:44:35.136Z",
       "alive": true,
-      "latencyMs": 96,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 144,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "DE"
     },
     {
@@ -1104,8 +1104,8 @@
       },
       "addedAt": "2026-12-09T20:44:35.136Z",
       "alive": true,
-      "latencyMs": 104,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 157,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "GB"
     },
     {
@@ -1120,8 +1120,8 @@
       },
       "addedAt": "2026-12-09T20:44:35.136Z",
       "alive": true,
-      "latencyMs": 295,
-      "checkedAt": "2026-12-09T23:22:57.163Z"
+      "latencyMs": 384,
+      "checkedAt": "2026-12-09T23:29:58.891Z"
     },
     {
       "key": "919a56817cda",
@@ -1135,8 +1135,8 @@
       },
       "addedAt": "2026-12-09T20:44:35.136Z",
       "alive": true,
-      "latencyMs": 106,
-      "checkedAt": "2026-12-09T23:22:57.163Z"
+      "latencyMs": 72,
+      "checkedAt": "2026-12-09T23:29:58.891Z"
     },
     {
       "key": "82b2fa46c39e",
@@ -1150,8 +1150,8 @@
       },
       "addedAt": "2026-12-09T20:44:35.136Z",
       "alive": true,
-      "latencyMs": 106,
-      "checkedAt": "2026-12-09T23:22:57.163Z"
+      "latencyMs": 72,
+      "checkedAt": "2026-12-09T23:29:58.891Z"
     },
     {
       "key": "d420cdf94995",
@@ -1165,8 +1165,8 @@
       },
       "addedAt": "2026-12-09T20:44:35.136Z",
       "alive": true,
-      "latencyMs": 62,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 65,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "MX"
     },
     {
@@ -1181,8 +1181,8 @@
       },
       "addedAt": "2026-12-09T20:44:35.136Z",
       "alive": true,
-      "latencyMs": 285,
-      "checkedAt": "2026-12-09T23:22:57.163Z"
+      "latencyMs": 205,
+      "checkedAt": "2026-12-09T23:29:58.891Z"
     },
     {
       "key": "30de4462d3f8",
@@ -1221,7 +1221,7 @@
       "addedAt": "2026-12-09T20:44:35.136Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "CZ"
     },
     {
@@ -1236,8 +1236,8 @@
       },
       "addedAt": "2026-12-09T20:44:35.136Z",
       "alive": true,
-      "latencyMs": 32,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 61,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -1252,8 +1252,8 @@
       },
       "addedAt": "2026-12-09T20:44:35.136Z",
       "alive": true,
-      "latencyMs": 227,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 169,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "SG"
     },
     {
@@ -1280,8 +1280,8 @@
       },
       "addedAt": "2026-12-09T20:07:14.026Z",
       "alive": true,
-      "latencyMs": 117,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 170,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "KZ"
     },
     {
@@ -1296,8 +1296,8 @@
       },
       "addedAt": "2026-12-09T20:07:14.026Z",
       "alive": true,
-      "latencyMs": 99,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 155,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "NL"
     },
     {
@@ -1313,7 +1313,7 @@
       "addedAt": "2026-12-09T20:07:14.026Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "NL"
     },
     {
@@ -1328,8 +1328,8 @@
       },
       "addedAt": "2026-12-09T20:07:14.026Z",
       "alive": true,
-      "latencyMs": 461,
-      "checkedAt": "2026-12-09T23:22:57.163Z"
+      "latencyMs": 557,
+      "checkedAt": "2026-12-09T23:29:58.891Z"
     },
     {
       "key": "28ef3b8a96ee",
@@ -1379,8 +1379,8 @@
       },
       "addedAt": "2026-12-09T20:07:14.026Z",
       "alive": true,
-      "latencyMs": 120,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 179,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "BG"
     },
     {
@@ -1395,8 +1395,8 @@
       },
       "addedAt": "2026-12-09T20:07:14.026Z",
       "alive": true,
-      "latencyMs": 99,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 155,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "DE"
     },
     {
@@ -1423,8 +1423,8 @@
       },
       "addedAt": "2026-12-09T20:07:14.026Z",
       "alive": true,
-      "latencyMs": 461,
-      "checkedAt": "2026-12-09T23:22:57.163Z"
+      "latencyMs": 557,
+      "checkedAt": "2026-12-09T23:29:58.891Z"
     },
     {
       "key": "cda6b23503dd",
@@ -1450,8 +1450,8 @@
       },
       "addedAt": "2026-12-09T20:07:14.026Z",
       "alive": true,
-      "latencyMs": 94,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 148,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "NL"
     },
     {
@@ -1466,8 +1466,8 @@
       },
       "addedAt": "2026-12-09T20:07:07.222Z",
       "alive": true,
-      "latencyMs": 39,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 66,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -1482,8 +1482,8 @@
       },
       "addedAt": "2026-12-09T20:07:07.222Z",
       "alive": true,
-      "latencyMs": 39,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 66,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -1498,8 +1498,8 @@
       },
       "addedAt": "2026-12-09T20:07:07.222Z",
       "alive": true,
-      "latencyMs": 39,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 66,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -1514,8 +1514,8 @@
       },
       "addedAt": "2026-12-09T20:07:07.222Z",
       "alive": true,
-      "latencyMs": 39,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 66,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -1530,8 +1530,8 @@
       },
       "addedAt": "2026-12-09T20:07:07.222Z",
       "alive": true,
-      "latencyMs": 39,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 66,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -1546,8 +1546,8 @@
       },
       "addedAt": "2026-12-09T20:07:07.222Z",
       "alive": true,
-      "latencyMs": 39,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 66,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -1634,8 +1634,8 @@
       },
       "addedAt": "2026-12-09T20:07:07.222Z",
       "alive": true,
-      "latencyMs": 98,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 145,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "DE"
     },
     {
@@ -1650,8 +1650,8 @@
       },
       "addedAt": "2026-12-09T20:07:07.222Z",
       "alive": true,
-      "latencyMs": 107,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 159,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "GB"
     },
     {
@@ -1666,8 +1666,8 @@
       },
       "addedAt": "2026-12-09T20:07:07.222Z",
       "alive": true,
-      "latencyMs": 98,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 151,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "GB"
     },
     {
@@ -1682,8 +1682,8 @@
       },
       "addedAt": "2026-12-09T20:06:55.099Z",
       "alive": true,
-      "latencyMs": 39,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 66,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -1698,8 +1698,8 @@
       },
       "addedAt": "2026-12-09T20:06:55.099Z",
       "alive": true,
-      "latencyMs": 39,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 66,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -1715,7 +1715,7 @@
       "addedAt": "2026-12-09T20:06:49.001Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "TR"
     },
     {
@@ -1742,8 +1742,8 @@
       },
       "addedAt": "2026-12-09T20:06:49.001Z",
       "alive": true,
-      "latencyMs": 101,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 161,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "IT"
     },
     {
@@ -1758,8 +1758,8 @@
       },
       "addedAt": "2026-12-09T20:06:49.001Z",
       "alive": true,
-      "latencyMs": 114,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 160,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "SE"
     },
     {
@@ -1774,8 +1774,8 @@
       },
       "addedAt": "2026-12-09T20:06:49.001Z",
       "alive": true,
-      "latencyMs": 130,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 185,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "RU"
     },
     {
@@ -1790,8 +1790,8 @@
       },
       "addedAt": "2026-12-09T20:06:49.001Z",
       "alive": true,
-      "latencyMs": 102,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 158,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "CH"
     },
     {
@@ -1806,8 +1806,8 @@
       },
       "addedAt": "2026-12-09T20:06:49.001Z",
       "alive": true,
-      "latencyMs": 258,
-      "checkedAt": "2026-12-09T23:22:57.163Z"
+      "latencyMs": 450,
+      "checkedAt": "2026-12-09T23:29:58.891Z"
     },
     {
       "key": "025e89c8a775",
@@ -1821,8 +1821,8 @@
       },
       "addedAt": "2026-12-09T20:06:49.001Z",
       "alive": true,
-      "latencyMs": 95,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 156,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "SC"
     },
     {
@@ -1837,8 +1837,8 @@
       },
       "addedAt": "2026-12-09T20:06:49.001Z",
       "alive": true,
-      "latencyMs": 141,
-      "checkedAt": "2026-12-09T23:22:57.163Z"
+      "latencyMs": 212,
+      "checkedAt": "2026-12-09T23:29:58.891Z"
     },
     {
       "key": "5be5262b1972",
@@ -1852,8 +1852,8 @@
       },
       "addedAt": "2026-12-09T20:06:49.001Z",
       "alive": true,
-      "latencyMs": 348,
-      "checkedAt": "2026-12-09T23:22:57.163Z"
+      "latencyMs": 642,
+      "checkedAt": "2026-12-09T23:29:58.891Z"
     },
     {
       "key": "921155b5167e",
@@ -1880,7 +1880,7 @@
       "addedAt": "2026-12-09T20:06:49.001Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "IE"
     },
     {
@@ -1895,8 +1895,8 @@
       },
       "addedAt": "2026-12-09T20:06:49.001Z",
       "alive": true,
-      "latencyMs": 94,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 156,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "IT"
     },
     {
@@ -1912,7 +1912,7 @@
       "addedAt": "2026-12-09T20:06:49.001Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "FI"
     },
     {
@@ -1928,7 +1928,7 @@
       "addedAt": "2026-12-09T20:06:49.001Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-09T23:22:57.163Z"
+      "checkedAt": "2026-12-09T23:29:58.891Z"
     },
     {
       "key": "3c959c0af97a",
@@ -1942,8 +1942,8 @@
       },
       "addedAt": "2026-12-09T20:06:43.835Z",
       "alive": true,
-      "latencyMs": 39,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 66,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -1958,8 +1958,8 @@
       },
       "addedAt": "2026-12-09T20:06:43.835Z",
       "alive": true,
-      "latencyMs": 39,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 66,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -1974,8 +1974,8 @@
       },
       "addedAt": "2026-12-09T20:06:43.835Z",
       "alive": true,
-      "latencyMs": 8,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 62,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -1990,8 +1990,8 @@
       },
       "addedAt": "2026-12-09T20:06:43.835Z",
       "alive": true,
-      "latencyMs": 8,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 62,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -2006,8 +2006,8 @@
       },
       "addedAt": "2026-12-09T20:06:43.835Z",
       "alive": true,
-      "latencyMs": 39,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 66,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -2022,8 +2022,8 @@
       },
       "addedAt": "2026-12-09T20:06:43.835Z",
       "alive": true,
-      "latencyMs": 39,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 66,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -2038,8 +2038,8 @@
       },
       "addedAt": "2026-12-09T20:06:43.835Z",
       "alive": true,
-      "latencyMs": 39,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 66,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -2054,8 +2054,8 @@
       },
       "addedAt": "2026-12-09T20:06:43.835Z",
       "alive": true,
-      "latencyMs": 39,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 66,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -2070,8 +2070,8 @@
       },
       "addedAt": "2026-12-09T20:06:27.498Z",
       "alive": true,
-      "latencyMs": 67,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 3,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -2086,8 +2086,8 @@
       },
       "addedAt": "2026-12-09T20:06:27.498Z",
       "alive": true,
-      "latencyMs": 67,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 3,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -2102,8 +2102,8 @@
       },
       "addedAt": "2026-12-09T20:06:27.498Z",
       "alive": true,
-      "latencyMs": 104,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 142,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "NL"
     },
     {
@@ -2119,7 +2119,7 @@
       "addedAt": "2026-12-09T20:06:27.498Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "DE"
     },
     {
@@ -2134,8 +2134,8 @@
       },
       "addedAt": "2026-12-09T20:06:27.498Z",
       "alive": true,
-      "latencyMs": 77,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 15,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -2150,8 +2150,8 @@
       },
       "addedAt": "2026-12-09T20:06:27.498Z",
       "alive": true,
-      "latencyMs": 86,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 141,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "NL"
     },
     {
@@ -2166,8 +2166,8 @@
       },
       "addedAt": "2026-12-09T20:06:27.498Z",
       "alive": true,
-      "latencyMs": 39,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 66,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -2182,8 +2182,8 @@
       },
       "addedAt": "2026-12-09T20:06:27.498Z",
       "alive": true,
-      "latencyMs": 39,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 66,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -2198,8 +2198,8 @@
       },
       "addedAt": "2026-12-09T20:06:27.498Z",
       "alive": true,
-      "latencyMs": 105,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 160,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "GB"
     },
     {
@@ -2214,8 +2214,8 @@
       },
       "addedAt": "2026-12-09T20:06:27.498Z",
       "alive": true,
-      "latencyMs": 107,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 156,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "GB"
     },
     {
@@ -2230,8 +2230,8 @@
       },
       "addedAt": "2026-12-09T20:06:27.498Z",
       "alive": true,
-      "latencyMs": 39,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 59,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -2246,8 +2246,8 @@
       },
       "addedAt": "2026-12-09T20:06:27.498Z",
       "alive": true,
-      "latencyMs": 39,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 66,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -2262,8 +2262,8 @@
       },
       "addedAt": "2026-12-09T20:06:27.498Z",
       "alive": true,
-      "latencyMs": 39,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 66,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -2278,8 +2278,8 @@
       },
       "addedAt": "2026-12-09T20:06:27.498Z",
       "alive": true,
-      "latencyMs": 102,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 157,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "GB"
     },
     {
@@ -2294,8 +2294,8 @@
       },
       "addedAt": "2026-12-09T20:06:27.498Z",
       "alive": true,
-      "latencyMs": 90,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 146,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "FR"
     },
     {
@@ -2310,8 +2310,8 @@
       },
       "addedAt": "2026-12-09T20:06:27.498Z",
       "alive": true,
-      "latencyMs": 106,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 163,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "GB"
     },
     {
@@ -2326,8 +2326,8 @@
       },
       "addedAt": "2026-12-09T20:06:27.498Z",
       "alive": true,
-      "latencyMs": 103,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 159,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "GB"
     },
     {
@@ -2342,8 +2342,8 @@
       },
       "addedAt": "2026-12-09T20:06:27.498Z",
       "alive": true,
-      "latencyMs": 88,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 139,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "GB"
     },
     {
@@ -2358,8 +2358,8 @@
       },
       "addedAt": "2026-12-09T20:06:27.498Z",
       "alive": true,
-      "latencyMs": 111,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 163,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "GB"
     },
     {
@@ -2374,8 +2374,8 @@
       },
       "addedAt": "2026-12-09T20:06:27.498Z",
       "alive": true,
-      "latencyMs": 106,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 156,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "GB"
     },
     {
@@ -2390,8 +2390,8 @@
       },
       "addedAt": "2026-12-09T20:06:27.498Z",
       "alive": true,
-      "latencyMs": 111,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 155,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "GB"
     },
     {
@@ -2406,8 +2406,8 @@
       },
       "addedAt": "2026-12-09T20:06:27.498Z",
       "alive": true,
-      "latencyMs": 96,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 153,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "FR"
     },
     {
@@ -2422,8 +2422,8 @@
       },
       "addedAt": "2026-12-09T20:06:27.498Z",
       "alive": true,
-      "latencyMs": 104,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 142,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "NL"
     },
     {
@@ -2439,7 +2439,7 @@
       "addedAt": "2026-12-09T20:06:22.384Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-09T23:22:57.163Z"
+      "checkedAt": "2026-12-09T23:29:58.891Z"
     },
     {
       "key": "303d5ec14f36",
@@ -2453,8 +2453,8 @@
       },
       "addedAt": "2026-12-09T20:06:22.384Z",
       "alive": true,
-      "latencyMs": 96,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 152,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "DE"
     },
     {
@@ -2469,8 +2469,8 @@
       },
       "addedAt": "2026-12-09T20:06:22.384Z",
       "alive": true,
-      "latencyMs": 8,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 62,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -2485,8 +2485,8 @@
       },
       "addedAt": "2026-12-09T20:06:22.384Z",
       "alive": true,
-      "latencyMs": 8,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 62,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -2513,8 +2513,8 @@
       },
       "addedAt": "2026-12-09T20:06:22.384Z",
       "alive": true,
-      "latencyMs": 384,
-      "checkedAt": "2026-12-09T23:22:57.163Z"
+      "latencyMs": 582,
+      "checkedAt": "2026-12-09T23:29:58.891Z"
     },
     {
       "key": "71da29e72463",
@@ -2529,7 +2529,7 @@
       "addedAt": "2026-12-09T20:06:22.384Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-09T23:22:57.163Z"
+      "checkedAt": "2026-12-09T23:29:58.891Z"
     },
     {
       "key": "0c688c9aa1f8",
@@ -2544,7 +2544,7 @@
       "addedAt": "2026-12-09T20:06:22.384Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-09T23:22:57.163Z"
+      "checkedAt": "2026-12-09T23:29:58.891Z"
     },
     {
       "key": "d7bc0bdf42eb",
@@ -2570,8 +2570,8 @@
       },
       "addedAt": "2026-12-09T20:06:22.384Z",
       "alive": true,
-      "latencyMs": 126,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 177,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "RU"
     },
     {
@@ -2586,8 +2586,8 @@
       },
       "addedAt": "2026-12-09T20:06:22.384Z",
       "alive": true,
-      "latencyMs": 776,
-      "checkedAt": "2026-12-09T23:22:57.163Z"
+      "latencyMs": 1251,
+      "checkedAt": "2026-12-09T23:29:58.891Z"
     },
     {
       "key": "23ac3f8dde28",
@@ -2601,8 +2601,8 @@
       },
       "addedAt": "2026-12-09T20:06:22.384Z",
       "alive": true,
-      "latencyMs": 776,
-      "checkedAt": "2026-12-09T23:22:57.163Z"
+      "latencyMs": 1251,
+      "checkedAt": "2026-12-09T23:29:58.891Z"
     },
     {
       "key": "6afe4ef5621e",
@@ -2616,8 +2616,8 @@
       },
       "addedAt": "2026-12-09T20:06:22.384Z",
       "alive": true,
-      "latencyMs": 762,
-      "checkedAt": "2026-12-09T23:22:57.163Z"
+      "latencyMs": 599,
+      "checkedAt": "2026-12-09T23:29:58.891Z"
     },
     {
       "key": "c7d432342d26",
@@ -2631,8 +2631,8 @@
       },
       "addedAt": "2026-12-09T20:06:22.384Z",
       "alive": true,
-      "latencyMs": 111,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 159,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "AT"
     },
     {
@@ -2647,8 +2647,8 @@
       },
       "addedAt": "2026-12-09T20:06:22.384Z",
       "alive": true,
-      "latencyMs": 111,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 159,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "AT"
     },
     {
@@ -2663,8 +2663,8 @@
       },
       "addedAt": "2026-12-09T20:06:22.384Z",
       "alive": true,
-      "latencyMs": 1079,
-      "checkedAt": "2026-12-09T23:22:57.163Z"
+      "latencyMs": 1210,
+      "checkedAt": "2026-12-09T23:29:58.891Z"
     },
     {
       "key": "e9d1dcf4e1c3",
@@ -2678,8 +2678,8 @@
       },
       "addedAt": "2026-12-09T20:06:22.384Z",
       "alive": true,
-      "latencyMs": 1079,
-      "checkedAt": "2026-12-09T23:22:57.163Z"
+      "latencyMs": 1210,
+      "checkedAt": "2026-12-09T23:29:58.891Z"
     },
     {
       "key": "95b546723b26",
@@ -2693,8 +2693,8 @@
       },
       "addedAt": "2026-12-09T20:06:22.384Z",
       "alive": true,
-      "latencyMs": 1139,
-      "checkedAt": "2026-12-09T23:22:57.163Z"
+      "latencyMs": 1969,
+      "checkedAt": "2026-12-09T23:29:58.891Z"
     },
     {
       "key": "7e286b6de6bf",
@@ -2708,8 +2708,8 @@
       },
       "addedAt": "2026-12-09T20:06:22.384Z",
       "alive": true,
-      "latencyMs": 1139,
-      "checkedAt": "2026-12-09T23:22:57.163Z"
+      "latencyMs": 1969,
+      "checkedAt": "2026-12-09T23:29:58.891Z"
     },
     {
       "key": "312a1ce8dcc8",
@@ -2723,8 +2723,8 @@
       },
       "addedAt": "2026-12-09T20:06:22.384Z",
       "alive": true,
-      "latencyMs": 908,
-      "checkedAt": "2026-12-09T23:22:57.163Z"
+      "latencyMs": 1078,
+      "checkedAt": "2026-12-09T23:29:58.891Z"
     },
     {
       "key": "9c0533267555",
@@ -2738,8 +2738,8 @@
       },
       "addedAt": "2026-12-09T20:06:22.384Z",
       "alive": true,
-      "latencyMs": 1285,
-      "checkedAt": "2026-12-09T23:22:57.163Z"
+      "latencyMs": 1527,
+      "checkedAt": "2026-12-09T23:29:58.891Z"
     },
     {
       "key": "525b6529593c",
@@ -2777,8 +2777,8 @@
       },
       "addedAt": "2026-12-09T20:06:22.384Z",
       "alive": true,
-      "latencyMs": 134,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 226,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "FI"
     },
     {
@@ -2793,8 +2793,8 @@
       },
       "addedAt": "2026-12-09T20:06:22.384Z",
       "alive": true,
-      "latencyMs": 134,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 226,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "FI"
     },
     {
@@ -2809,8 +2809,8 @@
       },
       "addedAt": "2026-12-09T20:06:22.384Z",
       "alive": true,
-      "latencyMs": 111,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 159,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "AT"
     },
     {
@@ -2825,8 +2825,8 @@
       },
       "addedAt": "2026-12-09T20:06:22.384Z",
       "alive": true,
-      "latencyMs": 111,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 159,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "AT"
     },
     {
@@ -2865,8 +2865,8 @@
       },
       "addedAt": "2026-12-09T20:06:22.384Z",
       "alive": true,
-      "latencyMs": 8,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 2,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -2881,8 +2881,8 @@
       },
       "addedAt": "2026-12-09T20:06:22.384Z",
       "alive": true,
-      "latencyMs": 87,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 146,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "FR"
     },
     {
@@ -2897,8 +2897,8 @@
       },
       "addedAt": "2026-12-09T20:06:12.480Z",
       "alive": true,
-      "latencyMs": 80,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 137,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "GB"
     },
     {
@@ -2913,8 +2913,8 @@
       },
       "addedAt": "2026-12-09T20:06:12.480Z",
       "alive": true,
-      "latencyMs": 80,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 137,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "GB"
     },
     {
@@ -2929,8 +2929,8 @@
       },
       "addedAt": "2026-12-09T20:06:12.480Z",
       "alive": true,
-      "latencyMs": 39,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 66,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -2945,8 +2945,8 @@
       },
       "addedAt": "2026-12-09T20:06:12.480Z",
       "alive": true,
-      "latencyMs": 39,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 66,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -2961,8 +2961,8 @@
       },
       "addedAt": "2026-12-09T20:06:12.480Z",
       "alive": true,
-      "latencyMs": 67,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 3,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -2977,8 +2977,8 @@
       },
       "addedAt": "2026-12-09T20:06:12.480Z",
       "alive": true,
-      "latencyMs": 67,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 3,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -3017,8 +3017,8 @@
       },
       "addedAt": "2026-12-09T20:06:12.480Z",
       "alive": true,
-      "latencyMs": 6,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 9,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "CA"
     },
     {
@@ -3034,7 +3034,7 @@
       "addedAt": "2026-12-09T20:06:12.480Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -3049,8 +3049,8 @@
       },
       "addedAt": "2026-12-09T20:06:06.036Z",
       "alive": true,
-      "latencyMs": 141,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 195,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "GB"
     },
     {
@@ -3065,8 +3065,8 @@
       },
       "addedAt": "2026-12-09T20:06:06.036Z",
       "alive": true,
-      "latencyMs": 981,
-      "checkedAt": "2026-12-09T23:22:57.163Z"
+      "latencyMs": 1445,
+      "checkedAt": "2026-12-09T23:29:58.891Z"
     },
     {
       "key": "3ccab503ba8f",
@@ -3080,8 +3080,8 @@
       },
       "addedAt": "2026-12-09T20:06:06.036Z",
       "alive": true,
-      "latencyMs": 63,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 1,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -3096,8 +3096,8 @@
       },
       "addedAt": "2026-12-09T20:06:06.036Z",
       "alive": true,
-      "latencyMs": 160,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 109,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "JP"
     },
     {
@@ -3112,8 +3112,8 @@
       },
       "addedAt": "2026-12-09T20:06:06.036Z",
       "alive": true,
-      "latencyMs": 115,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 179,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "BY"
     },
     {
@@ -3128,8 +3128,8 @@
       },
       "addedAt": "2026-12-09T20:05:37.590Z",
       "alive": true,
-      "latencyMs": 110,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 171,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "PL"
     },
     {
@@ -3145,7 +3145,7 @@
       "addedAt": "2026-12-09T20:05:37.590Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "DE"
     },
     {
@@ -3160,8 +3160,8 @@
       },
       "addedAt": "2026-12-09T20:05:37.590Z",
       "alive": true,
-      "latencyMs": 111,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 162,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "PL"
     },
     {
@@ -3177,7 +3177,7 @@
       "addedAt": "2026-12-09T20:05:37.590Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "GB"
     },
     {
@@ -3193,7 +3193,7 @@
       "addedAt": "2026-12-09T20:05:37.590Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "DE"
     },
     {
@@ -3208,8 +3208,8 @@
       },
       "addedAt": "2026-12-09T20:05:37.590Z",
       "alive": true,
-      "latencyMs": 88,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 146,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "NL"
     },
     {
@@ -3225,7 +3225,7 @@
       "addedAt": "2026-12-09T20:05:37.590Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-09T23:22:57.163Z"
+      "checkedAt": "2026-12-09T23:29:58.891Z"
     },
     {
       "key": "081883ca3398",
@@ -3239,8 +3239,8 @@
       },
       "addedAt": "2026-12-09T20:05:37.590Z",
       "alive": true,
-      "latencyMs": 39,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 66,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -3255,8 +3255,8 @@
       },
       "addedAt": "2026-12-09T20:05:37.590Z",
       "alive": true,
-      "latencyMs": 39,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 66,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -3271,8 +3271,8 @@
       },
       "addedAt": "2026-12-09T20:05:37.590Z",
       "alive": true,
-      "latencyMs": 39,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 66,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -3287,8 +3287,8 @@
       },
       "addedAt": "2026-12-09T20:05:37.590Z",
       "alive": true,
-      "latencyMs": 39,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 66,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -3303,8 +3303,8 @@
       },
       "addedAt": "2026-12-09T20:05:37.590Z",
       "alive": true,
-      "latencyMs": 39,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 66,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -3319,8 +3319,8 @@
       },
       "addedAt": "2026-12-09T20:05:37.590Z",
       "alive": true,
-      "latencyMs": 39,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 66,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -3335,8 +3335,8 @@
       },
       "addedAt": "2026-12-09T20:05:37.590Z",
       "alive": true,
-      "latencyMs": 39,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 66,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -3351,8 +3351,8 @@
       },
       "addedAt": "2026-12-09T20:05:37.590Z",
       "alive": true,
-      "latencyMs": 39,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 66,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -3367,8 +3367,8 @@
       },
       "addedAt": "2026-12-09T20:05:37.590Z",
       "alive": true,
-      "latencyMs": 67,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 3,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -3383,8 +3383,8 @@
       },
       "addedAt": "2026-12-09T20:05:37.590Z",
       "alive": true,
-      "latencyMs": 67,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 3,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -3400,7 +3400,7 @@
       "addedAt": "2026-12-09T20:05:37.590Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "IE"
     },
     {
@@ -3415,8 +3415,8 @@
       },
       "addedAt": "2026-12-09T20:05:37.590Z",
       "alive": true,
-      "latencyMs": 1096,
-      "checkedAt": "2026-12-09T23:22:57.163Z"
+      "latencyMs": 1685,
+      "checkedAt": "2026-12-09T23:29:58.891Z"
     },
     {
       "key": "0d3863449a83",
@@ -3430,8 +3430,8 @@
       },
       "addedAt": "2026-12-09T20:05:37.590Z",
       "alive": true,
-      "latencyMs": 1019,
-      "checkedAt": "2026-12-09T23:22:57.163Z"
+      "latencyMs": 1587,
+      "checkedAt": "2026-12-09T23:29:58.891Z"
     },
     {
       "key": "f92cbd196f45",
@@ -3457,8 +3457,8 @@
       },
       "addedAt": "2026-12-09T20:05:37.590Z",
       "alive": true,
-      "latencyMs": 116,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 163,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "SE"
     },
     {
@@ -3473,8 +3473,8 @@
       },
       "addedAt": "2026-12-09T20:05:37.590Z",
       "alive": true,
-      "latencyMs": 101,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 150,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "DE"
     },
     {
@@ -3501,8 +3501,8 @@
       },
       "addedAt": "2026-12-09T20:05:37.590Z",
       "alive": true,
-      "latencyMs": 111,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 159,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "AT"
     },
     {
@@ -3517,8 +3517,8 @@
       },
       "addedAt": "2026-12-09T20:05:37.590Z",
       "alive": true,
-      "latencyMs": 111,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 159,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "AT"
     },
     {
@@ -3533,8 +3533,8 @@
       },
       "addedAt": "2026-12-09T20:05:25.726Z",
       "alive": true,
-      "latencyMs": 87,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 146,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "FR"
     },
     {
@@ -3549,8 +3549,8 @@
       },
       "addedAt": "2026-12-09T20:05:25.726Z",
       "alive": true,
-      "latencyMs": 90,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 148,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "DE"
     },
     {
@@ -3565,8 +3565,8 @@
       },
       "addedAt": "2026-12-09T20:05:25.726Z",
       "alive": true,
-      "latencyMs": 111,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 159,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "AT"
     },
     {
@@ -3581,8 +3581,8 @@
       },
       "addedAt": "2026-12-09T20:05:25.726Z",
       "alive": true,
-      "latencyMs": 111,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 159,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "AT"
     },
     {
@@ -3597,8 +3597,8 @@
       },
       "addedAt": "2026-12-09T20:05:25.726Z",
       "alive": true,
-      "latencyMs": 99,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 150,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "DE"
     },
     {
@@ -3613,8 +3613,8 @@
       },
       "addedAt": "2026-12-09T20:05:25.726Z",
       "alive": true,
-      "latencyMs": 99,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 150,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "DE"
     },
     {
@@ -3641,8 +3641,8 @@
       },
       "addedAt": "2026-12-09T20:05:25.726Z",
       "alive": true,
-      "latencyMs": 101,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 150,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "DE"
     },
     {
@@ -3657,8 +3657,8 @@
       },
       "addedAt": "2026-12-09T20:05:25.726Z",
       "alive": true,
-      "latencyMs": 116,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 163,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "SE"
     },
     {
@@ -3686,7 +3686,7 @@
       "addedAt": "2026-12-09T20:05:25.726Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "DE"
     },
     {
@@ -3701,8 +3701,8 @@
       },
       "addedAt": "2026-12-09T20:05:15.202Z",
       "alive": true,
-      "latencyMs": 28,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 66,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -3717,8 +3717,8 @@
       },
       "addedAt": "2026-12-09T20:05:15.202Z",
       "alive": true,
-      "latencyMs": 28,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 66,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -3733,8 +3733,8 @@
       },
       "addedAt": "2026-12-09T20:05:15.202Z",
       "alive": true,
-      "latencyMs": 80,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 137,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "GB"
     },
     {
@@ -3749,8 +3749,8 @@
       },
       "addedAt": "2026-12-09T20:05:15.202Z",
       "alive": true,
-      "latencyMs": 80,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 137,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "GB"
     },
     {
@@ -3765,8 +3765,8 @@
       },
       "addedAt": "2026-12-09T20:05:15.202Z",
       "alive": true,
-      "latencyMs": 8,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 62,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -3781,8 +3781,8 @@
       },
       "addedAt": "2026-12-09T20:05:15.202Z",
       "alive": true,
-      "latencyMs": 8,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 62,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -3798,7 +3798,7 @@
       "addedAt": "2026-12-09T20:04:22.918Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-09T23:22:57.163Z"
+      "checkedAt": "2026-12-09T23:29:58.891Z"
     },
     {
       "key": "6cad082320e7",
@@ -3812,8 +3812,8 @@
       },
       "addedAt": "2026-12-09T20:04:22.918Z",
       "alive": true,
-      "latencyMs": 94,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 147,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "DE"
     },
     {
@@ -3828,8 +3828,8 @@
       },
       "addedAt": "2026-12-09T20:04:22.918Z",
       "alive": true,
-      "latencyMs": 80,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 137,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "GB"
     },
     {
@@ -3844,8 +3844,8 @@
       },
       "addedAt": "2026-12-09T20:04:22.918Z",
       "alive": true,
-      "latencyMs": 80,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 137,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "GB"
     },
     {
@@ -3860,8 +3860,8 @@
       },
       "addedAt": "2026-12-09T20:04:22.918Z",
       "alive": true,
-      "latencyMs": 137,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 184,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "RU"
     },
     {
@@ -3876,8 +3876,8 @@
       },
       "addedAt": "2026-12-09T20:04:22.918Z",
       "alive": true,
-      "latencyMs": 180,
-      "checkedAt": "2026-12-09T23:22:57.163Z"
+      "latencyMs": 344,
+      "checkedAt": "2026-12-09T23:29:58.891Z"
     },
     {
       "key": "df3c5ac3e8c0",
@@ -3892,7 +3892,7 @@
       "addedAt": "2026-12-09T20:04:22.918Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -3907,8 +3907,8 @@
       },
       "addedAt": "2026-12-09T20:04:22.918Z",
       "alive": true,
-      "latencyMs": 8,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 62,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -3923,8 +3923,8 @@
       },
       "addedAt": "2026-12-09T20:04:22.918Z",
       "alive": true,
-      "latencyMs": 8,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 62,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -3939,8 +3939,8 @@
       },
       "addedAt": "2026-12-09T20:04:22.918Z",
       "alive": true,
-      "latencyMs": 88,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 146,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "NL"
     },
     {
@@ -3955,8 +3955,8 @@
       },
       "addedAt": "2026-12-09T20:04:22.918Z",
       "alive": true,
-      "latencyMs": 8,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 62,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -3971,8 +3971,8 @@
       },
       "addedAt": "2026-12-09T20:04:22.918Z",
       "alive": true,
-      "latencyMs": 8,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 62,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -3987,8 +3987,8 @@
       },
       "addedAt": "2026-12-09T20:04:22.918Z",
       "alive": true,
-      "latencyMs": 716,
-      "checkedAt": "2026-12-09T23:22:57.163Z"
+      "latencyMs": 981,
+      "checkedAt": "2026-12-09T23:29:58.891Z"
     },
     {
       "key": "9d2b5875814a",
@@ -4002,8 +4002,8 @@
       },
       "addedAt": "2026-12-09T20:04:22.918Z",
       "alive": true,
-      "latencyMs": 716,
-      "checkedAt": "2026-12-09T23:22:57.163Z"
+      "latencyMs": 981,
+      "checkedAt": "2026-12-09T23:29:58.891Z"
     },
     {
       "key": "18f2b9fc4232",
@@ -4018,7 +4018,7 @@
       "addedAt": "2026-12-09T20:04:22.918Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "SC"
     },
     {
@@ -4034,7 +4034,7 @@
       "addedAt": "2026-12-09T20:04:22.918Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "RU"
     },
     {
@@ -4049,8 +4049,8 @@
       },
       "addedAt": "2026-12-09T20:04:22.918Z",
       "alive": true,
-      "latencyMs": 88,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 146,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "NL"
     },
     {
@@ -4065,8 +4065,8 @@
       },
       "addedAt": "2026-12-09T20:04:22.918Z",
       "alive": true,
-      "latencyMs": 95,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 148,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "DE"
     },
     {
@@ -4081,8 +4081,8 @@
       },
       "addedAt": "2026-12-09T20:04:22.918Z",
       "alive": true,
-      "latencyMs": 101,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 160,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "CH"
     },
     {
@@ -4098,7 +4098,7 @@
       "addedAt": "2026-12-09T20:04:22.918Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "DE"
     },
     {
@@ -4113,8 +4113,8 @@
       },
       "addedAt": "2026-12-09T20:04:22.918Z",
       "alive": true,
-      "latencyMs": 101,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 158,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "GB"
     },
     {
@@ -4129,8 +4129,8 @@
       },
       "addedAt": "2026-12-09T20:04:22.918Z",
       "alive": true,
-      "latencyMs": 116,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 172,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "KZ"
     },
     {
@@ -4145,8 +4145,8 @@
       },
       "addedAt": "2026-12-09T20:04:08.210Z",
       "alive": true,
-      "latencyMs": 106,
-      "checkedAt": "2026-12-09T23:22:57.163Z"
+      "latencyMs": 72,
+      "checkedAt": "2026-12-09T23:29:58.891Z"
     },
     {
       "key": "1fd4ca4ad660",
@@ -4160,8 +4160,8 @@
       },
       "addedAt": "2026-12-09T20:04:08.210Z",
       "alive": true,
-      "latencyMs": 28,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 66,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -4176,8 +4176,8 @@
       },
       "addedAt": "2026-12-09T20:04:08.210Z",
       "alive": true,
-      "latencyMs": 28,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 66,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -4193,7 +4193,7 @@
       "addedAt": "2026-12-09T20:04:08.210Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-09T23:22:57.163Z"
+      "checkedAt": "2026-12-09T23:29:58.891Z"
     },
     {
       "key": "109f1c2f74e7",
@@ -4208,7 +4208,7 @@
       "addedAt": "2026-12-09T20:04:08.210Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-09T23:22:57.163Z"
+      "checkedAt": "2026-12-09T23:29:58.891Z"
     },
     {
       "key": "afb80d650233",
@@ -4222,8 +4222,8 @@
       },
       "addedAt": "2026-12-09T20:03:55.711Z",
       "alive": true,
-      "latencyMs": 631,
-      "checkedAt": "2026-12-09T23:22:57.163Z"
+      "latencyMs": 781,
+      "checkedAt": "2026-12-09T23:29:58.891Z"
     },
     {
       "key": "c8f770b406fa",
@@ -4238,7 +4238,7 @@
       "addedAt": "2026-12-09T20:03:55.711Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "DE"
     },
     {
@@ -4253,8 +4253,8 @@
       },
       "addedAt": "2026-12-09T20:03:55.711Z",
       "alive": true,
-      "latencyMs": 510,
-      "checkedAt": "2026-12-09T23:22:57.163Z"
+      "latencyMs": 649,
+      "checkedAt": "2026-12-09T23:29:58.891Z"
     },
     {
       "key": "f433dde1c1de",
@@ -4268,8 +4268,8 @@
       },
       "addedAt": "2026-12-09T20:03:55.711Z",
       "alive": true,
-      "latencyMs": 510,
-      "checkedAt": "2026-12-09T23:22:57.163Z"
+      "latencyMs": 649,
+      "checkedAt": "2026-12-09T23:29:58.891Z"
     },
     {
       "key": "2b2476ad0e46",
@@ -4283,8 +4283,8 @@
       },
       "addedAt": "2026-12-09T20:03:55.711Z",
       "alive": true,
-      "latencyMs": 95,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 143,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "NL"
     },
     {
@@ -4312,7 +4312,7 @@
       "addedAt": "2026-12-09T20:03:55.711Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "CH"
     },
     {
@@ -4327,8 +4327,8 @@
       },
       "addedAt": "2026-12-09T20:03:55.711Z",
       "alive": true,
-      "latencyMs": 8,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 62,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -4343,8 +4343,8 @@
       },
       "addedAt": "2026-12-09T20:03:55.711Z",
       "alive": true,
-      "latencyMs": 8,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 62,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -4360,7 +4360,7 @@
       "addedAt": "2026-12-09T20:03:55.711Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "DE"
     },
     {
@@ -4376,7 +4376,7 @@
       "addedAt": "2026-12-09T20:03:55.711Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "GB"
     },
     {
@@ -4391,8 +4391,8 @@
       },
       "addedAt": "2026-12-09T20:03:39.259Z",
       "alive": true,
-      "latencyMs": 291,
-      "checkedAt": "2026-12-09T23:22:57.163Z"
+      "latencyMs": 100,
+      "checkedAt": "2026-12-09T23:29:58.891Z"
     },
     {
       "key": "26e76d77695a",
@@ -4406,8 +4406,8 @@
       },
       "addedAt": "2026-12-09T20:03:39.259Z",
       "alive": true,
-      "latencyMs": 102,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 155,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "DE"
     },
     {
@@ -4434,8 +4434,8 @@
       },
       "addedAt": "2026-12-09T20:03:39.259Z",
       "alive": true,
-      "latencyMs": 587,
-      "checkedAt": "2026-12-09T23:22:57.163Z"
+      "latencyMs": 591,
+      "checkedAt": "2026-12-09T23:29:58.891Z"
     },
     {
       "key": "4c4cf5014182",
@@ -4450,7 +4450,7 @@
       "addedAt": "2026-12-09T20:03:39.259Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "NL"
     },
     {
@@ -4465,8 +4465,8 @@
       },
       "addedAt": "2026-12-09T20:03:39.259Z",
       "alive": true,
-      "latencyMs": 102,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 155,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "DE"
     },
     {
@@ -4481,8 +4481,8 @@
       },
       "addedAt": "2026-12-09T20:03:39.259Z",
       "alive": true,
-      "latencyMs": 92,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 144,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "DE"
     },
     {
@@ -4497,8 +4497,8 @@
       },
       "addedAt": "2026-12-09T20:03:39.259Z",
       "alive": true,
-      "latencyMs": 115,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 170,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "FI"
     },
     {
@@ -4514,7 +4514,7 @@
       "addedAt": "2026-12-09T20:03:39.259Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "NL"
     },
     {
@@ -4529,8 +4529,8 @@
       },
       "addedAt": "2026-12-09T20:03:39.259Z",
       "alive": true,
-      "latencyMs": 93,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 148,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "DE"
     },
     {
@@ -4545,8 +4545,8 @@
       },
       "addedAt": "2026-12-09T20:03:39.259Z",
       "alive": true,
-      "latencyMs": 91,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 137,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "GB"
     },
     {
@@ -4562,7 +4562,7 @@
       "addedAt": "2026-12-09T20:03:39.259Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "GB"
     },
     {
@@ -4577,8 +4577,8 @@
       },
       "addedAt": "2026-12-09T20:03:39.259Z",
       "alive": true,
-      "latencyMs": 106,
-      "checkedAt": "2026-12-09T23:22:57.163Z"
+      "latencyMs": 72,
+      "checkedAt": "2026-12-09T23:29:58.891Z"
     },
     {
       "key": "2162b3e25935",
@@ -4592,8 +4592,8 @@
       },
       "addedAt": "2026-12-09T20:03:39.259Z",
       "alive": true,
-      "latencyMs": 28,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 66,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -4608,8 +4608,8 @@
       },
       "addedAt": "2026-12-09T20:03:39.259Z",
       "alive": true,
-      "latencyMs": 28,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 66,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -4624,8 +4624,8 @@
       },
       "addedAt": "2026-12-09T20:03:39.259Z",
       "alive": true,
-      "latencyMs": 283,
-      "checkedAt": "2026-12-09T23:22:57.163Z"
+      "latencyMs": 261,
+      "checkedAt": "2026-12-09T23:29:58.891Z"
     },
     {
       "key": "e61436e140db",
@@ -4639,8 +4639,8 @@
       },
       "addedAt": "2026-12-09T20:03:39.259Z",
       "alive": true,
-      "latencyMs": 114,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 160,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "SE"
     },
     {
@@ -4655,8 +4655,8 @@
       },
       "addedAt": "2026-12-09T20:03:39.259Z",
       "alive": true,
-      "latencyMs": 95,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 153,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "NL"
     },
     {
@@ -4672,7 +4672,7 @@
       "addedAt": "2026-12-09T20:03:39.259Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "NL"
     },
     {
@@ -4687,8 +4687,8 @@
       },
       "addedAt": "2026-12-09T20:03:39.259Z",
       "alive": true,
-      "latencyMs": 143,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 205,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "RU"
     },
     {
@@ -4703,8 +4703,8 @@
       },
       "addedAt": "2026-12-09T20:03:39.259Z",
       "alive": true,
-      "latencyMs": 96,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 148,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "DE"
     },
     {
@@ -4720,7 +4720,7 @@
       "addedAt": "2026-12-09T20:03:39.259Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "GB"
     },
     {
@@ -4736,7 +4736,7 @@
       "addedAt": "2026-12-09T20:03:39.259Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "GB"
     },
     {
@@ -4752,7 +4752,7 @@
       "addedAt": "2026-12-09T20:03:39.259Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-09T23:22:57.163Z"
+      "checkedAt": "2026-12-09T23:29:58.891Z"
     },
     {
       "key": "e86edcd68f51",
@@ -4767,7 +4767,7 @@
       "addedAt": "2026-12-09T20:03:39.259Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-09T23:22:57.163Z"
+      "checkedAt": "2026-12-09T23:29:58.891Z"
     },
     {
       "key": "b6b451067386",
@@ -4782,7 +4782,7 @@
       "addedAt": "2026-12-09T20:03:39.259Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "CL"
     },
     {
@@ -4797,8 +4797,8 @@
       },
       "addedAt": "2026-12-09T20:03:39.259Z",
       "alive": true,
-      "latencyMs": 117,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 174,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "DE"
     },
     {
@@ -4814,7 +4814,7 @@
       "addedAt": "2026-12-09T20:03:39.259Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-09T23:22:57.163Z"
+      "checkedAt": "2026-12-09T23:29:58.891Z"
     },
     {
       "key": "cf795c13c037",
@@ -4828,8 +4828,8 @@
       },
       "addedAt": "2026-12-09T20:00:06.731Z",
       "alive": true,
-      "latencyMs": 54,
-      "checkedAt": "2026-12-09T23:22:57.163Z"
+      "latencyMs": 37,
+      "checkedAt": "2026-12-09T23:29:58.891Z"
     },
     {
       "key": "5f4fbe248a2c",
@@ -4843,8 +4843,8 @@
       },
       "addedAt": "2026-12-09T20:00:06.731Z",
       "alive": true,
-      "latencyMs": 54,
-      "checkedAt": "2026-12-09T23:22:57.163Z"
+      "latencyMs": 37,
+      "checkedAt": "2026-12-09T23:29:58.891Z"
     },
     {
       "key": "a56629f0976e",
@@ -4858,8 +4858,8 @@
       },
       "addedAt": "2026-12-09T19:59:58.838Z",
       "alive": true,
-      "latencyMs": 111,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 159,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "AT"
     },
     {
@@ -4874,8 +4874,8 @@
       },
       "addedAt": "2026-12-09T19:59:58.838Z",
       "alive": true,
-      "latencyMs": 119,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 186,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "BR"
     },
     {
@@ -4890,8 +4890,8 @@
       },
       "addedAt": "2026-12-09T19:59:58.838Z",
       "alive": true,
-      "latencyMs": 54,
-      "checkedAt": "2026-12-09T23:22:57.163Z"
+      "latencyMs": 37,
+      "checkedAt": "2026-12-09T23:29:58.891Z"
     },
     {
       "key": "ef99ef30124b",
@@ -4905,8 +4905,8 @@
       },
       "addedAt": "2026-12-09T19:59:58.838Z",
       "alive": true,
-      "latencyMs": 54,
-      "checkedAt": "2026-12-09T23:22:57.163Z"
+      "latencyMs": 37,
+      "checkedAt": "2026-12-09T23:29:58.891Z"
     },
     {
       "key": "4bd433aec700",
@@ -4920,8 +4920,8 @@
       },
       "addedAt": "2026-12-09T19:59:53.217Z",
       "alive": true,
-      "latencyMs": 111,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 159,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "AT"
     },
     {
@@ -4936,8 +4936,8 @@
       },
       "addedAt": "2026-12-09T19:59:53.217Z",
       "alive": true,
-      "latencyMs": 119,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 186,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "BR"
     },
     {
@@ -4952,8 +4952,8 @@
       },
       "addedAt": "2026-12-09T19:59:53.217Z",
       "alive": true,
-      "latencyMs": 67,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 3,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -4968,8 +4968,8 @@
       },
       "addedAt": "2026-12-09T19:59:53.217Z",
       "alive": true,
-      "latencyMs": 67,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 3,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -4984,8 +4984,8 @@
       },
       "addedAt": "2026-12-09T19:59:37.033Z",
       "alive": true,
-      "latencyMs": 111,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 159,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "AT"
     },
     {
@@ -5000,8 +5000,8 @@
       },
       "addedAt": "2026-12-09T19:59:37.033Z",
       "alive": true,
-      "latencyMs": 111,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 159,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "AT"
     },
     {
@@ -5017,7 +5017,7 @@
       "addedAt": "2026-12-09T19:59:37.033Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-09T23:22:57.163Z"
+      "checkedAt": "2026-12-09T23:29:58.891Z"
     },
     {
       "key": "3c31b5017781",
@@ -5043,8 +5043,8 @@
       },
       "addedAt": "2026-12-09T19:59:37.033Z",
       "alive": true,
-      "latencyMs": 87,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 142,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "EE"
     },
     {
@@ -5059,8 +5059,8 @@
       },
       "addedAt": "2026-12-09T19:59:37.033Z",
       "alive": true,
-      "latencyMs": 88,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 142,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "DE"
     },
     {
@@ -5087,8 +5087,8 @@
       },
       "addedAt": "2026-12-09T19:59:37.033Z",
       "alive": true,
-      "latencyMs": 120,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 179,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "BG"
     },
     {
@@ -5103,8 +5103,8 @@
       },
       "addedAt": "2026-12-09T19:59:37.033Z",
       "alive": true,
-      "latencyMs": 94,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 148,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -5119,8 +5119,8 @@
       },
       "addedAt": "2026-12-09T19:59:37.033Z",
       "alive": true,
-      "latencyMs": 98,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 148,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "DE"
     },
     {
@@ -5135,8 +5135,8 @@
       },
       "addedAt": "2026-12-09T19:59:37.033Z",
       "alive": true,
-      "latencyMs": 90,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 147,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "DE"
     },
     {
@@ -5151,8 +5151,8 @@
       },
       "addedAt": "2026-12-09T19:59:37.033Z",
       "alive": true,
-      "latencyMs": 193,
-      "checkedAt": "2026-12-09T23:22:57.163Z"
+      "latencyMs": 201,
+      "checkedAt": "2026-12-09T23:29:58.891Z"
     },
     {
       "key": "bcc1d8eb0e1c",
@@ -5166,8 +5166,8 @@
       },
       "addedAt": "2026-12-09T19:59:37.033Z",
       "alive": true,
-      "latencyMs": 80,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 137,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "GB"
     },
     {
@@ -5182,8 +5182,8 @@
       },
       "addedAt": "2026-12-09T19:59:37.033Z",
       "alive": true,
-      "latencyMs": 80,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 137,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "GB"
     },
     {
@@ -5198,8 +5198,8 @@
       },
       "addedAt": "2026-12-09T19:59:37.033Z",
       "alive": true,
-      "latencyMs": 2420,
-      "checkedAt": "2026-12-09T23:22:57.163Z"
+      "latencyMs": 3386,
+      "checkedAt": "2026-12-09T23:29:58.891Z"
     },
     {
       "key": "e78cd6beb8d0",
@@ -5213,8 +5213,8 @@
       },
       "addedAt": "2026-12-09T19:59:37.033Z",
       "alive": true,
-      "latencyMs": 154,
-      "checkedAt": "2026-12-09T23:22:57.163Z"
+      "latencyMs": 187,
+      "checkedAt": "2026-12-09T23:29:58.891Z"
     },
     {
       "key": "32540678af56",
@@ -5228,8 +5228,8 @@
       },
       "addedAt": "2026-12-09T19:59:37.033Z",
       "alive": true,
-      "latencyMs": 90,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 146,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "FR"
     },
     {
@@ -5244,8 +5244,8 @@
       },
       "addedAt": "2026-12-09T19:59:37.033Z",
       "alive": true,
-      "latencyMs": 91,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 142,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "NL"
     },
     {
@@ -5260,8 +5260,8 @@
       },
       "addedAt": "2026-12-09T19:59:37.033Z",
       "alive": true,
-      "latencyMs": 17,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 63,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -5276,8 +5276,8 @@
       },
       "addedAt": "2026-12-09T19:59:37.033Z",
       "alive": true,
-      "latencyMs": 144,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 151,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "FR"
     },
     {
@@ -5293,7 +5293,7 @@
       "addedAt": "2026-12-09T19:59:37.033Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "NL"
     },
     {
@@ -5308,8 +5308,8 @@
       },
       "addedAt": "2026-12-09T19:59:37.033Z",
       "alive": true,
-      "latencyMs": 67,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 3,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -5324,8 +5324,8 @@
       },
       "addedAt": "2026-12-09T19:59:37.033Z",
       "alive": true,
-      "latencyMs": 67,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 3,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -5341,7 +5341,7 @@
       "addedAt": "2026-12-09T19:59:37.033Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "DE"
     },
     {
@@ -5356,8 +5356,8 @@
       },
       "addedAt": "2026-12-09T19:59:37.033Z",
       "alive": true,
-      "latencyMs": 94,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 142,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "CZ"
     },
     {
@@ -5373,7 +5373,7 @@
       "addedAt": "2026-12-09T19:59:37.033Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "NL"
     },
     {
@@ -5388,8 +5388,8 @@
       },
       "addedAt": "2026-12-09T19:59:37.033Z",
       "alive": true,
-      "latencyMs": 88,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 139,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "SC"
     },
     {
@@ -5404,8 +5404,8 @@
       },
       "addedAt": "2026-12-09T19:59:37.033Z",
       "alive": true,
-      "latencyMs": 6,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 9,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "CA"
     },
     {
@@ -5420,8 +5420,8 @@
       },
       "addedAt": "2026-12-09T19:59:37.033Z",
       "alive": true,
-      "latencyMs": 89,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 147,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "DE"
     },
     {
@@ -5436,8 +5436,8 @@
       },
       "addedAt": "2026-12-09T19:59:37.033Z",
       "alive": true,
-      "latencyMs": 141,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 191,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "SC"
     },
     {
@@ -5452,8 +5452,8 @@
       },
       "addedAt": "2026-12-09T19:59:26.119Z",
       "alive": true,
-      "latencyMs": 111,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 159,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "AT"
     },
     {
@@ -5468,8 +5468,8 @@
       },
       "addedAt": "2026-12-09T19:59:26.119Z",
       "alive": true,
-      "latencyMs": 119,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 186,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "BR"
     },
     {
@@ -5484,8 +5484,8 @@
       },
       "addedAt": "2026-12-09T19:59:14.917Z",
       "alive": true,
-      "latencyMs": 13,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 1,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -5500,8 +5500,8 @@
       },
       "addedAt": "2026-12-09T19:59:14.917Z",
       "alive": true,
-      "latencyMs": 119,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 186,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "BR"
     },
     {
@@ -5516,8 +5516,8 @@
       },
       "addedAt": "2026-12-09T19:59:14.917Z",
       "alive": true,
-      "latencyMs": 54,
-      "checkedAt": "2026-12-09T23:22:57.163Z"
+      "latencyMs": 37,
+      "checkedAt": "2026-12-09T23:29:58.891Z"
     },
     {
       "key": "f91d1919110a",
@@ -5531,8 +5531,8 @@
       },
       "addedAt": "2026-12-09T19:59:14.917Z",
       "alive": true,
-      "latencyMs": 54,
-      "checkedAt": "2026-12-09T23:22:57.163Z"
+      "latencyMs": 37,
+      "checkedAt": "2026-12-09T23:29:58.891Z"
     },
     {
       "key": "8b2fa8169488",
@@ -5546,8 +5546,8 @@
       },
       "addedAt": "2026-12-09T19:58:55.223Z",
       "alive": true,
-      "latencyMs": 95,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 146,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "NL"
     },
     {
@@ -5562,8 +5562,8 @@
       },
       "addedAt": "2026-12-09T19:58:55.223Z",
       "alive": true,
-      "latencyMs": 94,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 136,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "GB"
     },
     {
@@ -5578,8 +5578,8 @@
       },
       "addedAt": "2026-12-09T19:58:55.223Z",
       "alive": true,
-      "latencyMs": 143,
-      "checkedAt": "2026-12-09T23:22:57.163Z"
+      "latencyMs": 169,
+      "checkedAt": "2026-12-09T23:29:58.891Z"
     },
     {
       "key": "69388dd8e824",
@@ -5593,8 +5593,8 @@
       },
       "addedAt": "2026-12-09T19:58:55.223Z",
       "alive": true,
-      "latencyMs": 111,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 159,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "AT"
     },
     {
@@ -5610,7 +5610,7 @@
       "addedAt": "2026-12-09T19:58:55.223Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "RU"
     },
     {
@@ -5625,8 +5625,8 @@
       },
       "addedAt": "2026-12-09T19:58:55.223Z",
       "alive": true,
-      "latencyMs": 12,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 67,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -5641,8 +5641,8 @@
       },
       "addedAt": "2026-12-09T19:58:55.223Z",
       "alive": true,
-      "latencyMs": 119,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 186,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "BR"
     },
     {
@@ -5657,8 +5657,8 @@
       },
       "addedAt": "2026-12-09T19:58:55.223Z",
       "alive": true,
-      "latencyMs": 92,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 146,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "DE"
     },
     {
@@ -5673,8 +5673,8 @@
       },
       "addedAt": "2026-12-09T19:58:55.223Z",
       "alive": true,
-      "latencyMs": 168,
-      "checkedAt": "2026-12-09T23:22:57.163Z"
+      "latencyMs": 193,
+      "checkedAt": "2026-12-09T23:29:58.891Z"
     },
     {
       "key": "662bbf53f69a",
@@ -5688,8 +5688,8 @@
       },
       "addedAt": "2026-12-09T19:58:55.223Z",
       "alive": true,
-      "latencyMs": 246,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 180,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "VN"
     },
     {
@@ -5704,8 +5704,8 @@
       },
       "addedAt": "2026-12-09T19:58:55.223Z",
       "alive": true,
-      "latencyMs": 246,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 180,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "VN"
     },
     {
@@ -5720,8 +5720,8 @@
       },
       "addedAt": "2026-12-09T19:58:55.223Z",
       "alive": true,
-      "latencyMs": 54,
-      "checkedAt": "2026-12-09T23:22:57.163Z"
+      "latencyMs": 37,
+      "checkedAt": "2026-12-09T23:29:58.891Z"
     },
     {
       "key": "f3ac1e46efff",
@@ -5735,8 +5735,8 @@
       },
       "addedAt": "2026-12-09T19:58:55.223Z",
       "alive": true,
-      "latencyMs": 54,
-      "checkedAt": "2026-12-09T23:22:57.163Z"
+      "latencyMs": 37,
+      "checkedAt": "2026-12-09T23:29:58.891Z"
     },
     {
       "key": "174900bcd099",
@@ -5750,8 +5750,8 @@
       },
       "addedAt": "2026-12-09T19:58:55.223Z",
       "alive": true,
-      "latencyMs": 222,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 170,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "SG"
     },
     {
@@ -5766,8 +5766,8 @@
       },
       "addedAt": "2026-12-09T19:58:20.677Z",
       "alive": true,
-      "latencyMs": 122,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 157,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "CL"
     },
     {
@@ -5782,8 +5782,8 @@
       },
       "addedAt": "2026-12-09T19:58:20.677Z",
       "alive": true,
-      "latencyMs": 122,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 157,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "CL"
     },
     {
@@ -5798,8 +5798,8 @@
       },
       "addedAt": "2026-12-09T19:58:20.677Z",
       "alive": true,
-      "latencyMs": 246,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 195,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -5815,7 +5815,7 @@
       "addedAt": "2026-12-09T19:58:20.677Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "DE"
     },
     {
@@ -5830,8 +5830,8 @@
       },
       "addedAt": "2026-12-09T19:58:20.677Z",
       "alive": true,
-      "latencyMs": 92,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 148,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "DE"
     },
     {
@@ -5846,8 +5846,8 @@
       },
       "addedAt": "2026-12-09T19:58:20.677Z",
       "alive": true,
-      "latencyMs": 95,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 150,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "DE"
     },
     {
@@ -5874,8 +5874,8 @@
       },
       "addedAt": "2026-12-09T19:58:01.832Z",
       "alive": true,
-      "latencyMs": 13,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 1,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -5890,8 +5890,8 @@
       },
       "addedAt": "2026-12-09T19:58:01.832Z",
       "alive": true,
-      "latencyMs": 122,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 157,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "CL"
     },
     {
@@ -5906,8 +5906,8 @@
       },
       "addedAt": "2026-12-09T19:58:01.832Z",
       "alive": true,
-      "latencyMs": 122,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 157,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "CL"
     },
     {
@@ -5922,8 +5922,8 @@
       },
       "addedAt": "2026-12-09T19:57:33.071Z",
       "alive": true,
-      "latencyMs": 13,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 1,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -5938,8 +5938,8 @@
       },
       "addedAt": "2026-12-09T19:57:33.071Z",
       "alive": true,
-      "latencyMs": 122,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 157,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "CL"
     },
     {
@@ -5954,8 +5954,8 @@
       },
       "addedAt": "2026-12-09T19:57:33.071Z",
       "alive": true,
-      "latencyMs": 122,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 157,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "CL"
     },
     {
@@ -5970,8 +5970,8 @@
       },
       "addedAt": "2026-12-09T19:57:23.363Z",
       "alive": true,
-      "latencyMs": 13,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 1,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -5986,8 +5986,8 @@
       },
       "addedAt": "2026-12-09T19:57:15.336Z",
       "alive": true,
-      "latencyMs": 13,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 1,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -6002,8 +6002,8 @@
       },
       "addedAt": "2026-12-09T19:57:04.858Z",
       "alive": true,
-      "latencyMs": 122,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 157,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "CL"
     },
     {
@@ -6018,8 +6018,8 @@
       },
       "addedAt": "2026-12-09T19:57:04.858Z",
       "alive": true,
-      "latencyMs": 122,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 157,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "CL"
     },
     {
@@ -6034,8 +6034,8 @@
       },
       "addedAt": "2026-12-09T19:56:56.191Z",
       "alive": true,
-      "latencyMs": 5,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 1,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -6050,8 +6050,8 @@
       },
       "addedAt": "2026-12-09T19:56:56.191Z",
       "alive": true,
-      "latencyMs": 10,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 1,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -6066,8 +6066,8 @@
       },
       "addedAt": "2026-12-09T19:56:56.191Z",
       "alive": true,
-      "latencyMs": 10,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 1,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -6082,8 +6082,8 @@
       },
       "addedAt": "2026-12-09T19:56:56.191Z",
       "alive": true,
-      "latencyMs": 13,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 3,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -6098,8 +6098,8 @@
       },
       "addedAt": "2026-12-09T19:56:56.191Z",
       "alive": true,
-      "latencyMs": 180,
-      "checkedAt": "2026-12-09T23:22:57.163Z"
+      "latencyMs": 344,
+      "checkedAt": "2026-12-09T23:29:58.891Z"
     },
     {
       "key": "114d92b2de9a",
@@ -6113,8 +6113,8 @@
       },
       "addedAt": "2026-12-09T19:56:56.191Z",
       "alive": true,
-      "latencyMs": 67,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 8,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -6130,7 +6130,7 @@
       "addedAt": "2026-12-09T19:56:56.191Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "NL"
     },
     {
@@ -6145,8 +6145,8 @@
       },
       "addedAt": "2026-12-09T19:56:56.191Z",
       "alive": true,
-      "latencyMs": 409,
-      "checkedAt": "2026-12-09T23:22:57.163Z"
+      "latencyMs": 247,
+      "checkedAt": "2026-12-09T23:29:58.891Z"
     },
     {
       "key": "c7d80c75991c",
@@ -6160,8 +6160,8 @@
       },
       "addedAt": "2026-12-09T19:56:56.191Z",
       "alive": true,
-      "latencyMs": 122,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 157,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "CL"
     },
     {
@@ -6176,8 +6176,8 @@
       },
       "addedAt": "2026-12-09T19:56:56.191Z",
       "alive": true,
-      "latencyMs": 122,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 157,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "CL"
     },
     {
@@ -6193,7 +6193,7 @@
       "addedAt": "2026-12-09T19:56:56.191Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-09T23:22:57.163Z"
+      "checkedAt": "2026-12-09T23:29:58.891Z"
     },
     {
       "key": "22a0ec8483f6",
@@ -6207,8 +6207,8 @@
       },
       "addedAt": "2026-12-09T19:56:48.723Z",
       "alive": true,
-      "latencyMs": 13,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 1,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     },
     {
@@ -6223,8 +6223,8 @@
       },
       "addedAt": "2026-12-09T19:56:48.723Z",
       "alive": true,
-      "latencyMs": 99,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 150,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "DE"
     },
     {
@@ -6239,8 +6239,8 @@
       },
       "addedAt": "2026-12-09T19:56:48.723Z",
       "alive": true,
-      "latencyMs": 99,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 150,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "DE"
     },
     {
@@ -6255,8 +6255,8 @@
       },
       "addedAt": "2026-12-09T19:56:48.723Z",
       "alive": true,
-      "latencyMs": 107,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 161,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "PL"
     },
     {
@@ -6272,7 +6272,7 @@
       "addedAt": "2026-12-09T19:56:48.723Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "SG"
     },
     {
@@ -6287,8 +6287,8 @@
       },
       "addedAt": "2026-12-09T19:56:48.723Z",
       "alive": true,
-      "latencyMs": 104,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 168,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "NL"
     },
     {
@@ -6303,8 +6303,8 @@
       },
       "addedAt": "2026-12-09T19:56:48.723Z",
       "alive": true,
-      "latencyMs": 153,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 106,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "JP"
     },
     {
@@ -6320,7 +6320,7 @@
       "addedAt": "2026-12-09T19:56:48.723Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "ZA"
     },
     {
@@ -6336,7 +6336,7 @@
       "addedAt": "2026-12-09T19:56:48.723Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "DE"
     },
     {
@@ -6351,8 +6351,8 @@
       },
       "addedAt": "2026-12-09T19:56:32.068Z",
       "alive": true,
-      "latencyMs": 13,
-      "checkedAt": "2026-12-09T23:22:57.163Z",
+      "latencyMs": 1,
+      "checkedAt": "2026-12-09T23:29:58.891Z",
       "country": "US"
     }
   ]
