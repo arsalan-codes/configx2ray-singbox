@@ -29,6 +29,7 @@ test("vless reality + ws", () => {
   assert.equal(outbound.flow, "xtls-rprx-vision");
   assert.equal(outbound.tls.reality.enabled, true);
   assert.equal(outbound.tls.reality.public_key, "e2RLf57Li_-MDZGE9ss1BWPgP54mqRb5PfXhW2jcVVg");
+  assert.deepEqual(outbound.tls.utls, { enabled: true, fingerprint: "ios" });
   assert.equal(outbound.tls.insecure, true);
   assert.deepEqual(outbound.transport, { type: "ws", path: "/ray", headers: { Host: "cdn.example.com" } });
   assert.equal(name, "Node 1");
@@ -104,4 +105,11 @@ test("unsupported protocol throws", () => {
 test("reality without pbk throws", () => {
   const link = "vless://11111111-2222-3333-4444-555555555555@198.51.100.9:443?security=reality&sni=a.com&type=tcp";
   assert.throws(() => linkToSingboxOutbound(link), /public key/);
+});
+
+test("reality without an explicit fingerprint falls back to chrome uTLS", () => {
+  const link =
+    "vless://11111111-2222-3333-4444-555555555555@198.51.100.9:443?security=reality&sni=a.com&pbk=abcDEF123&sid=0a1b2c&type=tcp";
+  const { outbound } = linkToSingboxOutbound(link);
+  assert.deepEqual(outbound.tls.utls, { enabled: true, fingerprint: "chrome" });
 });

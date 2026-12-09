@@ -80,16 +80,15 @@ export function buildSingboxConfig(outbounds) {
       servers: [
         {
           tag: "dns-remote",
-          address: "https://1.1.1.1/dns-query",
-          address_resolver: "dns-local",
+          type: "https",
+          server: "1.1.1.1",
+          domain_resolver: "dns-local",
           strategy: "prefer_ipv4",
           detour: "proxy",
         },
-        { tag: "dns-local", address: "local", detour: "direct" },
+        { tag: "dns-local", type: "local" },
       ],
-      rules: [{ outbound: "any", server: "dns-local" }],
       final: "dns-remote",
-      independent_cache: true,
     },
     inbounds: [
       {
@@ -123,6 +122,7 @@ export function buildSingboxConfig(outbounds) {
       ],
       final: "proxy",
       auto_detect_interface: true,
+      default_domain_resolver: "dns-local",
     },
     experimental: { cache_file: { enabled: true } },
   };
@@ -156,8 +156,9 @@ export function validateSingboxConfig(config) {
         problems.push(`${outbound.tag}: missing ${field}`);
       }
     }
-    if (outbound.tls?.reality?.enabled && !outbound.tls.server_name) {
-      problems.push(`${outbound.tag}: reality without server_name`);
+    if (outbound.tls?.reality?.enabled) {
+      if (!outbound.tls.server_name) problems.push(`${outbound.tag}: reality without server_name`);
+      if (!outbound.tls.utls?.enabled) problems.push(`${outbound.tag}: reality without uTLS fingerprint`);
     }
   }
 

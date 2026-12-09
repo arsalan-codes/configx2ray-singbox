@@ -46,7 +46,7 @@ jobs:
       - name: Validate the generated profile with sing-box
         run: |
           set -euo pipefail
-          VERSION="1.12.9"
+          VERSION="1.14.8"
           echo "downloading sing-box ${VERSION}"
           curl -fsSL --retry 3 -o /tmp/sing-box.tar.gz \
             "https://github.com/SagerNet/sing-box/releases/download/v${VERSION}/sing-box-${VERSION}-linux-amd64.tar.gz"

@@ -74,6 +74,8 @@ function buildTls(params, security) {
     const publicKey = (params.get("pbk") || params.get("publicKey") || "").trim();
     if (!publicKey) throw new Error("reality link without public key (pbk)");
     if (!tls.server_name) throw new Error("reality link without sni/server_name");
+    // sing-box refuses a reality outbound without a uTLS fingerprint.
+    if (!tls.utls) tls.utls = { enabled: true, fingerprint: "chrome" };
     tls.reality = {
       enabled: true,
       public_key: publicKey,

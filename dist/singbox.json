@@ -7,25 +7,18 @@
     "servers": [
       {
         "tag": "dns-remote",
-        "address": "https://1.1.1.1/dns-query",
-        "address_resolver": "dns-local",
+        "type": "https",
+        "server": "1.1.1.1",
+        "domain_resolver": "dns-local",
         "strategy": "prefer_ipv4",
         "detour": "proxy"
       },
       {
         "tag": "dns-local",
-        "address": "local",
-        "detour": "direct"
+        "type": "local"
       }
     ],
-    "rules": [
-      {
-        "outbound": "any",
-        "server": "dns-local"
-      }
-    ],
-    "final": "dns-remote",
-    "independent_cache": true
+    "final": "dns-remote"
   },
   "inbounds": [
     {
@@ -813,6 +806,10 @@
         "enabled": true,
         "server_name": "8d3887t.nl25.h1clayd.shop",
         "insecure": true,
+        "utls": {
+          "enabled": true,
+          "fingerprint": "chrome"
+        },
         "reality": {
           "enabled": true,
           "public_key": "U7ImjCYEBT1tWOuNwz06qezlLVXsXDkcwVUKfIwV6BM",
@@ -933,6 +930,10 @@
         "enabled": true,
         "server_name": "ams.shelter-vpn.site",
         "insecure": true,
+        "utls": {
+          "enabled": true,
+          "fingerprint": "chrome"
+        },
         "reality": {
           "enabled": true,
           "public_key": "y3Xtb-sqye2rjAPJLPoFrPWBlGs2ifSG14FjTUxyCGg",
@@ -973,6 +974,10 @@
         "enabled": true,
         "server_name": "betmenvpn.store",
         "insecure": true,
+        "utls": {
+          "enabled": true,
+          "fingerprint": "chrome"
+        },
         "reality": {
           "enabled": true,
           "public_key": "vKicZlVpd7651wM2KZDhGiltH0Hip9US32q83VQYMiA",
@@ -1199,6 +1204,10 @@
         "enabled": true,
         "server_name": "ch3.skskks.top",
         "insecure": true,
+        "utls": {
+          "enabled": true,
+          "fingerprint": "chrome"
+        },
         "reality": {
           "enabled": true,
           "public_key": "M3x6rOCRV1qFgISa8a5Y6mozNUqya0Spy83yQGfStkY",
@@ -1484,6 +1493,10 @@
         "enabled": true,
         "server_name": "developers.cloudflare.com",
         "insecure": true,
+        "utls": {
+          "enabled": true,
+          "fingerprint": "chrome"
+        },
         "reality": {
           "enabled": true,
           "public_key": "PDJpX4cEwDlPqw4IEyKT-bVs9AUniAI-HJMh-rmfKEw",
@@ -1658,6 +1671,10 @@
         "enabled": true,
         "server_name": "fuck.rkn",
         "insecure": true,
+        "utls": {
+          "enabled": true,
+          "fingerprint": "chrome"
+        },
         "reality": {
           "enabled": true,
           "public_key": "1y5h2FGWKXTJ9xLPCqPo6Mw7RxoZzh6fGkEQKNxpZ3s",
@@ -1997,6 +2014,10 @@
         "enabled": true,
         "server_name": "pl2.nfnpx.online",
         "insecure": true,
+        "utls": {
+          "enabled": true,
+          "fingerprint": "chrome"
+        },
         "reality": {
           "enabled": true,
           "public_key": "LsesLwq7kI3X91a5oygEXLOyWQwEDSSHltrCppMWCH4",
@@ -2023,6 +2044,10 @@
         "enabled": true,
         "server_name": "plh.rawivpn.com",
         "insecure": true,
+        "utls": {
+          "enabled": true,
+          "fingerprint": "chrome"
+        },
         "reality": {
           "enabled": true,
           "public_key": "lXrqRfJ5ZvhpST2GUvhLLAGTaAkIQqV-4qLYuO9620E",
@@ -2049,6 +2074,10 @@
         "enabled": true,
         "server_name": "dl-cdn.alpinelinux.org",
         "insecure": true,
+        "utls": {
+          "enabled": true,
+          "fingerprint": "chrome"
+        },
         "reality": {
           "enabled": true,
           "public_key": "wfp4jyEksrozyS739zqIsNXySoqeEVtaQlVmeNeLp28",
@@ -2066,6 +2095,10 @@
         "enabled": true,
         "server_name": "s2.frenchymyrsep.click",
         "insecure": true,
+        "utls": {
+          "enabled": true,
+          "fingerprint": "chrome"
+        },
         "reality": {
           "enabled": true,
           "public_key": "tmiOsPsVgiWU7usQWetCpVdEp3ZTWl9tPY-r399JdCs",
@@ -2638,6 +2671,10 @@
         "enabled": true,
         "server_name": "chatgpt.com",
         "insecure": true,
+        "utls": {
+          "enabled": true,
+          "fingerprint": "chrome"
+        },
         "reality": {
           "enabled": true,
           "public_key": "IjBXHXzQqi_g7x3OPTVkoCRnne4SHm4WMWtWpDOk0ks",
@@ -2716,6 +2753,10 @@
         "enabled": true,
         "server_name": "key-master-saver.com",
         "insecure": true,
+        "utls": {
+          "enabled": true,
+          "fingerprint": "chrome"
+        },
         "reality": {
           "enabled": true,
           "public_key": "6VMgXXhZdJCiOG05EyK_zTHh00kpFGrZJeZIEPgqhjY",
@@ -2831,6 +2872,10 @@
         "enabled": true,
         "server_name": "durov.sky-vault.top",
         "insecure": true,
+        "utls": {
+          "enabled": true,
+          "fingerprint": "chrome"
+        },
         "reality": {
           "enabled": true,
           "public_key": "fSVfR9NB-6J6smrZlavi0GWd8JfDh0aXuEkKbtuFzUI",
@@ -2857,6 +2902,10 @@
         "enabled": true,
         "server_name": "www.cloudflare.com",
         "insecure": true,
+        "utls": {
+          "enabled": true,
+          "fingerprint": "chrome"
+        },
         "reality": {
           "enabled": true,
           "public_key": "RBmcBDC4gj5zS6ow-9FruHxjNWY1oGDymnROUusT_AA",
@@ -3449,6 +3498,10 @@
         "enabled": true,
         "server_name": "fuck.rkn",
         "insecure": true,
+        "utls": {
+          "enabled": true,
+          "fingerprint": "chrome"
+        },
         "reality": {
           "enabled": true,
           "public_key": "1y5h2FGWKXTJ9xLPCqPo6Mw7RxoZzh6fGkEQKNxpZ3s",
@@ -3467,6 +3520,10 @@
         "enabled": true,
         "server_name": "fuck.rkn",
         "insecure": true,
+        "utls": {
+          "enabled": true,
+          "fingerprint": "chrome"
+        },
         "reality": {
           "enabled": true,
           "public_key": "1y5h2FGWKXTJ9xLPCqPo6Mw7RxoZzh6fGkEQKNxpZ3s",
@@ -5028,7 +5085,8 @@
       }
     ],
     "final": "proxy",
-    "auto_detect_interface": true
+    "auto_detect_interface": true,
+    "default_domain_resolver": "dns-local"
   },
   "experimental": {
     "cache_file": {
