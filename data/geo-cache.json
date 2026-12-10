@@ -1803,10 +1803,6 @@
     "ip": "65.21.242.134",
     "at": "2026-12-10T12:59:36.231Z"
   },
-  "host:prim.jafarghasemiturkk.ir": {
-    "ip": null,
-    "at": "2026-12-10T12:59:36.231Z"
-  },
   "host:intfloat.omsapplications.com": {
     "ip": "46.62.208.55",
     "at": "2026-12-10T12:59:36.231Z"
@@ -1817,10 +1813,6 @@
   },
   "host:game1.emol-security.ir": {
     "ip": "46.38.142.250",
-    "at": "2026-12-10T12:59:36.231Z"
-  },
-  "host:leviko-de1011.shopingggg.ir": {
-    "ip": null,
     "at": "2026-12-10T12:59:36.231Z"
   },
   "host:mail1.besttotaldns.com": {
@@ -1845,10 +1837,6 @@
   },
   "host:nl.alpheratzz.org": {
     "ip": "196.240.125.235",
-    "at": "2026-12-10T12:59:36.231Z"
-  },
-  "host:ww2.levikogjgfdd.ir": {
-    "ip": null,
     "at": "2026-12-10T12:59:36.231Z"
   },
   "host:www.windowssearchtools.com": {
@@ -1897,10 +1885,6 @@
   },
   "host:vlesse.fsonwon.tech": {
     "ip": "172.104.240.130",
-    "at": "2026-12-10T12:59:36.231Z"
-  },
-  "host:leviko-de5280.shopingggg.ir": {
-    "ip": null,
     "at": "2026-12-10T12:59:36.231Z"
   },
   "host:storage-finland.peregrine-sub.net": {
@@ -2058,5 +2042,21 @@
   "ip:37.202.242.10": {
     "cc": "IR",
     "at": "2026-12-10T12:59:36.320Z"
+  },
+  "host:leviko-de1011.shopingggg.ir": {
+    "ip": null,
+    "at": "2026-12-10T21:13:26.821Z"
+  },
+  "host:prim.jafarghasemiturkk.ir": {
+    "ip": null,
+    "at": "2026-12-10T21:13:26.821Z"
+  },
+  "host:leviko-de5280.shopingggg.ir": {
+    "ip": null,
+    "at": "2026-12-10T21:13:26.821Z"
+  },
+  "host:ww2.levikogjgfdd.ir": {
+    "ip": null,
+    "at": "2026-12-10T21:13:26.821Z"
   }
 }
