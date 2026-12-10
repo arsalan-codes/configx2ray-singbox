@@ -1,6 +1,6 @@
 {
   "channels": ["ConfigX2ray", "freewireguard"],
-  "rssLimit": 80,
+  "rssLimit": 100,
   "keepDays": 3,
   "maxEntries": 400,
   "maxFileBytes": 1048576,

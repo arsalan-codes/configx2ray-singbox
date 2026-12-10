@@ -49,6 +49,17 @@ function fresh(cache, key) {
   return item;
 }
 
+const COUNTRY_RE = /^[A-Z]{2}$/;
+
+/** Drop cache rows written by older buggy versions (non-ISO country values). */
+function sanitizeCache(cache) {
+  for (const [key, value] of Object.entries(cache)) {
+    if (key.startsWith("ip:") && !COUNTRY_RE.test(String(value?.cc ?? ""))) delete cache[key];
+    if (key.startsWith("host:") && (typeof value?.ip !== "string" || !value.ip)) delete cache[key];
+  }
+  return cache;
+}
+
 async function resolveHosts(hosts, concurrency) {
   return runPool(hosts, concurrency, async (host) => {
     if (/^[\d.]+$/.test(host) || host.includes(":")) return host;
@@ -80,16 +91,31 @@ async function lookupBatch(ips) {
 }
 
 async function lookupSingle(ip) {
-  try {
-    const response = await fetch(`https://api.country.is/${encodeURIComponent(ip)}`, {
-      signal: AbortSignal.timeout(4000),
-    });
-    if (!response.ok) return null;
-    const row = await response.json();
-    return row?.country ?? null;
-  } catch {
-    return null;
+  const providers = [
+    { url: `https://api.country.is/${encodeURIComponent(ip)}`, pick: (row) => row.country },
+    {
+      url: `https://api.iplocation.net/?ip=${encodeURIComponent(ip)}`,
+      pick: (row) => row.country_code2,
+    },
+    {
+      url: `https://ipwho.is/${encodeURIComponent(ip)}`,
+      pick: (row) => (row.success === false ? null : row.country_code),
+    },
+  ];
+  for (const provider of providers) {
+    try {
+      const response = await fetch(provider.url, {
+        signal: AbortSignal.timeout(4000),
+        headers: { "user-agent": "arsalanConfs/1.0" },
+      });
+      if (!response.ok) continue;
+      const value = provider.pick(await response.json());
+      if (value) return String(value).toUpperCase();
+    } catch {
+      // try the next provider
+    }
   }
+  return null;
 }
 
 /**
@@ -102,7 +128,7 @@ export async function annotateCountries(entries, options, cachePath) {
   const { concurrency = 16, enabled = true } = options;
   if (!enabled) return { annotated: 0, unknown: 0, countries: {} };
 
-  const cache = loadGeoCache(cachePath);
+  const cache = sanitizeCache(loadGeoCache(cachePath));
   const targets = new Map();
   for (const entry of entries) {
     if (!entry?.link) continue;
@@ -137,7 +163,7 @@ export async function annotateCountries(entries, options, cachePath) {
   const countries = new Map();
   for (const ip of ips) {
     const item = fresh(cache, `ip:${ip}`);
-    if (item?.cc) countries.set(ip, item.cc);
+    if (item?.cc && COUNTRY_RE.test(String(item.cc))) countries.set(ip, String(item.cc).toUpperCase());
   }
 
   if (uncachedIps.length) {
@@ -147,14 +173,15 @@ export async function annotateCountries(entries, options, cachePath) {
     if (missing.length) {
       log.debug(`batch lookup missed ${missing.length} address(es); falling back to api.country.is`);
       // runPool returns Map<ip, country>, so no extra tuple wrapping here.
-      const fallback = await runPool(missing, 10, (ip) => lookupSingle(ip));
+      const fallback = await runPool(missing, 6, (ip) => lookupSingle(ip));
       for (const [ip, cc] of fallback) {
         if (cc) looked.set(ip, cc);
       }
     }
     for (const [ip, cc] of looked) {
-      countries.set(ip, cc);
-      cache[`ip:${ip}`] = { cc, at: new Date().toISOString() };
+      if (!COUNTRY_RE.test(String(cc))) continue;
+      countries.set(ip, String(cc).toUpperCase());
+      cache[`ip:${ip}`] = { cc: String(cc).toUpperCase(), at: new Date().toISOString() };
     }
   }
 
