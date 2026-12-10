@@ -1,0 +1,28 @@
+name: arsalan_confs
+description: "A new Flutter project."
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.13.7
+
+dependencies:
+  file_picker: ^13.6.1
+  flutter:
+    sdk: flutter
+  flutter_sing_box: 4.0.0
+  http: ^1.7.0
+  mmkv: ^2.4.3
+  path: ^1.9.1
+  path_provider: ^2.1.6
+  permission_handler: ^13.1.1
+  provider: ^6.1.5+1
+  shared_preferences: ^2.5.6
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
