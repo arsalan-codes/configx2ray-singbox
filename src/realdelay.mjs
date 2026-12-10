@@ -9,6 +9,7 @@ import { linkToSingboxOutbound } from "./parse-link.mjs";
 export function findSingboxBin(config = {}) {
   const candidates = [
     config.realDelay?.bin,
+    config.speed?.bin,
     process.env.SINGBOX_BIN,
     config.root ? resolve(config.root, "bin/sing-box.exe") : null,
     config.root ? resolve(config.root, "bin/sing-box") : null,

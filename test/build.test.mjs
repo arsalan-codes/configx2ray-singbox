@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { decodeEntities, extractShareLinks } from "../src/source.mjs";
-import { buildOutbounds, buildSingboxConfig, validateSingboxConfig } from "../src/build.mjs";
+import { buildOutbounds, buildSingboxConfig, freshSpeed, validateSingboxConfig } from "../src/build.mjs";
+import { applySpeed } from "../src/speed.mjs";
 import { linkKey, pruneStore } from "../src/store.mjs";
 
 test("decodeEntities handles telegram html", () => {
@@ -209,6 +210,79 @@ test("wireguard entries go to endpoints, not outbounds", () => {
   assert.equal(config.endpoints.length, 1);
   assert.equal(config.endpoints[0].type, "wireguard");
   assert.ok(config.outbounds[0].outbounds.includes(config.endpoints[0].tag));
+  assert.deepEqual(validateSingboxConfig(config), []);
+});
+
+test("measured-but-slow nodes are dropped only when a floor is set", () => {
+  const now = new Date().toISOString();
+  const base = { proto: "vless", country: "US", addedAt: now };
+  const entries = [
+    { ...base, key: "fast", speed: { mbps: 8, at: now }, link: "vless://11111111-2222-3333-4444-555555555555@203.0.113.1:443?security=tls&sni=a.com#fast" },
+    { ...base, key: "slow", speed: { mbps: 0.2, at: now }, link: "vless://11111111-2222-3333-4444-666666666666@203.0.113.2:443?security=tls&sni=a.com#slow" },
+    { ...base, key: "broken", speed: { mbps: null, at: now }, link: "vless://11111111-2222-3333-4444-777777777777@203.0.113.3:443?security=tls&sni=a.com#broken" },
+  ];
+
+  // A failed measurement always drops the node; the Mbps floor is optional.
+  const defaultBuild = buildOutbounds(entries, { naming: { scheme: "country-index" } });
+  assert.equal(defaultBuild.outbounds.length, 2);
+  assert.equal(defaultBuild.tooSlow, 1);
+
+  const floored = buildOutbounds(entries, { naming: { scheme: "country-index" }, minMbps: 0.4 });
+  assert.deepEqual(floored.outbounds.map((outbound) => outbound.tag), ["US-01"]);
+  assert.equal(floored.tooSlow, 2);
+});
+
+test("freshSpeed expires old measurements but remembers failures", () => {
+  const now = Date.now();
+  const recent = new Date(now).toISOString();
+  const stale = new Date(now - 7 * 60 * 60 * 1000).toISOString();
+  assert.equal(freshSpeed({ speed: { mbps: 5, at: recent } }), 5);
+  assert.equal(freshSpeed({ speed: { mbps: 5, at: stale } }), undefined);
+  assert.equal(freshSpeed({ speed: { mbps: null, at: recent } }), null);
+  assert.equal(freshSpeed({}), undefined);
+});
+
+test("applySpeed stores throughput and refuses to trust a failed run", () => {
+  const startedAt = new Date().toISOString();
+  const entries = [{ key: "a" }, { key: "b" }, { key: "c" }];
+  const applied = applySpeed(
+    entries,
+    { results: new Map([["a", 9.5], ["b", null], ["c", 0.1]]), startedAt },
+    { minMbps: 0.4, minPassRate: 0.1 }
+  );
+  assert.equal(applied.applied, true);
+  assert.equal(applied.passed, 1);
+  assert.equal(applied.failed, 2);
+  assert.deepEqual(entries[0].speed, { mbps: 9.5, at: startedAt });
+  assert.equal(entries[1].speed.mbps, null);
+
+  const floor = applySpeed([{ key: "x" }], { results: new Map([["x", null]]), startedAt }, { minPassRate: 0.1 });
+  assert.equal(floor.applied, false);
+});
+
+test("speed ordering puts the fastest country and node first", () => {
+  const now = new Date().toISOString();
+  const base = { proto: "vless", addedAt: now };
+  const entries = [
+    { ...base, key: "us-slow", country: "US", speed: { mbps: 2, at: now }, link: "vless://11111111-2222-3333-4444-555555555555@203.0.113.1:443?security=tls&sni=a.com#a" },
+    { ...base, key: "de-fast", country: "DE", speed: { mbps: 8, at: now }, link: "vless://11111111-2222-3333-4444-666666666666@203.0.113.2:443?security=tls&sni=a.com#b" },
+    { ...base, key: "us-fast", country: "US", speed: { mbps: 5, at: now }, link: "vless://11111111-2222-3333-4444-777777777777@203.0.113.3:443?security=tls&sni=a.com#c" },
+  ];
+  const { outbounds } = buildOutbounds(entries, { naming: { scheme: "country-index", order: "speed" } });
+  assert.deepEqual(outbounds.map((outbound) => outbound.tag), ["DE-01", "US-01", "US-02"]);
+});
+
+test("the fast group only appears when it has members", () => {
+  const entries = [
+    { key: "a", proto: "vless", country: "US", addedAt: new Date().toISOString(), link: "vless://11111111-2222-3333-4444-555555555555@203.0.113.1:443?security=tls&sni=a.com#a" },
+    { key: "b", proto: "vless", country: "DE", addedAt: new Date().toISOString(), link: "vless://11111111-2222-3333-4444-666666666666@203.0.113.2:443?security=tls&sni=a.com#b" },
+  ];
+  const { outbounds } = buildOutbounds(entries, { naming: { scheme: "country-index", order: "country" } });
+  const config = buildSingboxConfig(outbounds, { profileName: "arsalanConfs", fastTags: ["US-01"] });
+  assert.deepEqual(config.outbounds[0].outbounds.slice(0, 2), ["auto", "fast"]);
+  assert.equal(config.outbounds[0].default, "fast");
+  const fast = config.outbounds.find((outbound) => outbound.tag === "fast");
+  assert.deepEqual(fast.outbounds, ["US-01"]);
   assert.deepEqual(validateSingboxConfig(config), []);
 });
 

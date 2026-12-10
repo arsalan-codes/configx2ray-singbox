@@ -27,7 +27,7 @@ const DEFAULTS = {
     scheme: "country-index",
     prefix: "arsalanConfs",
     pad: 2,
-    order: "latency",
+    order: "speed",
     includeServer: false,
     overridesPath: "data/names.json",
   },
@@ -77,6 +77,20 @@ const DEFAULTS = {
     startupTimeoutMs: 15000,
     minPassRate: 0.15,
   },
+  speed: {
+    enabled: true,
+    url: "https://speed.cloudflare.com/__down?bytes=524288",
+    targetBytes: 524288,
+    minBytes: 16384,
+    timeoutMs: 12000,
+    concurrency: 8,
+    chunkSize: 60,
+    portBase: 20000,
+    startupTimeoutMs: 15000,
+    minMbps: 0.4,
+    fastMbps: 3,
+    minPassRate: 0.1,
+  },
 };
 
 function readFileConfig(path) {
@@ -92,6 +106,7 @@ export function loadConfig(root = process.cwd()) {
   const config = { ...DEFAULTS, ...fileConfig };
   config.probe = { ...DEFAULTS.probe, ...(fileConfig.probe ?? {}) };
   config.realDelay = { ...DEFAULTS.realDelay, ...(fileConfig.realDelay ?? {}) };
+  config.speed = { ...DEFAULTS.speed, ...(fileConfig.speed ?? {}) };
   config.geo = { ...DEFAULTS.geo, ...(fileConfig.geo ?? {}) };
   config.naming = { ...DEFAULTS.naming, ...(fileConfig.naming ?? {}) };
   config.files = { ...DEFAULTS.files, ...(fileConfig.files ?? {}) };
@@ -111,6 +126,7 @@ export function loadConfig(root = process.cwd()) {
   if (env.CONFIG_LOG_LEVEL) config.logLevel = env.CONFIG_LOG_LEVEL;
   if (env.CONFIG_PROBE) config.probe.enabled = /^(1|true|on|yes)$/i.test(env.CONFIG_PROBE);
   if (env.CONFIG_PROBE_TIMEOUT) config.probe.timeoutMs = toInt(env.CONFIG_PROBE_TIMEOUT, config.probe.timeoutMs);
+  if (env.CONFIG_SPEED) config.speed.enabled = /^(1|true|on|yes)$/i.test(env.CONFIG_SPEED);
   if (env.GITHUB_REPOSITORY) config.repo = env.GITHUB_REPOSITORY;
   if (env.GITHUB_REF_NAME) config.branch = env.GITHUB_REF_NAME;
 

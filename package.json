@@ -5,7 +5,7 @@
   "description": "Collect ConfigX2ray .npvt configs, convert them offline, and publish a sing-box subscription",
   "type": "module",
   "engines": {
-    "node": ">=20"
+    "node": ">=20.18"
   },
   "scripts": {
     "update": "node src/index.mjs",
@@ -14,6 +14,7 @@
     "test": "node --test"
   },
   "dependencies": {
-    "jsdom": "^26.1.0"
+    "jsdom": "^26.1.0",
+    "undici": "^7.30.5"
   }
 }

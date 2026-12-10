@@ -15,6 +15,10 @@ on:
         description: "Run the real-delay (through-tunnel) test: true/false"
         required: false
         default: "true"
+      speed_test:
+        description: "Run the throughput (speed) test: true/false"
+        required: false
+        default: "true"
 
 permissions:
   contents: write
@@ -41,7 +45,7 @@ jobs:
       - name: Run tests
         run: npm test
 
-      - name: Install sing-box (real-delay engine + profile validator)
+      - name: Install sing-box (real-delay, speed test + profile validator)
         run: |
           set -euo pipefail
           VERSION="1.14.8"
@@ -53,18 +57,19 @@ jobs:
           chmod +x bin/sing-box
           bin/sing-box version
 
-      - name: Collect, convert, probe and real-delay test
+      - name: Collect, convert, probe, real-delay and speed test
         env:
           CONFIG_KEEP_DAYS: ${{ inputs.keep_days || '3' }}
           CONFIG_LOG_LEVEL: info
           SINGBOX_BIN: ${{ github.workspace }}/bin/sing-box
           REAL_DELAY: ${{ inputs.real_delay || 'true' }}
+          SPEED_TEST: ${{ inputs.speed_test || 'true' }}
         run: |
-          if [ "$REAL_DELAY" = "false" ]; then
-            npm run update -- --no-real-delay
-          else
-            npm run update
-          fi
+          set -euo pipefail
+          ARGS=()
+          if [ "$REAL_DELAY" = "false" ]; then ARGS+=("--no-real-delay"); fi
+          if [ "$SPEED_TEST" = "false" ]; then ARGS+=("--no-speed"); fi
+          npm run update -- "${ARGS[@]}"
 
       - name: Validate the generated profile with sing-box
         run: |
@@ -86,10 +91,13 @@ jobs:
                 `| profile | **${s.profileName}** |`,
                 `| working nodes | **${s.totalOutbounds}** (endpoints: ${s.totalEndpoints ?? 0}) |`,
                 `| default group (auto) | ${s.autoGroup} |`,
+                `| fast group (>= ${s.fastFloorMbps ?? 3} Mbps) | ${s.fastGroup ?? 0} |`,
                 `| gemini group | ${s.geminiGroup} |`,
                 `| by source | ${Object.entries(s.bySource ?? {}).map(([k, v]) => k + ":" + v).join(", ")} |`,
                 `| dropped: TCP dead | ${s.unreachable} |`,
                 `| dropped: real-delay failed | ${s.realDelayFailed ?? 0} |`,
+                `| dropped: too slow | ${s.tooSlow ?? 0} |`,
+                `| median speed | ${s.speedMedianMbps ?? "n/a"} Mbps |`,
                 `| skipped (unsupported) | ${s.skipped} |`,
                 `| real-delay passed | ${s.realDelayPassed ?? 0} |`,
                 `| generated | ${s.generatedAt} |`,

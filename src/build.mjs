@@ -15,6 +15,14 @@ export function freshRealDelay(entry) {
   return value.ms;
 }
 
+/** Measured throughput in Mbit/s (null = measured but failed, undefined = never measured). */
+export function freshSpeed(entry) {
+  const value = entry?.speed;
+  if (!value || !value.at) return undefined;
+  if (Date.now() - Date.parse(value.at) > REAL_DELAY_TTL_MS) return undefined;
+  return value.mbps;
+}
+
 export const NAMING_DEFAULTS = {
   scheme: "country-index",
   prefix: "arsalanConfs",
@@ -52,7 +60,31 @@ function orderParsed(parsed, order) {
   const copy = [...parsed];
   const delayOf = (item) =>
     freshRealDelay(item.entry) ?? item.entry.latencyMs ?? Number.MAX_SAFE_INTEGER;
-  if (order === "latency") {
+  const speedOf = (item) => {
+    const value = freshSpeed(item.entry);
+    return typeof value === "number" ? value : -1;
+  };
+
+  if (order === "speed") {
+    // Fastest countries first, then the fastest node inside each country.
+    const best = new Map();
+    for (const item of copy) {
+      const cc = item.entry.country ?? "XX";
+      const value = speedOf(item);
+      if (!best.has(cc) || value > best.get(cc)) best.set(cc, value);
+    }
+    const rank = (cc) => (cc === "XX" ? -2 : best.get(cc) ?? -1);
+    copy.sort((a, b) => {
+      const left = String(a.entry.country ?? "XX");
+      const right = String(b.entry.country ?? "XX");
+      if (left !== right) {
+        const diff = rank(right) - rank(left);
+        if (diff !== 0) return diff;
+        return left.localeCompare(right);
+      }
+      return speedOf(b) - speedOf(a) || delayOf(a) - delayOf(b);
+    });
+  } else if (order === "latency") {
     // Countries are grouped (so the client list reads US-01…US-79, then the next
     // country) and the groups themselves are ordered by their fastest node.
     const best = new Map();
@@ -139,11 +171,12 @@ export function nameItems(parsed, { naming = {}, overrides = {}, profileName = "
  * The channel's own remarks are just "@ConfigX2ray🌐12" noise, so names are
  * generated from the server's country and address.
  */
-export function buildOutbounds(entries, { profileName = "proxy", naming = {}, overrides = {} } = {}) {
+export function buildOutbounds(entries, { profileName = "proxy", naming = {}, overrides = {}, minMbps = 0 } = {}) {
   const parsed = [];
   const skipped = [];
   let unreachable = 0;
   let realDelayFailed = 0;
+  let tooSlow = 0;
 
   for (const entry of entries) {
     if (SUPPORTED_PROTOCOLS.includes(entry.proto) === false) {
@@ -158,6 +191,12 @@ export function buildOutbounds(entries, { profileName = "proxy", naming = {}, ov
     if (freshRealDelay(entry) === null) {
       // TCP answered but no real request ever came back through the tunnel.
       realDelayFailed++;
+      continue;
+    }
+    const mbps = freshSpeed(entry);
+    if (mbps === null || (typeof mbps === "number" && minMbps > 0 && mbps < minMbps)) {
+      // Connected and answered, but throughput is unusable (the "works but crawls" case).
+      tooSlow++;
       continue;
     }
     try {
@@ -177,6 +216,7 @@ export function buildOutbounds(entries, { profileName = "proxy", naming = {}, ov
     skipped,
     unreachable,
     realDelayFailed,
+    tooSlow,
     used: parsed.map((i) => i.entry),
   };
 }
@@ -185,6 +225,7 @@ export function buildSingboxConfig(outbounds, options = {}) {
   const {
     profileName = "proxy",
     autoTags = null,
+    fastTags = [],
     geminiTags = [],
     aiDomains = [],
     endpoints = [],
@@ -192,14 +233,23 @@ export function buildSingboxConfig(outbounds, options = {}) {
 
   const allTags = [...outbounds.map((outbound) => outbound.tag), ...endpoints.map((endpoint) => endpoint.tag)];
   const auto = Array.isArray(autoTags) && autoTags.length ? autoTags : allTags;
+  const fast = fastTags.length ? fastTags : [];
   const gemini = geminiTags.length ? geminiTags : [];
 
   const groupOutbounds = ["auto"];
+  if (fast.length) groupOutbounds.push("fast");
   if (gemini.length) groupOutbounds.push("gemini");
   groupOutbounds.push(...allTags);
 
   const groups = [
-    { type: "selector", tag: profileName, outbounds: groupOutbounds, default: "auto" },
+    {
+      type: "selector",
+      tag: profileName,
+      outbounds: groupOutbounds,
+      // When enough nodes have a measured fast throughput, start there: a
+      // latency-based pick is often a fast-ping / crawling-download node.
+      default: fast.length ? "fast" : "auto",
+    },
     {
       type: "urltest",
       tag: "auto",
@@ -209,6 +259,19 @@ export function buildSingboxConfig(outbounds, options = {}) {
       tolerance: 50,
     },
   ];
+
+  if (fast.length) {
+    // Only nodes above speed.fastMbps. `auto` still contains everything that
+    // passed the floor, so a user can choose ping (auto) or throughput (fast).
+    groups.push({
+      type: "urltest",
+      tag: "fast",
+      outbounds: fast,
+      url: "https://cp.cloudflare.com/generate_204",
+      interval: "5m",
+      tolerance: 50,
+    });
+  }
 
   if (gemini.length) {
     groups.push({
@@ -339,6 +402,14 @@ function countBy(items, key) {
   }, {});
 }
 
+function median(values) {
+  if (!values.length) return null;
+  const sorted = [...values].sort((a, b) => a - b);
+  const middle = Math.floor(sorted.length / 2);
+  const value = sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+  return Number(value.toFixed(2));
+}
+
 function loadNameOverrides(config) {
   const path = resolve(config.root ?? process.cwd(), config.naming?.overridesPath ?? NAMING_DEFAULTS.overridesPath);
   try {
@@ -356,30 +427,46 @@ export function writeOutputs(config, entries) {
   const profileName = config.profileName || "proxy";
   const naming = { ...NAMING_DEFAULTS, ...(config.naming ?? {}) };
   const overrides = loadNameOverrides(config);
-  const { items, outbounds, endpoints, skipped, unreachable, realDelayFailed, used } = buildOutbounds(entries, {
+  const buildOptions = {
     profileName,
     naming,
     overrides,
-  });
+    minMbps: config.speed?.minMbps ?? 0,
+  };
+  let build = buildOutbounds(entries, buildOptions);
+  const testable = entries.filter((entry) => entry.alive !== false && freshRealDelay(entry) !== null).length;
+  if (build.tooSlow && testable >= 10 && build.items.length < Math.max(5, testable * 0.1)) {
+    // A broken measurement run or an over-tight floor must not gut the profile:
+    // keep the slow-but-working nodes for this run and let the next one decide.
+    log.warn(
+      `speed floor ${config.speed?.minMbps ?? 0} Mbps dropped ${build.tooSlow} node(s) and left ${build.items.length}; keeping every working node this run`
+    );
+    build = buildOutbounds(entries, { ...buildOptions, minMbps: 0 });
+  }
+  const { items, outbounds, endpoints, skipped, unreachable, realDelayFailed, tooSlow, used } = build;
   if (!outbounds.length && !endpoints.length) {
     throw new Error("no usable outbounds were produced; keeping previous dist files");
   }
 
   const domestic = new Set(config.geo?.domesticCountries ?? []);
   const blocked = new Set(config.geo?.blockedCountries ?? []);
+  const allowed = (item) => !domestic.has(item.country) && !blocked.has(item.country);
 
   // `auto` is the default group: everything that is not a sanctioned/domestic exit.
   // Unknown-country nodes stay in `auto` (speed) but not in `gemini` (correctness).
-  const autoTags = items
-    .filter((item) => !domestic.has(item.country) && !blocked.has(item.country))
-    .map((item) => item.outbound.tag);
+  const autoTags = items.filter(allowed).map((item) => item.outbound.tag);
   const geminiTags = items
-    .filter((item) => item.country && !domestic.has(item.country) && !blocked.has(item.country))
+    .filter((item) => item.country && allowed(item))
+    .map((item) => item.outbound.tag);
+  const fastFloor = config.speed?.fastMbps ?? 3;
+  const fastTags = items
+    .filter((item) => allowed(item) && typeof freshSpeed(item.entry) === "number" && freshSpeed(item.entry) >= fastFloor)
     .map((item) => item.outbound.tag);
 
   const singbox = buildSingboxConfig(outbounds, {
     profileName,
     autoTags,
+    fastTags,
     geminiTags,
     aiDomains: config.geo?.aiDomains ?? [],
     endpoints,
@@ -405,15 +492,20 @@ export function writeOutputs(config, entries) {
     byCountry: countBy(items.filter((item) => item.country), "country"),
     bySource: countBy(items.map((item) => ({ source: item.entry.source?.channel || "unattributed" })), "source"),
     geminiGroup: geminiTags.length,
+    fastGroup: fastTags.length,
+    fastFloorMbps: fastFloor,
     autoGroup: autoTags.length || outbounds.length + endpoints.length,
     skipped: skipped.length,
     skippedReasons: countBy(skipped.map((item) => ({ reason: item.reason })), "reason"),
     unreachable,
     realDelayFailed,
+    tooSlow,
     probedAlive: entries.filter((entry) => entry.alive === true).length,
     probedDead: entries.filter((entry) => entry.alive === false).length,
     realDelayPassed: entries.filter((entry) => typeof freshRealDelay(entry) === "number").length,
     realDelayFailedTotal: entries.filter((entry) => freshRealDelay(entry) === null).length,
+    speedMeasured: items.filter((item) => typeof freshSpeed(item.entry) === "number").length,
+    speedMedianMbps: median(items.map((item) => freshSpeed(item.entry)).filter((value) => typeof value === "number")),
     oldestEntry: entries.length ? entries[entries.length - 1].addedAt : null,
     newestEntry: entries.length ? entries[0].addedAt : null,
     files,

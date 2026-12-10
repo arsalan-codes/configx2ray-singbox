@@ -3,18 +3,19 @@ import { basename, resolve } from "node:path";
 import { loadConfig } from "./config.mjs";
 import { fetchPosts } from "./source.mjs";
 import { ingestLinks, isFileSeen, isUrlSeen, loadStore, markFileSeen, pruneStore, saveStore } from "./store.mjs";
-import { writeOutputs } from "./build.mjs";
+import { freshRealDelay, freshSpeed, writeOutputs } from "./build.mjs";
 import { createConverter } from "./converter.mjs";
 import { applyProbeResults, probeEntries } from "./probe.mjs";
 import { annotateCountries } from "./geo.mjs";
 import { applyRealDelay, findSingboxBin, realDelayTest } from "./realdelay.mjs";
+import { applySpeed, speedTest } from "./speed.mjs";
 import { fetchBytes, log, setLogLevel, sha256Hex, sleep } from "./util.mjs";
 
 const FILE_EXTENSIONS = /\.(npvt|npvs|nm|json|txt|conf|yaml|yml|ini|base64)$/i;
 const LOCAL_EXTENSIONS = /\.(npvt|npvs|nm|json|txt|conf|yaml|yml|ini|base64)$/i;
 
 function parseArgs(argv) {
-  const args = { buildOnly: false, maxFiles: 40, prune: true, dryRun: false, noProbe: false, noGeo: false, noRealDelay: false, imports: [] };
+  const args = { buildOnly: false, maxFiles: 40, prune: true, dryRun: false, noProbe: false, noGeo: false, noRealDelay: false, noSpeed: false, imports: [] };
   for (const raw of argv.slice(2)) {
     const eq = raw.indexOf("=");
     const flag = eq >= 0 ? raw.slice(0, eq) : raw;
@@ -34,6 +35,9 @@ function parseArgs(argv) {
         break;
       case "--no-real-delay":
         args.noRealDelay = true;
+        break;
+      case "--no-speed":
+        args.noSpeed = true;
         break;
       case "--dry-run":
         args.dryRun = true;
@@ -264,6 +268,46 @@ async function main() {
             const applied = applyRealDelay(store.entries, { results, startedAt }, config.realDelay);
             if (applied.applied) {
               log.info(`real-delay: ${applied.passed} passed, ${applied.failed} failed (failures dropped from the profile)`);
+            }
+          }
+        }
+        if (config.speed?.enabled && !args.noSpeed) {
+          const bin = findSingboxBin(config);
+          if (!bin) {
+            log.warn("speed test skipped: sing-box binary not found (set SINGBOX_BIN or drop it in ./bin)");
+          } else {
+            // Only tunnels that are known to carry traffic. Positive results
+            // live for the TTL; nodes that failed are retried every run so a
+            // transient timeout doesn't hide a good node for hours.
+            const candidates = store.entries.filter((entry) => {
+              if (entry.alive === false || freshRealDelay(entry) === null) return false;
+              const speed = freshSpeed(entry);
+              return speed === undefined || speed === null;
+            });
+            if (!candidates.length) {
+              log.info("speed: every usable node already has a fresh measurement");
+            } else {
+              const chunkSize = config.speed.chunkSize ?? 60;
+              const speedResults = new Map();
+              const startedAt = new Date().toISOString();
+              for (let index = 0; index < candidates.length; index += chunkSize) {
+                const chunk = candidates.slice(index, index + chunkSize);
+                const measured = await speedTest(chunk, {
+                  ...config.speed,
+                  bin,
+                  portBase: (config.speed.portBase ?? 20000) + index,
+                });
+                for (const [key, value] of measured.results) speedResults.set(key, value);
+              }
+              const applied = applySpeed(store.entries, { results: speedResults, startedAt }, config.speed);
+              if (applied.applied) {
+                log.info(
+                  `speed: ${applied.passed} node(s) >= ${config.speed.minMbps} Mbps, ${applied.failed} unusably slow ` +
+                    `(median ${applied.median} Mbps; slow ones dropped from the profile)`
+                );
+              } else if (!speedResults.size) {
+                log.warn("speed: no node could be measured; keeping the existing measurements");
+              }
             }
           }
         }
