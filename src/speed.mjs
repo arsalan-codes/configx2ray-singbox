@@ -122,7 +122,9 @@ export async function speedTest(entries, options) {
     if (!entry?.link) continue;
     try {
       const result = linkToSingboxOutbound(entry.link);
-      parsed.push({ entry, tag: `t${parsed.length}`, port: portBase + parsed.length, ...result });
+      // Spread the parser result first: it also has a `port` (the server port),
+      // which must not overwrite the local listener port.
+      parsed.push({ ...result, entry, tag: `t${parsed.length}`, port: portBase + parsed.length });
     } catch {
       // unsupported links never reach the profile anyway
     }
