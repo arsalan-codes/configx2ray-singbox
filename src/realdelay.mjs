@@ -127,6 +127,8 @@ export async function realDelayTest(entries, options) {
       const value = measured.get(item.tag);
       if (value !== undefined) results.set(item.entry.key, value);
     }
+    const notExposed = [...measured.values()].filter((value) => value === undefined).length;
+    if (notExposed) log.info(`real-delay: ${notExposed} node(s) are not exposed by the Clash API (left unverified)`);
   } finally {
     child.kill("SIGKILL");
     try {

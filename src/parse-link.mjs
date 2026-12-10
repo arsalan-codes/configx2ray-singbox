@@ -296,6 +296,9 @@ function parseWireguard(api, rawLink) {
     .filter((value) => Number.isInteger(value) && value >= 0 && value <= 255);
   if (reserved.length === 3) peer.reserved = reserved;
 
+  const preshared = (params.get("presharedkey") || params.get("pre_shared_key") || "").trim();
+  if (preshared) peer.pre_shared_key = preshared;
+
   const mtu = Number.parseInt(params.get("mtu") || "", 10);
   const endpoint = {
     type: "wireguard",

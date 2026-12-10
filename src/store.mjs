@@ -17,6 +17,7 @@ export function loadStore(config) {
   try {
     const parsed = JSON.parse(readFileSync(storePath(config), "utf8"));
     const rawEntries = Array.isArray(parsed.entries) ? parsed.entries : [];
+    const canonical = new Map((config?.channels ?? []).map((name) => [name.toLowerCase(), name]));
     // Repair links that were stored with HTML-escaped separators (&amp;) by an
     // older parser version, and collapse the duplicates that creates.
     const seen = new Set();
@@ -29,6 +30,16 @@ export function loadStore(config) {
       seen.add(key);
       const repaired = { ...entry, link, key };
       if (repaired.country !== undefined && typeof repaired.country !== "string") delete repaired.country;
+      if (repaired.proto === "wireguard") {
+        // TCP verdicts for a UDP-only protocol are meaningless.
+        delete repaired.alive;
+        delete repaired.latencyMs;
+      }
+      const post = repaired.source?.post ?? "";
+      const slug = post.includes("t.me/") ? post.split("t.me/")[1].split("/")[0].toLowerCase() : "";
+      if (!repaired.source?.channel && slug && canonical.has(slug)) {
+        repaired.source = { ...repaired.source, channel: canonical.get(slug) };
+      }
       entries.push(repaired);
     }
     return {

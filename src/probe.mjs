@@ -52,9 +52,12 @@ function targetKey(server, port) {
   return `${server}:${port}`;
 }
 
+const UDP_ONLY_PROTOCOLS = new Set(["wireguard"]);
+
 /**
  * Probe every distinct server:port pair used by the stored links.
- * @returns {{alive:number, dead:number, targets:number, successRate:number, results:Map<string,{alive:boolean,latencyMs:number}>}}
+ * WireGuard is UDP-only, so a TCP handshake says nothing about it; those entries
+ * stay "unknown" and are judged by the real-delay test instead.
  */
 export async function probeEntries(entries, options) {
   const { timeoutMs = 3500, concurrency = 32, attempts = 2 } = options;
@@ -62,6 +65,7 @@ export async function probeEntries(entries, options) {
   const targets = new Map();
   for (const entry of entries) {
     if (!entry?.link) continue;
+    if (UDP_ONLY_PROTOCOLS.has(entry.proto)) continue;
     let parsed;
     try {
       parsed = linkToSingboxOutbound(entry.link);
@@ -114,6 +118,7 @@ export function applyProbeResults(entries, probe, options = {}) {
   let dead = 0;
   for (const entry of entries) {
     if (!entry?.link) continue;
+    if (UDP_ONLY_PROTOCOLS.has(entry.proto)) continue;
     let parsed;
     try {
       parsed = linkToSingboxOutbound(entry.link);
