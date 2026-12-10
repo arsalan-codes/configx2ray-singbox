@@ -299,7 +299,9 @@ export function buildSingboxConfig(outbounds, options = {}) {
     log: { level: "warn", timestamp: true },
     dns: {
       servers: [
-        { tag: "dns-remote", type: "https", server: "1.1.1.1", detour: "proxy" },
+        // The detour must be the selector itself: the published profile has no
+        // outbound named "proxy", so a fixed name silently broke DNS-over-HTTPS.
+        { tag: "dns-remote", type: "https", server: "1.1.1.1", detour: profileName },
         { tag: "dns-local", type: "local" },
       ],
       final: "dns-remote",
@@ -324,7 +326,12 @@ export function buildSingboxConfig(outbounds, options = {}) {
       auto_detect_interface: true,
       default_domain_resolver: "dns-local",
     },
-    experimental: { cache_file: { enabled: true } },
+    experimental: {
+      cache_file: { enabled: true },
+      // The published file is a complete client profile: GUI clients (including
+      // the bundled app) drive group selection and traffic stats over this API.
+      clash_api: { external_controller: "127.0.0.1:9090", default_mode: "rule" },
+    },
   };
 }
 
@@ -389,6 +396,23 @@ export function validateSingboxConfig(config) {
     if (outbound.type === "selector" && outbound.default && !outbound.outbounds.includes(outbound.default)) {
       problems.push(`${outbound.tag}: default not in member list`);
     }
+  }
+
+  // sing-box parses these references without complaint but fails (or falls
+  // back) at runtime, so validate them here: the published file is a complete
+  // client config, not just a node list.
+  for (const server of config.dns?.servers ?? []) {
+    if (server.detour && !tags.has(server.detour)) {
+      problems.push(`dns ${server.tag ?? server.server}: unknown detour ${server.detour}`);
+    }
+  }
+  for (const rule of config.route?.rules ?? []) {
+    if (rule.outbound && !tags.has(rule.outbound)) {
+      problems.push(`route rule: unknown outbound ${rule.outbound}`);
+    }
+  }
+  if (typeof config.route?.final === "string" && !tags.has(config.route.final)) {
+    problems.push(`route final: unknown outbound ${config.route.final}`);
   }
 
   return problems;

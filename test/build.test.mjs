@@ -286,6 +286,25 @@ test("the fast group only appears when it has members", () => {
   assert.deepEqual(validateSingboxConfig(config), []);
 });
 
+test("dns and route references point at real outbounds", () => {
+  const entries = [
+    { key: "a", proto: "vless", country: "US", addedAt: new Date().toISOString(), link: "vless://11111111-2222-3333-4444-555555555555@203.0.113.1:443?security=tls&sni=a.com#a" },
+  ];
+  const { outbounds } = buildOutbounds(entries, { naming: { scheme: "country-index" } });
+  const config = buildSingboxConfig(outbounds, { profileName: "arsalanConfs" });
+
+  assert.equal(config.dns.servers.find((server) => server.tag === "dns-remote").detour, "arsalanConfs");
+  assert.equal(config.experimental.clash_api.external_controller, "127.0.0.1:9090");
+  assert.deepEqual(validateSingboxConfig(config), []);
+
+  config.dns.servers[0].detour = "proxy";
+  assert.match(validateSingboxConfig(config).join("\n"), /unknown detour proxy/);
+
+  config.dns.servers[0].detour = undefined;
+  config.route.final = "gone";
+  assert.match(validateSingboxConfig(config).join("\n"), /route final: unknown outbound gone/);
+});
+
 test("pruneStore drops stale entries and caps the list", () => {
   const now = Date.now();
   const store = {
