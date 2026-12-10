@@ -98,6 +98,25 @@ test("vless vision flow without tls is dropped", () => {
   assert.equal(outbound.tls, undefined);
 });
 
+test("wireguard share link becomes a sing-box endpoint", () => {
+  const link =
+    "wireguard://GLIMer1bRADjXlqKuQt90pZZyK9DqweD8VroNx3iYUg%3D@162.159.192.8:4500?address=172.16.0.2%2F32&reserved=37%2C124%2C254&publickey=bmXOC%2BF1FxEMF9dyiK2H5%2F1SUtzH0JuVo51h2wPfgyo%3D&mtu=1280&keepalive=5&wnoise=random#MTB%202026";
+  const result = linkToSingboxOutbound(link);
+  assert.equal(result.kind, "endpoint");
+  assert.equal(result.server, "162.159.192.8");
+  assert.equal(result.port, 4500);
+  const endpoint = result.outbound;
+  assert.equal(endpoint.type, "wireguard");
+  assert.equal(endpoint.mtu, 1280);
+  assert.deepEqual(endpoint.address, ["172.16.0.2/32"]);
+  assert.equal(endpoint.private_key, "GLIMer1bRADjXlqKuQt90pZZyK9DqweD8VroNx3iYUg=");
+  assert.equal(endpoint.peers[0].public_key, "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=");
+  assert.deepEqual(endpoint.peers[0].reserved, [37, 124, 254]);
+  assert.equal(endpoint.peers[0].persistent_keepalive_interval, 5);
+  assert.deepEqual(endpoint.peers[0].allowed_ips, ["0.0.0.0/0", "::/0"]);
+  assert.equal(result.name, "MTB 2026");
+});
+
 test("unsupported protocol throws", () => {
   assert.throws(() => linkToSingboxOutbound("hysteria2://x@host:443"), /unsupported protocol/);
 });

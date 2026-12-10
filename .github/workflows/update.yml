@@ -2,8 +2,8 @@ name: update-configs
 
 on:
   schedule:
-    # Hourly. The RSS window holds 60 posts, so even a delayed or failed run
-    # still sees every attachment published in the meantime.
+    # Hourly. Each channel feed window holds the last N posts, so a delayed or
+    # failed run still sees everything published in the meantime.
     - cron: "7 * * * *"
   workflow_dispatch:
     inputs:
@@ -11,6 +11,10 @@ on:
         description: "Retention window in days"
         required: false
         default: "3"
+      real_delay:
+        description: "Run the real-delay (through-tunnel) test: true/false"
+        required: false
+        default: "true"
 
 permissions:
   contents: write
@@ -37,23 +41,36 @@ jobs:
       - name: Run tests
         run: npm test
 
-      - name: Collect, convert and probe configs
+      - name: Install sing-box (real-delay engine + profile validator)
+        run: |
+          set -euo pipefail
+          VERSION="1.14.8"
+          mkdir -p bin
+          curl -fsSL --retry 3 -o /tmp/sing-box.tar.gz \
+            "https://github.com/SagerNet/sing-box/releases/download/v${VERSION}/sing-box-${VERSION}-linux-amd64.tar.gz"
+          tar -xzf /tmp/sing-box.tar.gz -C /tmp
+          cp "/tmp/sing-box-${VERSION}-linux-amd64/sing-box" bin/sing-box
+          chmod +x bin/sing-box
+          bin/sing-box version
+
+      - name: Collect, convert, probe and real-delay test
         env:
           CONFIG_KEEP_DAYS: ${{ inputs.keep_days || '3' }}
           CONFIG_LOG_LEVEL: info
-        run: npm run update
+          SINGBOX_BIN: ${{ github.workspace }}/bin/sing-box
+          REAL_DELAY: ${{ inputs.real_delay || 'true' }}
+        run: |
+          if [ "$REAL_DELAY" = "false" ]; then
+            npm run update -- --no-real-delay
+          else
+            npm run update
+          fi
 
       - name: Validate the generated profile with sing-box
         run: |
           set -euo pipefail
-          VERSION="1.14.8"
-          echo "downloading sing-box ${VERSION}"
-          curl -fsSL --retry 3 -o /tmp/sing-box.tar.gz \
-            "https://github.com/SagerNet/sing-box/releases/download/v${VERSION}/sing-box-${VERSION}-linux-amd64.tar.gz"
-          tar -xzf /tmp/sing-box.tar.gz -C /tmp
-          "/tmp/sing-box-${VERSION}-linux-amd64/sing-box" version
-          "/tmp/sing-box-${VERSION}-linux-amd64/sing-box" check -c dist/singbox.json
-          echo "dist/singbox.json is a valid sing-box profile"
+          bin/sing-box check -c "dist/arsalanConfs.json"
+          echo "dist/arsalanConfs.json is a valid sing-box profile"
 
       - name: Job summary
         if: always()
@@ -67,17 +84,17 @@ jobs:
                 "| item | value |",
                 "| --- | --- |",
                 `| profile | **${s.profileName}** |`,
-                `| working outbounds | **${s.totalOutbounds}** |`,
+                `| working nodes | **${s.totalOutbounds}** (endpoints: ${s.totalEndpoints ?? 0}) |`,
                 `| default group (auto) | ${s.autoGroup} |`,
                 `| gemini group | ${s.geminiGroup} |`,
-                `| countries | ${Object.entries(s.byCountry).map(([k, v]) => k + ":" + v).join(", ")} |`,
-                `| dropped (unreachable) | ${s.unreachable} |`,
+                `| by source | ${Object.entries(s.bySource ?? {}).map(([k, v]) => k + ":" + v).join(", ")} |`,
+                `| dropped: TCP dead | ${s.unreachable} |`,
+                `| dropped: real-delay failed | ${s.realDelayFailed ?? 0} |`,
                 `| skipped (unsupported) | ${s.skipped} |`,
+                `| real-delay passed | ${s.realDelayPassed ?? 0} |`,
                 `| generated | ${s.generatedAt} |`,
               ];
-              if (s.urls) {
-                lines.push("", "```", s.urls.singbox, s.urls.subscription, "```");
-              }
+              if (s.urls) lines.push("", "```", s.urls.singbox, s.urls.subscription, "```");
               console.log(lines.join("\n"));
             ' >> "$GITHUB_STEP_SUMMARY"
           fi

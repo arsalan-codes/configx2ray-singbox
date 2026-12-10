@@ -106,14 +106,14 @@ export async function annotateCountries(entries, options, cachePath) {
   const targets = new Map();
   for (const entry of entries) {
     if (!entry?.link) continue;
-    let outbound;
+    let parsed;
     try {
-      outbound = linkToSingboxOutbound(entry.link).outbound;
+      parsed = linkToSingboxOutbound(entry.link);
     } catch {
       continue;
     }
-    if (!targets.has(outbound.server)) targets.set(outbound.server, []);
-    targets.get(outbound.server).push(entry);
+    if (!targets.has(parsed.server)) targets.set(parsed.server, []);
+    targets.get(parsed.server).push(entry);
   }
 
   const hosts = [...targets.keys()];
@@ -146,7 +146,8 @@ export async function annotateCountries(entries, options, cachePath) {
     const missing = uncachedIps.filter((ip) => !looked.has(ip));
     if (missing.length) {
       log.debug(`batch lookup missed ${missing.length} address(es); falling back to api.country.is`);
-      const fallback = await runPool(missing, 10, async (ip) => [ip, await lookupSingle(ip)]);
+      // runPool returns Map<ip, country>, so no extra tuple wrapping here.
+      const fallback = await runPool(missing, 10, (ip) => lookupSingle(ip));
       for (const [ip, cc] of fallback) {
         if (cc) looked.set(ip, cc);
       }

@@ -62,14 +62,14 @@ export async function probeEntries(entries, options) {
   const targets = new Map();
   for (const entry of entries) {
     if (!entry?.link) continue;
-    let outbound;
+    let parsed;
     try {
-      outbound = linkToSingboxOutbound(entry.link).outbound;
+      parsed = linkToSingboxOutbound(entry.link);
     } catch {
       continue;
     }
-    const key = targetKey(outbound.server, outbound.server_port);
-    if (!targets.has(key)) targets.set(key, { server: outbound.server, port: outbound.server_port });
+    const key = targetKey(parsed.server, parsed.port);
+    if (!targets.has(key)) targets.set(key, { server: parsed.server, port: parsed.port });
   }
 
   const keys = [...targets.keys()];
@@ -114,13 +114,13 @@ export function applyProbeResults(entries, probe, options = {}) {
   let dead = 0;
   for (const entry of entries) {
     if (!entry?.link) continue;
-    let outbound;
+    let parsed;
     try {
-      outbound = linkToSingboxOutbound(entry.link).outbound;
+      parsed = linkToSingboxOutbound(entry.link);
     } catch {
       continue;
     }
-    const result = probe.results.get(targetKey(outbound.server, outbound.server_port));
+    const result = probe.results.get(targetKey(parsed.server, parsed.port));
     if (!result) continue;
     entry.alive = result.alive;
     entry.latencyMs = result.alive ? result.latencyMs : null;

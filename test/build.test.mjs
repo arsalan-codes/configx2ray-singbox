@@ -183,6 +183,35 @@ test("no gemini group is added when every node sits in a blocked country", () =>
   assert.deepEqual(validateSingboxConfig(config), []);
 });
 
+test("wireguard entries go to endpoints, not outbounds", () => {
+  const entries = [
+    {
+      key: "wg1",
+      proto: "wireguard",
+      country: "US",
+      addedAt: new Date().toISOString(),
+      link: "wireguard://GLIMer1bRADjXlqKuQt90pZZyK9DqweD8VroNx3iYUg%3D@162.159.192.8:4500?address=172.16.0.2%2F32&reserved=37%2C124%2C254&publickey=bmXOC%2BF1FxEMF9dyiK2H5%2F1SUtzH0JuVo51h2wPfgyo%3D&mtu=1280#wg",
+    },
+    {
+      key: "v1",
+      proto: "vless",
+      country: "US",
+      addedAt: new Date().toISOString(),
+      link: "vless://11111111-2222-3333-4444-555555555555@203.0.113.1:443?security=tls&sni=a.com#v",
+    },
+  ];
+  const { items, outbounds, endpoints } = buildOutbounds(entries, { naming: { scheme: "country-index" } });
+  assert.equal(outbounds.length, 1);
+  assert.equal(endpoints.length, 1);
+  assert.equal(items.filter((item) => item.kind === "endpoint").length, 1);
+
+  const config = buildSingboxConfig(outbounds, { profileName: "arsalanConfs", endpoints });
+  assert.equal(config.endpoints.length, 1);
+  assert.equal(config.endpoints[0].type, "wireguard");
+  assert.ok(config.outbounds[0].outbounds.includes(config.endpoints[0].tag));
+  assert.deepEqual(validateSingboxConfig(config), []);
+});
+
 test("pruneStore drops stale entries and caps the list", () => {
   const now = Date.now();
   const store = {

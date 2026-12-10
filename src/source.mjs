@@ -1,7 +1,7 @@
 import { fetchText, log, safeDecodeUri } from "./util.mjs";
 
 const SHARE_LINK_RE =
-  /(?:vless|vmess|trojan|ssr|ss|socks5|socks|hysteria2\+realm|hysteria2|hysteria|hy2|tuic|anytls):\/\/[^\s<>"'`\\]+/gi;
+  /(?:vless|vmess|trojan|ssr|ss|socks5|socks|wireguard|wg|hysteria2\+realm|hysteria2|hysteria|hy2|tuic|anytls):\/\/[^\s<>"'`\\]+/gi;
 
 const ENTITIES = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
 
@@ -30,7 +30,10 @@ export function extractShareLinks(text) {
   const seen = new Set();
   const links = [];
   for (const raw of found) {
-    const link = raw.replace(/[.,;:!?)\]}>]+$/, "");
+    // The mirror double-escapes query separators (&amp;amp; -> &amp;), so decode again here.
+    const link = decodeEntities(raw)
+      .replace(/[.,;:!?)\]}>]+$/, "")
+      .trim();
     if (link.length < 20) continue;
     if (seen.has(link)) continue;
     seen.add(link);
@@ -86,18 +89,39 @@ function parseItems(xml) {
 }
 
 /**
- * Pull the channel timeline from the RSS mirror (the public t.me/s preview
- * does not expose downloadable document URLs, the mirror does).
+ * Pull every configured channel timeline from the RSS mirror (the public t.me/s
+ * preview does not expose downloadable document URLs, the mirror does).
  */
 export async function fetchPosts(config) {
-  const url = `${config.mirrorUrl}?limit=${config.rssLimit}`;
-  log.info(`fetching channel feed: ${url}`);
-  const xml = await fetchText(url, { retries: 3, timeoutMs: 45000 });
-  const posts = parseItems(xml)
-    .filter((post) => post.url.includes("t.me"))
-    .sort((a, b) => a.id - b.id);
-  const withFiles = posts.filter((p) => p.files.length).length;
-  const withLinks = posts.filter((p) => p.links.length).length;
-  log.info(`feed returned ${posts.length} posts (${withFiles} with attachments, ${withLinks} with text links)`);
-  return posts;
+  const channels = config.channels ?? [config.channel];
+  const byUrl = new Map();
+  const errors = [];
+  const failedChannels = new Set();
+
+  for (const channel of channels) {
+    if (byUrl.size) await new Promise((resolve) => setTimeout(resolve, 1500)); // be gentle with the mirror
+    const url = `${config.mirror.replace("{channel}", channel)}?limit=${config.rssLimit}`;
+    log.info(`fetching channel feed: ${url}`);
+    try {
+      const xml = await fetchText(url, { retries: 3, timeoutMs: 45000 });
+      const posts = parseItems(xml).filter((post) => post.url.includes("t.me"));
+      for (const post of posts) {
+        post.channel = channel;
+        if (!byUrl.has(post.url)) byUrl.set(post.url, post);
+      }
+      const withFiles = posts.filter((p) => p.files.length).length;
+      const withLinks = posts.filter((p) => p.links.length).length;
+      log.info(`@${channel}: ${posts.length} posts (${withFiles} with attachments, ${withLinks} with text links)`);
+    } catch (error) {
+      errors.push(`${channel}: ${error.message}`);
+      failedChannels.add(channel);
+      log.warn(`feed for @${channel} failed: ${error.message}`);
+    }
+  }
+
+  const posts = [...byUrl.values()].sort((a, b) => a.id - b.id);
+  if (!posts.length) throw new Error(`no channel could be read (${errors.join("; ")})`);
+  if (failedChannels.size) log.warn(`unreadable channel(s) this run: ${[...failedChannels].join(", ")}`);
+  log.info(`feed total: ${posts.length} posts from ${channels.length - failedChannels.size} channel(s)`);
+  return { posts, failedChannels: [...failedChannels] };
 }

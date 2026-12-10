@@ -4,6 +4,7 @@ import { toInt } from "./util.mjs";
 
 const DEFAULTS = {
   channel: "ConfigX2ray",
+  channels: ["ConfigX2ray"],
   mirror: "https://tg.i-c-a.su/rss/{channel}",
   rssLimit: 60,
   keepDays: 3,
@@ -60,10 +61,21 @@ const DEFAULTS = {
   },
   probe: {
     enabled: true,
-    timeoutMs: 3500,
-    concurrency: 32,
-    attempts: 2,
+    timeoutMs: 2500,
+    concurrency: 64,
+    attempts: 1,
     minSuccessRate: 0.15,
+  },
+  realDelay: {
+    enabled: true,
+    bin: "",
+    url: "https://www.gstatic.com/generate_204",
+    timeoutMs: 6000,
+    concurrency: 16,
+    chunkSize: 60,
+    apiPort: 19090,
+    startupTimeoutMs: 15000,
+    minPassRate: 0.15,
   },
 };
 
@@ -79,13 +91,20 @@ export function loadConfig(root = process.cwd()) {
   const fileConfig = readFileConfig(resolve(root, "config.json"));
   const config = { ...DEFAULTS, ...fileConfig };
   config.probe = { ...DEFAULTS.probe, ...(fileConfig.probe ?? {}) };
+  config.realDelay = { ...DEFAULTS.realDelay, ...(fileConfig.realDelay ?? {}) };
   config.geo = { ...DEFAULTS.geo, ...(fileConfig.geo ?? {}) };
   config.naming = { ...DEFAULTS.naming, ...(fileConfig.naming ?? {}) };
   config.files = { ...DEFAULTS.files, ...(fileConfig.files ?? {}) };
 
   // Environment overrides (handy for GitHub Actions).
   const env = process.env;
-  if (env.CONFIG_CHANNEL) config.channel = env.CONFIG_CHANNEL;
+  if (env.CONFIG_CHANNELS) {
+    const list = env.CONFIG_CHANNELS.split(",").map((item) => item.trim()).filter(Boolean);
+    if (list.length) config.channels = list;
+  }
+  if (env.CONFIG_CHANNEL) config.channels = [env.CONFIG_CHANNEL];
+  config.channels = Array.isArray(config.channels) && config.channels.length ? config.channels : [config.channel];
+  config.channel = config.channels[0];
   if (env.CONFIG_KEEP_DAYS) config.keepDays = toInt(env.CONFIG_KEEP_DAYS, config.keepDays);
   if (env.CONFIG_MAX_ENTRIES) config.maxEntries = toInt(env.CONFIG_MAX_ENTRIES, config.maxEntries);
   if (env.CONFIG_RSS_LIMIT) config.rssLimit = toInt(env.CONFIG_RSS_LIMIT, config.rssLimit);

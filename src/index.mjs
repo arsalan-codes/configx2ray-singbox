@@ -7,13 +7,14 @@ import { writeOutputs } from "./build.mjs";
 import { createConverter } from "./converter.mjs";
 import { applyProbeResults, probeEntries } from "./probe.mjs";
 import { annotateCountries } from "./geo.mjs";
+import { applyRealDelay, findSingboxBin, realDelayTest } from "./realdelay.mjs";
 import { fetchBytes, log, setLogLevel, sha256Hex, sleep } from "./util.mjs";
 
 const FILE_EXTENSIONS = /\.(npvt|npvs|nm|json|txt|conf|yaml|yml|ini|base64)$/i;
 const LOCAL_EXTENSIONS = /\.(npvt|npvs|nm|json|txt|conf|yaml|yml|ini|base64)$/i;
 
 function parseArgs(argv) {
-  const args = { buildOnly: false, maxFiles: 40, prune: true, dryRun: false, noProbe: false, noGeo: false, imports: [] };
+  const args = { buildOnly: false, maxFiles: 40, prune: true, dryRun: false, noProbe: false, noGeo: false, noRealDelay: false, imports: [] };
   for (const raw of argv.slice(2)) {
     const eq = raw.indexOf("=");
     const flag = eq >= 0 ? raw.slice(0, eq) : raw;
@@ -30,6 +31,9 @@ function parseArgs(argv) {
         break;
       case "--no-geo":
         args.noGeo = true;
+        break;
+      case "--no-real-delay":
+        args.noRealDelay = true;
         break;
       case "--dry-run":
         args.dryRun = true;
@@ -216,10 +220,13 @@ async function main() {
       if (args.imports.length) {
         local = processLocalImports(store, args.imports, getConverter);
       } else {
-        const posts = await fetchPosts(config);
+        const { posts, failedChannels } = await fetchPosts(config);
         text = ingestTextLinks(store, posts);
         Object.assign(feed, await processFeedFiles(config, store, posts, { maxFiles: args.maxFiles, getConverter }));
-        if (args.prune) {
+        if (failedChannels.length) {
+          // A channel we could not read may own entries that simply look old.
+          log.warn("skipping the retention prune because a channel feed failed this run");
+        } else if (args.prune) {
           const { removed, truncated } = pruneStore(store, config);
           if (removed || truncated) {
             log.info(`pruned ${removed} stale and ${truncated} overflow config(s)`);
@@ -234,6 +241,31 @@ async function main() {
         }
         if (config.geo.enabled && !args.noGeo) {
           await annotateCountries(store.entries, config.geo, resolve(config.dataPath, "geo-cache.json"));
+        }
+        if (config.realDelay?.enabled && !args.noRealDelay) {
+          const bin = findSingboxBin(config);
+          if (!bin) {
+            log.warn("real-delay skipped: sing-box binary not found (set SINGBOX_BIN or drop it in ./bin)");
+          } else {
+            const candidates = store.entries.filter((entry) => entry.alive !== false);
+            const chunkSize = config.realDelay.chunkSize ?? 60;
+            const results = new Map();
+            const startedAt = new Date().toISOString();
+            for (let index = 0; index < candidates.length; index += chunkSize) {
+              const chunk = candidates.slice(index, index + chunkSize);
+              // A chunk with one broken node fails to start: keep the rest usable.
+              const measured = await realDelayTest(chunk, {
+                ...config.realDelay,
+                bin,
+                apiPort: (config.realDelay.apiPort ?? 19090) + index / chunkSize,
+              });
+              for (const [key, value] of measured.results) results.set(key, value);
+            }
+            const applied = applyRealDelay(store.entries, { results, startedAt }, config.realDelay);
+            if (applied.applied) {
+              log.info(`real-delay: ${applied.passed} passed, ${applied.failed} failed (failures dropped from the profile)`);
+            }
+          }
         }
       }
       if (!args.dryRun) saveStore(config, store);

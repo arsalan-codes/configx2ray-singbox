@@ -5,6 +5,16 @@ import { linkToSingboxOutbound, SUPPORTED_PROTOCOLS } from "./parse-link.mjs";
 
 const RESERVED_EXTRA = ["proxy", "direct", "block", "dns-out", "tun-in", "mixed-in", "auto", "gemini"];
 
+/** How long a real-delay verdict stays valid before it must be re-measured. */
+export const REAL_DELAY_TTL_MS = 6 * 60 * 60 * 1000;
+
+export function freshRealDelay(entry) {
+  const value = entry?.realDelay;
+  if (!value || !value.at) return undefined;
+  if (Date.now() - Date.parse(value.at) > REAL_DELAY_TTL_MS) return undefined;
+  return value.ms;
+}
+
 export const NAMING_DEFAULTS = {
   scheme: "country-index",
   prefix: "arsalanConfs",
@@ -40,27 +50,29 @@ function pad(value, width) {
 
 function orderParsed(parsed, order) {
   const copy = [...parsed];
+  const delayOf = (item) =>
+    freshRealDelay(item.entry) ?? item.entry.latencyMs ?? Number.MAX_SAFE_INTEGER;
   if (order === "latency") {
     // Countries are grouped (so the client list reads US-01…US-79, then the next
     // country) and the groups themselves are ordered by their fastest node.
     const best = new Map();
     for (const item of copy) {
       const cc = item.entry.country ?? "XX";
-      const latency = item.entry.latencyMs ?? Number.MAX_SAFE_INTEGER;
+      const latency = delayOf(item);
       if (!best.has(cc) || latency < best.get(cc)) best.set(cc, latency);
     }
     const rank = (cc) => (cc === "XX" ? Number.MAX_SAFE_INTEGER : best.get(cc) ?? Number.MAX_SAFE_INTEGER);
     copy.sort((a, b) => {
-      const left = a.entry.country ?? "XX";
-      const right = b.entry.country ?? "XX";
+      const left = String(a.entry.country ?? "XX");
+      const right = String(b.entry.country ?? "XX");
       if (left !== right) {
         const diff = rank(left) - rank(right);
         if (diff !== 0) return diff;
         return left.localeCompare(right);
       }
       return (
-        (a.entry.latencyMs ?? Number.MAX_SAFE_INTEGER) - (b.entry.latencyMs ?? Number.MAX_SAFE_INTEGER) ||
-        a.outbound.server.localeCompare(b.outbound.server)
+        delayOf(a) - delayOf(b) ||
+        (a.outbound.server ?? "").localeCompare(b.outbound.server ?? "")
       );
     });
   } else if (order === "country") {
@@ -116,7 +128,7 @@ export function nameItems(parsed, { naming = {}, overrides = {}, profileName = "
     }
 
     const tag = uniqueTag(cleanTag(base, `${entry.proto}-${entry.key}`), used);
-    items.push({ outbound: { ...outbound, tag }, country, entry });
+    items.push({ outbound: { ...outbound, tag }, country, entry, kind: item.kind ?? "outbound" });
   }
 
   return items;
@@ -131,6 +143,7 @@ export function buildOutbounds(entries, { profileName = "proxy", naming = {}, ov
   const parsed = [];
   const skipped = [];
   let unreachable = 0;
+  let realDelayFailed = 0;
 
   for (const entry of entries) {
     if (SUPPORTED_PROTOCOLS.includes(entry.proto) === false) {
@@ -142,9 +155,14 @@ export function buildOutbounds(entries, { profileName = "proxy", naming = {}, ov
       unreachable++;
       continue;
     }
+    if (freshRealDelay(entry) === null) {
+      // TCP answered but no real request ever came back through the tunnel.
+      realDelayFailed++;
+      continue;
+    }
     try {
       const result = linkToSingboxOutbound(entry.link);
-      parsed.push({ entry, outbound: result.outbound });
+      parsed.push({ entry, outbound: result.outbound, kind: result.kind, server: result.server });
     } catch (error) {
       skipped.push({ reason: error.message, link: entry.link });
     }
@@ -152,7 +170,15 @@ export function buildOutbounds(entries, { profileName = "proxy", naming = {}, ov
 
   const items = nameItems(parsed, { naming, overrides, profileName });
 
-  return { items, outbounds: items.map((item) => item.outbound), skipped, unreachable, used: parsed.map((i) => i.entry) };
+  return {
+    items,
+    outbounds: items.filter((item) => item.kind !== "endpoint").map((item) => item.outbound),
+    endpoints: items.filter((item) => item.kind === "endpoint").map((item) => item.outbound),
+    skipped,
+    unreachable,
+    realDelayFailed,
+    used: parsed.map((i) => i.entry),
+  };
 }
 
 export function buildSingboxConfig(outbounds, options = {}) {
@@ -161,9 +187,10 @@ export function buildSingboxConfig(outbounds, options = {}) {
     autoTags = null,
     geminiTags = [],
     aiDomains = [],
+    endpoints = [],
   } = options;
 
-  const allTags = outbounds.map((outbound) => outbound.tag);
+  const allTags = [...outbounds.map((outbound) => outbound.tag), ...endpoints.map((endpoint) => endpoint.tag)];
   const auto = Array.isArray(autoTags) && autoTags.length ? autoTags : allTags;
   const gemini = geminiTags.length ? geminiTags : [];
 
@@ -227,6 +254,7 @@ export function buildSingboxConfig(outbounds, options = {}) {
       { type: "mixed", tag: "mixed-in", listen: "127.0.0.1", listen_port: 2080 },
     ],
     outbounds: [...groups, ...outbounds, { type: "direct", tag: "direct" }],
+    ...(endpoints.length ? { endpoints } : {}),
     route: {
       rules,
       final: profileName,
@@ -243,6 +271,7 @@ const REQUIRED = {
   trojan: ["server", "server_port", "password"],
   shadowsocks: ["server", "server_port", "method", "password"],
   socks: ["server", "server_port"],
+  wireguard: ["address", "private_key", "peers"],
 };
 
 export function validateSingboxConfig(config) {
@@ -250,6 +279,20 @@ export function validateSingboxConfig(config) {
   if (!Array.isArray(config.outbounds) || config.outbounds.length < 3) problems.push("config has no outbounds");
 
   const tags = new Set();
+  for (const endpoint of config.endpoints ?? []) {
+    if (!endpoint.tag) problems.push("endpoint without tag");
+    if (tags.has(endpoint.tag)) problems.push(`duplicate tag: ${endpoint.tag}`);
+    tags.add(endpoint.tag);
+    for (const field of REQUIRED.wireguard) {
+      if (!endpoint[field] || (Array.isArray(endpoint[field]) && !endpoint[field].length)) {
+        problems.push(`${endpoint.tag}: missing ${field}`);
+      }
+    }
+    const peer = endpoint.peers?.[0];
+    if (!peer?.address || !peer?.port || !peer?.public_key) {
+      problems.push(`${endpoint.tag}: incomplete peer`);
+    }
+  }
   for (const outbound of config.outbounds) {
     if (!outbound.tag) problems.push(`outbound without tag: ${JSON.stringify(outbound).slice(0, 80)}`);
     if (tags.has(outbound.tag)) problems.push(`duplicate tag: ${outbound.tag}`);
@@ -313,12 +356,14 @@ export function writeOutputs(config, entries) {
   const profileName = config.profileName || "proxy";
   const naming = { ...NAMING_DEFAULTS, ...(config.naming ?? {}) };
   const overrides = loadNameOverrides(config);
-  const { items, outbounds, skipped, unreachable, used } = buildOutbounds(entries, {
+  const { items, outbounds, endpoints, skipped, unreachable, realDelayFailed, used } = buildOutbounds(entries, {
     profileName,
     naming,
     overrides,
   });
-  if (!outbounds.length) throw new Error("no usable outbounds were produced; keeping previous dist files");
+  if (!outbounds.length && !endpoints.length) {
+    throw new Error("no usable outbounds were produced; keeping previous dist files");
+  }
 
   const domestic = new Set(config.geo?.domesticCountries ?? []);
   const blocked = new Set(config.geo?.blockedCountries ?? []);
@@ -337,6 +382,7 @@ export function writeOutputs(config, entries) {
     autoTags,
     geminiTags,
     aiDomains: config.geo?.aiDomains ?? [],
+    endpoints,
   });
   const problems = validateSingboxConfig(singbox);
   if (problems.length) throw new Error(`generated sing-box config is invalid: ${problems.slice(0, 5).join("; ")}`);
@@ -350,18 +396,24 @@ export function writeOutputs(config, entries) {
   const stats = {
     generatedAt,
     channel: `https://t.me/${config.channel}`,
+    channels: config.channels ?? [config.channel],
     profileName,
     naming: { scheme: naming.scheme, order: naming.order, customNames: Object.keys(overrides).length },
-    totalOutbounds: outbounds.length,
-    byProtocol: countBy(outbounds, "type"),
+    totalOutbounds: outbounds.length + endpoints.length,
+    totalEndpoints: endpoints.length,
+    byProtocol: countBy([...outbounds, ...endpoints], "type"),
     byCountry: countBy(items.filter((item) => item.country), "country"),
+    bySource: countBy(items.map((item) => ({ source: item.entry.source?.channel || "unattributed" })), "source"),
     geminiGroup: geminiTags.length,
-    autoGroup: autoTags.length || outbounds.length,
+    autoGroup: autoTags.length || outbounds.length + endpoints.length,
     skipped: skipped.length,
     skippedReasons: countBy(skipped.map((item) => ({ reason: item.reason })), "reason"),
     unreachable,
+    realDelayFailed,
     probedAlive: entries.filter((entry) => entry.alive === true).length,
     probedDead: entries.filter((entry) => entry.alive === false).length,
+    realDelayPassed: entries.filter((entry) => typeof freshRealDelay(entry) === "number").length,
+    realDelayFailedTotal: entries.filter((entry) => freshRealDelay(entry) === null).length,
     oldestEntry: entries.length ? entries[entries.length - 1].addedAt : null,
     newestEntry: entries.length ? entries[0].addedAt : null,
     files,

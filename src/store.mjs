@@ -16,12 +16,27 @@ function emptyStore() {
 export function loadStore(config) {
   try {
     const parsed = JSON.parse(readFileSync(storePath(config), "utf8"));
+    const rawEntries = Array.isArray(parsed.entries) ? parsed.entries : [];
+    // Repair links that were stored with HTML-escaped separators (&amp;) by an
+    // older parser version, and collapse the duplicates that creates.
+    const seen = new Set();
+    const entries = [];
+    for (const entry of rawEntries) {
+      if (!entry?.link) continue;
+      const link = String(entry.link).replace(/&amp;/g, "&");
+      const key = link === entry.link ? entry.key : linkKey(link);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const repaired = { ...entry, link, key };
+      if (repaired.country !== undefined && typeof repaired.country !== "string") delete repaired.country;
+      entries.push(repaired);
+    }
     return {
       version: STORE_VERSION,
       updatedAt: parsed.updatedAt ?? new Date().toISOString(),
       seenFiles: parsed.seenFiles && typeof parsed.seenFiles === "object" ? parsed.seenFiles : {},
       seenUrls: parsed.seenUrls && typeof parsed.seenUrls === "object" ? parsed.seenUrls : {},
-      entries: Array.isArray(parsed.entries) ? parsed.entries : [],
+      entries,
     };
   } catch {
     return emptyStore();
@@ -76,7 +91,12 @@ export function ingestLinks(store, links, source) {
       link: String(link).trim(),
       proto: protocolOf(link),
       name: remarkOf(link),
-      source: { post: source.post ?? "", file: source.file ?? "", date: source.date ?? "" },
+      source: {
+        channel: source.channel ?? "",
+        post: source.post ?? "",
+        file: source.file ?? "",
+        date: source.date ?? "",
+      },
       addedAt,
     });
     added++;

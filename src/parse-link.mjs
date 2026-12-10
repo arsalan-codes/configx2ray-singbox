@@ -1,6 +1,6 @@
 import { decodeBase64, isTruthyFlag, safeDecodeUri } from "./util.mjs";
 
-export const SUPPORTED_PROTOCOLS = ["vless", "vmess", "trojan", "ss", "socks"];
+export const SUPPORTED_PROTOCOLS = ["vless", "vmess", "trojan", "ss", "socks", "wireguard"];
 
 function parseHostPort(authority) {
   if (!authority) throw new Error("missing host");
@@ -254,6 +254,61 @@ function parseShadowsocks(api, rawLink) {
   return outbound;
 }
 
+/**
+ * WireGuard / Cloudflare WARP share link (what the freewireguard channel posts):
+ * wireguard://<private-key>@<host>:<port>?address=172.16.0.2/32&publickey=…&reserved=1,2,3
+ * sing-box 1.11+ models WireGuard as an endpoint, not an outbound.
+ * AmneziaWG noise options (wnoise*, wpayloadsize) have no sing-box equivalent and are dropped.
+ */
+function parseWireguard(api, rawLink) {
+  const privateKey = safeDecodeUri(api.userinfo).trim();
+  if (!privateKey) throw new Error("wireguard link without private key");
+
+  // Keep '+' as a literal (base64) instead of letting URLSearchParams turn it into a space.
+  const queryAt = rawLink.indexOf("?");
+  const hashAt = rawLink.indexOf("#");
+  const rawQuery = queryAt >= 0 ? rawLink.slice(queryAt + 1, hashAt >= 0 ? hashAt : undefined) : "";
+  const params = new URLSearchParams(rawQuery.replace(/\+/g, "%2B"));
+
+  const publicKey = (params.get("publickey") || params.get("public_key") || "").trim();
+  if (!publicKey) throw new Error("wireguard link without public key");
+
+  const addressParam = params.get("address") || params.get("ip") || "";
+  const addresses = addressParam
+    .split(",")
+    .map((item) => safeDecodeUri(item).trim())
+    .filter(Boolean);
+  if (!addresses.length) throw new Error("wireguard link without address");
+
+  const peer = {
+    address: api.host,
+    port: api.port,
+    public_key: publicKey,
+    allowed_ips: ["0.0.0.0/0", "::/0"],
+  };
+
+  const keepalive = Number.parseInt(params.get("keepalive") || params.get("persistent_keepalive") || "", 10);
+  if (Number.isFinite(keepalive) && keepalive > 0) peer.persistent_keepalive_interval = keepalive;
+
+  const reserved = (params.get("reserved") || "")
+    .split(",")
+    .map((item) => Number.parseInt(item.trim(), 10))
+    .filter((value) => Number.isInteger(value) && value >= 0 && value <= 255);
+  if (reserved.length === 3) peer.reserved = reserved;
+
+  const mtu = Number.parseInt(params.get("mtu") || "", 10);
+  const endpoint = {
+    type: "wireguard",
+    system: false,
+    mtu: Number.isFinite(mtu) && mtu >= 576 ? mtu : 1408,
+    address: addresses,
+    private_key: privateKey,
+    peers: [peer],
+  };
+
+  return endpoint;
+}
+
 function parseSocks(api) {
   const raw = safeDecodeUri(api.userinfo || "");
   const decoded = raw.includes(":") ? raw : (() => {
@@ -273,22 +328,36 @@ function parseSocks(api) {
 }
 
 /**
- * Convert a proxy share link into a sing-box outbound object (without a tag).
+ * Convert a proxy share link into a sing-box object (without a tag).
+ * @returns {{outbound:object, name:string, kind:"outbound"|"endpoint", server:string, port:number}}
  */
 export function linkToSingboxOutbound(link) {
   const api = splitUri(link);
+  const wrap = (outbound, name, kind = "outbound") => ({
+    outbound,
+    name,
+    kind,
+    server: outbound.server ?? outbound.peers?.[0]?.address ?? api.host,
+    port: outbound.server_port ?? outbound.peers?.[0]?.port ?? api.port,
+  });
+
   switch (api.proto) {
     case "vless":
-      return { outbound: parseVless(api, link), name: api.name };
-    case "vmess":
-      return parseVmess(api, link);
+      return wrap(parseVless(api, link), api.name);
+    case "vmess": {
+      const parsed = parseVmess(api, link);
+      return wrap(parsed.outbound, parsed.name);
+    }
     case "trojan":
-      return { outbound: parseTrojan(api), name: api.name };
+      return wrap(parseTrojan(api), api.name);
     case "ss":
-      return { outbound: parseShadowsocks(api, link), name: api.name };
+      return wrap(parseShadowsocks(api, link), api.name);
     case "socks":
     case "socks5":
-      return { outbound: parseSocks(api), name: api.name };
+      return wrap(parseSocks(api), api.name);
+    case "wireguard":
+    case "wg":
+      return wrap(parseWireguard(api, link), api.name, "endpoint");
     default:
       throw new Error(`unsupported protocol: ${api.proto}`);
   }

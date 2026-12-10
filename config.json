@@ -1,10 +1,10 @@
 {
-  "channel": "ConfigX2ray",
-  "rssLimit": 60,
+  "channels": ["ConfigX2ray", "freewireguard"],
+  "rssLimit": 80,
   "keepDays": 3,
   "maxEntries": 400,
   "maxFileBytes": 1048576,
-  "requestDelayMs": 350,
+  "requestDelayMs": 300,
   "dataDir": "data",
   "outputDir": "dist",
   "repo": "arsalan-codes/configx2ray-singbox",
@@ -55,9 +55,20 @@
   },
   "probe": {
     "enabled": true,
-    "timeoutMs": 3500,
-    "concurrency": 32,
-    "attempts": 2,
+    "timeoutMs": 2500,
+    "concurrency": 64,
+    "attempts": 1,
     "minSuccessRate": 0.15
+  },
+  "realDelay": {
+    "enabled": true,
+    "bin": "",
+    "url": "https://www.gstatic.com/generate_204",
+    "timeoutMs": 6000,
+    "concurrency": 16,
+    "chunkSize": 60,
+    "apiPort": 19090,
+    "startupTimeoutMs": 15000,
+    "minPassRate": 0.15
   }
 }

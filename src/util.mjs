@@ -38,14 +38,18 @@ export async function fetchWithRetry(url, { retries = 3, timeoutMs = 30000, head
         signal: controller.signal,
         headers: { "user-agent": USER_AGENT, accept: "*/*", ...headers },
       });
-      if (res.status >= 500 || res.status === 429) {
-        throw new Error(`HTTP ${res.status}`);
+      if (res.status === 429 || res.status === 503 || res.status >= 500) {
+        const retryAfter = Number.parseInt(res.headers.get("retry-after") ?? "", 10);
+        const error = new Error(`HTTP ${res.status}`);
+        error.retryAfterMs = Number.isFinite(retryAfter) ? retryAfter * 1000 : 0;
+        throw error;
       }
       return res;
     } catch (error) {
       lastError = error;
       if (attempt < retries) {
-        const wait = 800 * (attempt + 1);
+        // Rate limits need real breathing room, not a 800ms nudge.
+        const wait = Math.max(error.retryAfterMs || 0, 1500 * 3 ** attempt);
         log.debug(`retry ${attempt + 1}/${retries} for ${url} (${error.message}) in ${wait}ms`);
         await sleep(wait);
       }
