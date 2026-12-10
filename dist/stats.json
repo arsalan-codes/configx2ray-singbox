@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10T21:19:39.785Z",
+  "generatedAt": "2026-12-10T22:04:57.988Z",
   "channel": "https://t.me/ConfigX2ray",
   "channels": [
     "ConfigX2ray",
@@ -11,10 +11,10 @@
     "order": "speed",
     "customNames": 0
   },
-  "totalOutbounds": 194,
+  "totalOutbounds": 193,
   "totalEndpoints": 86,
   "byProtocol": {
-    "vmess": 49,
+    "vmess": 48,
     "vless": 25,
     "shadowsocks": 32,
     "trojan": 1,
@@ -30,7 +30,7 @@
     "GB": 12,
     "NL": 5,
     "JP": 2,
-    "DE": 10,
+    "DE": 9,
     "FR": 2,
     "IT": 2,
     "FI": 1,
@@ -43,27 +43,27 @@
   },
   "bySource": {
     "freewireguard": 85,
-    "ConfigX2ray": 100,
+    "ConfigX2ray": 99,
     "unattributed": 9
   },
-  "geminiGroup": 194,
-  "fastGroup": 188,
+  "geminiGroup": 193,
+  "fastGroup": 187,
   "fastFloorMbps": 3,
-  "autoGroup": 194,
+  "autoGroup": 193,
   "skipped": 34,
   "skippedReasons": {
     "unsupported transport: xhttp": 18,
     "vless post-quantum encryption is not supported by sing-box": 16
   },
-  "unreachable": 52,
-  "realDelayFailed": 105,
-  "tooSlow": 15,
-  "probedAlive": 230,
-  "probedDead": 52,
+  "unreachable": 55,
+  "realDelayFailed": 104,
+  "tooSlow": 14,
+  "probedAlive": 227,
+  "probedDead": 55,
   "realDelayPassed": 209,
   "realDelayFailedTotal": 105,
-  "speedMeasured": 194,
-  "speedMedianMbps": 77.16,
+  "speedMeasured": 193,
+  "speedMedianMbps": 78.19,
   "oldestEntry": "2026-12-09T20:06:22.384Z",
   "newestEntry": "2026-12-10T21:12:26.929Z",
   "files": {

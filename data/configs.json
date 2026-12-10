@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-10T21:19:39.767Z",
+  "updatedAt": "2026-12-10T22:04:57.973Z",
   "seenFiles": {
     "4987a8413071ead3": {
       "at": "2026-12-09T19:56:25.059Z",
@@ -452,8 +452,8 @@
       },
       "addedAt": "2026-12-10T12:45:22.969Z",
       "alive": true,
-      "latencyMs": 5,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 6,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": 2281,
@@ -477,8 +477,8 @@
       },
       "addedAt": "2026-12-10T12:45:22.969Z",
       "alive": true,
-      "latencyMs": 5,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 6,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": 2259,
@@ -503,7 +503,7 @@
       "addedAt": "2026-12-10T12:45:22.969Z",
       "alive": true,
       "latencyMs": 13,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "CA",
       "realDelay": {
         "ms": null,
@@ -524,7 +524,7 @@
       "addedAt": "2026-12-10T12:45:22.969Z",
       "alive": true,
       "latencyMs": 13,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "CA",
       "realDelay": {
         "ms": null,
@@ -544,8 +544,8 @@
       },
       "addedAt": "2026-12-10T12:45:22.969Z",
       "alive": true,
-      "latencyMs": 241,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 240,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "KZ",
       "realDelay": {
         "ms": null,
@@ -565,8 +565,8 @@
       },
       "addedAt": "2026-12-10T12:45:22.969Z",
       "alive": true,
-      "latencyMs": 241,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 240,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "KZ",
       "realDelay": {
         "ms": 1188,
@@ -591,7 +591,7 @@
       "addedAt": "2026-12-10T12:45:22.969Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "IE"
     },
     {
@@ -607,8 +607,8 @@
       },
       "addedAt": "2026-12-10T12:45:20.070Z",
       "alive": true,
-      "latencyMs": 5,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 6,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": 2317,
@@ -632,8 +632,8 @@
       },
       "addedAt": "2026-12-10T12:45:20.070Z",
       "alive": true,
-      "latencyMs": 5,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 6,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": 2553,
@@ -658,7 +658,7 @@
       "addedAt": "2026-12-10T12:45:20.070Z",
       "alive": true,
       "latencyMs": 13,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "CA",
       "realDelay": {
         "ms": null,
@@ -679,7 +679,7 @@
       "addedAt": "2026-12-10T12:45:20.070Z",
       "alive": true,
       "latencyMs": 13,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "CA",
       "realDelay": {
         "ms": null,
@@ -699,8 +699,8 @@
       },
       "addedAt": "2026-12-10T12:45:16.935Z",
       "alive": true,
-      "latencyMs": 172,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 177,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "RU",
       "realDelay": {
         "ms": null,
@@ -720,8 +720,8 @@
       },
       "addedAt": "2026-12-10T12:45:13.189Z",
       "alive": true,
-      "latencyMs": 28,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 22,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": null,
@@ -741,8 +741,8 @@
       },
       "addedAt": "2026-12-10T12:45:13.189Z",
       "alive": true,
-      "latencyMs": 28,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 22,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": null,
@@ -762,8 +762,8 @@
       },
       "addedAt": "2026-12-10T12:45:10.649Z",
       "alive": true,
-      "latencyMs": 5,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 6,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": 2319,
@@ -787,8 +787,8 @@
       },
       "addedAt": "2026-12-10T12:45:10.649Z",
       "alive": true,
-      "latencyMs": 5,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 6,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": 2197,
@@ -813,7 +813,7 @@
       "addedAt": "2026-12-10T12:45:10.649Z",
       "alive": true,
       "latencyMs": 13,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "CA",
       "realDelay": {
         "ms": null,
@@ -834,7 +834,7 @@
       "addedAt": "2026-12-10T12:45:10.649Z",
       "alive": true,
       "latencyMs": 13,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "CA",
       "realDelay": {
         "ms": null,
@@ -855,7 +855,7 @@
       "addedAt": "2026-12-10T12:45:06.676Z",
       "alive": true,
       "latencyMs": 13,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "CA",
       "realDelay": {
         "ms": null,
@@ -876,7 +876,7 @@
       "addedAt": "2026-12-10T12:45:06.676Z",
       "alive": true,
       "latencyMs": 13,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "CA",
       "realDelay": {
         "ms": null,
@@ -896,8 +896,8 @@
       },
       "addedAt": "2026-12-10T12:45:03.888Z",
       "alive": true,
-      "latencyMs": 5,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 6,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": 2018,
@@ -921,8 +921,8 @@
       },
       "addedAt": "2026-12-10T12:45:03.888Z",
       "alive": true,
-      "latencyMs": 5,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 6,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": 1983,
@@ -947,7 +947,7 @@
       "addedAt": "2026-12-10T12:45:03.888Z",
       "alive": true,
       "latencyMs": 13,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "CA",
       "realDelay": {
         "ms": null,
@@ -968,7 +968,7 @@
       "addedAt": "2026-12-10T12:45:03.888Z",
       "alive": true,
       "latencyMs": 13,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "CA",
       "realDelay": {
         "ms": null,
@@ -989,7 +989,7 @@
       "addedAt": "2026-12-10T12:45:03.888Z",
       "alive": true,
       "latencyMs": 148,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "DE",
       "realDelay": {
         "ms": 316,
@@ -1013,8 +1013,8 @@
       },
       "addedAt": "2026-12-10T12:44:59.478Z",
       "alive": true,
-      "latencyMs": 28,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 22,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": null,
@@ -1034,8 +1034,8 @@
       },
       "addedAt": "2026-12-10T12:44:59.478Z",
       "alive": true,
-      "latencyMs": 28,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 22,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": null,
@@ -1055,8 +1055,8 @@
       },
       "addedAt": "2026-12-10T12:44:59.478Z",
       "alive": true,
-      "latencyMs": 28,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 22,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": null,
@@ -1076,8 +1076,8 @@
       },
       "addedAt": "2026-12-10T12:44:59.478Z",
       "alive": true,
-      "latencyMs": 28,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 22,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": null,
@@ -1097,8 +1097,8 @@
       },
       "addedAt": "2026-12-10T12:44:55.819Z",
       "alive": true,
-      "latencyMs": 68,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 71,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": 157,
@@ -1122,8 +1122,8 @@
       },
       "addedAt": "2026-12-10T12:44:55.819Z",
       "alive": true,
-      "latencyMs": 68,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 71,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": 207,
@@ -1173,8 +1173,8 @@
       },
       "addedAt": "2026-12-10T12:44:48.538Z",
       "alive": true,
-      "latencyMs": 5,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 6,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": 1822,
@@ -1198,8 +1198,8 @@
       },
       "addedAt": "2026-12-10T12:44:48.538Z",
       "alive": true,
-      "latencyMs": 5,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 6,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": 1750,
@@ -1224,7 +1224,7 @@
       "addedAt": "2026-12-10T12:44:45.849Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-10T21:17:34.720Z"
+      "checkedAt": "2026-12-10T22:04:57.498Z"
     },
     {
       "key": "4dea4231aa80",
@@ -1240,7 +1240,7 @@
       "addedAt": "2026-12-10T12:44:45.849Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "IE"
     },
     {
@@ -1256,8 +1256,8 @@
       },
       "addedAt": "2026-12-10T12:44:42.433Z",
       "alive": true,
-      "latencyMs": 141,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 142,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "GB",
       "realDelay": {
         "ms": null,
@@ -1278,7 +1278,7 @@
       "addedAt": "2026-12-10T12:44:40.801Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "AE"
     },
     {
@@ -1295,7 +1295,7 @@
       "addedAt": "2026-12-10T12:44:40.801Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "AE"
     },
     {
@@ -1312,7 +1312,7 @@
       "addedAt": "2026-12-10T12:44:40.801Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "DE"
     },
     {
@@ -1329,7 +1329,7 @@
       "addedAt": "2026-12-10T12:44:40.801Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "DE"
     },
     {
@@ -1346,7 +1346,7 @@
       "addedAt": "2026-12-10T12:44:40.801Z",
       "alive": true,
       "latencyMs": 58,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": null,
@@ -1366,8 +1366,8 @@
       },
       "addedAt": "2026-12-10T12:44:40.801Z",
       "alive": true,
-      "latencyMs": 193,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 183,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "DE",
       "realDelay": {
         "ms": null,
@@ -1388,7 +1388,7 @@
       "addedAt": "2026-12-10T12:44:40.801Z",
       "alive": true,
       "latencyMs": 58,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": null,
@@ -1408,8 +1408,8 @@
       },
       "addedAt": "2026-12-10T12:44:40.801Z",
       "alive": true,
-      "latencyMs": 28,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 22,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": null,
@@ -1429,8 +1429,8 @@
       },
       "addedAt": "2026-12-10T12:44:40.801Z",
       "alive": true,
-      "latencyMs": 28,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 22,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": null,
@@ -1450,8 +1450,8 @@
       },
       "addedAt": "2026-12-10T12:44:40.801Z",
       "alive": true,
-      "latencyMs": 28,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 22,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": null,
@@ -1471,8 +1471,8 @@
       },
       "addedAt": "2026-12-10T12:44:40.801Z",
       "alive": true,
-      "latencyMs": 28,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 22,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": null,
@@ -1492,8 +1492,8 @@
       },
       "addedAt": "2026-12-10T12:44:40.801Z",
       "alive": true,
-      "latencyMs": 28,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 22,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": null,
@@ -1540,7 +1540,7 @@
       "addedAt": "2026-12-10T12:44:40.801Z",
       "alive": true,
       "latencyMs": 4,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": null,
@@ -1561,7 +1561,7 @@
       "addedAt": "2026-12-10T12:44:40.801Z",
       "alive": true,
       "latencyMs": 4,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": null,
@@ -1581,8 +1581,8 @@
       },
       "addedAt": "2026-12-10T12:44:36.230Z",
       "alive": true,
-      "latencyMs": 57,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 58,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": null,
@@ -1602,8 +1602,8 @@
       },
       "addedAt": "2026-12-10T12:44:36.230Z",
       "alive": true,
-      "latencyMs": 144,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 148,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "NL",
       "realDelay": {
         "ms": null,
@@ -1624,7 +1624,7 @@
       "addedAt": "2026-12-10T12:44:36.230Z",
       "alive": true,
       "latencyMs": 5,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": null,
@@ -1644,8 +1644,8 @@
       },
       "addedAt": "2026-12-10T12:44:36.230Z",
       "alive": true,
-      "latencyMs": 172,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 177,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "RU",
       "realDelay": {
         "ms": null,
@@ -1678,8 +1678,8 @@
       },
       "addedAt": "2026-12-10T12:44:36.230Z",
       "alive": true,
-      "latencyMs": 178,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 176,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "ES",
       "realDelay": {
         "ms": 473,
@@ -1716,8 +1716,8 @@
       },
       "addedAt": "2026-12-10T12:44:36.230Z",
       "alive": true,
-      "latencyMs": 194,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 201,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "FR",
       "realDelay": {
         "ms": null,
@@ -1737,8 +1737,8 @@
       },
       "addedAt": "2026-12-10T12:44:36.230Z",
       "alive": true,
-      "latencyMs": 28,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 22,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": null,
@@ -1758,8 +1758,8 @@
       },
       "addedAt": "2026-12-10T12:44:36.230Z",
       "alive": true,
-      "latencyMs": 269,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 254,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "FI",
       "realDelay": {
         "ms": null,
@@ -1780,7 +1780,7 @@
       "addedAt": "2026-12-10T12:44:36.230Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-10T21:17:34.720Z"
+      "checkedAt": "2026-12-10T22:04:57.498Z"
     },
     {
       "key": "46b25b15b3fe",
@@ -1795,8 +1795,8 @@
       },
       "addedAt": "2026-12-10T12:44:36.230Z",
       "alive": true,
-      "latencyMs": 424,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 451,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "FI",
       "realDelay": {
         "ms": null,
@@ -1817,7 +1817,7 @@
       "addedAt": "2026-12-10T12:44:36.230Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "DE"
     },
     {
@@ -1833,8 +1833,8 @@
       },
       "addedAt": "2026-12-10T12:44:36.230Z",
       "alive": true,
-      "latencyMs": 708,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 972,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "IR",
       "realDelay": {
         "ms": null,
@@ -1854,8 +1854,8 @@
       },
       "addedAt": "2026-12-10T12:44:36.230Z",
       "alive": true,
-      "latencyMs": 1084,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 2130,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": 570,
@@ -1880,7 +1880,7 @@
       "addedAt": "2026-12-10T12:44:36.230Z",
       "alive": true,
       "latencyMs": 5,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": null,
@@ -1901,7 +1901,7 @@
       "addedAt": "2026-12-10T12:44:36.230Z",
       "alive": true,
       "latencyMs": 148,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "DE",
       "realDelay": {
         "ms": 320,
@@ -1925,8 +1925,8 @@
       },
       "addedAt": "2026-12-10T12:44:36.230Z",
       "alive": true,
-      "latencyMs": 28,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 22,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": null,
@@ -1946,8 +1946,8 @@
       },
       "addedAt": "2026-12-10T12:44:36.230Z",
       "alive": true,
-      "latencyMs": 473,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 528,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "FI",
       "realDelay": {
         "ms": null,
@@ -1967,8 +1967,8 @@
       },
       "addedAt": "2026-12-10T12:44:36.230Z",
       "alive": true,
-      "latencyMs": 68,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 67,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": null,
@@ -1988,8 +1988,8 @@
       },
       "addedAt": "2026-12-10T12:44:36.230Z",
       "alive": true,
-      "latencyMs": 47,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 49,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": null,
@@ -2022,8 +2022,8 @@
       },
       "addedAt": "2026-12-10T12:44:36.230Z",
       "alive": true,
-      "latencyMs": 144,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 142,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "NL",
       "realDelay": {
         "ms": null,
@@ -2329,8 +2329,8 @@
       },
       "addedAt": "2026-12-10T12:11:36.608Z",
       "alive": true,
-      "latencyMs": 5,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 6,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": 4300,
@@ -2354,8 +2354,8 @@
       },
       "addedAt": "2026-12-10T12:11:36.608Z",
       "alive": true,
-      "latencyMs": 5,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 6,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": 4292,
@@ -2379,8 +2379,8 @@
       },
       "addedAt": "2026-12-10T12:11:36.608Z",
       "alive": true,
-      "latencyMs": 194,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 201,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "realDelay": {
         "ms": 319,
         "at": "2026-12-10T21:17:35.217Z"
@@ -2404,8 +2404,8 @@
       },
       "addedAt": "2026-12-10T12:11:36.608Z",
       "alive": true,
-      "latencyMs": 194,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 201,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "realDelay": {
         "ms": null,
         "at": "2026-12-10T21:17:35.217Z"
@@ -2426,7 +2426,7 @@
       "addedAt": "2026-12-10T12:11:36.608Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "DE"
     },
     {
@@ -2442,8 +2442,8 @@
       },
       "addedAt": "2026-12-10T12:11:36.608Z",
       "alive": true,
-      "latencyMs": 28,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 22,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "realDelay": {
         "ms": null,
         "at": "2026-12-10T21:17:35.217Z"
@@ -2464,7 +2464,7 @@
       "addedAt": "2026-12-10T12:11:36.608Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "DE"
     },
     {
@@ -2480,8 +2480,8 @@
       },
       "addedAt": "2026-12-10T12:11:36.608Z",
       "alive": true,
-      "latencyMs": 146,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 109,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "JP",
       "realDelay": {
         "ms": 340,
@@ -2506,7 +2506,7 @@
       "addedAt": "2026-12-10T12:11:36.608Z",
       "alive": true,
       "latencyMs": 13,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "CA",
       "realDelay": {
         "ms": null,
@@ -2525,9 +2525,9 @@
         "date": "2026-11-30T08:56:40.000Z"
       },
       "addedAt": "2026-12-10T12:06:36.375Z",
-      "alive": true,
-      "latencyMs": 151,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "alive": false,
+      "latencyMs": null,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "DE",
       "realDelay": {
         "ms": 612,
@@ -2550,9 +2550,9 @@
         "date": "2026-11-30T08:56:40.000Z"
       },
       "addedAt": "2026-12-10T12:06:36.375Z",
-      "alive": true,
-      "latencyMs": 151,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "alive": false,
+      "latencyMs": null,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "DE",
       "realDelay": {
         "ms": 4610,
@@ -2577,7 +2577,7 @@
       "addedAt": "2026-12-10T12:06:33.126Z",
       "alive": true,
       "latencyMs": 13,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "CA",
       "realDelay": {
         "ms": null,
@@ -2597,8 +2597,8 @@
       },
       "addedAt": "2026-12-10T12:06:33.126Z",
       "alive": true,
-      "latencyMs": 11,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 12,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": null,
@@ -2618,8 +2618,8 @@
       },
       "addedAt": "2026-12-10T12:06:30.459Z",
       "alive": true,
-      "latencyMs": 793,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 742,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "IN",
       "realDelay": {
         "ms": 676,
@@ -2643,8 +2643,8 @@
       },
       "addedAt": "2026-12-10T12:06:30.459Z",
       "alive": true,
-      "latencyMs": 793,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 742,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "IN",
       "realDelay": {
         "ms": 675,
@@ -2668,8 +2668,8 @@
       },
       "addedAt": "2026-12-10T12:06:30.459Z",
       "alive": true,
-      "latencyMs": 162,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 166,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "IT",
       "realDelay": {
         "ms": 378,
@@ -2693,8 +2693,8 @@
       },
       "addedAt": "2026-12-10T12:06:30.459Z",
       "alive": true,
-      "latencyMs": 205,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 193,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "NL",
       "realDelay": {
         "ms": null,
@@ -2715,7 +2715,7 @@
       "addedAt": "2026-12-10T12:06:30.459Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "SG"
     },
     {
@@ -2732,7 +2732,7 @@
       "addedAt": "2026-12-10T12:06:30.459Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "DE",
       "realDelay": {
         "ms": 254,
@@ -2753,7 +2753,7 @@
       "addedAt": "2026-12-10T12:06:30.459Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "DE"
     },
     {
@@ -2769,8 +2769,8 @@
       },
       "addedAt": "2026-12-10T12:06:30.459Z",
       "alive": true,
-      "latencyMs": 366,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 373,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "TR",
       "realDelay": {
         "ms": null,
@@ -2790,8 +2790,8 @@
       },
       "addedAt": "2026-12-10T12:06:26.972Z",
       "alive": true,
-      "latencyMs": 5,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 6,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": 3885,
@@ -2815,8 +2815,8 @@
       },
       "addedAt": "2026-12-10T12:06:26.972Z",
       "alive": true,
-      "latencyMs": 5,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 6,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": 3873,
@@ -2840,8 +2840,8 @@
       },
       "addedAt": "2026-12-10T12:06:26.972Z",
       "alive": true,
-      "latencyMs": 11,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 12,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": null,
@@ -2861,8 +2861,8 @@
       },
       "addedAt": "2026-12-10T12:06:26.972Z",
       "alive": true,
-      "latencyMs": 4,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 5,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": null,
@@ -2882,8 +2882,8 @@
       },
       "addedAt": "2026-12-10T12:06:26.972Z",
       "alive": true,
-      "latencyMs": 3,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 6,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "NZ",
       "realDelay": {
         "ms": null,
@@ -2903,8 +2903,8 @@
       },
       "addedAt": "2026-12-10T12:06:26.972Z",
       "alive": true,
-      "latencyMs": 4,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 5,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": null,
@@ -2924,8 +2924,8 @@
       },
       "addedAt": "2026-12-10T12:06:26.972Z",
       "alive": true,
-      "latencyMs": 163,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 161,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "SE",
       "realDelay": {
         "ms": null,
@@ -2945,8 +2945,8 @@
       },
       "addedAt": "2026-12-10T12:06:23.949Z",
       "alive": true,
-      "latencyMs": 5,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 6,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": 3702,
@@ -2970,8 +2970,8 @@
       },
       "addedAt": "2026-12-10T12:06:23.949Z",
       "alive": true,
-      "latencyMs": 5,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 6,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": 3630,
@@ -2994,9 +2994,9 @@
         "date": "2026-11-29T11:21:09.000Z"
       },
       "addedAt": "2026-12-10T12:06:23.949Z",
-      "alive": true,
-      "latencyMs": 155,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "alive": false,
+      "latencyMs": null,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "DE",
       "realDelay": {
         "ms": null,
@@ -3016,8 +3016,8 @@
       },
       "addedAt": "2026-12-10T12:06:23.949Z",
       "alive": true,
-      "latencyMs": 11,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 12,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": null,
@@ -3063,8 +3063,8 @@
       },
       "addedAt": "2026-12-10T12:06:23.949Z",
       "alive": true,
-      "latencyMs": 160,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 164,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "NL",
       "realDelay": {
         "ms": 329,
@@ -3088,8 +3088,8 @@
       },
       "addedAt": "2026-12-10T12:06:20.670Z",
       "alive": true,
-      "latencyMs": 175,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 177,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "KZ",
       "realDelay": {
         "ms": null,
@@ -3110,7 +3110,7 @@
       "addedAt": "2026-12-10T12:06:20.670Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "DE"
     },
     {
@@ -3127,7 +3127,7 @@
       "addedAt": "2026-12-10T12:06:20.670Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "DE"
     },
     {
@@ -3143,8 +3143,8 @@
       },
       "addedAt": "2026-12-10T12:06:20.670Z",
       "alive": true,
-      "latencyMs": 150,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 149,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": 337,
@@ -3168,8 +3168,8 @@
       },
       "addedAt": "2026-12-10T12:06:20.670Z",
       "alive": true,
-      "latencyMs": 150,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 161,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "DE",
       "realDelay": {
         "ms": 868,
@@ -3193,8 +3193,8 @@
       },
       "addedAt": "2026-12-10T12:06:17.945Z",
       "alive": true,
-      "latencyMs": 5,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 6,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": 2815,
@@ -3218,8 +3218,8 @@
       },
       "addedAt": "2026-12-10T12:06:17.945Z",
       "alive": true,
-      "latencyMs": 5,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 6,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": 2962,
@@ -3243,8 +3243,8 @@
       },
       "addedAt": "2026-12-10T12:06:17.945Z",
       "alive": true,
-      "latencyMs": 473,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 528,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "realDelay": {
         "ms": null,
         "at": "2026-12-10T21:17:35.217Z"
@@ -3264,8 +3264,8 @@
       },
       "addedAt": "2026-12-10T12:06:17.945Z",
       "alive": true,
-      "latencyMs": 3,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 6,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "NZ",
       "realDelay": {
         "ms": null,
@@ -3286,7 +3286,7 @@
       "addedAt": "2026-12-10T12:06:15.070Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "DE"
     },
     {
@@ -3302,8 +3302,8 @@
       },
       "addedAt": "2026-12-10T12:06:13.645Z",
       "alive": true,
-      "latencyMs": 5,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 6,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": 3217,
@@ -3327,8 +3327,8 @@
       },
       "addedAt": "2026-12-10T12:06:13.645Z",
       "alive": true,
-      "latencyMs": 5,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 6,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": 3216,
@@ -3353,7 +3353,7 @@
       "addedAt": "2026-12-10T12:06:13.645Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "DE"
     },
     {
@@ -3369,8 +3369,8 @@
       },
       "addedAt": "2026-12-10T12:06:13.645Z",
       "alive": true,
-      "latencyMs": 158,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 160,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "NL",
       "realDelay": {
         "ms": 327,
@@ -3395,7 +3395,7 @@
       "addedAt": "2026-12-10T12:06:13.645Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "DE"
     },
     {
@@ -3412,7 +3412,7 @@
       "addedAt": "2026-12-10T12:06:13.645Z",
       "alive": true,
       "latencyMs": 13,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "CA",
       "realDelay": {
         "ms": null,
@@ -3432,8 +3432,8 @@
       },
       "addedAt": "2026-12-10T12:06:12.320Z",
       "alive": true,
-      "latencyMs": 5,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 6,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": 3213,
@@ -3457,8 +3457,8 @@
       },
       "addedAt": "2026-12-10T12:06:12.320Z",
       "alive": true,
-      "latencyMs": 5,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 6,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": 3213,
@@ -3483,7 +3483,7 @@
       "addedAt": "2026-12-10T12:06:12.320Z",
       "alive": true,
       "latencyMs": 5,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": null,
@@ -3503,8 +3503,8 @@
       },
       "addedAt": "2026-12-10T12:06:12.320Z",
       "alive": true,
-      "latencyMs": 473,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 528,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "realDelay": {
         "ms": null,
         "at": "2026-12-10T21:17:35.217Z"
@@ -3525,7 +3525,7 @@
       "addedAt": "2026-12-10T12:06:12.320Z",
       "alive": true,
       "latencyMs": 5,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": null,
@@ -3545,8 +3545,8 @@
       },
       "addedAt": "2026-12-10T12:06:12.320Z",
       "alive": true,
-      "latencyMs": 28,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 22,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "realDelay": {
         "ms": null,
         "at": "2026-12-10T21:17:35.217Z"
@@ -3567,7 +3567,7 @@
       "addedAt": "2026-12-10T12:06:09.019Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "DE"
     },
     {
@@ -3583,8 +3583,8 @@
       },
       "addedAt": "2026-12-10T12:06:09.019Z",
       "alive": true,
-      "latencyMs": 28,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 22,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "realDelay": {
         "ms": null,
         "at": "2026-12-10T21:17:35.217Z"
@@ -3604,8 +3604,8 @@
       },
       "addedAt": "2026-12-10T12:06:09.019Z",
       "alive": true,
-      "latencyMs": 241,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 240,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "KZ",
       "realDelay": {
         "ms": 987,
@@ -3629,8 +3629,8 @@
       },
       "addedAt": "2026-12-10T12:06:09.019Z",
       "alive": true,
-      "latencyMs": 241,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 240,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "KZ",
       "realDelay": {
         "ms": null,
@@ -3651,7 +3651,7 @@
       "addedAt": "2026-12-10T12:06:07.109Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "DE"
     },
     {
@@ -3668,7 +3668,7 @@
       "addedAt": "2026-12-10T12:06:07.109Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "DE",
       "realDelay": {
         "ms": 256,
@@ -3688,8 +3688,8 @@
       },
       "addedAt": "2026-12-10T12:06:07.109Z",
       "alive": true,
-      "latencyMs": 148,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 155,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "realDelay": {
         "ms": null,
         "at": "2026-12-10T21:17:35.217Z"
@@ -3709,8 +3709,8 @@
       },
       "addedAt": "2026-12-10T12:06:07.109Z",
       "alive": true,
-      "latencyMs": 191,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 196,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "GB",
       "realDelay": {
         "ms": 730,
@@ -3735,7 +3735,7 @@
       "addedAt": "2026-12-10T12:06:07.109Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "DE"
     },
     {
@@ -3752,7 +3752,7 @@
       "addedAt": "2026-12-10T12:06:07.109Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-10T21:17:34.720Z"
+      "checkedAt": "2026-12-10T22:04:57.498Z"
     },
     {
       "key": "42d6c6937c3c",
@@ -3768,7 +3768,7 @@
       "addedAt": "2026-12-10T12:06:07.109Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "DE"
     },
     {
@@ -3784,8 +3784,8 @@
       },
       "addedAt": "2026-12-10T12:06:07.109Z",
       "alive": true,
-      "latencyMs": 167,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 168,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "IT",
       "realDelay": {
         "ms": 1391,
@@ -3809,8 +3809,8 @@
       },
       "addedAt": "2026-12-10T12:06:07.109Z",
       "alive": true,
-      "latencyMs": 4,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 5,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": null,
@@ -3830,8 +3830,8 @@
       },
       "addedAt": "2026-12-10T12:06:07.109Z",
       "alive": true,
-      "latencyMs": 174,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 171,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "realDelay": {
         "ms": 432,
         "at": "2026-12-10T21:17:35.217Z"
@@ -3855,8 +3855,8 @@
       },
       "addedAt": "2026-12-10T12:06:07.109Z",
       "alive": true,
-      "latencyMs": 68,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 70,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": 1620,
@@ -3880,8 +3880,8 @@
       },
       "addedAt": "2026-12-10T12:06:07.109Z",
       "alive": true,
-      "latencyMs": 66,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 70,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": 158,
@@ -3905,8 +3905,8 @@
       },
       "addedAt": "2026-12-10T12:06:07.109Z",
       "alive": true,
-      "latencyMs": 68,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 67,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": 165,
@@ -3930,8 +3930,8 @@
       },
       "addedAt": "2026-12-10T12:06:07.109Z",
       "alive": true,
-      "latencyMs": 48,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 49,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": 116,
@@ -3955,8 +3955,8 @@
       },
       "addedAt": "2026-12-10T12:06:07.109Z",
       "alive": true,
-      "latencyMs": 68,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 71,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": 167,
@@ -3980,8 +3980,8 @@
       },
       "addedAt": "2026-12-10T12:06:07.109Z",
       "alive": true,
-      "latencyMs": 65,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 67,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": 147,
@@ -4006,7 +4006,7 @@
       "addedAt": "2026-12-10T12:06:07.109Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "DE"
     },
     {
@@ -5721,7 +5721,7 @@
       "addedAt": "2026-12-09T22:30:09.933Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "CA"
     },
     {
@@ -5755,7 +5755,7 @@
       "addedAt": "2026-12-09T22:30:09.933Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "DE",
       "realDelay": {
         "ms": 260,
@@ -5776,7 +5776,7 @@
       "addedAt": "2026-12-09T22:30:09.933Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "NL"
     },
     {
@@ -5792,8 +5792,8 @@
       },
       "addedAt": "2026-12-09T22:30:09.933Z",
       "alive": true,
-      "latencyMs": 194,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 180,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "CH",
       "realDelay": {
         "ms": 549,
@@ -5818,7 +5818,7 @@
       "addedAt": "2026-12-09T22:30:09.933Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "DE",
       "realDelay": {
         "ms": 3345,
@@ -5839,7 +5839,7 @@
       "addedAt": "2026-12-09T22:30:09.933Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "DE"
     },
     {
@@ -5856,7 +5856,7 @@
       "addedAt": "2026-12-09T22:30:09.933Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US"
     },
     {
@@ -5872,8 +5872,8 @@
       },
       "addedAt": "2026-12-09T22:30:09.933Z",
       "alive": true,
-      "latencyMs": 159,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 161,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "PL",
       "realDelay": {
         "ms": null,
@@ -5893,8 +5893,8 @@
       },
       "addedAt": "2026-12-09T22:30:09.933Z",
       "alive": true,
-      "latencyMs": 150,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 161,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "DE",
       "realDelay": {
         "ms": 404,
@@ -5918,8 +5918,8 @@
       },
       "addedAt": "2026-12-09T22:30:09.933Z",
       "alive": true,
-      "latencyMs": 205,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 193,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "NL",
       "realDelay": {
         "ms": null,
@@ -5940,7 +5940,7 @@
       "addedAt": "2026-12-09T22:30:09.933Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "DE",
       "realDelay": {
         "ms": 267,
@@ -5960,8 +5960,8 @@
       },
       "addedAt": "2026-12-09T22:30:09.933Z",
       "alive": true,
-      "latencyMs": 145,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 149,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "NL",
       "realDelay": {
         "ms": 410,
@@ -5985,8 +5985,8 @@
       },
       "addedAt": "2026-12-09T22:30:09.933Z",
       "alive": true,
-      "latencyMs": 159,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 2212,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "realDelay": {
         "ms": null,
         "at": "2026-12-10T21:17:35.217Z"
@@ -6006,8 +6006,8 @@
       },
       "addedAt": "2026-12-09T22:30:09.933Z",
       "alive": true,
-      "latencyMs": 160,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 158,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "CH",
       "realDelay": {
         "ms": 1074,
@@ -6031,8 +6031,8 @@
       },
       "addedAt": "2026-12-09T22:07:57.497Z",
       "alive": true,
-      "latencyMs": 148,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 149,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "IT",
       "realDelay": {
         "ms": null,
@@ -6053,7 +6053,7 @@
       "addedAt": "2026-12-09T22:07:57.497Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "IE"
     },
     {
@@ -6070,7 +6070,7 @@
       "addedAt": "2026-12-09T22:07:57.497Z",
       "alive": true,
       "latencyMs": 68,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "CA",
       "realDelay": {
         "ms": null,
@@ -6107,8 +6107,8 @@
       },
       "addedAt": "2026-12-09T22:07:57.497Z",
       "alive": true,
-      "latencyMs": 599,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 1851,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "realDelay": {
         "ms": 355,
         "at": "2026-12-10T21:17:35.217Z"
@@ -6132,8 +6132,8 @@
       },
       "addedAt": "2026-12-09T22:07:57.497Z",
       "alive": true,
-      "latencyMs": 153,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 159,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "SC",
       "realDelay": {
         "ms": 378,
@@ -6157,8 +6157,8 @@
       },
       "addedAt": "2026-12-09T22:07:57.497Z",
       "alive": true,
-      "latencyMs": 165,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 166,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "CH",
       "realDelay": {
         "ms": 424,
@@ -6182,8 +6182,8 @@
       },
       "addedAt": "2026-12-09T22:07:57.497Z",
       "alive": true,
-      "latencyMs": 188,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 159,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "CH",
       "realDelay": {
         "ms": 621,
@@ -6207,8 +6207,8 @@
       },
       "addedAt": "2026-12-09T22:07:57.497Z",
       "alive": true,
-      "latencyMs": 158,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 169,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "SE",
       "realDelay": {
         "ms": null,
@@ -6228,8 +6228,8 @@
       },
       "addedAt": "2026-12-09T22:07:57.496Z",
       "alive": true,
-      "latencyMs": 163,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 138,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "GB",
       "realDelay": {
         "ms": 422,
@@ -6254,7 +6254,7 @@
       "addedAt": "2026-12-09T22:07:57.496Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "DE",
       "realDelay": {
         "ms": 305,
@@ -6274,8 +6274,8 @@
       },
       "addedAt": "2026-12-09T22:07:57.496Z",
       "alive": true,
-      "latencyMs": 107,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 109,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "JP",
       "realDelay": {
         "ms": 225,
@@ -6299,8 +6299,8 @@
       },
       "addedAt": "2026-12-09T22:07:57.496Z",
       "alive": true,
-      "latencyMs": 229,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 207,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "DE",
       "realDelay": {
         "ms": 2251,
@@ -6324,8 +6324,8 @@
       },
       "addedAt": "2026-12-09T22:07:57.496Z",
       "alive": true,
-      "latencyMs": 163,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 178,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "FR",
       "realDelay": {
         "ms": null,
@@ -6346,7 +6346,7 @@
       "addedAt": "2026-12-09T22:07:57.496Z",
       "alive": true,
       "latencyMs": 68,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "CA",
       "realDelay": {
         "ms": null,
@@ -6366,8 +6366,8 @@
       },
       "addedAt": "2026-12-09T22:07:57.496Z",
       "alive": true,
-      "latencyMs": 161,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 169,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "realDelay": {
         "ms": null,
         "at": "2026-12-10T21:17:35.217Z"
@@ -6387,8 +6387,8 @@
       },
       "addedAt": "2026-12-09T21:57:26.165Z",
       "alive": true,
-      "latencyMs": 158,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 160,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "NL",
       "realDelay": {
         "ms": 331,
@@ -6412,8 +6412,8 @@
       },
       "addedAt": "2026-12-09T21:57:26.165Z",
       "alive": true,
-      "latencyMs": 173,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 161,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "IT",
       "realDelay": {
         "ms": null,
@@ -6433,8 +6433,8 @@
       },
       "addedAt": "2026-12-09T21:57:26.165Z",
       "alive": true,
-      "latencyMs": 163,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 138,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "GB",
       "realDelay": {
         "ms": 364,
@@ -6459,7 +6459,7 @@
       "addedAt": "2026-12-09T21:57:26.165Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "TR"
     },
     {
@@ -6476,7 +6476,7 @@
       "addedAt": "2026-12-09T21:57:26.165Z",
       "alive": true,
       "latencyMs": 148,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "DE",
       "realDelay": {
         "ms": 320,
@@ -6500,8 +6500,8 @@
       },
       "addedAt": "2026-12-09T21:57:26.165Z",
       "alive": true,
-      "latencyMs": 167,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 165,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "FI",
       "realDelay": {
         "ms": 593,
@@ -6525,8 +6525,8 @@
       },
       "addedAt": "2026-12-09T21:57:26.165Z",
       "alive": true,
-      "latencyMs": 174,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 176,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "realDelay": {
         "ms": 1305,
         "at": "2026-12-10T21:17:35.217Z"
@@ -6551,7 +6551,7 @@
       "addedAt": "2026-12-09T21:57:26.164Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "DE",
       "realDelay": {
         "ms": 963,
@@ -6572,7 +6572,7 @@
       "addedAt": "2026-12-09T21:57:26.164Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "DE"
     },
     {
@@ -6589,7 +6589,7 @@
       "addedAt": "2026-12-09T21:57:26.164Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "DE"
     },
     {
@@ -6605,8 +6605,8 @@
       },
       "addedAt": "2026-12-09T21:57:26.164Z",
       "alive": true,
-      "latencyMs": 2,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 3,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": null,
@@ -6627,7 +6627,7 @@
       "addedAt": "2026-12-09T21:57:26.164Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "RU"
     },
     {
@@ -6643,8 +6643,8 @@
       },
       "addedAt": "2026-12-09T21:57:26.164Z",
       "alive": true,
-      "latencyMs": 9,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 10,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": null,
@@ -6664,8 +6664,8 @@
       },
       "addedAt": "2026-12-09T21:57:26.164Z",
       "alive": true,
-      "latencyMs": 875,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 955,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "realDelay": {
         "ms": null,
         "at": "2026-12-10T21:17:35.217Z"
@@ -6686,7 +6686,7 @@
       "addedAt": "2026-12-09T21:57:26.164Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "DE"
     },
     {
@@ -6702,8 +6702,8 @@
       },
       "addedAt": "2026-12-09T21:57:26.164Z",
       "alive": true,
-      "latencyMs": 172,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 173,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "RU",
       "realDelay": {
         "ms": null,
@@ -6723,8 +6723,8 @@
       },
       "addedAt": "2026-12-09T21:19:26.795Z",
       "alive": true,
-      "latencyMs": 160,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 162,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "AT",
       "realDelay": {
         "ms": 925,
@@ -6748,8 +6748,8 @@
       },
       "addedAt": "2026-12-09T21:19:26.795Z",
       "alive": true,
-      "latencyMs": 510,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 819,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "realDelay": {
         "ms": null,
         "at": "2026-12-10T21:17:35.217Z"
@@ -6769,8 +6769,8 @@
       },
       "addedAt": "2026-12-09T21:19:26.795Z",
       "alive": true,
-      "latencyMs": 510,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 819,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "realDelay": {
         "ms": null,
         "at": "2026-12-10T21:17:35.217Z"
@@ -6790,7 +6790,7 @@
       "addedAt": "2026-12-09T20:44:35.136Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "DE"
     },
     {
@@ -6805,8 +6805,8 @@
       },
       "addedAt": "2026-12-09T20:44:35.136Z",
       "alive": true,
-      "latencyMs": 696,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 1006,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "realDelay": {
         "ms": 523,
         "at": "2026-12-10T21:17:35.217Z"
@@ -6829,8 +6829,8 @@
       },
       "addedAt": "2026-12-09T20:44:35.136Z",
       "alive": true,
-      "latencyMs": 696,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 1006,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "realDelay": {
         "ms": 645,
         "at": "2026-12-10T21:17:35.217Z"
@@ -6853,8 +6853,8 @@
       },
       "addedAt": "2026-12-09T20:44:35.136Z",
       "alive": true,
-      "latencyMs": 149,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 145,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "DE",
       "realDelay": {
         "ms": 312,
@@ -6878,7 +6878,7 @@
       "addedAt": "2026-12-09T20:44:35.136Z",
       "alive": true,
       "latencyMs": 161,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "GB",
       "realDelay": {
         "ms": 335,
@@ -6901,8 +6901,8 @@
       },
       "addedAt": "2026-12-09T20:44:35.136Z",
       "alive": true,
-      "latencyMs": 900,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 1187,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "realDelay": {
         "ms": 698,
         "at": "2026-12-10T21:17:35.217Z"
@@ -6925,8 +6925,8 @@
       },
       "addedAt": "2026-12-09T20:44:35.136Z",
       "alive": true,
-      "latencyMs": 697,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 970,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "realDelay": {
         "ms": null,
         "at": "2026-12-10T21:17:35.217Z"
@@ -6945,8 +6945,8 @@
       },
       "addedAt": "2026-12-09T20:44:35.136Z",
       "alive": true,
-      "latencyMs": 697,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 970,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "realDelay": {
         "ms": null,
         "at": "2026-12-10T21:17:35.217Z"
@@ -6966,7 +6966,7 @@
       "addedAt": "2026-12-09T20:44:35.136Z",
       "alive": true,
       "latencyMs": 64,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "MX",
       "realDelay": {
         "ms": 420,
@@ -6989,8 +6989,8 @@
       },
       "addedAt": "2026-12-09T20:44:35.136Z",
       "alive": true,
-      "latencyMs": 854,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 1073,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "realDelay": {
         "ms": 342,
         "at": "2026-12-10T21:17:35.217Z"
@@ -7038,7 +7038,7 @@
       "addedAt": "2026-12-09T20:44:35.136Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "CZ"
     },
     {
@@ -7053,8 +7053,8 @@
       },
       "addedAt": "2026-12-09T20:44:35.136Z",
       "alive": true,
-      "latencyMs": 62,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 59,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": 132,
@@ -7078,7 +7078,7 @@
       "addedAt": "2026-12-09T20:44:35.136Z",
       "alive": true,
       "latencyMs": 168,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "SG",
       "realDelay": {
         "ms": 347,
@@ -7114,8 +7114,8 @@
       },
       "addedAt": "2026-12-09T20:07:14.026Z",
       "alive": true,
-      "latencyMs": 172,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 170,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "KZ",
       "realDelay": {
         "ms": null,
@@ -7135,8 +7135,8 @@
       },
       "addedAt": "2026-12-09T20:07:14.026Z",
       "alive": true,
-      "latencyMs": 148,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 149,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "NL",
       "realDelay": {
         "ms": null,
@@ -7157,7 +7157,7 @@
       "addedAt": "2026-12-09T20:07:14.026Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "NL"
     },
     {
@@ -7173,8 +7173,8 @@
       },
       "addedAt": "2026-12-09T20:07:14.026Z",
       "alive": true,
-      "latencyMs": 1111,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 1369,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "realDelay": {
         "ms": null,
         "at": "2026-12-10T21:17:35.217Z"
@@ -7233,8 +7233,8 @@
       },
       "addedAt": "2026-12-09T20:07:14.026Z",
       "alive": true,
-      "latencyMs": 174,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 178,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "BG",
       "realDelay": {
         "ms": 398,
@@ -7258,8 +7258,8 @@
       },
       "addedAt": "2026-12-09T20:07:14.026Z",
       "alive": true,
-      "latencyMs": 155,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 153,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "DE",
       "realDelay": {
         "ms": null,
@@ -7292,8 +7292,8 @@
       },
       "addedAt": "2026-12-09T20:07:14.026Z",
       "alive": true,
-      "latencyMs": 1111,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 1369,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "realDelay": {
         "ms": null,
         "at": "2026-12-10T21:17:35.217Z"
@@ -7326,8 +7326,8 @@
       },
       "addedAt": "2026-12-09T20:07:14.026Z",
       "alive": true,
-      "latencyMs": 146,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 158,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "NL",
       "realDelay": {
         "ms": null,
@@ -7347,8 +7347,8 @@
       },
       "addedAt": "2026-12-09T20:07:07.222Z",
       "alive": true,
-      "latencyMs": 68,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 71,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": 2925,
@@ -7372,8 +7372,8 @@
       },
       "addedAt": "2026-12-09T20:07:07.222Z",
       "alive": true,
-      "latencyMs": 68,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 71,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": 2892,
@@ -7397,8 +7397,8 @@
       },
       "addedAt": "2026-12-09T20:07:07.222Z",
       "alive": true,
-      "latencyMs": 68,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 71,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": 2761,
@@ -7422,8 +7422,8 @@
       },
       "addedAt": "2026-12-09T20:07:07.222Z",
       "alive": true,
-      "latencyMs": 68,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 71,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": 2740,
@@ -7447,8 +7447,8 @@
       },
       "addedAt": "2026-12-09T20:07:07.222Z",
       "alive": true,
-      "latencyMs": 68,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 71,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": 2726,
@@ -7472,8 +7472,8 @@
       },
       "addedAt": "2026-12-09T20:07:07.222Z",
       "alive": true,
-      "latencyMs": 68,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 71,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": 2698,
@@ -7576,7 +7576,7 @@
       "addedAt": "2026-12-09T20:07:07.222Z",
       "alive": true,
       "latencyMs": 145,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "DE",
       "realDelay": {
         "ms": 307,
@@ -7600,8 +7600,8 @@
       },
       "addedAt": "2026-12-09T20:07:07.222Z",
       "alive": true,
-      "latencyMs": 166,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 161,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "GB",
       "realDelay": {
         "ms": 344,
@@ -7625,8 +7625,8 @@
       },
       "addedAt": "2026-12-09T20:07:07.222Z",
       "alive": true,
-      "latencyMs": 159,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 161,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "GB",
       "realDelay": {
         "ms": 332,
@@ -7650,8 +7650,8 @@
       },
       "addedAt": "2026-12-09T20:06:55.099Z",
       "alive": true,
-      "latencyMs": 68,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 71,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": 2448,
@@ -7675,8 +7675,8 @@
       },
       "addedAt": "2026-12-09T20:06:55.099Z",
       "alive": true,
-      "latencyMs": 68,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 71,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": 2182,
@@ -7701,7 +7701,7 @@
       "addedAt": "2026-12-09T20:06:49.001Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "TR"
     },
     {
@@ -7730,8 +7730,8 @@
       },
       "addedAt": "2026-12-09T20:06:49.001Z",
       "alive": true,
-      "latencyMs": 173,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 161,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "IT",
       "realDelay": {
         "ms": null,
@@ -7751,8 +7751,8 @@
       },
       "addedAt": "2026-12-09T20:06:49.001Z",
       "alive": true,
-      "latencyMs": 158,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 169,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "SE",
       "realDelay": {
         "ms": null,
@@ -7772,8 +7772,8 @@
       },
       "addedAt": "2026-12-09T20:06:49.001Z",
       "alive": true,
-      "latencyMs": 180,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 184,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "RU",
       "realDelay": {
         "ms": null,
@@ -7793,8 +7793,8 @@
       },
       "addedAt": "2026-12-09T20:06:49.001Z",
       "alive": true,
-      "latencyMs": 188,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 159,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "CH",
       "realDelay": {
         "ms": 1497,
@@ -7818,8 +7818,8 @@
       },
       "addedAt": "2026-12-09T20:06:49.001Z",
       "alive": true,
-      "latencyMs": 1061,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 1207,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "realDelay": {
         "ms": 583,
         "at": "2026-12-10T21:17:35.217Z"
@@ -7843,8 +7843,8 @@
       },
       "addedAt": "2026-12-09T20:06:49.001Z",
       "alive": true,
-      "latencyMs": 153,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 159,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "SC",
       "realDelay": {
         "ms": 924,
@@ -7868,8 +7868,8 @@
       },
       "addedAt": "2026-12-09T20:06:49.001Z",
       "alive": true,
-      "latencyMs": 599,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 1851,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "realDelay": {
         "ms": 434,
         "at": "2026-12-10T21:17:35.217Z"
@@ -7893,8 +7893,8 @@
       },
       "addedAt": "2026-12-09T20:06:49.001Z",
       "alive": true,
-      "latencyMs": 1396,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 1418,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "realDelay": {
         "ms": null,
         "at": "2026-12-10T21:17:35.217Z"
@@ -7928,7 +7928,7 @@
       "addedAt": "2026-12-09T20:06:49.001Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "IE"
     },
     {
@@ -7944,8 +7944,8 @@
       },
       "addedAt": "2026-12-09T20:06:49.001Z",
       "alive": true,
-      "latencyMs": 148,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 149,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "IT",
       "realDelay": {
         "ms": null,
@@ -7966,7 +7966,7 @@
       "addedAt": "2026-12-09T20:06:49.001Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "FI"
     },
     {
@@ -7983,7 +7983,7 @@
       "addedAt": "2026-12-09T20:06:49.001Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "FI"
     },
     {
@@ -7999,8 +7999,8 @@
       },
       "addedAt": "2026-12-09T20:06:43.835Z",
       "alive": true,
-      "latencyMs": 68,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 71,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": 2955,
@@ -8024,8 +8024,8 @@
       },
       "addedAt": "2026-12-09T20:06:43.835Z",
       "alive": true,
-      "latencyMs": 68,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 71,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": 2991,
@@ -8049,8 +8049,8 @@
       },
       "addedAt": "2026-12-09T20:06:43.835Z",
       "alive": true,
-      "latencyMs": 67,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 1116,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": 3155,
@@ -8074,8 +8074,8 @@
       },
       "addedAt": "2026-12-09T20:06:43.835Z",
       "alive": true,
-      "latencyMs": 67,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 1116,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": 3162,
@@ -8099,8 +8099,8 @@
       },
       "addedAt": "2026-12-09T20:06:43.835Z",
       "alive": true,
-      "latencyMs": 68,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 71,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": 2985,
@@ -8124,8 +8124,8 @@
       },
       "addedAt": "2026-12-09T20:06:43.835Z",
       "alive": true,
-      "latencyMs": 68,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 71,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": 2989,
@@ -8149,8 +8149,8 @@
       },
       "addedAt": "2026-12-09T20:06:43.835Z",
       "alive": true,
-      "latencyMs": 68,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 71,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": 3169,
@@ -8174,8 +8174,8 @@
       },
       "addedAt": "2026-12-09T20:06:43.835Z",
       "alive": true,
-      "latencyMs": 68,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 71,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": 3261,
@@ -8199,8 +8199,8 @@
       },
       "addedAt": "2026-12-09T20:06:27.498Z",
       "alive": true,
-      "latencyMs": 5,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 6,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": 1246,
@@ -8224,8 +8224,8 @@
       },
       "addedAt": "2026-12-09T20:06:27.498Z",
       "alive": true,
-      "latencyMs": 5,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 6,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": 1301,
@@ -8249,8 +8249,8 @@
       },
       "addedAt": "2026-12-09T20:06:27.498Z",
       "alive": true,
-      "latencyMs": 138,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 143,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "NL",
       "realDelay": {
         "ms": 287,
@@ -8275,7 +8275,7 @@
       "addedAt": "2026-12-09T20:06:27.498Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "DE"
     },
     {
@@ -8292,7 +8292,7 @@
       "addedAt": "2026-12-09T20:06:27.498Z",
       "alive": true,
       "latencyMs": 16,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": 64,
@@ -8316,8 +8316,8 @@
       },
       "addedAt": "2026-12-09T20:06:27.498Z",
       "alive": true,
-      "latencyMs": 142,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 139,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "NL",
       "realDelay": {
         "ms": null,
@@ -8337,8 +8337,8 @@
       },
       "addedAt": "2026-12-09T20:06:27.498Z",
       "alive": true,
-      "latencyMs": 68,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 71,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": 2005,
@@ -8362,8 +8362,8 @@
       },
       "addedAt": "2026-12-09T20:06:27.498Z",
       "alive": true,
-      "latencyMs": 68,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 71,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": 1683,
@@ -8387,8 +8387,8 @@
       },
       "addedAt": "2026-12-09T20:06:27.498Z",
       "alive": true,
-      "latencyMs": 157,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 162,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "GB",
       "realDelay": {
         "ms": 326,
@@ -8412,8 +8412,8 @@
       },
       "addedAt": "2026-12-09T20:06:27.498Z",
       "alive": true,
-      "latencyMs": 161,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 159,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "GB",
       "realDelay": {
         "ms": 336,
@@ -8437,8 +8437,8 @@
       },
       "addedAt": "2026-12-09T20:06:27.498Z",
       "alive": true,
-      "latencyMs": 61,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 59,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": 130,
@@ -8462,8 +8462,8 @@
       },
       "addedAt": "2026-12-09T20:06:27.498Z",
       "alive": true,
-      "latencyMs": 68,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 71,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": 563,
@@ -8487,8 +8487,8 @@
       },
       "addedAt": "2026-12-09T20:06:27.498Z",
       "alive": true,
-      "latencyMs": 68,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 71,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": 973,
@@ -8512,8 +8512,8 @@
       },
       "addedAt": "2026-12-09T20:06:27.498Z",
       "alive": true,
-      "latencyMs": 156,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 163,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "GB",
       "realDelay": {
         "ms": 1313,
@@ -8537,8 +8537,8 @@
       },
       "addedAt": "2026-12-09T20:06:27.498Z",
       "alive": true,
-      "latencyMs": 145,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 153,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "FR",
       "realDelay": {
         "ms": 362,
@@ -8562,8 +8562,8 @@
       },
       "addedAt": "2026-12-09T20:06:27.498Z",
       "alive": true,
-      "latencyMs": 161,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 156,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "GB",
       "realDelay": {
         "ms": 336,
@@ -8587,8 +8587,8 @@
       },
       "addedAt": "2026-12-09T20:06:27.498Z",
       "alive": true,
-      "latencyMs": 159,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 162,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "GB",
       "realDelay": {
         "ms": 330,
@@ -8612,8 +8612,8 @@
       },
       "addedAt": "2026-12-09T20:06:27.498Z",
       "alive": true,
-      "latencyMs": 163,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 141,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "GB",
       "realDelay": {
         "ms": 325,
@@ -8637,8 +8637,8 @@
       },
       "addedAt": "2026-12-09T20:06:27.498Z",
       "alive": true,
-      "latencyMs": 157,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 161,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "GB",
       "realDelay": {
         "ms": 325,
@@ -8663,7 +8663,7 @@
       "addedAt": "2026-12-09T20:06:27.498Z",
       "alive": true,
       "latencyMs": 165,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "GB",
       "realDelay": {
         "ms": 338,
@@ -8687,8 +8687,8 @@
       },
       "addedAt": "2026-12-09T20:06:27.498Z",
       "alive": true,
-      "latencyMs": 156,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 162,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "GB",
       "realDelay": {
         "ms": 324,
@@ -8712,8 +8712,8 @@
       },
       "addedAt": "2026-12-09T20:06:27.498Z",
       "alive": true,
-      "latencyMs": 152,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 155,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "FR",
       "realDelay": {
         "ms": 315,
@@ -8737,8 +8737,8 @@
       },
       "addedAt": "2026-12-09T20:06:27.498Z",
       "alive": true,
-      "latencyMs": 138,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 143,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "NL",
       "realDelay": {
         "ms": 295,
@@ -8763,7 +8763,7 @@
       "addedAt": "2026-12-09T20:06:22.384Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-10T21:17:34.720Z"
+      "checkedAt": "2026-12-10T22:04:57.498Z"
     },
     {
       "key": "303d5ec14f36",
@@ -8778,8 +8778,8 @@
       },
       "addedAt": "2026-12-09T20:06:22.384Z",
       "alive": true,
-      "latencyMs": 164,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 160,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "DE",
       "realDelay": {
         "ms": null,
@@ -8799,8 +8799,8 @@
       },
       "addedAt": "2026-12-09T20:06:22.384Z",
       "alive": true,
-      "latencyMs": 67,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 1116,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": 156,
@@ -8824,8 +8824,8 @@
       },
       "addedAt": "2026-12-09T20:06:22.384Z",
       "alive": true,
-      "latencyMs": 67,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 1116,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "US",
       "realDelay": {
         "ms": 160,
@@ -8862,8 +8862,8 @@
       },
       "addedAt": "2026-12-09T20:06:22.384Z",
       "alive": true,
-      "latencyMs": 1278,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 1448,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "realDelay": {
         "ms": null,
         "at": "2026-12-10T21:17:35.217Z"
@@ -8884,7 +8884,7 @@
       "addedAt": "2026-12-09T20:06:22.384Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "DE"
     },
     {
@@ -8901,7 +8901,7 @@
       "addedAt": "2026-12-09T20:06:22.384Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "DE"
     },
     {
@@ -8930,8 +8930,8 @@
       },
       "addedAt": "2026-12-09T20:06:22.384Z",
       "alive": true,
-      "latencyMs": 187,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 184,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "country": "RU",
       "realDelay": {
         "ms": null,
@@ -8951,8 +8951,8 @@
       },
       "addedAt": "2026-12-09T20:06:22.384Z",
       "alive": true,
-      "latencyMs": 1887,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 2074,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "realDelay": {
         "ms": null,
         "at": "2026-12-10T21:17:35.217Z"
@@ -8972,8 +8972,8 @@
       },
       "addedAt": "2026-12-09T20:06:22.384Z",
       "alive": true,
-      "latencyMs": 1887,
-      "checkedAt": "2026-12-10T21:17:34.720Z",
+      "latencyMs": 2074,
+      "checkedAt": "2026-12-10T22:04:57.498Z",
       "realDelay": {
         "ms": null,
         "at": "2026-12-10T21:17:35.217Z"

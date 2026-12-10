@@ -9,7 +9,7 @@
         "tag": "dns-remote",
         "type": "https",
         "server": "1.1.1.1",
-        "detour": "proxy"
+        "detour": "arsalanConfs"
       },
       {
         "tag": "dns-local",
@@ -141,7 +141,6 @@
         "DE-07",
         "DE-08",
         "DE-09",
-        "DE-10",
         "FR-01",
         "FR-02",
         "IT-01",
@@ -428,7 +427,6 @@
         "DE-07",
         "DE-08",
         "DE-09",
-        "DE-10",
         "FR-01",
         "FR-02",
         "IT-01",
@@ -626,7 +624,6 @@
         "DE-07",
         "DE-08",
         "DE-09",
-        "DE-10",
         "FR-01",
         "FR-02",
         "IT-01",
@@ -828,7 +825,6 @@
         "DE-07",
         "DE-08",
         "DE-09",
-        "DE-10",
         "FR-01",
         "FR-02",
         "IT-01",
@@ -1800,19 +1796,25 @@
       "tag": "DE-05"
     },
     {
-      "type": "vmess",
-      "server": "178.105.180.142",
-      "server_port": 4443,
-      "uuid": "b99e21ea-def6-4645-ae5b-a304f906f32b",
-      "security": "auto",
-      "tag": "DE-06"
-    },
-    {
       "type": "shadowsocks",
       "server": "185.176.204.18",
       "server_port": 19999,
       "method": "aes-256-gcm",
       "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=",
+      "tag": "DE-06"
+    },
+    {
+      "type": "vless",
+      "server": "london1.herfeishoo20.com",
+      "server_port": 443,
+      "uuid": "05c1e0ae-20b2-497e-b3fb-4ec61d80c005",
+      "transport": {
+        "type": "ws",
+        "path": "/",
+        "headers": {
+          "Host": "varzesh3.com"
+        }
+      },
       "tag": "DE-07"
     },
     {
@@ -1828,20 +1830,6 @@
         }
       },
       "tag": "DE-08"
-    },
-    {
-      "type": "vless",
-      "server": "london1.herfeishoo20.com",
-      "server_port": 443,
-      "uuid": "05c1e0ae-20b2-497e-b3fb-4ec61d80c005",
-      "transport": {
-        "type": "ws",
-        "path": "/",
-        "headers": {
-          "Host": "varzesh3.com"
-        }
-      },
-      "tag": "DE-09"
     },
     {
       "type": "vless",
@@ -1863,7 +1851,7 @@
         }
       },
       "flow": "xtls-rprx-vision",
-      "tag": "DE-10"
+      "tag": "DE-09"
     },
     {
       "type": "vless",
@@ -4418,6 +4406,10 @@
   "experimental": {
     "cache_file": {
       "enabled": true
+    },
+    "clash_api": {
+      "external_controller": "127.0.0.1:9090",
+      "default_mode": "rule"
     }
   }
 }
