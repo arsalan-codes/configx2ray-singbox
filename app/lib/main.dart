@@ -4,6 +4,8 @@ import 'package:mmkv/mmkv.dart';
 import 'package:provider/provider.dart';
 
 import 'src/app.dart';
+import 'src/i18n/locale_controller.dart';
+import 'src/theme.dart';
 import 'src/vpn_controller.dart';
 
 void main() {
@@ -11,7 +13,8 @@ void main() {
   runApp(const BootstrapApp());
 }
 
-/// Initialises storage and the sing-box core before the real UI mounts.
+/// Initialises storage, the language preference and the sing-box core before
+/// the real UI mounts.
 class BootstrapApp extends StatefulWidget {
   const BootstrapApp({super.key});
 
@@ -20,9 +23,12 @@ class BootstrapApp extends StatefulWidget {
 }
 
 class _BootstrapAppState extends State<BootstrapApp> {
+  final LocaleController _locale = LocaleController();
   late Future<VpnController> _boot = _initialise();
 
   Future<VpnController> _initialise() async {
+    await _locale.load();
+    if (mounted) setState(() {});
     await MMKV.initialize();
     await FlutterSingBox().init();
     final controller = VpnController();
@@ -36,12 +42,16 @@ class _BootstrapAppState extends State<BootstrapApp> {
 
   @override
   Widget build(BuildContext context) {
+    final strings = _locale.strings;
     return FutureBuilder<VpnController>(
       future: _boot,
       builder: (context, snapshot) {
         if (snapshot.hasData) {
-          return ChangeNotifierProvider.value(
-            value: snapshot.data!,
+          return MultiProvider(
+            providers: [
+              ChangeNotifierProvider.value(value: snapshot.data!),
+              ChangeNotifierProvider.value(value: _locale),
+            ],
             child: const ArpApp(),
           );
         }
@@ -49,6 +59,7 @@ class _BootstrapAppState extends State<BootstrapApp> {
           debugShowCheckedModeBanner: false,
           theme: buildAppTheme(),
           home: Scaffold(
+            backgroundColor: Colors.white,
             body: Center(
               child: Padding(
                 padding: const EdgeInsets.all(32),
@@ -56,63 +67,77 @@ class _BootstrapAppState extends State<BootstrapApp> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Container(
-                      width: 84,
-                      height: 84,
-                      decoration: BoxDecoration(
+                      width: 86,
+                      height: 86,
+                      decoration: const BoxDecoration(
                         shape: BoxShape.circle,
-                        color: const Color(0xFF34D399).withValues(alpha: 0.12),
-                        border: Border.all(color: const Color(0xFF34D399)),
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [
+                            AppColors.gradientStart,
+                            AppColors.gradientEnd,
+                          ],
+                        ),
                       ),
                       child: const Icon(
-                        Icons.bolt_rounded,
+                        Icons.shield_rounded,
                         size: 44,
-                        color: Color(0xFF34D399),
+                        color: AppColors.mintDeep,
                       ),
                     ),
                     const SizedBox(height: 18),
                     const Text(
                       'arsalanConfs',
                       style: TextStyle(
+                        fontFamily: 'Vazirmatn',
                         fontSize: 24,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: -0.6,
+                        color: AppColors.ink,
                       ),
-                    ),
-                    const SizedBox(height: 6),
-                    const Text(
-                      'sing-box VPN',
-                      style: TextStyle(fontSize: 12, color: Colors.white54),
                     ),
                     const SizedBox(height: 28),
                     if (snapshot.hasError) ...[
-                      const Icon(Icons.error_outline_rounded,
-                          color: Colors.redAccent),
+                      const Icon(
+                        Icons.error_outline_rounded,
+                        color: AppColors.danger,
+                      ),
                       const SizedBox(height: 10),
                       Text(
-                        'راه‌اندازی هسته ناموفق بود:\n${snapshot.error}',
+                        strings.pick(
+                          'راه‌اندازی هسته ناموفق بود.',
+                          'Failed to start the VPN core.',
+                        ),
                         textAlign: TextAlign.center,
-                        style: const TextStyle(fontSize: 12, height: 1.5),
+                        style: const TextStyle(
+                          fontFamily: 'Vazirmatn',
+                          fontSize: 13,
+                          color: AppColors.ink,
+                        ),
                       ),
                       const SizedBox(height: 14),
                       FilledButton(
                         onPressed: _retry,
-                        child: const Text('تلاش دوباره'),
+                        child: Text(strings.pick('تلاش دوباره', 'Retry')),
                       ),
                     ] else ...[
                       const SizedBox(
                         width: 22,
                         height: 22,
-                        child: CircularProgressIndicator(strokeWidth: 2.4),
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2.4,
+                          color: AppColors.mint,
+                        ),
                       ),
                       const SizedBox(height: 14),
-                      const Text(
-                        'آماده‌سازی هسته sing-box…',
-                        style: TextStyle(fontSize: 12, color: Colors.white54),
-                      ),
-                      const SizedBox(height: 4),
-                      const Text(
-                        'اجرای اول در ویندوز ممکن است چند لحظه طول بکشد.',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 10, color: Colors.white30),
+                      Text(
+                        strings.pick('در حال آماده‌سازی…', 'Getting ready…'),
+                        style: const TextStyle(
+                          fontFamily: 'Vazirmatn',
+                          fontSize: 12,
+                          color: AppColors.muted,
+                        ),
                       ),
                     ],
                   ],

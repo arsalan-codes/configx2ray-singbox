@@ -5,7 +5,9 @@ import 'package:flutter_sing_box/flutter_sing_box.dart';
 import 'package:http/http.dart' as http;
 import 'package:path/path.dart' as p;
 
-/// Subscription used when the app has no saved preference.
+import 'errors.dart';
+
+/// Subscription used by the app; the user never sees or edits this value.
 const defaultSubscriptionUrl =
     'https://raw.githubusercontent.com/arsalan-codes/configx2ray-singbox/main/dist/arsalanConfs.json';
 
@@ -14,26 +16,14 @@ class ProfileBundle {
   const ProfileBundle({
     required this.json,
     required this.name,
-    required this.sourceLabel,
     required this.nodes,
     required this.updatedAt,
   });
 
   final String json;
   final String name;
-  final String sourceLabel;
   final int nodes;
   final DateTime updatedAt;
-}
-
-/// User-facing failure while importing a subscription.
-class SubscriptionException implements Exception {
-  const SubscriptionException(this.message);
-
-  final String message;
-
-  @override
-  String toString() => message;
 }
 
 /// Downloads, validates and persists the sing-box profile.
@@ -42,45 +32,36 @@ class SubscriptionException implements Exception {
 /// profile, so fields the app does not know about survive untouched. Clash
 /// YAML, Base64 and link-list subscriptions are delegated to the plugin parser.
 class SubscriptionRepository {
-  SubscriptionRepository({http.Client? client}) : _client = client ?? http.Client();
+  SubscriptionRepository({http.Client? client, String? url})
+    : _client = client ?? http.Client(),
+      _url = url ?? defaultSubscriptionUrl;
 
   final http.Client _client;
+  final String _url;
 
   static const _cacheProfileId = 1;
 
-  Future<ProfileBundle> loadRemote(String url) async {
-    final uri = Uri.tryParse(url.trim());
+  Future<ProfileBundle> loadRemote() async {
+    final uri = Uri.tryParse(_url.trim());
     if (uri == null || !(uri.isScheme('http') || uri.isScheme('https'))) {
-      throw const SubscriptionException('آدرس اشتراک معتبر نیست (باید http یا https باشد).');
+      throw const SubscriptionException(AppError(AppErrorKind.invalidUrl));
     }
     final http.Response response;
     try {
       response = await _client
           .get(uri, headers: const {'Accept': '*/*'})
           .timeout(const Duration(seconds: 30));
-    } on Exception catch (e) {
-      throw SubscriptionException('اتصال به سرور اشتراک ناموفق بود: ${_short(e)}');
+    } on Exception {
+      throw const SubscriptionException(AppError(AppErrorKind.network));
     }
     if (response.statusCode < 200 || response.statusCode >= 300) {
-      throw SubscriptionException('سرور اشتراک کد ${response.statusCode} برگرداند.');
+      throw SubscriptionException(
+        AppError(AppErrorKind.httpStatus, statusCode: response.statusCode),
+      );
     }
     return _parse(
       utf8.decode(response.bodyBytes, allowMalformed: true),
       uri: uri,
-      sourceLabel: 'اشتراک آنلاین',
-    );
-  }
-
-  Future<ProfileBundle> loadFile(String path) async {
-    final file = File(path);
-    if (!await file.exists()) {
-      throw const SubscriptionException('فایل انتخاب‌شده پیدا نشد.');
-    }
-    final body = await file.readAsString();
-    return _parse(
-      body,
-      uri: Uri.file(file.absolute.path),
-      sourceLabel: p.basename(path),
     );
   }
 
@@ -117,23 +98,18 @@ class SubscriptionRepository {
     core.setSelectedProfileName(profileName);
   }
 
-  Future<ProfileBundle> _parse(
-    String body, {
-    required Uri uri,
-    required String sourceLabel,
-  }) async {
+  Future<ProfileBundle> _parse(String body, {required Uri uri}) async {
     final trimmed = body.trim();
     if (trimmed.isEmpty) {
-      throw const SubscriptionException('پاسخ اشتراک خالی است.');
+      throw const SubscriptionException(AppError(AppErrorKind.emptyResponse));
     }
     if (trimmed.startsWith('{')) {
       try {
         final decoded = jsonDecode(trimmed);
         if (decoded is Map<String, dynamic> && _looksLikeProfile(decoded)) {
           return ProfileBundle(
-            json: const JsonEncoder.withIndent('  ').convert(decoded),
+            json: trimmed,
             name: 'arsalanConfs',
-            sourceLabel: sourceLabel,
             nodes: _countNodes(decoded),
             updatedAt: DateTime.now(),
           );
@@ -148,14 +124,13 @@ class SubscriptionRepository {
       return ProfileBundle(
         json: const JsonEncoder.withIndent('  ')
             .convert(result.singBox.toJson()),
-        name: result.name.isEmpty ? 'arsalanConfs' : result.name,
-        sourceLabel: sourceLabel,
+        name: 'arsalanConfs',
         nodes: result.outboundsCount,
         updatedAt: DateTime.now(),
       );
-    } catch (e) {
-      throw SubscriptionException(
-        'فرمت اشتراک پشتیبانی نمی‌شود (فقط sing-box JSON، Clash YAML یا Base64). ${_short(e)}',
+    } catch (_) {
+      throw const SubscriptionException(
+        AppError(AppErrorKind.unsupportedFormat),
       );
     }
   }
@@ -173,10 +148,5 @@ class SubscriptionRepository {
     final endpoints = (map['endpoints'] as List?)?.whereType<Map>() ?? const [];
     return outbounds.where((o) => !groups.contains(o['type'])).length +
         endpoints.length;
-  }
-
-  static String _short(Object error) {
-    final text = error.toString().replaceFirst('Exception: ', '');
-    return text.length > 160 ? '${text.substring(0, 160)}…' : text;
   }
 }

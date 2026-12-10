@@ -1,27 +1,32 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_sing_box/flutter_sing_box.dart';
-import 'package:path/path.dart' as p;
 import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'errors.dart';
+import 'models/server_info.dart';
 import 'subscription_repository.dart';
 
-const _kUrl = 'subscription_url';
-const _kName = 'profile_name';
-const _kLabel = 'profile_label';
-const _kUpdated = 'profile_updated_at';
-const _kNodes = 'profile_nodes';
-const _kManualPath = 'manual_path';
+const _kServer = 'selected_server';
+const _kUpdated = 'servers_updated_at';
+const _kTrafficDays = 'stats_traffic_days';
+const _kConnections = 'stats_connections';
+const _kFailures = 'stats_failures';
 
-/// Owns the active profile, the engine lifecycle and the UI state around it.
+/// Period selector used by the statistics section.
+enum StatsPeriod { today, month, all }
+
+/// Owns the server catalog, the engine lifecycle and all UI-facing state.
 class VpnController extends ChangeNotifier {
   VpnController({FlutterSingBox? engine, SubscriptionRepository? repository})
-      : _engine = engine ?? FlutterSingBox(),
-        _repository = repository ?? SubscriptionRepository();
+    : _engine = engine ?? FlutterSingBox(),
+      _repository = repository ?? SubscriptionRepository();
 
   final FlutterSingBox _engine;
   final SubscriptionRepository _repository;
@@ -31,113 +36,184 @@ class VpnController extends ChangeNotifier {
 
   bool _busy = false;
   bool _fetching = false;
-  String? _error;
+  AppError? _error;
   String _profileJson = '';
-  String _profileName = 'arsalanConfs';
-  String _sourceLabel = 'اشتراک پیش‌فرض';
-  String _subscriptionUrl = defaultSubscriptionUrl;
-  String? _manualPath;
   DateTime? _updatedAt;
-  int _nodeCount = 0;
+  ServerCatalog _catalog = ServerCatalog.empty;
+  String? _selectedServerTag;
 
   ProxyState _proxyState = ProxyState.stopped;
   List<ClientGroup> _groups = const [];
-  List<ClientLog> _logs = const [];
+  Map<String, int> _delays = const {};
   ClientStatus? _traffic;
-  String? _activeGroupTag;
   WindowsServiceStatus? _serviceStatus;
-  ProxyMode _proxyMode = ProxyMode.tun;
+
+  final List<int> _usageSamples = [];
+  final List<int> _latencySamples = [];
+  final List<double> _lossSamples = [];
+  static const _maxSamples = 28;
+
+  DateTime? _connectedSince;
+  Timer? _ticker;
+  bool _countedConnection = false;
+  int _downTotal = 0;
+  int _upTotal = 0;
+  int _attempts = 0;
+  int _failedAttempts = 0;
+
+  Map<String, int> _trafficDays = {};
+  int _successConnections = 0;
+  int _failedConnections = 0;
+  int _flushedBytes = 0;
+  DateTime? _lastFlush;
 
   // ---------------------------------------------------------------- getters
 
   bool get busy => _busy;
   bool get fetching => _fetching;
-  String? get error => _error;
-  String get profileName => _profileName;
-  String get sourceLabel => _sourceLabel;
-  String get subscriptionUrl => _subscriptionUrl;
-  String? get manualPath => _manualPath;
-  DateTime? get updatedAt => _updatedAt;
-  int get nodeCount => _nodeCount;
-  ProxyState get proxyState => _proxyState;
-  List<ClientGroup> get groups => _groups;
-  List<ClientLog> get logs => _logs;
-  ClientStatus? get traffic => _traffic;
-  WindowsServiceStatus? get serviceStatus => _serviceStatus;
-  ProxyMode get proxyMode => _proxyMode;
-
+  AppError? get error => _error;
   bool get isConnected => _proxyState is ProxyStarted;
   bool get isTransitioning =>
       _proxyState is ProxyStarting || _proxyState is ProxyStopping;
   bool get canConnect => !_busy && !_fetching && !isTransitioning;
-  bool get hasProfile => _profileJson.isNotEmpty;
-
-  /// The selector that `route.final` points at in the published profile.
-  ClientGroup? get rootGroup {
-    for (final group in _groups) {
-      if (group.tag == 'arsalanConfs') return group;
-    }
-    for (final group in _groups) {
-      if (group.selectable) return group;
-    }
-    return _groups.isEmpty ? null : _groups.first;
-  }
-
-  ClientGroup? get activeGroup {
-    final tag = _activeGroupTag;
-    if (tag != null) {
-      for (final group in _groups) {
-        if (group.tag == tag) return group;
-      }
-    }
-    return rootGroup;
-  }
-
-  String get activeGroupTag => activeGroup?.tag ?? '';
-
-  /// Node currently used by the root selector, based on the plugin's push.
-  String get selectedNode {
-    final root = rootGroup;
-    if (root == null) return '';
-    for (final group in _groups) {
-      if (group.tag == root.selected) return '${group.tag} (گروه)';
-    }
-    return root.selected;
-  }
-
-  String get statusLabel {
-    if (_error != null && !isConnected) return 'آماده اتصال';
-    return switch (_proxyState) {
-      ProxyStarted() => 'متصل',
-      ProxyStarting() => 'در حال اتصال…',
-      ProxyStopping() => 'در حال قطع…',
-      ProxyStopped() => 'قطع',
-    };
-  }
-
+  bool get hasServers => !_catalog.isEmpty;
   bool get serviceNeedsInstall =>
       Platform.isWindows && _serviceStatus == WindowsServiceStatus.notInstalled;
+  DateTime? get updatedAt => _updatedAt;
+  ServerCatalog get catalog => _catalog;
+  List<ServerInfo> get servers => _catalog.servers;
+  int get serverCount => _catalog.count;
+  int get countryCount => _catalog.countryCount;
+  Map<String, int> get delays => _delays;
+  ProxyState get proxyState => _proxyState;
+  ClientStatus? get traffic => _traffic;
+  WindowsServiceStatus? get serviceStatus => _serviceStatus;
+  String? get selectedServerTag => _selectedServerTag;
+  bool get isAutomatic => _selectedServerTag == null;
+  List<int> get usageSamples => List.unmodifiable(_usageSamples);
+  List<int> get latencySamples => List.unmodifiable(_latencySamples);
+  List<double> get lossSamples => List.unmodifiable(_lossSamples);
+  DateTime? get connectedSince => _connectedSince;
+  int get successfulConnections => _successConnections;
+  int get failedConnections => _failedConnections;
+
+  ServerInfo? get selectedServer =>
+      _selectedServerTag == null ? null : _catalog.byTag(_selectedServerTag!);
+
+  ServerInfo? get recommendedServer {
+    ServerInfo? best;
+    var bestDelay = 0;
+    for (final server in _catalog.servers) {
+      final delay = _delays[server.tag] ?? 0;
+      if (delay <= 0) continue;
+      if (best == null || delay < bestDelay) {
+        best = server;
+        bestDelay = delay;
+      }
+    }
+    return best;
+  }
+
+  /// Resolves the selector chain down to the node actually carrying traffic.
+  ServerInfo? get activeServer {
+    var tag = _rootGroup?.selected;
+    final visited = <String>{};
+    while (tag != null && visited.add(tag)) {
+      final server = _catalog.byTag(tag);
+      if (server != null) return server;
+      final group = _groupByTag(tag);
+      if (group == null) break;
+      tag = group.selected;
+    }
+    return selectedServer ?? recommendedServer;
+  }
+
+  String get activeServerLabel {
+    final server = activeServer;
+    if (server == null) return '';
+    return '${server.flag} ${server.numberLabel}';
+  }
+
+  /// The two rows shown right below the header: active + recommended.
+  List<ServerInfo> featuredServers({int limit = 2}) {
+    final result = <ServerInfo>[];
+    void add(ServerInfo? server) {
+      if (server == null) return;
+      if (result.any((item) => item.tag == server.tag)) return;
+      result.add(server);
+    }
+
+    add(activeServer);
+    add(recommendedServer);
+    for (final server in _catalog.servers) {
+      if (result.length >= limit) break;
+      add(server);
+    }
+    return result.take(limit).toList(growable: false);
+  }
+
+  int delayOf(ServerInfo server) => _delays[server.tag] ?? 0;
+  int get activeDelay {
+    final server = activeServer;
+    return server == null ? 0 : delayOf(server);
+  }
+
+  double get lossPercent {
+    if (_attempts == 0) return 0;
+    return (_failedAttempts / _attempts) * 100;
+  }
+
+  int get sessionBytes => _downTotal + _upTotal;
+  int get receivedBytes => _downTotal;
+  int get sentBytes => _upTotal;
+
+  int get connectedSeconds {
+    final since = _connectedSince;
+    return since == null ? 0 : DateTime.now().difference(since).inSeconds;
+  }
+
+  int get pendingTraffic {
+    final pending = sessionBytes - _flushedBytes;
+    return pending < 0 ? 0 : pending;
+  }
+
+  int dataFor(StatsPeriod period) {
+    final pending = pendingTraffic;
+    if (period == StatsPeriod.today) {
+      return (_trafficDays[_dayKey(DateTime.now())] ?? 0) + pending;
+    }
+    if (period == StatsPeriod.month) {
+      return _sumDays(DateTime.now().year, DateTime.now().month) + pending;
+    }
+    return _trafficDays.values.fold(0, (sum, value) => sum + value) + pending;
+  }
 
   // ------------------------------------------------------------- lifecycle
 
   Future<void> load() async {
     _prefs = await SharedPreferences.getInstance();
     final prefs = _prefs!;
-    _subscriptionUrl = prefs.getString(_kUrl) ?? defaultSubscriptionUrl;
-    _profileName = prefs.getString(_kName) ?? 'arsalanConfs';
-    _sourceLabel = prefs.getString(_kLabel) ?? 'اشتراک پیش‌فرض';
-    _manualPath = prefs.getString(_kManualPath);
-    _nodeCount = prefs.getInt(_kNodes) ?? 0;
+    final tag = prefs.getString(_kServer);
+    _selectedServerTag = (tag == null || tag.isEmpty) ? null : tag;
+    _successConnections = prefs.getInt(_kConnections) ?? 0;
+    _failedConnections = prefs.getInt(_kFailures) ?? 0;
+    _trafficDays = _decodeDays(prefs.getString(_kTrafficDays));
     final updated = prefs.getInt(_kUpdated);
     if (updated != null) {
       _updatedAt = DateTime.fromMillisecondsSinceEpoch(updated);
     }
-    _proxyMode = CsSettingsStorage().proxyMode;
+
     try {
       _profileJson = await _repository.readCachedProfile() ?? '';
     } catch (_) {
       _profileJson = '';
     }
+    _catalog = ServerCatalog.parse(_profileJson);
+    if (_selectedServerTag != null &&
+        _catalog.byTag(_selectedServerTag!) == null) {
+      _selectedServerTag = null;
+    }
+
     _listen();
     if (Platform.isWindows) {
       try {
@@ -148,45 +224,91 @@ class VpnController extends ChangeNotifier {
     }
     notifyListeners();
 
-    final stale = _updatedAt == null ||
+    final stale =
+        _updatedAt == null ||
         DateTime.now().difference(_updatedAt!) > const Duration(hours: 6);
-    if (_profileJson.isEmpty || stale) {
+    if (_catalog.isEmpty || stale) {
       unawaited(refresh(silent: true));
     }
   }
 
   void _listen() {
-    _subscriptions.add(_engine.proxyStateStream.listen((state) {
-      _proxyState = state;
-      if (state is ProxyStopped && state.errMessage != null) {
-        _error = _friendly(state.errMessage!);
-      } else if (state is ProxyStarted) {
-        _error = null;
-      }
-      if (!isConnected) _traffic = null;
-      notifyListeners();
-    }));
+    _subscriptions.add(
+      _engine.proxyStateStream.listen((state) {
+        final wasConnected = isConnected;
+        _proxyState = state;
+        if (state is ProxyStarting &&
+            !wasConnected &&
+            _connectedSince == null) {
+          _downTotal = 0;
+          _upTotal = 0;
+          _flushedBytes = 0;
+          _traffic = null;
+          _usageSamples.clear();
+          _latencySamples.clear();
+          _lossSamples.clear();
+        }
+        if (state is ProxyStarted) {
+          _error = null;
+          _connectedSince ??= DateTime.now();
+          _startTicker();
+          if (!_countedConnection) {
+            _countedConnection = true;
+            _successConnections++;
+            unawaited(_saveStats());
+          }
+          if (_selectedServerTag != null) {
+            unawaited(_applySelectionAfterStart());
+          }
+        } else if (state is ProxyStopped) {
+          if (state.errMessage != null && wasConnected) {
+            _error = AppError(
+              AppErrorKind.connection,
+              detail: state.errMessage,
+            );
+          }
+          if (wasConnected || _connectedSince != null) {
+            unawaited(_endSession());
+          }
+          _countedConnection = false;
+        }
+        if (!isConnected) {
+          _traffic = null;
+          _usageSamples.clear();
+          _latencySamples.clear();
+          _lossSamples.clear();
+        }
+        notifyListeners();
+      }),
+    );
 
-    _subscriptions.add(_engine.groupStream.listen((groups) {
-      _groups = groups;
-      final active = _activeGroupTag;
-      if (active != null && !groups.any((group) => group.tag == active)) {
-        _activeGroupTag = null;
-      }
-      notifyListeners();
-    }));
-
-    _subscriptions.add(_engine.logStream.listen((entries) {
-      if (entries.isEmpty) return;
-      _logs = [...entries.reversed, ..._logs].take(200).toList(growable: false);
-      notifyListeners();
-    }));
+    _subscriptions.add(
+      _engine.groupStream.listen((groups) {
+        _groups = groups;
+        final delays = <String, int>{};
+        for (final group in groups) {
+          for (final item in group.items ?? const <ClientGroupItem>[]) {
+            if (item.urlTestDelay > 0 && _catalog.byTag(item.tag) != null) {
+              delays[item.tag] = item.urlTestDelay;
+            }
+          }
+        }
+        _delays = Map.unmodifiable(delays);
+        notifyListeners();
+      }),
+    );
 
     try {
-      _subscriptions.add(_engine.connectedStatusStream.listen((status) {
-        _traffic = status;
-        notifyListeners();
-      }));
+      _subscriptions.add(
+        _engine.connectedStatusStream.listen((status) {
+          _traffic = status;
+          _downTotal = math.max(_downTotal, status.downlinkTotal);
+          _upTotal = math.max(_upTotal, status.uplinkTotal);
+          _appendSamples(status);
+          _maybeFlush();
+          notifyListeners();
+        }),
+      );
     } catch (_) {
       // Traffic is best-effort; some platforms may not implement it.
     }
@@ -198,17 +320,18 @@ class VpnController extends ChangeNotifier {
     if (_busy) return;
     _busy = true;
     _error = null;
-    notifyListeners();
+    _attempts++;
+    _notify();
     try {
-      if (_profileJson.isEmpty) {
+      if (_profileJson.isEmpty || _catalog.isEmpty) {
         await refresh();
-        if (_profileJson.isEmpty) {
-          throw SubscriptionException(
-            _error ?? 'پروفایل فعالی وجود ندارد.',
-          );
+        if (_catalog.isEmpty) {
+          _error ??= const AppError(AppErrorKind.noProfile);
+          _registerFailure();
+          return;
         }
       }
-      await _repository.prepareForEngine(_profileJson, _profileName);
+      await _repository.prepareForEngine(_profileJson, 'arsalanConfs');
 
       if (Platform.isWindows) {
         await _ensureWindowsService();
@@ -218,18 +341,16 @@ class VpnController extends ChangeNotifier {
         }
       }
       await _engine.startVpn();
+      if (_selectedServerTag != null) {
+        unawaited(_applySelectionAfterStart());
+      }
     } on PlatformException catch (e) {
-      _error = switch (e.code) {
-        'NO_ACTIVITY' =>
-          'فعالیت برنامه در دسترس نیست؛ برنامه را دوباره باز کنید.',
-        'VPN_PERMISSION_DENIED' => 'اجازه ساخت VPN داده نشد.',
-        _ => e.message ?? 'شروع VPN ناموفق بود (${e.code}).',
-      };
+      _failWith(_platformError(e));
     } catch (e) {
-      _error = _friendly(e);
+      _failWith(_mapError(e));
     } finally {
       _busy = false;
-      notifyListeners();
+      _notify();
     }
   }
 
@@ -248,7 +369,7 @@ class VpnController extends ChangeNotifier {
       );
       if (!installed) {
         throw const SubscriptionException(
-          'نصب سرویس ویندوز انجام نشد. برای نصب، تأیید دسترسی مدیر (UAC) لازم است.',
+          AppError(AppErrorKind.serviceInstall),
         );
       }
       status = await _engine.queryServiceStatus();
@@ -256,153 +377,267 @@ class VpnController extends ChangeNotifier {
     if (status == WindowsServiceStatus.stopped) {
       final started = await _engine.startService();
       if (!started) {
-        throw const SubscriptionException('سرویس ویندوز اجرا نشد.');
+        throw const SubscriptionException(AppError(AppErrorKind.serviceStart));
       }
       status = await _engine.queryServiceStatus();
     }
     _serviceStatus = status;
-    notifyListeners();
     if (status == WindowsServiceStatus.error ||
         status == WindowsServiceStatus.unknown) {
-      throw const SubscriptionException('سرویس ویندوز در دسترس نیست.');
+      throw const SubscriptionException(
+        AppError(AppErrorKind.serviceUnavailable),
+      );
     }
   }
 
   Future<void> disconnect() async {
     if (_busy) return;
     _busy = true;
-    notifyListeners();
+    _notify();
     try {
       await _engine.stopVpn();
     } catch (e) {
-      _error = _friendly(e);
+      _error = _mapError(e);
     } finally {
       _busy = false;
       _traffic = null;
-      notifyListeners();
+      _notify();
     }
   }
 
-  /// Downloads (or re-reads) the active profile and applies it when connected.
+  /// Downloads the hidden subscription and applies it.
   Future<void> refresh({bool silent = false}) async {
     if (_fetching) return;
     _fetching = true;
     if (!silent) _error = null;
-    notifyListeners();
+    _notify();
     try {
-      final path = _manualPath;
-      final bundle = path != null
-          ? await _repository.loadFile(path)
-          : await _repository.loadRemote(_subscriptionUrl);
+      final bundle = await _repository.loadRemote();
       await _apply(bundle);
       if (isConnected) {
-        await _repository.prepareForEngine(_profileJson, _profileName);
+        await _repository.prepareForEngine(_profileJson, 'arsalanConfs');
         try {
           await _engine.serviceReload();
-        } catch (e) {
-          _error = 'پروفایل به‌روز شد اما اعمال آن ناموفق بود: ${_friendly(e)}';
+        } catch (_) {
+          _error = const AppError(AppErrorKind.reload);
         }
       }
     } catch (e) {
-      _error = e is SubscriptionException
-          ? e.message
-          : 'دریافت اشتراک ناموفق بود: ${_friendly(e)}';
+      _error = _mapError(e);
     } finally {
       _fetching = false;
-      notifyListeners();
+      _notify();
     }
   }
 
   Future<void> _apply(ProfileBundle bundle) async {
     _profileJson = bundle.json;
-    _profileName = bundle.name;
-    _sourceLabel = bundle.sourceLabel;
-    _nodeCount = bundle.nodes;
+    _catalog = ServerCatalog.parse(bundle.json);
     _updatedAt = bundle.updatedAt;
-    await _repository.writeCachedProfile(bundle.json);
-    final prefs = _prefs;
-    if (prefs != null) {
-      await prefs.setString(_kName, _profileName);
-      await prefs.setString(_kLabel, _sourceLabel);
-      await prefs.setInt(_kNodes, _nodeCount);
-      await prefs.setInt(_kUpdated, _updatedAt!.millisecondsSinceEpoch);
+    if (_catalog.isEmpty) {
+      _error = const AppError(AppErrorKind.unsupportedFormat);
     }
-  }
-
-  Future<void> saveSubscriptionUrl(String url) async {
-    final trimmed = url.trim();
-    if (trimmed.isEmpty) return;
-    _subscriptionUrl = trimmed;
-    _manualPath = null;
-    await _prefs?.setString(_kUrl, trimmed);
-    await _prefs?.remove(_kManualPath);
-    notifyListeners();
-    await refresh();
-  }
-
-  Future<void> importFile(String path) async {
-    _manualPath = path;
-    _sourceLabel = p.basename(path);
-    await _prefs?.setString(_kManualPath, path);
-    notifyListeners();
-    await refresh();
-  }
-
-  Future<void> clearManualFile() async {
-    if (_manualPath == null) return;
-    _manualPath = null;
-    await _prefs?.remove(_kManualPath);
-    _sourceLabel = 'اشتراک آنلاین';
-    notifyListeners();
-    await refresh();
-  }
-
-  void setActiveGroup(String tag) {
-    _activeGroupTag = tag;
-    notifyListeners();
-  }
-
-  Future<void> selectNode(String groupTag, String outboundTag) async {
-    _error = null;
-    notifyListeners();
+    if (_selectedServerTag != null &&
+        _catalog.byTag(_selectedServerTag!) == null) {
+      _selectedServerTag = null;
+      await _prefs?.remove(_kServer);
+    }
     try {
-      await _engine.selectOutbound(
-        groupTag: groupTag,
-        outboundTag: outboundTag,
-      );
-      for (final group in _groups) {
-        if (group.tag == groupTag) group.selected = outboundTag;
-      }
-      notifyListeners();
-    } catch (e) {
-      _error = 'تغییر نود ناموفق بود: ${_friendly(e)}';
-      notifyListeners();
+      await _repository.writeCachedProfile(bundle.json);
+      await _prefs?.setInt(_kUpdated, bundle.updatedAt.millisecondsSinceEpoch);
+    } catch (_) {
+      // A failed cache write must not hide a successfully parsed catalog.
     }
   }
 
-  Future<void> setProxyMode(ProxyMode mode) async {
-    if (_proxyMode == mode) return;
-    _proxyMode = mode;
-    CsSettingsStorage().proxyMode = mode;
-    notifyListeners();
+  /// Selects a server, or auto mode when [server] is null.
+  Future<void> selectServer(ServerInfo? server) async {
+    final tag = server?.tag;
+    if (tag == _selectedServerTag) return;
+    _selectedServerTag = tag;
+    if (tag == null) {
+      await _prefs?.remove(_kServer);
+    } else {
+      await _prefs?.setString(_kServer, tag);
+    }
+    _notify();
+    if (isConnected) {
+      await _switchNow();
+    }
+  }
+
+  Future<void> _applySelectionAfterStart() async {
+    final tag = _selectedServerTag;
+    if (tag == null) return;
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+    if (!isConnected || _selectedServerTag != tag) return;
+    await _switchNow();
+  }
+
+  Future<void> _switchNow() async {
+    final root = _rootGroup?.tag ?? _catalog.rootTag;
+    var target = _selectedServerTag ?? _catalog.defaultGroupTag;
+    if (target.isEmpty) target = 'fast';
+    try {
+      await _engine.selectOutbound(groupTag: root, outboundTag: target);
+    } catch (e) {
+      _error = AppError(AppErrorKind.nodeSelect, detail: _short(e));
+      _notify();
+    }
   }
 
   void clearError() {
     if (_error == null) return;
     _error = null;
+    _notify();
+  }
+
+  // ----------------------------------------------------------------- stats
+
+  void _appendSamples(ClientStatus status) {
+    _usageSamples.add(status.downlink + status.uplink);
+    _latencySamples.add(activeDelay);
+    _lossSamples.add(lossPercent);
+    while (_usageSamples.length > _maxSamples) {
+      _usageSamples.removeAt(0);
+      _latencySamples.removeAt(0);
+      _lossSamples.removeAt(0);
+    }
+  }
+
+  void _maybeFlush() {
+    final now = DateTime.now();
+    if (_lastFlush != null &&
+        now.difference(_lastFlush!) < const Duration(seconds: 30)) {
+      return;
+    }
+    _lastFlush = now;
+    unawaited(_flushTraffic());
+  }
+
+  Future<void> _flushTraffic() async {
+    final delta = sessionBytes - _flushedBytes;
+    if (delta <= 0) return;
+    _flushedBytes = sessionBytes;
+    final key = _dayKey(DateTime.now());
+    _trafficDays = {..._trafficDays, key: (_trafficDays[key] ?? 0) + delta};
+    await _saveStats();
+  }
+
+  Future<void> _endSession() async {
+    _stopTicker();
+    await _flushTraffic();
+    _connectedSince = null;
+    _notify();
+  }
+
+  Future<void> _saveStats() async {
+    final prefs = _prefs;
+    if (prefs == null) return;
+    await prefs.setString(_kTrafficDays, jsonEncode(_trafficDays));
+    await prefs.setInt(_kConnections, _successConnections);
+    await prefs.setInt(_kFailures, _failedConnections);
+  }
+
+  static Map<String, int> _decodeDays(String? raw) {
+    if (raw == null || raw.isEmpty) return {};
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map) return {};
+      return {
+        for (final entry in decoded.entries)
+          if (entry.key is String && entry.value is num)
+            entry.key as String: (entry.value as num).toInt(),
+      };
+    } catch (_) {
+      return {};
+    }
+  }
+
+  int _sumDays(int year, int month) {
+    final prefix = '$year-${month.toString().padLeft(2, '0')}';
+    var total = 0;
+    for (final entry in _trafficDays.entries) {
+      if (entry.key.startsWith(prefix)) total += entry.value;
+    }
+    return total;
+  }
+
+  static String _dayKey(DateTime date) =>
+      '${date.year}-${date.month.toString().padLeft(2, '0')}-'
+      '${date.day.toString().padLeft(2, '0')}';
+
+  void _registerFailure() {
+    _failedAttempts++;
+    _failedConnections++;
+    unawaited(_saveStats());
+  }
+
+  void _failWith(AppError error) {
+    _error = error;
+    _registerFailure();
+  }
+
+  AppError _mapError(Object error) {
+    if (error is SubscriptionException) return error.error;
+    if (error is PlatformException) return _platformError(error);
+    return AppError(AppErrorKind.unexpected, detail: _short(error));
+  }
+
+  AppError _platformError(PlatformException error) {
+    return switch (error.code) {
+      'NO_ACTIVITY' => const AppError(AppErrorKind.noActivity),
+      'VPN_PERMISSION_DENIED' => const AppError(AppErrorKind.vpnPermission),
+      _ => AppError(AppErrorKind.connection, detail: error.message),
+    };
+  }
+
+  void _startTicker() {
+    _ticker ??= Timer.periodic(const Duration(seconds: 1), (_) => _notify());
+  }
+
+  void _stopTicker() {
+    _ticker?.cancel();
+    _ticker = null;
+  }
+
+  void _notify() {
+    if (!hasListeners) return;
     notifyListeners();
   }
 
-  static String _friendly(Object error) {
+  ClientGroup? get _rootGroup {
+    for (final group in _groups) {
+      if (group.tag == _catalog.rootTag) return group;
+    }
+    for (final group in _groups) {
+      if (group.tag == 'arsalanConfs') return group;
+    }
+    for (final group in _groups) {
+      if (group.selectable) return group;
+    }
+    return null;
+  }
+
+  ClientGroup? _groupByTag(String tag) {
+    for (final group in _groups) {
+      if (group.tag == tag) return group;
+    }
+    return null;
+  }
+
+  static String _short(Object error) {
     final text = error.toString().replaceFirst('Exception: ', '');
-    return text.length > 220 ? '${text.substring(0, 220)}…' : text;
+    return text.length > 160 ? '${text.substring(0, 160)}…' : text;
   }
 
   @override
   void dispose() {
+    _stopTicker();
     for (final subscription in _subscriptions) {
       unawaited(subscription.cancel());
     }
+    unawaited(_flushTraffic());
     super.dispose();
   }
 }
