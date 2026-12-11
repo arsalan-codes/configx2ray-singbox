@@ -94,6 +94,21 @@ class AppStrings {
     return '$value Mbps';
   }
 
+  String get measureAllServers => pick(
+    'سنجش سرعت همه سرورها',
+    'Measure every server',
+  );
+
+  String get measureAllHint => pick(
+    'هر سرور جداگانه دانلود می‌شود؛ اتصال چند ثانیه برای هر سرور تغییر می‌کند و داده مصرف می‌شود.',
+    'Each node downloads a small file; the tunnel briefly switches per node and data is used.',
+  );
+
+  String measuringServers(int done, int total) => pick(
+    'در حال سنجش ${digits(done)} از ${digits(total)}…',
+    'Measuring $done of $total…',
+  );
+
   // ------------------------------------------------------------- connection
 
   String get connect => pick('اتصال', 'Connect');

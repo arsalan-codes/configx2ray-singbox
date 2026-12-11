@@ -109,6 +109,9 @@ class VpnController extends ChangeNotifier {
   Timer? _healthSaveTimer;
   bool _healthDirty = false;
   bool _foreground = true;
+  bool _measuringAll = false;
+  int _measuredServers = 0;
+  int _measureTotal = 0;
   bool _verifying = false;
   DateTime? _lastVerifiedAt;
   int _lastVerifyMs = 0;
@@ -211,6 +214,11 @@ class VpnController extends ChangeNotifier {
   DateTime? get reconnectAt => _reconnectAt;
   double? get activeMbps => _activeMbps;
   int get entryCount => _catalog.entryCount;
+
+  /// User-triggered full measurement state, for the settings screen.
+  bool get measuringAll => _measuringAll;
+  int get measuredServers => _measuredServers;
+  int get measureTotal => _measureTotal;
   String get connectionStrategy =>
       _selectedServerTag == null ? 'automatic' : 'manual';
   bool get autoSwitch => _autoSwitch;
@@ -1737,6 +1745,52 @@ class VpnController extends ChangeNotifier {
     if (target.isEmpty) return;
     final ok = await _selectNode(target, reason: _selectedServerTag == null ? 'auto' : 'manual');
     if (ok) await _verifyActiveThroughput(force: true);
+  }
+
+  /// Measures every node's real download speed, one after another.
+  ///
+  /// Automatic mode only calibrates a few candidates because each measurement
+  /// briefly switches the tunnel. This is the explicit "check them all" action:
+  /// the user accepts a short pause per node, and the result is remembered for
+  /// every later ranking and switch decision.
+  Future<void> measureAllServers() async {
+    if (_measuringAll || !isConnected || _catalog.isEmpty) return;
+    _measuringAll = true;
+    _measuredServers = 0;
+    final now = DateTime.now();
+    final targets = [
+      for (final server in _catalog.servers)
+        if (!_health.isQuarantined(server.tag, now)) server,
+    ];
+    _measureTotal = targets.length;
+    _notify();
+    try {
+      for (final server in targets) {
+        if (!isConnected) break;
+        if (!await _selectNode(server.tag, reason: 'measure')) {
+          _measuredServers++;
+          _notify();
+          continue;
+        }
+        final sample = await _throughput.measure(maxBytes: 256 * 1024);
+        final at = DateTime.now();
+        if (sample.failed || !sample.usable) {
+          _health.recordFailure(server.tag, at);
+        } else {
+          _health.recordThroughput(server.tag, sample.mbps!, at);
+        }
+        _measuredServers++;
+        _saveHealthSoon();
+        _notify();
+      }
+    } finally {
+      _measuringAll = false;
+      _lastThroughputAt = DateTime.now();
+      unawaited(_saveHealth());
+      // Leave the user on the best measured node.
+      await _maybeAutoPick(force: true);
+      _notify();
+    }
   }
 
   /// Called by the shell as the app moves between foreground and background.

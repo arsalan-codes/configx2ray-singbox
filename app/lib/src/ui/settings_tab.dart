@@ -709,6 +709,72 @@ class _CheckTile extends StatelessWidget {
               ),
             ],
           ),
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              const Icon(
+                Icons.speed_rounded,
+                size: 15,
+                color: AppColors.muted,
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      controller.measuringAll
+                          ? strings.measuringServers(
+                              controller.measuredServers,
+                              controller.measureTotal,
+                            )
+                          : strings.measureAllServers,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: AppColors.muted,
+                      ),
+                    ),
+                    if (controller.measuringAll) ...[
+                      const SizedBox(height: 5),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(999),
+                        child: LinearProgressIndicator(
+                          value: controller.measureTotal == 0
+                              ? null
+                              : controller.measuredServers /
+                                    controller.measureTotal,
+                          minHeight: 4,
+                          backgroundColor: AppColors.section,
+                          color: AppColors.mintDeep,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              IconButton(
+                onPressed:
+                    controller.measuringAll ||
+                        !controller.isConnected ||
+                        !controller.hasServers
+                    ? null
+                    : controller.measureAllServers,
+                tooltip: strings.measureAllServers,
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints.tightFor(
+                  width: 32,
+                  height: 32,
+                ),
+                icon: const Icon(Icons.playlist_add_check_rounded, size: 18),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(
+            strings.measureAllHint,
+            style: const TextStyle(fontSize: 9.5, color: AppColors.faint),
+          ),
         ],
       ),
     );

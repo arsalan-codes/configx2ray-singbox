@@ -19,6 +19,10 @@ Selection
   8 answers, 2.5 s timeout, quarantined nodes skipped. A feed where most nodes
   are dead no longer causes minutes of radio time every few minutes.
 - The location sheet lists nodes best-first instead of by tag number.
+- Settings gains an explicit "Measure every server" action for when you want the
+  full picture: each node is selected and measured one by one, with progress, and
+  the best measured node is selected afterwards. It pauses the tunnel briefly per
+  node and uses a small amount of data, so it is never run automatically.
 
 Downloads
 - Android builds are split per ABI and the updater picks the artifact for the
