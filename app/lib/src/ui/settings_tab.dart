@@ -11,6 +11,7 @@ import '../i18n/locale_controller.dart';
 import '../theme.dart';
 import '../update/update_controller.dart';
 import '../vpn_controller.dart';
+import '../xray/xray_core.dart';
 import 'update_card.dart';
 
 /// Settings: connection behaviour, language, data and diagnostics.
@@ -55,6 +56,7 @@ class SettingsTab extends StatelessWidget {
               title: strings.networkLabel,
               value: strings.networkName(controller.networkType),
             ),
+            _CoreTile(controller: controller, strings: strings),
           ],
         ),
         const SizedBox(height: 14),
@@ -487,8 +489,91 @@ class _SwitchTile extends StatelessWidget {
   }
 }
 
-class _InfoTile extends StatelessWidget {
-  const _InfoTile({
+/// Core selector. Xray is only offered when its binary is actually present.
+class _CoreTile extends StatelessWidget {
+  const _CoreTile({required this.controller, required this.strings});
+
+  final VpnController controller;
+  final AppStrings strings;
+
+  @override
+  Widget build(BuildContext context) {
+    final xray = controller.xrayAvailable;
+    final usingXray = controller.core == CoreKind.xray;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              _IconBox(icon: Icons.memory_rounded),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  strings.coreLabel,
+                  style: const TextStyle(fontSize: 13, color: AppColors.ink),
+                ),
+              ),
+              if (!xray && XrayCore.isSupported)
+                IconButton(
+                  onPressed: controller.refreshXrayAvailability,
+                  tooltip: strings.coreXray,
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints.tightFor(
+                    width: 30,
+                    height: 30,
+                  ),
+                  icon: const Icon(Icons.refresh_rounded, size: 17),
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          SizedBox(
+            width: double.infinity,
+            child: SegmentedButton<CoreKind>(
+              style: const ButtonStyle(
+                visualDensity: VisualDensity.compact,
+                textStyle: WidgetStatePropertyAll(
+                  TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
+                ),
+              ),
+              segments: [
+                ButtonSegment(
+                  value: CoreKind.singbox,
+                  label: Text(strings.coreSingbox),
+                ),
+                ButtonSegment(
+                  value: CoreKind.xray,
+                  label: Text(strings.coreXray),
+                  enabled: xray,
+                ),
+              ],
+              selected: {controller.core},
+              showSelectedIcon: false,
+              onSelectionChanged: (selection) {
+                controller.setCore(selection.first);
+              },
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            xray
+                ? (usingXray ? strings.coreXrayActive : strings.coreXrayReady)
+                : strings.coreXrayMissing,
+            style: const TextStyle(
+              fontSize: 10.5,
+              color: AppColors.muted,
+              height: 1.5,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _InfoTile extends StatelessWidget {  const _InfoTile({
     required this.icon,
     required this.title,
     required this.value,

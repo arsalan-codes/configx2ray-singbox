@@ -90,38 +90,41 @@ class _StatsTabState extends State<StatsTab> {
                 ),
               ),
               const SizedBox(height: 6),
-              Row(
-                children: [
-                  _MiniValue(
-                    label: strings.received,
-                    value: strings.bytes(controller.receivedBytes),
-                  ),
-                  const SizedBox(width: 18),
-                  _MiniValue(
-                    label: strings.sent,
-                    value: strings.bytes(controller.sentBytes),
-                  ),
-                  const Spacer(),
-                  if (controller.isConnected)
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 9,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.7),
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                      child: Text(
-                        strings.connected,
-                        style: const TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.mintDeep,
+              ValueListenableBuilder<int>(
+                valueListenable: controller.trafficRevision,
+                builder: (context, revision, child) => Row(
+                  children: [
+                    _MiniValue(
+                      label: strings.received,
+                      value: strings.bytes(controller.receivedBytes),
+                    ),
+                    const SizedBox(width: 18),
+                    _MiniValue(
+                      label: strings.sent,
+                      value: strings.bytes(controller.sentBytes),
+                    ),
+                    const Spacer(),
+                    if (controller.isConnected)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 9,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.7),
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          strings.connected,
+                          style: const TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.mintDeep,
+                          ),
                         ),
                       ),
-                    ),
-                ],
+                  ],
+                ),
               ),
               const SizedBox(height: 12),
               ValueListenableBuilder<int>(

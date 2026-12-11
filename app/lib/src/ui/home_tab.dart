@@ -420,30 +420,33 @@ class _LiveSpeeds extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.7),
-        borderRadius: BorderRadius.circular(18),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: _SpeedValue(
-              icon: Icons.arrow_downward_rounded,
-              label: strings.liveDownload,
-              value: strings.rate(controller.downlinkRate),
+    return ValueListenableBuilder<int>(
+      valueListenable: controller.trafficRevision,
+      builder: (context, revision, child) => Container(
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.7),
+          borderRadius: BorderRadius.circular(18),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: _SpeedValue(
+                icon: Icons.arrow_downward_rounded,
+                label: strings.liveDownload,
+                value: strings.rate(controller.downlinkRate),
+              ),
             ),
-          ),
-          Container(width: 1, height: 30, color: AppColors.border),
-          Expanded(
-            child: _SpeedValue(
-              icon: Icons.arrow_upward_rounded,
-              label: strings.liveUpload,
-              value: strings.rate(controller.uplinkRate),
+            Container(width: 1, height: 30, color: AppColors.border),
+            Expanded(
+              child: _SpeedValue(
+                icon: Icons.arrow_upward_rounded,
+                label: strings.liveUpload,
+                value: strings.rate(controller.uplinkRate),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

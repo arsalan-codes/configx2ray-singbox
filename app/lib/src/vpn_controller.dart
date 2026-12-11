@@ -22,6 +22,8 @@ import 'reconnect.dart';
 import 'subscription_repository.dart';
 import 'throughput_probe.dart';
 import 'traffic_meter.dart';
+import 'xray/xray_config.dart';
+import 'xray/xray_core.dart';
 
 const _kServer = 'selected_server';
 const _kUpdated = 'servers_updated_at';
@@ -35,12 +37,20 @@ const _kAutoConnect = 'pref_auto_connect';
 const _kAutoReconnect = 'pref_auto_reconnect';
 const _kAutoSwitch = 'pref_auto_switch';
 const _kFavorites = 'favorite_countries';
+const _kCore = 'pref_core';
 
 /// Connectivity check endpoint: a no-content response proves reachability.
 const _kCheckUrl = 'https://cp.cloudflare.com/generate_204';
 
 /// Period selector used by the statistics section.
 enum StatsPeriod { today, month, all }
+
+/// Which proxy core carries traffic.
+///
+/// sing-box owns the tunnel and is the default. Xray can run beside it as the
+/// proxy outbound on Windows; it needs an installed `xray.exe` and is reported
+/// unavailable otherwise instead of failing at connect time.
+enum CoreKind { singbox, xray }
 
 /// Owns the server catalog, the engine lifecycle and all UI-facing state.
 class VpnController extends ChangeNotifier {
@@ -112,6 +122,11 @@ class VpnController extends ChangeNotifier {
   bool _measuringAll = false;
   int _measuredServers = 0;
   int _measureTotal = 0;
+
+  CoreKind _core = CoreKind.singbox;
+  final XrayCore _xray = XrayCore();
+  String? _activeXrayTag;
+  bool _xrayAvailable = false;
   bool _verifying = false;
   DateTime? _lastVerifiedAt;
   int _lastVerifyMs = 0;
@@ -155,6 +170,8 @@ class VpnController extends ChangeNotifier {
   Timer? _ticker;
   final ValueNotifier<int> _connectedClock = ValueNotifier(0);
   final ValueNotifier<int> _graphRevision = ValueNotifier(0);
+  final ValueNotifier<int> _trafficRevision = ValueNotifier(0);
+  bool _trafficPolling = false;
   bool _countedConnection = false;
 
   Map<String, int> _trafficDays = {};
@@ -196,6 +213,9 @@ class VpnController extends ChangeNotifier {
 
   /// Ticks once per second so only the graph repaints, not the whole shell.
   ValueListenable<int> get graphRevision => _graphRevision;
+
+  /// Ticks when new traffic totals arrive; the speed labels listen to it.
+  ValueListenable<int> get trafficRevision => _trafficRevision;
   int get successfulConnections => _successConnections;
   int get failedConnections => _failedConnections;
   int get downlinkRate => _downlinkRate;
@@ -219,6 +239,12 @@ class VpnController extends ChangeNotifier {
   bool get measuringAll => _measuringAll;
   int get measuredServers => _measuredServers;
   int get measureTotal => _measureTotal;
+
+  CoreKind get core => _core;
+  bool get xrayAvailable => _xrayAvailable && XrayCore.isSupported;
+
+  /// Node tags Xray can run from the current profile.
+  List<String> get xrayTags => XrayConfig.supportedTags(_profileJson);
   String get connectionStrategy =>
       _selectedServerTag == null ? 'automatic' : 'manual';
   bool get autoSwitch => _autoSwitch;
@@ -305,6 +331,14 @@ class VpnController extends ChangeNotifier {
 
   /// Resolves the selector chain down to the node actually carrying traffic.
   ServerInfo? get activeServer {
+    if (_core == CoreKind.xray) {
+      final tag = _activeXrayTag;
+      if (tag != null) {
+        final server = _catalog.byTag(tag);
+        if (server != null) return server;
+      }
+      return selectedServer ?? recommendedServer;
+    }
     var tag = _rootGroup?.selected;
     final visited = <String>{};
     while (tag != null && visited.add(tag)) {
@@ -399,6 +433,12 @@ class VpnController extends ChangeNotifier {
     _autoConnect = prefs.getBool(_kAutoConnect) ?? false;
     _autoReconnect = prefs.getBool(_kAutoReconnect) ?? true;
     _autoSwitch = prefs.getBool(_kAutoSwitch) ?? true;
+    _core = prefs.getString(_kCore) == 'xray' ? CoreKind.xray : CoreKind.singbox;
+    if (XrayCore.isSupported) {
+      _xrayAvailable = await XrayCore.findBinary() != null;
+      // A stored Xray choice without a binary must not keep the app unusable.
+      if (_core == CoreKind.xray && !_xrayAvailable) _core = CoreKind.singbox;
+    }
     _favorites
       ..clear()
       ..addAll(prefs.getStringList(_kFavorites) ?? const <String>[]);
@@ -568,6 +608,26 @@ class VpnController extends ChangeNotifier {
   Future<void> setAutoSwitch(bool value) async {
     _autoSwitch = value;
     await _prefs?.setBool(_kAutoSwitch, value);
+    _notify();
+  }
+
+  /// Switches the proxy core. Only offered when the binary is actually present.
+  Future<void> setCore(CoreKind value) async {
+    if (value == _core) return;
+    if (value == CoreKind.xray && !xrayAvailable) return;
+    if (isConnected) await disconnect();
+    _core = value;
+    _activeXrayTag = null;
+    await _prefs?.setString(_kCore, value.name);
+    _notify();
+  }
+
+  /// Re-checks for an Xray binary after the user installs one.
+  Future<void> refreshXrayAvailability() async {
+    if (!XrayCore.isSupported) return;
+    final available = await XrayCore.findBinary() != null;
+    if (available == _xrayAvailable) return;
+    _xrayAvailable = available;
     _notify();
   }
 
@@ -915,6 +975,9 @@ class VpnController extends ChangeNotifier {
   /// with identical "pings" because the old probe opened a TCP socket to the
   /// endpoint (a shared CDN edge) instead of requesting through each node.
   Future<void> _sweepDelays({bool force = false}) async {
+    // Under Xray the engine exposes one proxy (the Xray link), so per-node
+    // latency cannot be measured through the controller.
+    if (_core == CoreKind.xray) return;
     if (!isConnected || _catalog.isEmpty) return;
     if (!_foreground && !force) return;
     final running = _sweepFuture;
@@ -1024,6 +1087,7 @@ class VpnController extends ChangeNotifier {
   /// handful of nodes and real traffic works for an overlapping but different
   /// handful: order candidates, measure, stop as soon as one is good.
   Future<void> _calibrate({bool force = false}) async {
+    if (_core == CoreKind.xray) return;
     if (!isConnected || !isAutomatic) return;
     final now = DateTime.now();
     if (!force &&
@@ -1143,6 +1207,7 @@ class VpnController extends ChangeNotifier {
 
   /// Chooses the best measured node while staying in automatic mode.
   Future<void> _maybeAutoPick({bool force = false}) async {
+    if (_core == CoreKind.xray) return;
     if (!isConnected || !isAutomatic) return;
     final now = DateTime.now();
     if (!force &&
@@ -1511,7 +1576,17 @@ class VpnController extends ChangeNotifier {
           return;
         }
       }
-      await _repository.prepareForEngine(_profileJson, 'arsalanConfs');
+      if (_core == CoreKind.xray) {
+        final tag = await _startXrayForCurrentSelection();
+        if (intent != _connectIntent) return;
+        if (tag == null) {
+          _error ??= const AppError(AppErrorKind.coreUnavailable);
+          _registerFailure();
+          return;
+        }
+      } else {
+        await _repository.prepareForEngine(_profileJson, 'arsalanConfs');
+      }
       if (intent != _connectIntent) return;
 
       if (Platform.isWindows) {
@@ -1571,6 +1646,37 @@ class VpnController extends ChangeNotifier {
     _scheduleReconnect();
   }
 
+  /// Starts Xray for the current selection and prepares sing-box to use it.
+  ///
+  /// Returns the node tag Xray is running, or null when the node cannot be run
+  /// by Xray (unsupported protocol/transport or a TLS setting Xray removed).
+  Future<String?> _startXrayForCurrentSelection() async {
+    final supported = XrayConfig.supportedTags(_profileJson);
+    if (supported.isEmpty) {
+      _error = const AppError(AppErrorKind.coreUnavailable);
+      return null;
+    }
+    final preferred =
+        _selectedServerTag ?? recommendedServer?.tag ?? supported.first;
+    final tag = supported.contains(preferred) ? preferred : supported.first;
+    try {
+      await _xray.start(profileJson: _profileJson, nodeTag: tag);
+    } on XrayException catch (error) {
+      _error = AppError(AppErrorKind.coreUnavailable, detail: error.message);
+      return null;
+    }
+    _activeXrayTag = tag;
+    // Probes speak HTTP proxying; Xray's control port is the HTTP inbound.
+    _throughput = ThroughputProbe(
+      findProxy: 'PROXY 127.0.0.1:${_xray.probePort}',
+    );
+    await _repository.prepareForEngine(
+      XrayCore.singboxProfile(socksPort: _xray.socksPort),
+      'arsalanConfs',
+    );
+    return tag;
+  }
+
   Future<void> _ensureWindowsService() async {
     var status = _serviceStatus;
     try {
@@ -1624,6 +1730,8 @@ class VpnController extends ChangeNotifier {
     } catch (e) {
       _error = _mapError(e);
     } finally {
+      await _xray.stop();
+      _activeXrayTag = null;
       _busy = false;
       _traffic = null;
       _notify();
@@ -1743,8 +1851,41 @@ class VpnController extends ChangeNotifier {
   Future<void> _switchNow() async {
     final target = _selectedServerTag ?? _catalog.defaultGroupTag;
     if (target.isEmpty) return;
+    if (_core == CoreKind.xray) {
+      await _restartXray(target, reason: _selectedServerTag == null ? 'auto' : 'manual');
+      return;
+    }
     final ok = await _selectNode(target, reason: _selectedServerTag == null ? 'auto' : 'manual');
     if (ok) await _verifyActiveThroughput(force: true);
+  }
+
+  /// Restarts Xray for [tag] while the tunnel stays up.
+  ///
+  /// Xray has no runtime selector for outbounds, so a switch is a restart of the
+  /// proxy process; sing-box keeps its SOCKS outbound and needs no reload.
+  Future<bool> _restartXray(String tag, {required String reason}) async {
+    final server = _catalog.resolve(tag);
+    final target = server?.tag ?? tag;
+    if (!XrayConfig.supportedTags(_profileJson).contains(target)) {
+      _error = const AppError(AppErrorKind.coreUnavailable);
+      _notify();
+      return false;
+    }
+    try {
+      await _xray.start(profileJson: _profileJson, nodeTag: target);
+    } on XrayException catch (error) {
+      _error = AppError(AppErrorKind.coreUnavailable, detail: error.message);
+      _log(ConnectionEventKind.failure, tag: target, detail: 'xray');
+      _notify();
+      return false;
+    }
+    _activeXrayTag = target;
+    _log(
+      reason == 'manual' ? ConnectionEventKind.switchServer : ConnectionEventKind.autoSwitch,
+      tag: target,
+    );
+    _notify();
+    return true;
   }
 
   /// Measures every node's real download speed, one after another.
@@ -1767,7 +1908,15 @@ class VpnController extends ChangeNotifier {
     try {
       for (final server in targets) {
         if (!isConnected) break;
-        if (!await _selectNode(server.tag, reason: 'measure')) {
+        if (_core == CoreKind.xray) {
+          // Xray can only run one node at a time: switch, measure, then the
+          // final pass leaves the best node selected.
+          if (!await _restartXray(server.tag, reason: 'measure')) {
+            _measuredServers++;
+            _notify();
+            continue;
+          }
+        } else if (!await _selectNode(server.tag, reason: 'measure')) {
           _measuredServers++;
           _notify();
           continue;
@@ -1926,18 +2075,44 @@ class VpnController extends ChangeNotifier {
     };
   }
 
+  /// Reads the engine's cumulative counters once per tick.
+  ///
+  /// This is the authoritative source: the plugin's status stream is missing on
+  /// Windows, so relying on it left the home screen at 0 B/s. The controller is
+  /// local, costs a few hundred microseconds, and works on both platforms.
+  Future<void> _pollTraffic() async {
+    if (_trafficPolling || !isConnected) return;
+    _trafficPolling = true;
+    try {
+      final totals = await _api.trafficTotals();
+      if (totals == null || !isConnected) return;
+      final accepted = _meter.update(
+        downTotal: totals.download,
+        upTotal: totals.upload,
+        at: DateTime.now(),
+      );
+      if (!accepted) return;
+      _downlinkRate = _meter.downlinkRate;
+      _uplinkRate = _meter.uplinkRate;
+      _maybeFlush();
+      _trafficRevision.value++;
+    } finally {
+      _trafficPolling = false;
+    }
+  }
+
   void _startTicker() {
     _ticker ??= Timer.periodic(const Duration(seconds: 1), (_) {
       if (!hasListeners) {
         _stopTicker();
         return;
       }
-      // One cadence for the graph, and only the session clock notifies the
-      // widget tree directly; rebuilding every tab at 1 Hz was a measurable
-      // battery and jank cost on low-end phones.
+      // One cadence for the graph and the counters, and only small notifiers
+      // rebuild: the whole shell at 1 Hz was a battery and jank cost.
       _sampleGraph();
       _connectedClock.value = connectedSeconds;
       _graphRevision.value++;
+      unawaited(_pollTraffic());
     });
   }
 
@@ -1990,6 +2165,7 @@ class VpnController extends ChangeNotifier {
     _cancelReconnect();
     _connectivitySubscription?.cancel();
     _api.close();
+    unawaited(_xray.stop());
     unawaited(_saveHealth());
     unawaited(_saveDelays(force: true));
     for (final subscription in _subscriptions) {

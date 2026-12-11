@@ -1,31 +1,31 @@
 {
     "schema_version":  1,
-    "latest":  "0.6.3",
+    "latest":  "0.6.4",
     "minimum_supported":  "0.5.0",
-    "published_at":  "2026-12-11T18:47:27Z",
-    "release_url":  "https://github.com/arsalan-codes/configx2ray-singbox/releases/tag/app-v0.6.3",
-    "notes_fa":  "مدیریت واقعی سرورها: حذف نسخه‌های تکراری، پینگ از مسیر خود سرور، سنجش سرعت واقعی و انتخاب بهترین سرور در حالت خودکار، بهینه‌سازی مصرف باتری و اصلاح نمایش دانلود/آپلود.",
+    "published_at":  "2026-12-11T21:05:50Z",
+    "release_url":  "https://github.com/arsalan-codes/configx2ray-singbox/releases/tag/app-v0.6.4",
+    "notes_fa":  "پشتیبانی از هسته Xray در کنار sing-box، اصلاح نمایش دانلود/آپلود بر پایه آمار خود هسته، انتخاب سرور با سنجش واقعی سرعت و نسخه‌های اندروید کم‌حجم‌تر.",
     "notes_en":  "Real server management: duplicate nodes collapsed, per-node latency through the proxy, measured throughput, best-node automatic mode, battery optimisations and a fixed download/upload meter.",
     "platforms":  {
                       "android_arm64":  {
-                                            "url":  "https://github.com/arsalan-codes/configx2ray-singbox/releases/download/app-v0.6.3/DoomVpn-0.6.3-arm64-v8a.apk",
-                                            "sha256":  "371a315f0804627d400e2f5c2e65f7679c4166137b2c4a0b860665d1da90978c",
-                                            "size":  102812516
+                                            "url":  "https://github.com/arsalan-codes/configx2ray-singbox/releases/download/app-v0.6.4/DoomVpn-0.6.4-arm64-v8a.apk",
+                                            "sha256":  "630cab0d153d5980590b3ddf355a5e2c8a0442228fa9566bc286cb5dd5e410f4",
+                                            "size":  102943588
                                         },
                       "android_armv7":  {
-                                            "url":  "https://github.com/arsalan-codes/configx2ray-singbox/releases/download/app-v0.6.3/DoomVpn-0.6.3-armeabi-v7a.apk",
-                                            "sha256":  "fd30416f9257c80356f22d0257280c269cb32ca00764cb5bd5c09a6805713952",
-                                            "size":  91137328
+                                            "url":  "https://github.com/arsalan-codes/configx2ray-singbox/releases/download/app-v0.6.4/DoomVpn-0.6.4-armeabi-v7a.apk",
+                                            "sha256":  "08bcfde64e69d5d55253a46ef80fd9295cf517e71de9ba878f5482bd2171ebb6",
+                                            "size":  91235632
                                         },
                       "android_x64":  {
-                                          "url":  "https://github.com/arsalan-codes/configx2ray-singbox/releases/download/app-v0.6.3/DoomVpn-0.6.3-x86_64.apk",
-                                          "sha256":  "b414057372a1154fe70f2b95059a65e6aa40e009d48a14064726dd00a7d44201",
-                                          "size":  109003726
+                                          "url":  "https://github.com/arsalan-codes/configx2ray-singbox/releases/download/app-v0.6.4/DoomVpn-0.6.4-x86_64.apk",
+                                          "sha256":  "954c5d49057b1e73215f04daa986b2636029fd4aac9387cb45333d65bd49d611",
+                                          "size":  109134794
                                       },
                       "windows":  {
-                                      "url":  "https://github.com/arsalan-codes/configx2ray-singbox/releases/download/app-v0.6.3/DoomVpn-0.6.3-windows-x64.zip",
-                                      "sha256":  "283ce8d99d383b160a7c438971df995d268a7d715a8a98d8e224d1e1f59018ce",
-                                      "size":  80088278
+                                      "url":  "https://github.com/arsalan-codes/configx2ray-singbox/releases/download/app-v0.6.4/DoomVpn-0.6.4-windows-x64.zip",
+                                      "sha256":  "308d3791078e7cd2a2c4a9e11b4b5193f9bb28afa84068ad0ea0489afcc4e667",
+                                      "size":  80104070
                                   }
                   }
 }

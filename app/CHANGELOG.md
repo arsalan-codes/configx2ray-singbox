@@ -1,5 +1,31 @@
 # DOOM VPN client changelog
 
+## 0.6.4 — Xray core and correct traffic counters
+
+Traffic display (root cause)
+- The Flutter plugin never implements `connectedStatusStream` on Windows, so the
+  app received no traffic data there at all and the home screen showed 0 B/s.
+  Counters now come from the engine's own `/connections` endpoint once per
+  second, which works on both platforms; the plugin stream is only an extra
+  smoothing source when it exists.
+- Totals are cumulative and reset-aware, so a service reload no longer freezes
+  the numbers, and rates are derived from deltas over the real elapsed time.
+
+Xray core
+- Optional second core in Settings: sing-box keeps the TUN/route layer (Android
+  VpnService, Windows service), and traffic is handed to Xray over loopback.
+- The sing-box side profile keeps DNS, the local controller and a 1400 MTU, so
+  totals, throughput probes and routing keep working.
+- Nodes are translated to Xray outbounds for vless/vmess/trojan/shadowsocks/socks
+  with ws/grpc/http transports and TLS/REALITY. A switch restarts the Xray
+  process; sing-box needs no reload.
+- Verified against the real Xray 26.11 binary: process start in ~0.5 s, a real
+  204 through the tunnel and a measured download.
+- Nodes Xray cannot run are refused instead of offered: WireGuard endpoints,
+  QUIC transport, and TLS nodes that need `allowInsecure` (removed in Xray 25.9+).
+  The setting is hidden without a binary; Android needs a native library and is
+  not offered in this build.
+
 ## 0.6.3 — measured calibration and ABI-sized downloads
 
 Measured behaviour of the live feed

@@ -14,6 +14,7 @@ enum AppErrorKind {
   serviceInstall,
   serviceStart,
   serviceUnavailable,
+  coreUnavailable,
   nodeSelect,
   reload,
   connection,

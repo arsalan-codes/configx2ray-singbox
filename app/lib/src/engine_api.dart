@@ -12,7 +12,6 @@ import 'package:http/http.dart' as http;
 /// never as "fast".
 class DelayResult {
   const DelayResult(this.delayMs, {this.unavailable = false});
-
   const DelayResult.unknown() : delayMs = null, unavailable = false;
   const DelayResult.notExposed() : delayMs = null, unavailable = true;
 
@@ -158,7 +157,39 @@ class EngineApi {
     }
   }
 
+  /// Cumulative upload/download byte counters the engine reports.
+  ///
+  /// The Flutter plugin only exposes a status stream on Android; on Windows
+  /// `connectedStatusStream` is unimplemented, which is why the home screen
+  /// showed 0 B/s forever. `/connections` answers on both platforms and carries
+  /// the core's own totals.
+  Future<TrafficTotals?> trafficTotals() async {
+    try {
+      final response = await _client
+          .get(Uri.parse('$_baseUrl/connections'))
+          .timeout(const Duration(seconds: 2));
+      if (response.statusCode != 200) return null;
+      final body = jsonDecode(response.body);
+      if (body is! Map) return null;
+      final down = body['downloadTotal'];
+      final up = body['uploadTotal'];
+      if (down is! num || up is! num) return null;
+      return TrafficTotals(download: down.toInt(), upload: up.toInt());
+    } catch (_) {
+      // A missing controller is not an error: the caller keeps its last values.
+      return null;
+    }
+  }
+
   void close() => _client.close();
+}
+
+/// Engine-reported cumulative counters.
+class TrafficTotals {
+  const TrafficTotals({required this.download, required this.upload});
+
+  final int download;
+  final int upload;
 }
 
 /// Reads the profile's local proxy listener and controller so probes use the

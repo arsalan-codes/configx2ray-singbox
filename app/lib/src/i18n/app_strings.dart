@@ -13,7 +13,7 @@ class AppStrings {
 
   // --------------------------------------------------------------- branding
 
-  static const appVersion = '0.6.3';
+  static const appVersion = '0.6.4';
 
   String get appName => 'DOOM VPN';
   String get tagline => pick('VPN سریع و امن', 'Fast, secure VPN');
@@ -107,6 +107,27 @@ class AppStrings {
   String measuringServers(int done, int total) => pick(
     'در حال سنجش ${digits(done)} از ${digits(total)}…',
     'Measuring $done of $total…',
+  );
+
+  // ------------------------------------------------------------------- core
+
+  String get coreLabel => pick('هسته اتصال', 'Proxy core');
+  String get coreSingbox => 'sing-box';
+  String get coreXray => 'Xray';
+
+  String get coreXrayReady => pick(
+    'Xray نصب است. با انتخاب آن، ترافیک از Xray عبور می‌کند و sing-box فقط تونل و مسیرها را نگه می‌دارد.',
+    'Xray is installed. When selected, traffic goes through Xray while sing-box keeps the tunnel and routing.',
+  );
+
+  String get coreXrayActive => pick(
+    'ترافیک از Xray عبور می‌کند. سرورهای WireGuard و سرورهایی که به «نادیده گرفتن گواهی» نیاز دارند با Xray اجرا نمی‌شوند.',
+    'Traffic uses Xray. WireGuard nodes and nodes needing skipped certificate checks cannot run on Xray.',
+  );
+
+  String get coreXrayMissing => pick(
+    'Xray نصب نیست: فایل xray.exe را کنار برنامه بگذارید یا DOOM_XRAY_BIN را تنظیم کنید. در اندروید به کتابخانه بومی نیاز دارد و در این نسخه ارائه نمی‌شود.',
+    'Xray is not installed: place xray.exe next to the app or set DOOM_XRAY_BIN. Android needs a native library and is not offered in this build.',
   );
 
   // ------------------------------------------------------------- connection
@@ -485,6 +506,10 @@ class AppStrings {
       AppErrorKind.serviceUnavailable => pick(
         'سرویس ویندوز در دسترس نیست.',
         'The Windows service is unavailable.',
+      ),
+      AppErrorKind.coreUnavailable => pick(
+        'هسته انتخاب‌شده در دسترس نیست یا نمی‌تواند این سرور را اجرا کند.',
+        'The selected core is unavailable or cannot run this server.',
       ),
       AppErrorKind.nodeSelect => pick(
         'تغییر سرور ناموفق بود.',

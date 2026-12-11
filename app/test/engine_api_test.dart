@@ -66,6 +66,40 @@ void main() {
       expect(delays, {'US-22': 90, 'JP-01': 210});
     });
 
+    test('reads cumulative totals from the engine connections endpoint', () async {
+      late Uri seen;
+      final api = EngineApi(
+        baseUrl: 'http://127.0.0.1:9090',
+        client: MockClient((request) async {
+          seen = request.url;
+          return http.Response(
+            jsonEncode({'downloadTotal': 2048, 'uploadTotal': 512, 'connections': []}),
+            200,
+          );
+        }),
+      );
+
+      final totals = await api.trafficTotals();
+
+      expect(seen.path, '/connections');
+      expect(totals!.download, 2048);
+      expect(totals.upload, 512);
+    });
+
+    test('a controller without totals yields null instead of zeroes', () async {
+      final missing = EngineApi(
+        baseUrl: 'http://127.0.0.1:9090',
+        client: MockClient((_) async => http.Response('{}', 200)),
+      );
+      expect(await missing.trafficTotals(), isNull);
+
+      final failing = EngineApi(
+        baseUrl: 'http://127.0.0.1:9090',
+        client: MockClient((_) async => http.Response('down', 503)),
+      );
+      expect(await failing.trafficTotals(), isNull);
+    });
+
     test('selection reports whether the engine accepted it', () async {
       final calls = <String>[];
       final api = EngineApi(

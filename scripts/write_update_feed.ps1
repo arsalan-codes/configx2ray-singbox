@@ -4,8 +4,8 @@
 # the matching GitHub release tag before publishing the feed, otherwise the app
 # will report a download failure.
 param(
-    [string]$Version = "0.6.3",
-    [string]$Tag = "app-v0.6.3",
+    [string]$Version = "0.6.4",
+    [string]$Tag = "app-v0.6.4",
     [string]$Repo = "arsalan-codes/configx2ray-singbox",
     [string]$Minimum = "0.5.0",
     [string]$Apk = "",
@@ -13,7 +13,7 @@ param(
     [string]$ApkArmV7 = "",
     [string]$ApkX64 = "",
     [string]$Zip = "",
-    [string]$NotesFa = "مدیریت واقعی سرورها: حذف نسخه‌های تکراری، پینگ از مسیر خود سرور، سنجش سرعت واقعی و انتخاب بهترین سرور در حالت خودکار، بهینه‌سازی مصرف باتری و اصلاح نمایش دانلود/آپلود.",
+    [string]$NotesFa = "پشتیبانی از هسته Xray در کنار sing-box، اصلاح نمایش دانلود/آپلود بر پایه آمار خود هسته، انتخاب سرور با سنجش واقعی سرعت و نسخه‌های اندروید کم‌حجم‌تر.",
     [string]$NotesEn = "Real server management: duplicate nodes collapsed, per-node latency through the proxy, measured throughput, best-node automatic mode, battery optimisations and a fixed download/upload meter.",
     [string]$Out = "dist/app-update.json"
 )
