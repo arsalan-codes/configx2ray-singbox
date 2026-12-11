@@ -11,3 +11,8 @@ bin/
 lab/state/
 lab/__pycache__/
 
+
+# SQLite caches from local tooling
+cache.db
+*.db-wal
+*.db-shm
