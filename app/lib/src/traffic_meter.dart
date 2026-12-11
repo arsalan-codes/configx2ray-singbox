@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 /// Turns the engine's cumulative byte counters into session totals and live
 /// rates that survive counter resets.
 ///
@@ -58,11 +60,20 @@ class TrafficMeter {
     final lastAt = _lastAt;
 
     // A lower cumulative total means the engine restarted its counter (service
-    // reload, profile switch, tunnel restart). Bank the previous session bytes
-    // and continue from the new counter instead of freezing at the old peak.
-    if (lastDown != null && lastUp != null && (downTotal < lastDown || upTotal < lastUp)) {
+    // reload, profile switch, tunnel restart), or that this platform reports
+    // per-interval totals rather than a cumulative counter. Bank the previous
+    // bytes and still produce a rate sample from the new value, otherwise a
+    // build that resets on every event would show 0 B/s forever.
+    if (lastDown != null &&
+        lastUp != null &&
+        (downTotal < lastDown || upTotal < lastUp)) {
       _completedDown += lastDown;
       _completedUp += lastUp;
+      final seconds = lastAt == null
+          ? 1.0
+          : math.max(0.1, at.difference(lastAt).inMilliseconds / 1000);
+      _downRate = _smooth(_downRate, downTotal / seconds);
+      _upRate = _smooth(_upRate, upTotal / seconds);
       _down = downTotal;
       _up = upTotal;
       _lastDown = downTotal;

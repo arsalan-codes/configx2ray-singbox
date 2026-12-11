@@ -296,7 +296,8 @@ class VpnController extends ChangeNotifier {
     var tag = _rootGroup?.selected;
     final visited = <String>{};
     while (tag != null && visited.add(tag)) {
-      final server = _catalog.byTag(tag);
+      // A group may still point at a duplicate tag from an older selection.
+      final server = _catalog.resolve(tag);
       if (server != null) return server;
       final group = _groupByTag(tag);
       if (group == null) break;
@@ -412,7 +413,13 @@ class VpnController extends ChangeNotifier {
     }
     if (_selectedServerTag != null &&
         _catalog.byTag(_selectedServerTag!) == null) {
-      _selectedServerTag = null;
+      // An upgrade may find the stored tag collapsed into an alias; keep the
+      // user's choice by resolving it to the node that now represents it.
+      final resolved = _catalog.resolve(_selectedServerTag!);
+      _selectedServerTag = resolved?.tag;
+      if (resolved == null && _prefs != null) {
+        await _prefs!.remove(_kServer);
+      }
     }
 
     _listen();

@@ -86,6 +86,22 @@ void main() {
     expect(meter.downlinkRate, rate);
   });
 
+  test('a counter that resets on every event still yields a live rate', () {
+    // Some engine builds report the bytes moved in the last interval instead
+    // of a cumulative counter. Showing 0 B/s forever was the visible bug.
+    final meter = TrafficMeter(rateSmoothing: 1);
+    meter.update(downTotal: 8000, upTotal: 800, at: t0);
+    meter.update(
+      downTotal: 4000,
+      upTotal: 400,
+      at: t0.add(const Duration(seconds: 1)),
+    );
+
+    expect(meter.downlinkRate, 4000);
+    expect(meter.uplinkRate, 400);
+    expect(meter.sessionBytes, greaterThanOrEqualTo(8800));
+  });
+
   test('reset clears the session', () {
     final meter = TrafficMeter();
     meter.update(downTotal: 800, upTotal: 80, at: t0);
