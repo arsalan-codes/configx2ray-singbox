@@ -13,7 +13,7 @@ class AppStrings {
 
   // --------------------------------------------------------------- branding
 
-  static const appVersion = '0.4.0';
+  static const appVersion = '0.5.0';
 
   String get appName => 'DOOM VPN';
   String get tagline => pick('VPN سریع و امن', 'Fast, secure VPN');
@@ -209,6 +209,7 @@ class AppStrings {
   String get all => pick('همه', 'All');
   String get sortBy => pick('مرتب‌سازی', 'Sort');
   String get sortLatency => pick('کمترین تاخیر', 'Lowest latency');
+  String get sortSmart => pick('بهترین کیفیت', 'Best quality');
   String get sortName => pick('نام', 'Name');
   String get sortServers => pick('تعداد سرور', 'Server count');
   String get noFavorites =>
@@ -225,6 +226,64 @@ class AppStrings {
   String get mobileDataNote => pick(
     'داده موبایل ممکن است هزینه داشته باشد.',
     'Mobile data may be metered.',
+  );
+
+  // ------------------------------------------------------------- stability
+
+  String get qualityExcellent => pick('عالی', 'Excellent');
+  String get qualityGood => pick('خوب', 'Good');
+  String get qualityFair => pick('متوسط', 'Fair');
+  String get qualityPoor => pick('ضعیف', 'Poor');
+  String get qualityUnknown => pick('اندازه‌گیری نشده', 'Not measured');
+  String get unstable => pick('ناپایدار', 'Unstable');
+  String get quarantinedHint => pick(
+    'این سرور موقتاً کنار گذاشته شده است.',
+    'This server is temporarily quarantined.',
+  );
+  String get healthCheckLabel => pick('پایش پایداری', 'Stability check');
+  String get lastHealthCheck => pick('آخرین پایش', 'Last health check');
+  String get healthNeverChecked => pick('هنوز پایش نشده', 'Not checked yet');
+  String get autoSwitch => pick('جابه‌جایی هوشمند', 'Smart switching');
+  String get autoSwitchHint => pick(
+    'اگر سرور فعال ناپایدار شد، در حالت خودکار به بهترین سرور سالم سوییچ کن.',
+    'If the active server degrades in automatic mode, switch to the best healthy one.',
+  );
+  String get resetHealth =>
+      pick('بازنشانی سلامت سرورها', 'Reset server health');
+  String get resetHealthHint => pick(
+    'قرنطینه و سابقه خطاها پاک می‌شود؛ تاخیرهای اندازه‌گیری‌شده می‌مانند.',
+    'Clears quarantine and failures; measured latencies stay.',
+  );
+  String get healthReset =>
+      pick('سلامت سرورها بازنشانی شد', 'Server health reset');
+
+  // ------------------------------------------------------------ diagnostics
+
+  String get eventsTitle => pick('رویدادهای اتصال', 'Connection events');
+  String get eventsEmpty =>
+      pick('هنوز رویدادی ثبت نشده است.', 'No events recorded yet.');
+  String get clearEvents => pick('پاک کردن رویدادها', 'Clear events');
+  String get copyDiagnostics => pick('کپی گزارش', 'Copy report');
+  String get diagnosticsCopied => pick('گزارش کپی شد', 'Report copied');
+  String get diagnosticsFormat =>
+      pick('زمان ISO-8601 · رویداد · سرور', 'ISO-8601 · event · server tag');
+  String get eventConnect => pick('اتصال برقرار شد', 'Connected');
+  String get eventDisconnect => pick('اتصال قطع شد', 'Disconnected');
+  String get eventSwitch => pick('تغییر سرور', 'Server switched');
+  String get eventFailure => pick('خطای اتصال', 'Connection error');
+  String get eventHealthDrop => pick('افت پایداری', 'Stability dropped');
+  String get eventAutoSwitch => pick('جابه‌جایی خودکار', 'Automatic switch');
+  String get eventWatchdog => pick('مهلت اتصال تمام شد', 'Connect timeout');
+
+  // --------------------------------------------------------------- windows
+
+  String get windowsSection => pick('ویندوز', 'Windows');
+  String get tunnelMode => pick('حالت تونل', 'Tunnel mode');
+  String get tunnelModeTun => pick('TUN (کامل)', 'TUN (full)');
+  String get tunnelModeSystem => pick('پروکسی سیستم', 'System proxy');
+  String get tunnelModeHint => pick(
+    'تغییر حالت از اتصال بعدی اعمال می‌شود.',
+    'A mode change applies on the next connection.',
   );
 
   // ------------------------------------------------------------ diagnostics

@@ -12,6 +12,8 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'errors.dart';
+import 'events.dart';
+import 'health.dart';
 import 'latency_probe.dart';
 import 'models/server_info.dart';
 import 'reconnect.dart';
@@ -24,8 +26,10 @@ const _kConnections = 'stats_connections';
 const _kFailures = 'stats_failures';
 const _kDelays = 'server_delays';
 const _kDelaysAt = 'server_delays_at';
+const _kHealth = 'server_health';
 const _kAutoConnect = 'pref_auto_connect';
 const _kAutoReconnect = 'pref_auto_reconnect';
+const _kAutoSwitch = 'pref_auto_switch';
 const _kFavorites = 'favorite_countries';
 
 /// Connectivity check endpoint: a no-content response proves reachability.
@@ -58,6 +62,7 @@ class VpnController extends ChangeNotifier {
 
   bool _autoConnect = false;
   bool _autoReconnect = true;
+  bool _autoSwitch = true;
   bool _manualDisconnect = false;
   bool _autoConnectTriggered = false;
   final Set<String> _favorites = {};
@@ -66,6 +71,22 @@ class VpnController extends ChangeNotifier {
   int _reconnectAttempt = 0;
   DateTime? _reconnectAt;
   String _networkType = 'unknown';
+  Timer? _networkDebounce;
+
+  HealthBook _health = HealthBook();
+  final List<ConnectionEvent> _events = [];
+  Timer? _healthTimer;
+  Timer? _connectWatchdog;
+  DateTime? _startingSince;
+  bool _aborting = false;
+  DateTime? _lastSwitchAt;
+  DateTime? _switchWindowStart;
+  int _switchWindowCount = 0;
+  DateTime? _lastHealthCheckAt;
+  int? _lastHealthCheckMs;
+  DateTime? _lastUrlTestResultsAt;
+  int _activeZeroDelays = 0;
+  ProxyMode? _windowsTunnelMode;
 
   bool _verifying = false;
   DateTime? _lastVerifiedAt;
@@ -156,19 +177,79 @@ class VpnController extends ChangeNotifier {
   DateTime? get reconnectAt => _reconnectAt;
   String get connectionStrategy =>
       _selectedServerTag == null ? 'automatic' : 'manual';
+  bool get autoSwitch => _autoSwitch;
+  List<ConnectionEvent> get events => List.unmodifiable(_events);
+  DateTime? get lastHealthCheckAt => _lastHealthCheckAt;
+  int? get lastHealthCheckMs => _lastHealthCheckMs;
+  ProxyMode? get windowsTunnelMode => _windowsTunnelMode;
+  bool get isWindows => Platform.isWindows;
+
+  VpnPhase get phase {
+    if (_reconnectTimer != null) return VpnPhase.reconnecting;
+    if (_proxyState is ProxyStopping) return VpnPhase.disconnecting;
+    if (isConnected) return VpnPhase.connected;
+    if (_proxyState is ProxyStarting || _startingSince != null) {
+      return VpnPhase.connecting;
+    }
+    if (_error != null) return VpnPhase.error;
+    return VpnPhase.idle;
+  }
+
+  ServerHealth? healthOf(ServerInfo server) => _health.of(server.tag);
+
+  double? stabilityOf(ServerInfo server) =>
+      _health.stabilityOf(server.tag, DateTime.now());
+
+  HealthLabel healthLabelOf(ServerInfo server) => labelFor(stabilityOf(server));
+
+  /// Health-adjusted expected delay in milliseconds; lower is better.
+  double? scoreOf(ServerInfo server) => _health.scoreOf(
+    server.tag,
+    DateTime.now(),
+    fallbackDelay: _delays[server.tag] ?? 0,
+  );
+
+  bool isQuarantined(ServerInfo server) =>
+      _health.isQuarantined(server.tag, DateTime.now());
+
+  /// Stable server in the same country, used by the location sheet.
+  ServerInfo? bestServerInCountry(String code) {
+    ServerInfo? best;
+    double? bestScore;
+    final now = DateTime.now();
+    for (final server in _catalog.servers) {
+      if (server.countryCode != code) continue;
+      final score = _health.scoreOf(
+        server.tag,
+        now,
+        fallbackDelay: _delays[server.tag] ?? 0,
+      );
+      if (score == null) continue;
+      if (bestScore == null || score < bestScore) {
+        best = server;
+        bestScore = score;
+      }
+    }
+    return best;
+  }
 
   ServerInfo? get selectedServer =>
       _selectedServerTag == null ? null : _catalog.byTag(_selectedServerTag!);
 
   ServerInfo? get recommendedServer {
     ServerInfo? best;
-    var bestDelay = 0;
+    double? bestScore;
+    final now = DateTime.now();
     for (final server in _catalog.servers) {
-      final delay = _delays[server.tag] ?? 0;
-      if (delay <= 0) continue;
-      if (best == null || delay < bestDelay) {
+      final score = _health.scoreOf(
+        server.tag,
+        now,
+        fallbackDelay: _delays[server.tag] ?? 0,
+      );
+      if (score == null) continue;
+      if (bestScore == null || score < bestScore) {
         best = server;
-        bestDelay = delay;
+        bestScore = score;
       }
     }
     return best;
@@ -265,9 +346,11 @@ class VpnController extends ChangeNotifier {
     }
     _autoConnect = prefs.getBool(_kAutoConnect) ?? false;
     _autoReconnect = prefs.getBool(_kAutoReconnect) ?? true;
+    _autoSwitch = prefs.getBool(_kAutoSwitch) ?? true;
     _favorites
       ..clear()
       ..addAll(prefs.getStringList(_kFavorites) ?? const <String>[]);
+    _health = HealthBook.decode(prefs.getString(_kHealth));
     final updated = prefs.getInt(_kUpdated);
     if (updated != null) {
       _updatedAt = DateTime.fromMillisecondsSinceEpoch(updated);
@@ -281,6 +364,7 @@ class VpnController extends ChangeNotifier {
     _catalog = ServerCatalog.parse(_profileJson);
     _catalogGeneration++;
     _pruneDelays();
+    _health.prune(_catalog.servers.map((server) => server.tag).toSet());
     if (_selectedServerTag != null &&
         _catalog.byTag(_selectedServerTag!) == null) {
       _selectedServerTag = null;
@@ -299,6 +383,13 @@ class VpnController extends ChangeNotifier {
       _engineVersion = await _engine.getSingBoxVersion();
     } catch (_) {
       _engineVersion = null;
+    }
+    if (Platform.isWindows) {
+      try {
+        _windowsTunnelMode = CsSettingsStorage().proxyMode;
+      } catch (_) {
+        _windowsTunnelMode = null;
+      }
     }
     notifyListeners();
 
@@ -369,15 +460,21 @@ class VpnController extends ChangeNotifier {
       _notify();
       return;
     }
-    // A new network appeared while the tunnel was down: retry promptly.
-    if (previous != _networkType && !isConnected && !_manualDisconnect) {
-      if ((_autoConnect || _autoConnectTriggered) && _autoReconnect) {
-        _scheduleReconnect();
+    // Network transitions often arrive in bursts (Wi-Fi drop, mobile attach,
+    // captive portal). Debounce before changing tunnel behaviour.
+    _networkDebounce?.cancel();
+    _networkDebounce = Timer(const Duration(milliseconds: 1200), () {
+      if (isConnected) {
+        unawaited(_runUrlTest());
+        unawaited(_checkActiveHealth());
+        return;
       }
-    }
-    if (isConnected) {
-      unawaited(_runUrlTest());
-    }
+      if (previous != _networkType && !_manualDisconnect) {
+        if ((_autoConnect || _autoConnectTriggered) && _autoReconnect) {
+          _scheduleReconnect();
+        }
+      }
+    });
   }
 
   // --------------------------------------------------------------- settings
@@ -398,6 +495,46 @@ class VpnController extends ChangeNotifier {
     await _prefs?.setBool(_kAutoReconnect, value);
     _notify();
   }
+
+  Future<void> setAutoSwitch(bool value) async {
+    _autoSwitch = value;
+    await _prefs?.setBool(_kAutoSwitch, value);
+    _notify();
+  }
+
+  /// Clears failure history and quarantine, keeping measured latencies.
+  Future<void> resetServerHealth() async {
+    _health.resetFailures();
+    await _saveHealth();
+    _log(ConnectionEventKind.healthDrop, detail: 'health reset');
+    _notify();
+  }
+
+  Future<void> setWindowsTunnelMode(ProxyMode mode) async {
+    if (!Platform.isWindows) return;
+    try {
+      CsSettingsStorage().proxyMode = mode;
+      _windowsTunnelMode = mode;
+      _log(ConnectionEventKind.switchServer, detail: 'tunnel ${mode.name}');
+      _notify();
+    } catch (_) {
+      // Storage is best-effort; the setting simply stays unchanged.
+    }
+  }
+
+  void clearEvents() {
+    _events.clear();
+    _notify();
+  }
+
+  /// Timestamped event codes only: no addresses, URLs, configs or payloads.
+  String get diagnosticsText => _events
+      .map(
+        (event) =>
+            '${event.at.toIso8601String()} ${event.kind.name} '
+            '${event.serverTag ?? '-'} ${event.detail ?? '-'}',
+      )
+      .join('\n');
 
   Future<void> toggleFavorite(String countryCode) async {
     final code = countryCode.toUpperCase();
@@ -468,6 +605,10 @@ class VpnController extends ChangeNotifier {
           _reconnectAttempt = 0;
           _policy = const ReconnectPolicy();
           _cancelReconnect();
+          _startingSince = null;
+          _connectWatchdog?.cancel();
+          _log(ConnectionEventKind.connect, tag: activeServer?.tag);
+          _startHealthTimer();
           _connectedSince ??= DateTime.now();
           _startTicker();
           _startUrlTestTimer();
@@ -486,6 +627,16 @@ class VpnController extends ChangeNotifier {
           );
         } else if (state is ProxyStopped) {
           _stopUrlTestTimer();
+          _stopHealthTimer();
+          _startingSince = null;
+          _connectWatchdog?.cancel();
+          _activeZeroDelays = 0;
+          _lastUrlTestResultsAt = null;
+          unawaited(_saveHealth());
+          _log(
+            ConnectionEventKind.disconnect,
+            detail: state.errMessage == null ? null : 'error',
+          );
           final unexpected =
               !_manualDisconnect && (wasConnected || _connectedSince != null);
           if (state.errMessage != null && wasConnected) {
@@ -518,12 +669,17 @@ class VpnController extends ChangeNotifier {
     _subscriptions.add(
       _engine.groupStream.listen((groups) {
         _groups = groups;
+        final now = DateTime.now();
         final merged = Map<String, int>.from(_delays);
         var changed = false;
         for (final group in groups) {
           for (final item in group.items ?? const <ClientGroupItem>[]) {
             final delay = item.urlTestDelay;
             if (delay <= 0 || _catalog.byTag(item.tag) == null) continue;
+            if (isConnected) {
+              _lastUrlTestResultsAt = now;
+              _health.recordSuccess(item.tag, delay, now);
+            }
             if (merged[item.tag] != delay) {
               merged[item.tag] = delay;
               changed = true;
@@ -532,7 +688,7 @@ class VpnController extends ChangeNotifier {
         }
         if (changed) {
           _delays = Map.unmodifiable(merged);
-          _delaysAt = DateTime.now();
+          _delaysAt = now;
           unawaited(_saveDelays());
         }
         notifyListeners();
@@ -557,6 +713,196 @@ class VpnController extends ChangeNotifier {
     }
   }
 
+  // ---------------------------------------------------------- health probes
+
+  void _startHealthTimer() {
+    _healthTimer?.cancel();
+    _healthTimer = Timer.periodic(const Duration(seconds: 30), (_) {
+      unawaited(_checkActiveHealth());
+    });
+    unawaited(
+      Future<void>.delayed(const Duration(seconds: 12), () {
+        if (isConnected) unawaited(_checkActiveHealth());
+      }),
+    );
+  }
+
+  void _stopHealthTimer() {
+    _healthTimer?.cancel();
+    _healthTimer = null;
+  }
+
+  /// Probes the engine's URL test on the root selector so both automatic and
+  /// manual servers are measured with the engine's own protected sockets.
+  Future<void> _checkActiveHealth() async {
+    if (!isConnected) return;
+    final server = activeServer;
+    if (server == null) return;
+
+    await _runUrlTest(groupTag: _rootGroup?.tag);
+    await Future<void>.delayed(const Duration(seconds: 2));
+    if (!isConnected) return;
+
+    final now = DateTime.now();
+    final resultsAt = _lastUrlTestResultsAt;
+    final measuredRecently =
+        resultsAt != null &&
+        now.difference(resultsAt) < const Duration(seconds: 6);
+    if (!measuredRecently) {
+      // The engine could not run a test at all; do not blame the server.
+      _lastHealthCheckAt = now;
+      _notify();
+      return;
+    }
+
+    final delay = delayOf(server);
+    _lastHealthCheckAt = now;
+    if (delay > 0) {
+      _health.recordSuccess(server.tag, delay, now);
+      _lastHealthCheckMs = delay;
+      _activeZeroDelays = 0;
+      unawaited(_saveHealth());
+      _notify();
+      return;
+    }
+
+    _lastHealthCheckMs = null;
+    _activeZeroDelays++;
+    if (_activeZeroDelays < 3) {
+      _notify();
+      return;
+    }
+    _activeZeroDelays = 0;
+    _health.recordFailure(server.tag, now);
+    _log(ConnectionEventKind.healthDrop, tag: server.tag);
+    unawaited(_saveHealth());
+    _notify();
+    await _considerAutoSwitch(server);
+  }
+
+  /// Switches to the best healthy server without leaving automatic mode.
+  Future<void> _considerAutoSwitch(ServerInfo failed) async {
+    if (!_autoSwitch || !isAutomatic || !isConnected) return;
+    final now = DateTime.now();
+    if (_lastSwitchAt != null &&
+        now.difference(_lastSwitchAt!) < const Duration(seconds: 45)) {
+      return;
+    }
+    if (_switchWindowStart == null ||
+        now.difference(_switchWindowStart!) > const Duration(minutes: 10)) {
+      _switchWindowStart = now;
+      _switchWindowCount = 0;
+    }
+    if (_switchWindowCount >= 3) {
+      _log(
+        ConnectionEventKind.healthDrop,
+        tag: failed.tag,
+        detail: 'switch limit',
+      );
+      return;
+    }
+
+    final best = _bestAlternative(failed);
+    if (best == null) {
+      _log(
+        ConnectionEventKind.healthDrop,
+        tag: failed.tag,
+        detail: 'no alternative',
+      );
+      return;
+    }
+
+    _lastSwitchAt = now;
+    _switchWindowCount++;
+    _log(ConnectionEventKind.autoSwitch, tag: best.tag);
+    _notify();
+    try {
+      final root = _rootGroup?.tag ?? _catalog.rootTag;
+      await _engine.selectOutbound(groupTag: root, outboundTag: best.tag);
+    } catch (_) {
+      _health.recordFailure(best.tag, DateTime.now());
+      _log(ConnectionEventKind.failure, tag: best.tag, detail: 'switch failed');
+      _notify();
+    }
+  }
+
+  ServerInfo? _bestAlternative(ServerInfo failed) {
+    ServerInfo? best;
+    double? bestScore;
+    final now = DateTime.now();
+    for (final server in _catalog.servers) {
+      if (server.tag == failed.tag) continue;
+      final score = _health.scoreOf(
+        server.tag,
+        now,
+        fallbackDelay: _delays[server.tag] ?? 0,
+      );
+      if (score == null) continue;
+      if (bestScore == null || score < bestScore) {
+        best = server;
+        bestScore = score;
+      }
+    }
+    return best;
+  }
+
+  void _startConnectWatchdog() {
+    _connectWatchdog?.cancel();
+    _connectWatchdog = Timer.periodic(const Duration(seconds: 5), (_) {
+      final since = _startingSince;
+      if (since == null) {
+        _connectWatchdog?.cancel();
+        return;
+      }
+      if (DateTime.now().difference(since) > const Duration(seconds: 40)) {
+        _connectWatchdog?.cancel();
+        unawaited(_abortStuckConnect());
+      }
+    });
+  }
+
+  Future<void> _abortStuckConnect() async {
+    if (_aborting) return;
+    _aborting = true;
+    _startingSince = null;
+    try {
+      await _engine.stopVpn();
+    } catch (_) {
+      // The engine is already unhealthy; the user still gets a clear error.
+    }
+    _aborting = false;
+    _error = const AppError(
+      AppErrorKind.connection,
+      detail: 'connect timed out',
+    );
+    _log(ConnectionEventKind.watchdog, detail: 'timeout');
+    _notify();
+    if (_autoReconnect) _scheduleReconnect();
+  }
+
+  void _log(ConnectionEventKind kind, {String? tag, String? detail}) {
+    _events.insert(
+      0,
+      ConnectionEvent(
+        at: DateTime.now(),
+        kind: kind,
+        serverTag: tag,
+        detail: detail,
+      ),
+    );
+    while (_events.length > 60) {
+      _events.removeLast();
+    }
+  }
+
+  Future<void> _saveHealth() async {
+    try {
+      await _prefs?.setString(_kHealth, _health.encode());
+    } catch (_) {
+      // Health is advisory; failure to persist must not affect the tunnel.
+    }
+  }
+
   // -------------------------------------------------------------- latency
 
   /// Re-measures server latency on demand (also used by settings).
@@ -577,8 +923,13 @@ class VpnController extends ChangeNotifier {
       final results = await _latencyProbe.measure(_catalog);
       if (generation != _catalogGeneration || isConnected) return;
       if (results.isEmpty) return;
+      final now = DateTime.now();
+      for (final entry in results.entries) {
+        _health.recordSuccess(entry.key, entry.value, now);
+      }
       _delays = Map.unmodifiable({..._delays, ...results});
-      _delaysAt = DateTime.now();
+      _delaysAt = now;
+      unawaited(_saveHealth());
       _notify();
       unawaited(_saveDelays(force: true));
     } finally {
@@ -587,9 +938,9 @@ class VpnController extends ChangeNotifier {
     }
   }
 
-  Future<void> _runUrlTest() async {
+  Future<void> _runUrlTest({String? groupTag}) async {
     if (!isConnected) return;
-    final tag = _catalog.defaultGroupTag;
+    final tag = groupTag ?? _catalog.defaultGroupTag;
     try {
       await _engine.urlTest(groupTag: tag);
     } catch (_) {
@@ -696,6 +1047,10 @@ class VpnController extends ChangeNotifier {
     if (_busy) return;
     _manualDisconnect = false;
     _cancelReconnect();
+    _startingSince = DateTime.now();
+    _activeZeroDelays = 0;
+    _lastUrlTestResultsAt = null;
+    _startConnectWatchdog();
     _busy = true;
     _error = null;
     _attempts++;
@@ -728,6 +1083,10 @@ class VpnController extends ChangeNotifier {
       _failWith(_mapError(e));
     } finally {
       _busy = false;
+      if (!isConnected && !isTransitioning) {
+        _startingSince = null;
+        _connectWatchdog?.cancel();
+      }
       _notify();
     }
   }
@@ -772,6 +1131,9 @@ class VpnController extends ChangeNotifier {
     if (_busy) return;
     _manualDisconnect = true;
     _cancelReconnect();
+    _stopHealthTimer();
+    _startingSince = null;
+    _connectWatchdog?.cancel();
     _busy = true;
     _notify();
     try {
@@ -816,6 +1178,7 @@ class VpnController extends ChangeNotifier {
     _catalogGeneration++;
     _updatedAt = bundle.updatedAt;
     _pruneDelays();
+    _health.prune(_catalog.servers.map((server) => server.tag).toSet());
     if (_catalog.isEmpty) {
       _error = const AppError(AppErrorKind.unsupportedFormat);
     }
@@ -863,8 +1226,19 @@ class VpnController extends ChangeNotifier {
     if (target.isEmpty) target = 'fast';
     try {
       await _engine.selectOutbound(groupTag: root, outboundTag: target);
+      _log(ConnectionEventKind.switchServer, tag: target);
     } catch (e) {
+      final server = _catalog.byTag(target);
+      if (server != null) {
+        _health.recordFailure(server.tag, DateTime.now());
+        unawaited(_saveHealth());
+      }
       _error = AppError(AppErrorKind.nodeSelect, detail: _short(e));
+      _log(
+        ConnectionEventKind.failure,
+        tag: server?.tag,
+        detail: 'switch failed',
+      );
       _notify();
     }
   }
@@ -958,6 +1332,18 @@ class VpnController extends ChangeNotifier {
 
   void _failWith(AppError error) {
     _error = error;
+    final server = _selectedServerTag == null
+        ? null
+        : _catalog.byTag(_selectedServerTag!);
+    if (server != null) {
+      _health.recordFailure(server.tag, DateTime.now());
+      unawaited(_saveHealth());
+    }
+    _log(
+      ConnectionEventKind.failure,
+      tag: server?.tag,
+      detail: error.kind.name,
+    );
     _registerFailure();
   }
 
@@ -1020,8 +1406,12 @@ class VpnController extends ChangeNotifier {
     _probeTimer?.cancel();
     _probeTimer = null;
     _stopUrlTestTimer();
+    _stopHealthTimer();
+    _connectWatchdog?.cancel();
+    _networkDebounce?.cancel();
     _cancelReconnect();
     _connectivitySubscription?.cancel();
+    unawaited(_saveHealth());
     unawaited(_saveDelays(force: true));
     for (final subscription in _subscriptions) {
       unawaited(subscription.cancel());

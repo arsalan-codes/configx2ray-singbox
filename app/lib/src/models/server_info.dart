@@ -68,6 +68,14 @@ class ServerCatalog {
 
   ServerInfo? byTag(String tag) => _byTag[tag];
 
+  /// TCP endpoint for a server, used by the connection health probe.
+  ProbeTarget? probeTargetFor(String tag) {
+    for (final target in probeTargets) {
+      if (target.tag == tag) return target;
+    }
+    return null;
+  }
+
   List<ServerCountry> get countries {
     final grouped = <String, List<ServerInfo>>{};
     for (final server in servers) {

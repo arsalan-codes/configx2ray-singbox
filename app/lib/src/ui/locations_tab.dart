@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
 
+import '../health.dart';
 import '../i18n/app_strings.dart';
 import '../models/server_info.dart';
 import '../theme.dart';
 import '../vpn_controller.dart';
+import 'health_badge.dart';
 import 'widgets.dart';
 
 enum LocationFilter { all, favorites }
 
-enum LocationSort { latency, name, servers }
+enum LocationSort { smart, latency, name, servers }
 
 /// Country-first location browser with favorites and server sheets.
 class LocationsTab extends StatefulWidget {
@@ -28,7 +30,7 @@ class LocationsTab extends StatefulWidget {
 class _LocationsTabState extends State<LocationsTab> {
   final _search = TextEditingController();
   LocationFilter _filter = LocationFilter.all;
-  LocationSort _sort = LocationSort.latency;
+  LocationSort _sort = LocationSort.smart;
   String _query = '';
 
   @override
@@ -90,6 +92,10 @@ class _LocationsTabState extends State<LocationsTab> {
                 onSelected: (value) => setState(() => _sort = value),
                 itemBuilder: (context) => [
                   PopupMenuItem(
+                    value: LocationSort.smart,
+                    child: Text(strings.sortSmart),
+                  ),
+                  PopupMenuItem(
                     value: LocationSort.latency,
                     child: Text(strings.sortLatency),
                   ),
@@ -145,6 +151,7 @@ class _LocationsTabState extends State<LocationsTab> {
                 country.code,
                 controller.delays,
               ),
+              quality: _qualityFor(controller, country),
               favorite: controller.isFavorite(country.code),
               selected: selectedCountry == country.code,
               onFavorite: () => controller.toggleFavorite(country.code),
@@ -187,6 +194,13 @@ class _LocationsTabState extends State<LocationsTab> {
 
     list.sort((a, b) {
       switch (_sort) {
+        case LocationSort.smart:
+          final sa = _countryScore(a);
+          final sb = _countryScore(b);
+          if (sa == null && sb == null) return a.code.compareTo(b.code);
+          if (sa == null) return 1;
+          if (sb == null) return -1;
+          return sa.compareTo(sb);
         case LocationSort.latency:
           final da = controller.catalog.countryDelay(a.code, controller.delays);
           final db = controller.catalog.countryDelay(b.code, controller.delays);
@@ -202,6 +216,22 @@ class _LocationsTabState extends State<LocationsTab> {
       }
     });
     return list;
+  }
+
+  double? _countryScore(ServerCountry country) {
+    double? best;
+    for (final server in country.servers) {
+      final score = widget.controller.scoreOf(server);
+      if (score == null) continue;
+      if (best == null || score < best) best = score;
+    }
+    return best;
+  }
+
+  HealthLabel _qualityFor(VpnController controller, ServerCountry country) {
+    final best = controller.bestServerInCountry(country.code);
+    if (best == null) return HealthLabel.unknown;
+    return controller.healthLabelOf(best);
   }
 
   Future<void> _openCountry(ServerCountry country) async {
@@ -275,6 +305,8 @@ class _LocationsTabState extends State<LocationsTab> {
                       selected: selected,
                       recommended:
                           controller.recommendedServer?.tag == server.tag,
+                      quality: controller.healthLabelOf(server),
+                      quarantined: controller.isQuarantined(server),
                       onTap: () {
                         controller.selectServer(server);
                         if (!controller.isConnected) controller.connect();
@@ -451,6 +483,7 @@ class _CountryTile extends StatelessWidget {
     required this.country,
     required this.strings,
     required this.delay,
+    required this.quality,
     required this.favorite,
     required this.selected,
     required this.onTap,
@@ -460,6 +493,7 @@ class _CountryTile extends StatelessWidget {
   final ServerCountry country;
   final AppStrings strings;
   final int delay;
+  final HealthLabel quality;
   final bool favorite;
   final bool selected;
   final VoidCallback onTap;
@@ -534,6 +568,15 @@ class _CountryTile extends StatelessWidget {
                 ),
               ),
               DelayText(milliseconds: delay, strings: strings, fontSize: 12),
+              const SizedBox(width: 6),
+              Tooltip(
+                message: healthLabelText(strings, quality),
+                child: HealthBadge(
+                  label: quality,
+                  strings: strings,
+                  showLabel: false,
+                ),
+              ),
               IconButton(
                 onPressed: onFavorite,
                 tooltip: strings.favorites,
@@ -563,6 +606,8 @@ class _ServerTile extends StatelessWidget {
     required this.delay,
     required this.selected,
     required this.recommended,
+    required this.quality,
+    required this.quarantined,
     required this.onTap,
   });
 
@@ -571,6 +616,8 @@ class _ServerTile extends StatelessWidget {
   final int delay;
   final bool selected;
   final bool recommended;
+  final HealthLabel quality;
+  final bool quarantined;
   final VoidCallback onTap;
 
   @override
@@ -600,14 +647,31 @@ class _ServerTile extends StatelessWidget {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    if (recommended)
-                      Text(
-                        strings.recommended,
-                        style: const TextStyle(
-                          fontSize: 10,
-                          color: AppColors.mintDeep,
-                        ),
-                      ),
+                    const SizedBox(height: 2),
+                    Row(
+                      children: [
+                        if (recommended) ...[
+                          Text(
+                            strings.recommended,
+                            style: const TextStyle(
+                              fontSize: 10,
+                              color: AppColors.mintDeep,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                        ],
+                        if (quarantined)
+                          Text(
+                            strings.unstable,
+                            style: const TextStyle(
+                              fontSize: 10,
+                              color: AppColors.danger,
+                            ),
+                          )
+                        else
+                          HealthBadge(label: quality, strings: strings),
+                      ],
+                    ),
                   ],
                 ),
               ),

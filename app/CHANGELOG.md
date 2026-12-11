@@ -1,5 +1,47 @@
 # DOOM VPN client changelog
 
+## 0.5.0 — smart health, stable state and diagnostics
+
+Smart connection health
+- Per-server rolling latency (EWMA), jitter, success/failure counters, recent
+  failure window and latency history.
+- Quarantine with escalation (2 → 10 → 30 → 60 minutes) after two consecutive
+  failures; reset on a successful probe; persisted across launches and pruned
+  when servers disappear from the subscription.
+- Recommendations now use a health-adjusted score (latency + jitter + failure
+  penalties) instead of raw latency alone, and exclude quarantined servers.
+- Stability labels (Excellent/Good/Fair/Poor) appear on the dashboard, country
+  list and server sheet; unstable servers are marked in place.
+- Location sorting defaults to “Best quality”, with latency/name/count still
+  available.
+
+Connection stability
+- Active-path health checks every 30 s via the engine’s own URL test, so probes
+  use protected sockets and cannot loop through the tunnel.
+- Automatic fallback: after repeated failed measurements in automatic mode, the
+  client switches to the best healthy server with a 45 s cooldown and a limit of
+  three switches per ten minutes to prevent flapping. Manual selections are
+  never overridden.
+- Connect watchdog aborts a stuck handshake after 40 s, reports it and schedules
+  a normal backoff retry.
+- Network transitions are debounced for 1.2 s (Wi-Fi → mobile bursts, captive
+  portals) before the tunnel reacts.
+- A single derived phase (idle/connecting/connected/reconnecting/disconnecting/
+  error) drives the status pill, removing contradictory labels.
+
+Diagnostics and settings
+- Session event log (connect, disconnect, switch, failure, health drop, auto
+  switch, watchdog timeout), copyable as an ISO-8601 report with no addresses,
+  URLs or payloads; can be cleared.
+- “Reset server health” clears failures/quarantine while keeping measured
+  latency.
+- Windows tunnel mode selector (TUN or system proxy), applied on the next
+  connection.
+- Smart-switching toggle persisted across launches.
+
+Tests: 23 pass, including health smoothing/quarantine/JSON, reconnect backoff and
+shell rendering at 360×780 in Persian RTL and English LTR.
+
 ## 0.4.0 — dashboard and connection reliability
 
 New four-tab shell (Home, Locations, Stats, Settings) replacing the drawer

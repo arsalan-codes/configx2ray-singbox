@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_sing_box/flutter_sing_box.dart';
 import 'package:provider/provider.dart';
 
+import '../events.dart';
 import '../i18n/app_strings.dart';
 import '../i18n/locale_controller.dart';
 import '../theme.dart';
@@ -116,14 +116,18 @@ class StatusPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final connected = controller.isConnected;
-    final transitioning = controller.isTransitioning || controller.busy;
-    final label = transitioning
-        ? (controller.proxyState is ProxyStarting
-              ? strings.statusConnectingShort
-              : strings.disconnecting)
-        : connected
-        ? strings.protectedNow
-        : strings.statusOff;
+    final phase = controller.phase;
+    final transitioning =
+        phase == VpnPhase.connecting ||
+        phase == VpnPhase.disconnecting ||
+        phase == VpnPhase.reconnecting;
+    final label = switch (phase) {
+      VpnPhase.reconnecting => strings.reconnecting,
+      VpnPhase.connecting => strings.statusConnectingShort,
+      VpnPhase.disconnecting => strings.disconnecting,
+      VpnPhase.connected => strings.protectedNow,
+      _ => strings.statusOff,
+    };
     final color = connected ? AppColors.mintDeep : AppColors.muted;
 
     return Semantics(

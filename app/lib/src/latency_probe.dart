@@ -31,6 +31,25 @@ class LatencyProbe {
     socket.destroy();
   }
 
+  /// Probes one server endpoint for the active-connection watchdog.
+  Future<int?> probe(
+    ProbeTarget target, {
+    Duration timeout = const Duration(milliseconds: 2500),
+  }) async {
+    final watch = Stopwatch()..start();
+    try {
+      await _connect(
+        target.host,
+        target.port,
+        timeout,
+      ).timeout(timeout + const Duration(milliseconds: 400));
+      watch.stop();
+      return math.max(1, watch.elapsedMilliseconds);
+    } catch (_) {
+      return null;
+    }
+  }
+
   Future<Map<String, int>> measure(
     ServerCatalog catalog, {
     int concurrency = 16,

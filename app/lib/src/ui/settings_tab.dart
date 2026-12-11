@@ -1,7 +1,10 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_sing_box/flutter_sing_box.dart';
 
+import '../events.dart';
 import '../i18n/app_strings.dart';
 import '../i18n/language.dart';
 import '../i18n/locale_controller.dart';
@@ -55,6 +58,137 @@ class SettingsTab extends StatelessWidget {
           title: strings.checkTitle,
           children: [_CheckTile(controller: controller, strings: strings)],
         ),
+        const SizedBox(height: 14),
+        _Group(
+          title: strings.smartTitle,
+          children: [
+            _SwitchTile(
+              icon: Icons.auto_awesome_rounded,
+              title: strings.autoSwitch,
+              subtitle: strings.autoSwitchHint,
+              value: controller.autoSwitch,
+              onChanged: controller.setAutoSwitch,
+            ),
+            _ActionTile(
+              icon: Icons.health_and_safety_outlined,
+              title: strings.resetHealth,
+              subtitle: strings.resetHealthHint,
+              onTap: () async {
+                await controller.resetServerHealth();
+                if (!context.mounted) return;
+                ScaffoldMessenger.of(context)
+                    .showSnackBar(SnackBar(content: Text(strings.healthReset)));
+              },
+            ),
+          ],
+        ),
+        const SizedBox(height: 14),
+        _Group(
+          title: strings.eventsTitle,
+          children: [
+            if (controller.events.isEmpty)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+                child: Text(
+                  strings.eventsEmpty,
+                  style: const TextStyle(
+                    fontSize: 11.5,
+                    color: AppColors.muted,
+                  ),
+                ),
+              )
+            else
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                child: Column(
+                  children: [
+                    for (final event in controller.events.take(10))
+                      _EventRow(
+                        event: event,
+                        controller: controller,
+                        strings: strings,
+                      ),
+                  ],
+                ),
+              ),
+            _ActionTile(
+              icon: Icons.copy_rounded,
+              title: strings.copyDiagnostics,
+              subtitle: strings.diagnosticsFormat,
+              onTap: () async {
+                await Clipboard.setData(
+                  ClipboardData(text: controller.diagnosticsText),
+                );
+                if (!context.mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text(strings.diagnosticsCopied)),
+                );
+              },
+            ),
+            _ActionTile(
+              icon: Icons.clear_all_rounded,
+              title: strings.clearEvents,
+              subtitle: strings.eventsTitle,
+              onTap: controller.clearEvents,
+            ),
+          ],
+        ),
+        if (controller.isWindows && controller.windowsTunnelMode != null) ...[
+          const SizedBox(height: 14),
+          _Group(
+            title: strings.windowsSection,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      strings.tunnelMode,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    SizedBox(
+                      width: double.infinity,
+                      child: SegmentedButton<ProxyMode>(
+                        segments: [
+                          ButtonSegment(
+                            value: ProxyMode.tun,
+                            label: Text(
+                              strings.tunnelModeTun,
+                              style: const TextStyle(fontSize: 11.5),
+                            ),
+                          ),
+                          ButtonSegment(
+                            value: ProxyMode.systemProxy,
+                            label: Text(
+                              strings.tunnelModeSystem,
+                              style: const TextStyle(fontSize: 11.5),
+                            ),
+                          ),
+                        ],
+                        selected: {controller.windowsTunnelMode!},
+                        onSelectionChanged: (selection) =>
+                            controller.setWindowsTunnelMode(selection.first),
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      strings.tunnelModeHint,
+                      style: const TextStyle(
+                        fontSize: 10.5,
+                        color: AppColors.muted,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ],
         const SizedBox(height: 14),
         _Group(
           title: strings.languageLabel,
@@ -613,9 +747,63 @@ class _LanguageChoice extends StatelessWidget {
   }
 }
 
+class _EventRow extends StatelessWidget {
+  const _EventRow({
+    required this.event,
+    required this.controller,
+    required this.strings,
+  });
+
+  final ConnectionEvent event;
+  final VpnController controller;
+  final AppStrings strings;
+
+  @override
+  Widget build(BuildContext context) {
+    final server = event.serverTag == null
+        ? null
+        : controller.catalog.byTag(event.serverTag!);
+    final parts = <String>[_eventLabel(strings, event.kind)];
+    if (server != null) {
+      parts.add('${server.flag} ${strings.server(server.number)}');
+    }
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        children: [
+          Text(
+            strings.clock(event.at),
+            textDirection: TextDirection.ltr,
+            style: const TextStyle(fontSize: 10, color: AppColors.faint),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              parts.join(' · '),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 11.5, color: AppColors.ink),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+String _eventLabel(AppStrings strings, ConnectionEventKind kind) =>
+    switch (kind) {
+      ConnectionEventKind.connect => strings.eventConnect,
+      ConnectionEventKind.disconnect => strings.eventDisconnect,
+      ConnectionEventKind.switchServer => strings.eventSwitch,
+      ConnectionEventKind.failure => strings.eventFailure,
+      ConnectionEventKind.healthDrop => strings.eventHealthDrop,
+      ConnectionEventKind.autoSwitch => strings.eventAutoSwitch,
+      ConnectionEventKind.watchdog => strings.eventWatchdog,
+    };
+
 class _IconBox extends StatelessWidget {
   const _IconBox({required this.icon, this.danger = false});
-
   final IconData icon;
   final bool danger;
 

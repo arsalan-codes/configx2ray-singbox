@@ -4,6 +4,7 @@ import '../i18n/app_strings.dart';
 import '../models/server_info.dart';
 import '../theme.dart';
 import '../vpn_controller.dart';
+import 'health_badge.dart';
 import 'widgets.dart';
 
 /// Dashboard: live state, one-tap connect, best locations and quick stats.
@@ -262,6 +263,29 @@ class _HeroCard extends StatelessWidget {
           _LiveSpeeds(controller: controller, strings: strings),
           const SizedBox(height: 10),
           _SessionLine(controller: controller, strings: strings),
+          if (connected && controller.activeServer != null) ...[
+            const SizedBox(height: 8),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                HealthBadge(
+                  label: controller.healthLabelOf(controller.activeServer!),
+                  strings: strings,
+                ),
+                const SizedBox(width: 10),
+                Text(
+                  controller.lastHealthCheckAt == null
+                      ? strings.healthNeverChecked
+                      : '${strings.lastHealthCheck}: '
+                            '${strings.ago(controller.lastHealthCheckAt)}',
+                  style: const TextStyle(
+                    fontSize: 10.5,
+                    color: AppColors.muted,
+                  ),
+                ),
+              ],
+            ),
+          ],
           const SizedBox(height: 12),
           OutlinedButton.icon(
             onPressed: onOpenLocations,
