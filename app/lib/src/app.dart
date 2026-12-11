@@ -4,7 +4,7 @@ import 'package:provider/provider.dart';
 
 import 'i18n/locale_controller.dart';
 import 'theme.dart';
-import 'ui/home_page.dart';
+import 'ui/shell.dart';
 
 class ArpApp extends StatelessWidget {
   const ArpApp({super.key});
@@ -23,7 +23,7 @@ class ArpApp extends StatelessWidget {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      home: const HomePage(),
+      home: const MainShell(),
     );
   }
 }

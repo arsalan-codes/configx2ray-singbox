@@ -3,15 +3,18 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
 
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_sing_box/flutter_sing_box.dart';
+import 'package:http/http.dart' as http;
 import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'errors.dart';
 import 'latency_probe.dart';
 import 'models/server_info.dart';
+import 'reconnect.dart';
 import 'subscription_repository.dart';
 
 const _kServer = 'selected_server';
@@ -21,6 +24,12 @@ const _kConnections = 'stats_connections';
 const _kFailures = 'stats_failures';
 const _kDelays = 'server_delays';
 const _kDelaysAt = 'server_delays_at';
+const _kAutoConnect = 'pref_auto_connect';
+const _kAutoReconnect = 'pref_auto_reconnect';
+const _kFavorites = 'favorite_countries';
+
+/// Connectivity check endpoint: a no-content response proves reachability.
+const _kCheckUrl = 'https://cp.cloudflare.com/generate_204';
 
 /// Period selector used by the statistics section.
 enum StatsPeriod { today, month, all }
@@ -33,9 +42,11 @@ class VpnController extends ChangeNotifier {
 
   final FlutterSingBox _engine;
   final SubscriptionRepository _repository;
+  final Connectivity _connectivity = Connectivity();
 
   SharedPreferences? _prefs;
   final List<StreamSubscription<Object?>> _subscriptions = [];
+  StreamSubscription<List<ConnectivityResult>>? _connectivitySubscription;
 
   bool _busy = false;
   bool _fetching = false;
@@ -44,6 +55,23 @@ class VpnController extends ChangeNotifier {
   DateTime? _updatedAt;
   ServerCatalog _catalog = ServerCatalog.empty;
   String? _selectedServerTag;
+
+  bool _autoConnect = false;
+  bool _autoReconnect = true;
+  bool _manualDisconnect = false;
+  bool _autoConnectTriggered = false;
+  final Set<String> _favorites = {};
+  ReconnectPolicy _policy = const ReconnectPolicy();
+  Timer? _reconnectTimer;
+  int _reconnectAttempt = 0;
+  DateTime? _reconnectAt;
+  String _networkType = 'unknown';
+
+  bool _verifying = false;
+  DateTime? _lastVerifiedAt;
+  int _lastVerifyMs = 0;
+  String? _verifyError;
+  String? _engineVersion;
 
   ProxyState _proxyState = ProxyState.stopped;
   List<ClientGroup> _groups = const [];
@@ -58,6 +86,9 @@ class VpnController extends ChangeNotifier {
   DateTime? _lastDelaysSave;
   Timer? _probeTimer;
   Timer? _urlTestTimer;
+
+  int _downlinkRate = 0;
+  int _uplinkRate = 0;
 
   final List<int> _usageSamples = [];
   final List<int> _latencySamples = [];
@@ -109,6 +140,22 @@ class VpnController extends ChangeNotifier {
   DateTime? get connectedSince => _connectedSince;
   int get successfulConnections => _successConnections;
   int get failedConnections => _failedConnections;
+  int get downlinkRate => _downlinkRate;
+  int get uplinkRate => _uplinkRate;
+  bool get autoConnect => _autoConnect;
+  bool get autoReconnect => _autoReconnect;
+  Set<String> get favorites => Set.unmodifiable(_favorites);
+  String get networkType => _networkType;
+  bool get verifying => _verifying;
+  DateTime? get lastVerifiedAt => _lastVerifiedAt;
+  int get lastVerifyMs => _lastVerifyMs;
+  String? get verifyError => _verifyError;
+  String? get engineVersion => _engineVersion;
+  bool get isReconnecting => _reconnectTimer != null;
+  int get reconnectAttempt => _reconnectAttempt;
+  DateTime? get reconnectAt => _reconnectAt;
+  String get connectionStrategy =>
+      _selectedServerTag == null ? 'automatic' : 'manual';
 
   ServerInfo? get selectedServer =>
       _selectedServerTag == null ? null : _catalog.byTag(_selectedServerTag!);
@@ -216,6 +263,11 @@ class VpnController extends ChangeNotifier {
     if (delaysAt != null) {
       _delaysAt = DateTime.fromMillisecondsSinceEpoch(delaysAt);
     }
+    _autoConnect = prefs.getBool(_kAutoConnect) ?? false;
+    _autoReconnect = prefs.getBool(_kAutoReconnect) ?? true;
+    _favorites
+      ..clear()
+      ..addAll(prefs.getStringList(_kFavorites) ?? const <String>[]);
     final updated = prefs.getInt(_kUpdated);
     if (updated != null) {
       _updatedAt = DateTime.fromMillisecondsSinceEpoch(updated);
@@ -235,12 +287,18 @@ class VpnController extends ChangeNotifier {
     }
 
     _listen();
+    _startConnectivityMonitor();
     if (Platform.isWindows) {
       try {
         _serviceStatus = await _engine.queryServiceStatus();
       } catch (_) {
         _serviceStatus = WindowsServiceStatus.error;
       }
+    }
+    try {
+      _engineVersion = await _engine.getSingBoxVersion();
+    } catch (_) {
+      _engineVersion = null;
     }
     notifyListeners();
 
@@ -254,6 +312,138 @@ class VpnController extends ChangeNotifier {
       if (!isConnected) unawaited(_probeLatency());
     });
     unawaited(_probeLatency());
+
+    if (_autoConnect) {
+      _autoConnectTriggered = true;
+      Future<void>.delayed(const Duration(milliseconds: 1200), () {
+        if (!isConnected && !_busy && !_manualDisconnect) {
+          unawaited(connect());
+        }
+      });
+    }
+  }
+
+  // ------------------------------------------------------------ connectivity
+
+  void _startConnectivityMonitor() {
+    _connectivitySubscription ??= _connectivity.onConnectivityChanged.listen(
+      _onConnectivityChanged,
+      onError: (_) {},
+    );
+    unawaited(_refreshNetworkType());
+  }
+
+  Future<void> _refreshNetworkType() async {
+    try {
+      final results = await _connectivity.checkConnectivity();
+      _applyNetworkType(results);
+    } catch (_) {
+      // Reporting the network type is best-effort.
+    }
+  }
+
+  void _applyNetworkType(List<ConnectivityResult> results) {
+    final next = _classifyNetwork(results);
+    if (next == _networkType) return;
+    _networkType = next;
+    _notify();
+  }
+
+  static String _classifyNetwork(List<ConnectivityResult> results) {
+    bool has(ConnectivityResult result) => results.contains(result);
+    if (results.isEmpty || results.every((r) => r == ConnectivityResult.none)) {
+      return 'none';
+    }
+    if (has(ConnectivityResult.wifi)) return 'wifi';
+    if (has(ConnectivityResult.ethernet)) return 'ethernet';
+    if (has(ConnectivityResult.mobile)) return 'mobile';
+    if (has(ConnectivityResult.vpn)) return 'vpn';
+    return 'other';
+  }
+
+  void _onConnectivityChanged(List<ConnectivityResult> results) {
+    final previous = _networkType;
+    _applyNetworkType(results);
+    if (_networkType == 'none') {
+      _cancelReconnect();
+      _notify();
+      return;
+    }
+    // A new network appeared while the tunnel was down: retry promptly.
+    if (previous != _networkType && !isConnected && !_manualDisconnect) {
+      if ((_autoConnect || _autoConnectTriggered) && _autoReconnect) {
+        _scheduleReconnect();
+      }
+    }
+    if (isConnected) {
+      unawaited(_runUrlTest());
+    }
+  }
+
+  // --------------------------------------------------------------- settings
+
+  Future<void> setAutoConnect(bool value) async {
+    _autoConnect = value;
+    await _prefs?.setBool(_kAutoConnect, value);
+    if (value && !isConnected && !_manualDisconnect) {
+      _autoConnectTriggered = true;
+      unawaited(connect());
+    }
+    _notify();
+  }
+
+  Future<void> setAutoReconnect(bool value) async {
+    _autoReconnect = value;
+    if (!value) _cancelReconnect();
+    await _prefs?.setBool(_kAutoReconnect, value);
+    _notify();
+  }
+
+  Future<void> toggleFavorite(String countryCode) async {
+    final code = countryCode.toUpperCase();
+    if (!_favorites.remove(code)) _favorites.add(code);
+    await _prefs?.setStringList(_kFavorites, _favorites.toList());
+    _notify();
+  }
+
+  bool isFavorite(String countryCode) =>
+      _favorites.contains(countryCode.toUpperCase());
+
+  Future<void> clearStatistics() async {
+    _trafficDays = {};
+    _successConnections = 0;
+    _failedConnections = 0;
+    _attempts = 0;
+    _failedAttempts = 0;
+    await _saveStats();
+    _notify();
+  }
+
+  /// Checks that ordinary traffic can reach the internet in the current state.
+  /// This is a reachability probe, not a leak-proof claim.
+  Future<void> checkConnection() async {
+    if (_verifying) return;
+    _verifying = true;
+    _verifyError = null;
+    _notify();
+    final watch = Stopwatch()..start();
+    try {
+      final response = await http
+          .get(Uri.parse(_kCheckUrl))
+          .timeout(const Duration(seconds: 7));
+      watch.stop();
+      if (response.statusCode >= 200 && response.statusCode < 400) {
+        _lastVerifiedAt = DateTime.now();
+        _lastVerifyMs = watch.elapsedMilliseconds;
+      } else {
+        _verifyError = 'HTTP ${response.statusCode}';
+      }
+    } catch (error) {
+      _verifyError = _short(error);
+    } finally {
+      _verifying = false;
+      _notify();
+    }
   }
 
   void _listen() {
@@ -274,6 +464,10 @@ class VpnController extends ChangeNotifier {
         }
         if (state is ProxyStarted) {
           _error = null;
+          _manualDisconnect = false;
+          _reconnectAttempt = 0;
+          _policy = const ReconnectPolicy();
+          _cancelReconnect();
           _connectedSince ??= DateTime.now();
           _startTicker();
           _startUrlTestTimer();
@@ -292,6 +486,8 @@ class VpnController extends ChangeNotifier {
           );
         } else if (state is ProxyStopped) {
           _stopUrlTestTimer();
+          final unexpected =
+              !_manualDisconnect && (wasConnected || _connectedSince != null);
           if (state.errMessage != null && wasConnected) {
             _error = AppError(
               AppErrorKind.connection,
@@ -303,9 +499,14 @@ class VpnController extends ChangeNotifier {
           }
           _countedConnection = false;
           unawaited(_probeLatency());
+          if (unexpected && _autoReconnect) {
+            _scheduleReconnect();
+          }
         }
         if (!isConnected) {
           _traffic = null;
+          _downlinkRate = 0;
+          _uplinkRate = 0;
           _usageSamples.clear();
           _latencySamples.clear();
           _lossSamples.clear();
@@ -342,6 +543,8 @@ class VpnController extends ChangeNotifier {
       _subscriptions.add(
         _engine.connectedStatusStream.listen((status) {
           _traffic = status;
+          _downlinkRate = status.downlink;
+          _uplinkRate = status.uplink;
           _downTotal = math.max(_downTotal, status.downlinkTotal);
           _upTotal = math.max(_upTotal, status.uplinkTotal);
           _appendSamples(status);
@@ -355,6 +558,9 @@ class VpnController extends ChangeNotifier {
   }
 
   // -------------------------------------------------------------- latency
+
+  /// Re-measures server latency on demand (also used by settings).
+  Future<void> refreshLatency() => _probeLatency();
 
   /// Fills the list with real measurements: a TCP handshake probe while
   /// disconnected, the engine's URL test while the tunnel is up.
@@ -454,8 +660,42 @@ class VpnController extends ChangeNotifier {
 
   // --------------------------------------------------------------- actions
 
+  void _scheduleReconnect() {
+    if (!_autoReconnect || _manualDisconnect) return;
+    _reconnectTimer?.cancel();
+    final delay = _policy.delayFor(_reconnectAttempt);
+    if (delay == null) {
+      _reconnectAt = null;
+      _error = AppError(
+        AppErrorKind.connection,
+        detail: 'reconnect attempts exhausted',
+      );
+      _reconnectTimer = null;
+      _notify();
+      return;
+    }
+    _reconnectAttempt++;
+    _reconnectAt = DateTime.now().add(delay);
+    _reconnectTimer = Timer(delay, () {
+      _reconnectTimer = null;
+      _reconnectAt = null;
+      if (!isConnected && !_manualDisconnect) {
+        unawaited(connect());
+      }
+    });
+    _notify();
+  }
+
+  void _cancelReconnect() {
+    _reconnectTimer?.cancel();
+    _reconnectTimer = null;
+    _reconnectAt = null;
+  }
+
   Future<void> connect() async {
     if (_busy) return;
+    _manualDisconnect = false;
+    _cancelReconnect();
     _busy = true;
     _error = null;
     _attempts++;
@@ -530,6 +770,8 @@ class VpnController extends ChangeNotifier {
 
   Future<void> disconnect() async {
     if (_busy) return;
+    _manualDisconnect = true;
+    _cancelReconnect();
     _busy = true;
     _notify();
     try {
@@ -778,6 +1020,8 @@ class VpnController extends ChangeNotifier {
     _probeTimer?.cancel();
     _probeTimer = null;
     _stopUrlTestTimer();
+    _cancelReconnect();
+    _connectivitySubscription?.cancel();
     unawaited(_saveDelays(force: true));
     for (final subscription in _subscriptions) {
       unawaited(subscription.cancel());

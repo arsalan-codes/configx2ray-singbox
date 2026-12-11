@@ -13,7 +13,7 @@ class AppStrings {
 
   // --------------------------------------------------------------- branding
 
-  static const appVersion = '0.3.0';
+  static const appVersion = '0.4.0';
 
   String get appName => 'DOOM VPN';
   String get tagline => pick('VPN سریع و امن', 'Fast, secure VPN');
@@ -21,6 +21,7 @@ class AppStrings {
   String get close => pick('بستن', 'Close');
   String get about => pick('درباره برنامه', 'About');
   String get version => pick('نسخه', 'Version');
+  String get unknown => pick('نامشخص', 'Unknown');
 
   // --------------------------------------------------------------- language
 
@@ -33,6 +34,7 @@ class AppStrings {
   String get servers => pick('سرورها', 'Servers');
   String get allServers => pick('همه سرورها', 'All servers');
   String get automatic => pick('انتخاب خودکار', 'Automatic');
+  String get manualChoice => pick('انتخاب دستی', 'Manual');
   String get automaticSubtitle =>
       pick('سریع‌ترین سرور بر اساس تاخیر', 'Lowest-latency server');
   String get primary => pick('اصلی', 'Primary');
@@ -148,6 +150,145 @@ class AppStrings {
     'Device traffic is routed through a secure tunnel.',
   );
 
+  // ---------------------------------------------------------------- shell
+
+  String get homeTab => pick('خانه', 'Home');
+  String get locationsTab => pick('لوکیشن‌ها', 'Locations');
+  String get statsTab => pick('آمار', 'Stats');
+  String get settingsTab => pick('تنظیمات', 'Settings');
+
+  String get protectedNow => pick('محافظت‌شده', 'Protected');
+  String get unprotected => pick('بدون محافظت', 'Unprotected');
+  String get statusConnectingShort => pick('در حال اتصال', 'Connecting');
+  String get statusOff => pick('خاموش', 'Off');
+  String get protectedBody => pick(
+    'ترافیک شما از تونل امن عبور می‌کند.',
+    'Your traffic is flowing through the secure tunnel.',
+  );
+  String get unprotectedBody => pick(
+    'برای محافظت، دکمه اتصال را بزنید.',
+    'Tap connect to protect this device.',
+  );
+  String get liveDownload => pick('دانلود', 'Download');
+  String get liveUpload => pick('آپلود', 'Upload');
+  String get sessionDataLabel => pick('داده این جلسه', 'Session data');
+  String get changeLocation => pick('تغییر لوکیشن', 'Change location');
+  String get fastestAutomatic =>
+      pick('سریع‌ترین (خودکار)', 'Fastest (automatic)');
+  String get automaticBadge => pick('خودکار', 'Auto');
+  String get smartTitle => pick('اتصال هوشمند', 'Smart connect');
+  String get smartBody => pick(
+    'سروری با کمترین تاخیر به‌صورت خودکار انتخاب می‌شود. می‌توانید لوکیشن را دستی انتخاب کنید.',
+    'The lowest-latency server is picked automatically. You can pin a location manually.',
+  );
+  String get bestLocations => pick('بهترین لوکیشن‌ها', 'Best locations');
+  String get seeAll => pick('همه', 'See all');
+  String get networkLabel => pick('شبکه', 'Network');
+  String get networkWifi => pick('وای‌فای', 'Wi-Fi');
+  String get networkMobile => pick('داده موبایل', 'Mobile data');
+  String get networkEthernet => pick('اترنت', 'Ethernet');
+  String get networkVpn => pick('VPN', 'VPN');
+  String get networkNone => pick('بدون شبکه', 'No network');
+  String get networkOther => pick('شبکه ناشناخته', 'Other network');
+  String get networkUnknown => pick('در حال بررسی…', 'Checking…');
+
+  String networkName(String type) => switch (type) {
+    'wifi' => networkWifi,
+    'mobile' => networkMobile,
+    'ethernet' => networkEthernet,
+    'vpn' => networkVpn,
+    'none' => networkNone,
+    'other' => networkOther,
+    _ => networkUnknown,
+  };
+
+  // ------------------------------------------------------------- locations
+
+  String get locationsTitle => pick('لوکیشن‌ها', 'Locations');
+  String get favorites => pick('مورد علاقه', 'Favorites');
+  String get all => pick('همه', 'All');
+  String get sortBy => pick('مرتب‌سازی', 'Sort');
+  String get sortLatency => pick('کمترین تاخیر', 'Lowest latency');
+  String get sortName => pick('نام', 'Name');
+  String get sortServers => pick('تعداد سرور', 'Server count');
+  String get noFavorites =>
+      pick('لوکیشن مورد علاقه‌ای ندارید', 'No favorite locations');
+  String get noFavoritesHint => pick(
+    'با ستاره، لوکیشن‌های پرکاربرد را ذخیره کنید.',
+    'Star a location to keep it here.',
+  );
+  String get serverPickerTitle => pick('انتخاب سرور', 'Choose a server');
+  String get connectHere => pick('اتصال', 'Connect');
+  String get selected => pick('انتخاب‌شده', 'Selected');
+  String get tapConnectHint =>
+      pick('برای اتصال، سرور را انتخاب کنید.', 'Pick a server to connect.');
+  String get mobileDataNote => pick(
+    'داده موبایل ممکن است هزینه داشته باشد.',
+    'Mobile data may be metered.',
+  );
+
+  // ------------------------------------------------------------ diagnostics
+
+  String get checkTitle => pick('بررسی اتصال', 'Connection check');
+  String get checkBody => pick(
+    'دسترسی به اینترنت را بررسی می‌کند؛ تضمین عدم نشت نیست.',
+    'Checks internet reachability; it is not a leak-proof test.',
+  );
+  String get checkNow => pick('بررسی کن', 'Check now');
+  String get checking => pick('در حال بررسی…', 'Checking…');
+  String get checkOk => pick('اینترنت در دسترس است', 'Internet is reachable');
+  String get checkFailed => pick('بررسی ناموفق بود', 'Check failed');
+  String get notChecked => pick('هنوز بررسی نشده', 'Not checked yet');
+  String get connectionSection => pick('اتصال', 'Connection');
+  String get appSection => pick('برنامه', 'App');
+  String get dataSection => pick('داده', 'Data');
+  String get refreshSection => pick('به‌روزرسانی سرورها', 'Server updates');
+  String get lastChecked => pick('آخرین بررسی', 'Last checked');
+  String get retestLatency =>
+      pick('اندازه‌گیری دوباره تاخیر', 'Re-measure latency');
+  String get latencyMeasuring => pick('در حال اندازه‌گیری…', 'Measuring…');
+
+  // --------------------------------------------------------------- settings
+
+  String get autoConnect => pick('اتصال خودکار', 'Auto-connect');
+  String get autoConnectHint =>
+      pick('هنگام باز شدن برنامه وصل شو.', 'Connect when the app starts.');
+  String get autoReconnect => pick('اتصال مجدد خودکار', 'Auto-reconnect');
+  String get autoReconnectHint => pick(
+    'اگر اتصال قطع شد، با تاخیر فزاینده دوباره تلاش کن.',
+    'Retry with backoff if the tunnel drops.',
+  );
+  String get reconnecting => pick('تلاش دوباره…', 'Reconnecting…');
+  String reconnectAttempt(int attempt, int max) => isFa
+      ? 'تلاش ${digits(attempt)} از ${digits(max)}'
+      : 'Attempt $attempt of $max';
+  String get engineVersion => pick('نسخه موتور', 'Engine version');
+  String get profileSource => pick('منبع پروفایل', 'Profile source');
+  String get profileSourceValue => pick(
+    'اشتراک مدیریت‌شده (به‌روزرسانی خودکار)',
+    'Managed subscription (auto-updated)',
+  );
+  String get privacyTitle => pick('حریم خصوصی', 'Privacy');
+  String get privacyBody => pick(
+    'کانفیگ‌ها و پروتکل‌ها نمایش داده نمی‌شوند. سرورها فقط با کشور و شماره نمایش داده می‌شوند. '
+        'این برنامه ادعای «بدون لاگ» ندارد؛ گرداننده سرور می‌تواند مقصد ترافیک را ببیند.',
+    'Configs and protocols are never shown. Servers appear only as country and number. '
+        'This app makes no “zero-log” claim; the gateway operator can see traffic destinations.',
+  );
+  String get clearStatistics => pick('پاک کردن آمار', 'Clear statistics');
+  String get clearStatisticsHint => pick(
+    'شمارنده‌های مصرف و اتصال صفر می‌شوند.',
+    'Usage and connection counters will be reset.',
+  );
+  String get cancel => pick('انصراف', 'Cancel');
+  String get confirm => pick('تایید', 'Confirm');
+  String get statisticsCleared => pick('آمار پاک شد', 'Statistics cleared');
+  String get aboutSection => pick('درباره', 'About');
+  String get madeFor => pick(
+    'برای اتصال سریع، با انتخاب لوکیشن ساده.',
+    'Built for fast, simple location-based connections.',
+  );
+
   // ---------------------------------------------------------------- errors
 
   String errorMessage(AppError error) {
@@ -246,6 +387,11 @@ class AppStrings {
         ? digits(amount.toStringAsFixed(0))
         : decimal(amount, fractionDigits: 1);
     return '$text ${units[unit]}';
+  }
+
+  String rate(int bytesPerSecond) {
+    final value = '$bytes/${isFa ? 'ث' : 's'}';
+    return value;
   }
 
   String delay(int milliseconds) {

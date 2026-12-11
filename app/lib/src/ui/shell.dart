@@ -1,0 +1,188 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_sing_box/flutter_sing_box.dart';
+import 'package:provider/provider.dart';
+
+import '../i18n/app_strings.dart';
+import '../i18n/locale_controller.dart';
+import '../theme.dart';
+import '../vpn_controller.dart';
+import 'brand.dart';
+import 'home_tab.dart';
+import 'locations_tab.dart';
+import 'settings_tab.dart';
+import 'stats_tab.dart';
+
+/// Four-tab shell: home, locations, statistics and settings.
+class MainShell extends StatefulWidget {
+  const MainShell({super.key});
+
+  @override
+  State<MainShell> createState() => _MainShellState();
+}
+
+class _MainShellState extends State<MainShell> {
+  int _index = 0;
+
+  void _open(int index) {
+    if (_index == index) return;
+    setState(() => _index = index);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = context.watch<VpnController>();
+    final locale = context.watch<LocaleController>();
+    final strings = locale.strings;
+
+    final pages = <Widget>[
+      HomeTab(
+        controller: controller,
+        strings: strings,
+        onOpenLocations: () => _open(1),
+        onOpenSettings: () => _open(3),
+      ),
+      LocationsTab(controller: controller, strings: strings),
+      StatsTab(controller: controller, strings: strings),
+      SettingsTab(controller: controller, strings: strings, locale: locale),
+    ];
+
+    return Scaffold(
+      appBar: AppBar(
+        toolbarHeight: 62,
+        titleSpacing: 20,
+        title: const BrandWordmark(height: 24),
+        actions: [
+          StatusPill(controller: controller, strings: strings),
+          const SizedBox(width: 14),
+        ],
+      ),
+      body: IndexedStack(index: _index, children: pages),
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: DecoratedBox(
+          decoration: const BoxDecoration(
+            color: Colors.white,
+            border: Border(top: BorderSide(color: AppColors.border)),
+          ),
+          child: NavigationBar(
+            height: 66,
+            elevation: 0,
+            backgroundColor: Colors.white,
+            surfaceTintColor: Colors.transparent,
+            indicatorColor: AppColors.softMint,
+            labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+            selectedIndex: _index,
+            onDestinationSelected: _open,
+            destinations: [
+              NavigationDestination(
+                icon: const Icon(Icons.home_outlined),
+                selectedIcon: const Icon(Icons.home_rounded),
+                label: strings.homeTab,
+              ),
+              NavigationDestination(
+                icon: const Icon(Icons.public_outlined),
+                selectedIcon: const Icon(Icons.public_rounded),
+                label: strings.locationsTab,
+              ),
+              NavigationDestination(
+                icon: const Icon(Icons.insights_outlined),
+                selectedIcon: const Icon(Icons.insights_rounded),
+                label: strings.statsTab,
+              ),
+              NavigationDestination(
+                icon: const Icon(Icons.tune_outlined),
+                selectedIcon: const Icon(Icons.tune_rounded),
+                label: strings.settingsTab,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Compact connection state chip; tapping toggles the tunnel.
+class StatusPill extends StatelessWidget {
+  const StatusPill({
+    super.key,
+    required this.controller,
+    required this.strings,
+  });
+
+  final VpnController controller;
+  final AppStrings strings;
+
+  @override
+  Widget build(BuildContext context) {
+    final connected = controller.isConnected;
+    final transitioning = controller.isTransitioning || controller.busy;
+    final label = transitioning
+        ? (controller.proxyState is ProxyStarting
+              ? strings.statusConnectingShort
+              : strings.disconnecting)
+        : connected
+        ? strings.protectedNow
+        : strings.statusOff;
+    final color = connected ? AppColors.mintDeep : AppColors.muted;
+
+    return Semantics(
+      button: true,
+      label: label,
+      child: Tooltip(
+        message: connected ? strings.disconnect : strings.connect,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(999),
+          onTap: controller.canConnect
+              ? (connected ? controller.disconnect : controller.connect)
+              : null,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+            decoration: BoxDecoration(
+              color: connected ? AppColors.softMint : AppColors.section,
+              borderRadius: BorderRadius.circular(999),
+              border: Border.all(
+                color: connected
+                    ? AppColors.mint.withValues(alpha: 0.45)
+                    : AppColors.border,
+              ),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (transitioning)
+                  SizedBox(
+                    width: 10,
+                    height: 10,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 1.6,
+                      color: color,
+                    ),
+                  )
+                else
+                  Container(
+                    width: 8,
+                    height: 8,
+                    decoration: BoxDecoration(
+                      color: connected ? AppColors.mintDeep : AppColors.faint,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                const SizedBox(width: 7),
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w700,
+                    color: connected ? AppColors.mintDeep : AppColors.muted,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

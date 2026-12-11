@@ -1,0 +1,659 @@
+import 'package:flutter/material.dart';
+
+import '../i18n/app_strings.dart';
+import '../models/server_info.dart';
+import '../theme.dart';
+import '../vpn_controller.dart';
+import 'widgets.dart';
+
+enum LocationFilter { all, favorites }
+
+enum LocationSort { latency, name, servers }
+
+/// Country-first location browser with favorites and server sheets.
+class LocationsTab extends StatefulWidget {
+  const LocationsTab({
+    super.key,
+    required this.controller,
+    required this.strings,
+  });
+
+  final VpnController controller;
+  final AppStrings strings;
+
+  @override
+  State<LocationsTab> createState() => _LocationsTabState();
+}
+
+class _LocationsTabState extends State<LocationsTab> {
+  final _search = TextEditingController();
+  LocationFilter _filter = LocationFilter.all;
+  LocationSort _sort = LocationSort.latency;
+  String _query = '';
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = widget.controller;
+    final strings = widget.strings;
+    final countries = _countries(controller, strings);
+    final selectedCountry = controller.selectedServer?.countryCode;
+
+    return ListView(
+      padding: const EdgeInsets.only(bottom: 24),
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+          child: TextField(
+            controller: _search,
+            onChanged: (value) => setState(() => _query = value),
+            decoration: InputDecoration(
+              hintText: strings.searchServers,
+              prefixIcon: const Icon(Icons.search_rounded, size: 20),
+              suffixIcon: _query.isEmpty
+                  ? null
+                  : IconButton(
+                      tooltip: strings.close,
+                      onPressed: () {
+                        _search.clear();
+                        setState(() => _query = '');
+                      },
+                      icon: const Icon(Icons.close_rounded, size: 18),
+                    ),
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+          child: Row(
+            children: [
+              _FilterChip(
+                label: strings.all,
+                active: _filter == LocationFilter.all,
+                onTap: () => setState(() => _filter = LocationFilter.all),
+              ),
+              const SizedBox(width: 8),
+              _FilterChip(
+                label: strings.favorites,
+                active: _filter == LocationFilter.favorites,
+                onTap: () => setState(() => _filter = LocationFilter.favorites),
+              ),
+              const Spacer(),
+              PopupMenuButton<LocationSort>(
+                tooltip: strings.sortBy,
+                initialValue: _sort,
+                onSelected: (value) => setState(() => _sort = value),
+                itemBuilder: (context) => [
+                  PopupMenuItem(
+                    value: LocationSort.latency,
+                    child: Text(strings.sortLatency),
+                  ),
+                  PopupMenuItem(
+                    value: LocationSort.name,
+                    child: Text(strings.sortName),
+                  ),
+                  PopupMenuItem(
+                    value: LocationSort.servers,
+                    child: Text(strings.sortServers),
+                  ),
+                ],
+                child: Container(
+                  width: 36,
+                  height: 32,
+                  decoration: BoxDecoration(
+                    color: AppColors.section,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: const Icon(
+                    Icons.sort_rounded,
+                    size: 17,
+                    color: AppColors.muted,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+          child: _AutomaticTile(controller: controller, strings: strings),
+        ),
+        const SizedBox(height: 6),
+        if (countries.isEmpty)
+          _EmptyState(
+            title: _filter == LocationFilter.favorites
+                ? strings.noFavorites
+                : strings.noServersFound,
+            hint: _filter == LocationFilter.favorites
+                ? strings.noFavoritesHint
+                : strings.noServersHint,
+            icon: _filter == LocationFilter.favorites
+                ? Icons.star_outline_rounded
+                : Icons.public_off_rounded,
+          )
+        else
+          for (final country in countries)
+            _CountryTile(
+              country: country,
+              strings: strings,
+              delay: controller.catalog.countryDelay(
+                country.code,
+                controller.delays,
+              ),
+              favorite: controller.isFavorite(country.code),
+              selected: selectedCountry == country.code,
+              onFavorite: () => controller.toggleFavorite(country.code),
+              onTap: () => _openCountry(country),
+            ),
+        const SizedBox(height: 10),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: Text(
+            strings.mobileDataNote,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontSize: 10.5,
+              color: AppColors.faint,
+              height: 1.6,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  List<ServerCountry> _countries(VpnController controller, AppStrings strings) {
+    final query = _query.trim().toLowerCase();
+    final list = controller.catalog.countries.where((country) {
+      if (_filter == LocationFilter.favorites &&
+          !controller.isFavorite(country.code)) {
+        return false;
+      }
+      if (query.isEmpty) return true;
+      final name = country.name(strings.language).toLowerCase();
+      final code = country.code.toLowerCase();
+      final numberMatch = country.servers.any(
+        (server) =>
+            server.tag.toLowerCase().contains(query) ||
+            server.number.toString() == query,
+      );
+      return name.contains(query) || code.contains(query) || numberMatch;
+    }).toList();
+
+    list.sort((a, b) {
+      switch (_sort) {
+        case LocationSort.latency:
+          final da = controller.catalog.countryDelay(a.code, controller.delays);
+          final db = controller.catalog.countryDelay(b.code, controller.delays);
+          if (da == 0 && db == 0) return a.code.compareTo(b.code);
+          if (da == 0) return 1;
+          if (db == 0) return -1;
+          return da.compareTo(db);
+        case LocationSort.name:
+          return a.name(strings.language).compareTo(b.name(strings.language));
+        case LocationSort.servers:
+          final byCount = b.count.compareTo(a.count);
+          return byCount != 0 ? byCount : a.code.compareTo(b.code);
+      }
+    });
+    return list;
+  }
+
+  Future<void> _openCountry(ServerCountry country) async {
+    final controller = widget.controller;
+    final strings = widget.strings;
+    await showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) => SafeArea(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.of(sheetContext).size.height * 0.7,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+                child: Row(
+                  children: [
+                    FlagBadge(server: country.servers.first, size: 38),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            country.name(strings.language),
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          Text(
+                            strings.serversCount(country.count),
+                            style: const TextStyle(
+                              fontSize: 11,
+                              color: AppColors.faint,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: strings.favorites,
+                      onPressed: () => controller.toggleFavorite(country.code),
+                      icon: Icon(
+                        controller.isFavorite(country.code)
+                            ? Icons.star_rounded
+                            : Icons.star_outline_rounded,
+                        color: controller.isFavorite(country.code)
+                            ? AppColors.mintDeep
+                            : AppColors.star,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Divider(height: 1),
+              Flexible(
+                child: ListView.builder(
+                  shrinkWrap: true,
+                  itemCount: country.servers.length,
+                  itemBuilder: (context, index) {
+                    final server = country.servers[index];
+                    final selected = controller.selectedServerTag == server.tag;
+                    return _ServerTile(
+                      server: server,
+                      strings: strings,
+                      delay: controller.delayOf(server),
+                      selected: selected,
+                      recommended:
+                          controller.recommendedServer?.tag == server.tag,
+                      onTap: () {
+                        controller.selectServer(server);
+                        if (!controller.isConnected) controller.connect();
+                        Navigator.of(sheetContext).pop();
+                      },
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _FilterChip extends StatelessWidget {
+  const _FilterChip({
+    required this.label,
+    required this.active,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool active;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      selected: active,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(999),
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 160),
+          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
+          decoration: BoxDecoration(
+            color: active ? AppColors.ink : AppColors.section,
+            borderRadius: BorderRadius.circular(999),
+          ),
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.w600,
+              color: active ? Colors.white : AppColors.muted,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _AutomaticTile extends StatelessWidget {
+  const _AutomaticTile({required this.controller, required this.strings});
+
+  final VpnController controller;
+  final AppStrings strings;
+
+  @override
+  Widget build(BuildContext context) {
+    final active = controller.isAutomatic;
+    final recommended = controller.recommendedServer;
+    return Material(
+      color: active ? AppColors.softMint : Colors.white,
+      borderRadius: BorderRadius.circular(18),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(18),
+        onTap: () => controller.selectServer(null),
+        child: Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(
+              color: active
+                  ? AppColors.mint.withValues(alpha: 0.5)
+                  : AppColors.border,
+            ),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: active ? Colors.white : AppColors.softMint,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(
+                  Icons.bolt_rounded,
+                  color: AppColors.mintDeep,
+                  size: 22,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            strings.fastestAutomatic,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        if (active) ...[
+                          const SizedBox(width: 8),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 7,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.mintDeep,
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            child: Text(
+                              strings.automaticBadge,
+                              style: const TextStyle(
+                                fontSize: 9,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      strings.automaticSubtitle,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: AppColors.muted,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (recommended != null)
+                DelayText(
+                  milliseconds: controller.delayOf(recommended),
+                  strings: strings,
+                  fontSize: 12,
+                ),
+              const SizedBox(width: 6),
+              Icon(
+                active
+                    ? Icons.radio_button_checked_rounded
+                    : Icons.radio_button_off_rounded,
+                size: 20,
+                color: active ? AppColors.mintDeep : AppColors.faint,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CountryTile extends StatelessWidget {
+  const _CountryTile({
+    required this.country,
+    required this.strings,
+    required this.delay,
+    required this.favorite,
+    required this.selected,
+    required this.onTap,
+    required this.onFavorite,
+  });
+
+  final ServerCountry country;
+  final AppStrings strings;
+  final int delay;
+  final bool favorite;
+  final bool selected;
+  final VoidCallback onTap;
+  final VoidCallback onFavorite;
+
+  @override
+  Widget build(BuildContext context) {
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    return Material(
+      color: Colors.white,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          child: Row(
+            children: [
+              FlagBadge(
+                server: country.servers.first,
+                size: 42,
+                selected: selected,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            country.name(strings.language),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        if (selected) ...[
+                          const SizedBox(width: 6),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 1,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.softMint,
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            child: Text(
+                              strings.selected,
+                              style: const TextStyle(
+                                fontSize: 8.5,
+                                color: AppColors.mintDeep,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      strings.serversCount(country.count),
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: AppColors.faint,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              DelayText(milliseconds: delay, strings: strings, fontSize: 12),
+              IconButton(
+                onPressed: onFavorite,
+                tooltip: strings.favorites,
+                icon: Icon(
+                  favorite ? Icons.star_rounded : Icons.star_outline_rounded,
+                  size: 20,
+                  color: favorite ? AppColors.mintDeep : AppColors.star,
+                ),
+              ),
+              Icon(
+                rtl ? Icons.chevron_left_rounded : Icons.chevron_right_rounded,
+                size: 19,
+                color: AppColors.faint,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ServerTile extends StatelessWidget {
+  const _ServerTile({
+    required this.server,
+    required this.strings,
+    required this.delay,
+    required this.selected,
+    required this.recommended,
+    required this.onTap,
+  });
+
+  final ServerInfo server;
+  final AppStrings strings;
+  final int delay;
+  final bool selected;
+  final bool recommended;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: selected ? AppColors.softMint : Colors.white,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 11),
+          child: Row(
+            children: [
+              Icon(
+                selected ? Icons.check_circle_rounded : Icons.circle_outlined,
+                size: 18,
+                color: selected ? AppColors.mintDeep : AppColors.faint,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      strings.server(server.number),
+                      style: const TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    if (recommended)
+                      Text(
+                        strings.recommended,
+                        style: const TextStyle(
+                          fontSize: 10,
+                          color: AppColors.mintDeep,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              DelayStars(delay: delay, size: 13),
+              const SizedBox(width: 8),
+              DelayText(milliseconds: delay, strings: strings, fontSize: 12),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _EmptyState extends StatelessWidget {
+  const _EmptyState({
+    required this.title,
+    required this.hint,
+    required this.icon,
+  });
+
+  final String title;
+  final String hint;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 28),
+      child: Column(
+        children: [
+          Icon(icon, size: 34, color: AppColors.faint),
+          const SizedBox(height: 10),
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            hint,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 12, color: AppColors.muted),
+          ),
+        ],
+      ),
+    );
+  }
+}

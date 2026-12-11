@@ -1,12 +1,13 @@
 name: arsalan_confs
 description: "DOOM VPN client for Android and Windows."
 publish_to: 'none'
-version: 0.3.0+3
+version: 0.4.0+4
 
 environment:
   sdk: ^3.13.7
 
 dependencies:
+  connectivity_plus: ^7.3.2
   flutter:
     sdk: flutter
   flutter_localizations:

@@ -1,0 +1,76 @@
+import 'package:arsalan_confs/src/i18n/language.dart';
+import 'package:arsalan_confs/src/i18n/locale_controller.dart';
+import 'package:arsalan_confs/src/ui/shell.dart';
+import 'package:arsalan_confs/src/vpn_controller.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
+
+/// Renders every tab at a narrow phone size and fails on layout overflows.
+void main() {
+  Future<void> pumpShell(
+    WidgetTester tester, {
+    required VpnController controller,
+    required LocaleController locale,
+    Size size = const Size(360, 780),
+  }) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = size;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider<VpnController>.value(value: controller),
+          ChangeNotifierProvider<LocaleController>.value(value: locale),
+        ],
+        child: MaterialApp(locale: locale.locale, home: const MainShell()),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+  }
+
+  testWidgets('all tabs render in Persian RTL without overflow', (
+    tester,
+  ) async {
+    final controller = VpnController();
+    final locale = LocaleController();
+    addTearDown(controller.dispose);
+    addTearDown(locale.dispose);
+
+    await pumpShell(tester, controller: controller, locale: locale);
+    expect(find.text('خانه'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.text('لوکیشن‌ها').last);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.text('آمار').last);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.text('تنظیمات').last);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('all tabs render in English LTR without overflow', (
+    tester,
+  ) async {
+    final controller = VpnController();
+    final locale = LocaleController();
+    addTearDown(controller.dispose);
+    addTearDown(locale.dispose);
+    await locale.setLanguage(AppLanguage.en);
+
+    await pumpShell(tester, controller: controller, locale: locale);
+    expect(find.text('Home'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    for (final label in ['Locations', 'Stats', 'Settings']) {
+      await tester.tap(find.text(label).last);
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(tester.takeException(), isNull, reason: label);
+    }
+  });
+}
