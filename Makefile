@@ -32,6 +32,10 @@ selftest:
 	@mkdir -p $(EVIDENCE)
 	$(CARGO) run --quiet -p doomvpn-cli -- selftest | tee $(EVIDENCE)/selftest.txt
 
+demo:
+	@mkdir -p $(EVIDENCE)
+	$(CARGO) run --quiet -p doomvpn-cli -- demo | tee $(EVIDENCE)/datapath-demo.txt
+
 # The gate used before committing or handing off.
 verify: fmt-check clippy test selftest
 

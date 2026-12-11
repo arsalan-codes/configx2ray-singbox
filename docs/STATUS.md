@@ -4,14 +4,19 @@ Last updated: 2026-12-11 (session 1)
 
 ## Milestone
 
-**M0 — repository audit, design decisions, doctor, executable harness, first secure handshake: COMPLETE and verified.**
-Next milestone: **M1 — Linux single-path VPN (TUN client, gateway data path, DNS, protection, lab teardown).**
+**M0 complete and verified.**
+**M1 in progress**: the portable data-path foundation is done — a second path joins
+the same logical session, versioned envelopes travel as encrypted QUIC DATAGRAMs,
+duplicates are suppressed by a per-session window, and traffic continues after the
+first path is closed. TUN, real routing, DNS, leak prevention and the Linux lab
+are the remaining M1 work.
 
 ## Current revision
 
-- Previous revision: `b9df4d1`.
-- M0 commit: `1e92bf9` (`feat(doomvpn): M0 secure QUIC handshake, sessions, scheduler and doctor`).
-- Evidence below was regenerated against `1e92bf9` on a clean tree.
+- M0 commit: `1e92bf9`.
+- M1 data-path commit: `M1_COMMIT_PLACEHOLDER` (this commit).
+- Evidence was regenerated against the committed tree; see the revision printed
+  in each evidence file.
 
 ## What actually works
 
@@ -19,83 +24,93 @@ Verified on Linux (WSL2, kernel 6.6.114.1-microsoft-standard-WSL2, root):
 
 | Capability | State | Evidence |
 |---|---|---|
-| `doomvpn doctor` reports TUN, netns, nftables, tc, forwarding | verified | `docs/evidence/m0-doctor-linux.txt` |
-| Real QUIC v1 + TLS 1.3 + mTLS handshake (ALPN `doomvpn/1`, DATAGRAM required) | verified | `docs/evidence/m0-selftest-linux.txt` |
-| Gateway admits a device, allocates an exclusive lease, binds it to the certificate CT/OU | verified | `docs/evidence/m0-selftest-linux.txt` |
-| Wrong CA, wrong server name, missing client certificate, foreign ALPN, HELLO/certificate identity mismatch, missing DATAGRAM capability rejected | verified | `docs/evidence/m0-selftest-linux.txt` |
-| Session released when the admitted path closes | verified | `docs/evidence/m0-selftest-linux.txt` |
-| Versioned packet envelope codec with fixed test vectors, bounds and property tests | verified (unit) | `cargo test -p doomvpn-protocol` |
-| Single-use HMAC join grants bound to device/tenant/session/epoch, with expiry, replay and path-limit tests | verified (unit) | `cargo test -p doomvpn-session` |
-| Deterministic scheduler decision layer (roles, metered consent, budgets, Aggregate/Resilient/Standby/Live plans, baselines) | verified (unit) | `cargo test -p doomvpn-scheduler` |
+| `doomvpn doctor`: TUN present, netns create/delete, nftables, tc | verified | `docs/evidence/m0-doctor-linux.txt` |
+| QUIC v1 + TLS 1.3 + mTLS, ALPN `doomvpn/1`, DATAGRAM required, 0-RTT off | verified | `docs/evidence/m0-selftest-linux.txt` |
+| Wrong CA, wrong server name, missing client cert, foreign ALPN, HELLO/cert mismatch, missing DATAGRAM capability rejected | verified | `docs/evidence/m0-selftest-linux.txt` |
+| Exclusive address lease bound to the certificate identity | verified | selftest and demo evidence |
+| Single-use join grant (HMAC, identity/tenant/session/epoch bound, expiry, replay and path-limit tests) | verified (unit) | `cargo test -p doomvpn-session` |
+| JOIN over a second independently authenticated QUIC connection to the same session | verified (loopback harness) | `docs/evidence/m1-datapath-demo.txt` |
+| Versioned envelope carried as QUIC DATAGRAM, validated and echoed, byte-exact | verified (loopback harness) | same |
+| Per-(session, flow) dedup window shared across paths; duplicate copies dropped | verified (harness + unit) | `m1-datapath-demo`, `cargo test -p doomvpn-session` |
+| Session, epoch and lease survive loss of the first path | verified (loopback harness) | `m1-datapath-demo.txt` |
+| Scheduler decision layer: roles, metered consent, budgets, four modes, baselines | verified (unit) | `cargo test -p doomvpn-scheduler` |
 
-Not implemented yet (do not claim otherwise):
+Not implemented (do not claim otherwise):
 
-- No TUN device, no inner IP packet path, no DNS resolver, no NAT/conntrack, no kill switch.
-- QUIC DATAGRAM data path is not wired; `JOIN`/`PATH_READY` are parsed but not scheduled.
-- No Linux lab namespaces yet, no `make lab-up`.
-- No Android, Windows, Apple or router client for DoomVpn.
-- No control service, accounts, portal, billing or fleet.
-- No public release, signing, or independent security review.
+- No TUN device, no inner IP injection/routing, no NAT/conntrack, no DNS.
+- No Linux lab namespaces; the harness is loopback only.
+- No kill switch, no leak tests, no interface binding.
+- No IPv6 (blocked by ADR-0005), no MTU adaptation or fragmentation.
+- No persistence of sessions across gateway restart, no revocation.
+- No mobile/desktop client UI; no control service, accounts, portal or billing.
+- No throughput claim: the harness proves mechanics, not aggregation performance.
 
 ## Exact commands
 
-All commands run from the repository root.
-
-Linux (WSL2 here; also works on a normal Linux host):
+From the repository root. On this machine use WSL: `wsl -d archlinux -e bash -lc '...'`
+and set `CARGO_TARGET_DIR=/root/doom-target` for speed.
 
 ```bash
 cargo build --workspace --all-targets
 cargo test --workspace
-cargo run -p doomvpn-cli -- doctor
-cargo run -p doomvpn-cli -- selftest
-cargo run -p doomvpn-cli -- pki --out /tmp/doomvpn-pki
-cargo run -p doomvpn-gateway -- --ca ... --cert ... --key ... --tenant tenant-a
+cargo clippy --workspace --all-targets -- -D warnings
+doomvpn doctor          # cargo run -p doomvpn-cli -- doctor
+doomvpn selftest        # handshake + rejection matrix
+doomvpn demo            # two paths, one session, DATAGRAM echo, failover
+doomvpn pki --out /tmp/doomvpn-pki
 ```
 
-Windows (development only; privileged features report as skipped):
+`make doctor`, `make test`, `make selftest`, `make verify` wrap the same commands.
+`make demo` is not added yet; run `cargo run -p doomvpn-cli -- demo` until the lab
+targets land.
 
-```powershell
-cargo run -p doomvpn-cli -- doctor
-cargo test --workspace
-```
-
-Note for this machine: Rust is not installed on Windows; use WSL `archlinux`. Build artifacts are redirected with `CARGO_TARGET_DIR=/root/doom-target` for speed because `/mnt/c` is slow.
-
-Make targets: `make doctor`, `make test`, `make selftest`, `make verify`, `make build`, `make fmt`, `make clippy`.
+Windows native: toolchain not installed here. The doctor reports Linux-only
+checks as skipped; the gateway and client are not verified on Windows.
 
 ## Last successful verification
 
-- 2026-12-11: `cargo test --workspace` → all tests pass (50 tests: protocol 13, session 18, scheduler 11, transport 3, gateway 2, CLI 3).
-- 2026-12-11: `doomvpn doctor` → verdict `pass` on Linux (TUN present, netns create/delete, nft 1.1.7, tc 7.3.0).
-- 2026-12-11: `doomvpn selftest` → 11/11 checks pass, including 6 rejection cases.
+- 2026-12-11: `cargo test --workspace` → 59 tests pass
+  (protocol 13, session 25, scheduler 11, transport 3, gateway 2, CLI 5).
+- 2026-12-11: `cargo clippy --workspace --all-targets -- -D warnings` → clean.
+- 2026-12-11: `doomvpn demo` → 20/20 logical packets echoed, duplicate echo
+  suppressed, path A closed, session and lease retained on path B.
+- 2026-12-11: `doomvpn selftest` → 11/11, six rejection cases.
 
 ## Known failures and limitations
 
-- Windows native build of the Rust workspace is unverified (no Rust toolchain installed there).
-- The Flutter client in `app/` is the earlier sing-box-based product, not part of the DoomVpn protocol chain. Its Windows release zip must be rebuilt if it is still wanted; the APK is present at `app/release/DoomVpn-0.3.0.apk`. Its wordmark glyphs also need a visual fix (last screenshot analysis found the “Vpn” glyphs overlapping).
-- In-memory session state is lost on gateway restart; reattachment after total link loss is designed but not implemented.
-- Single tenant per gateway; no control service yet.
-- Join-grant redemption is unit-tested but not wired to the QUIC transport.
+- The loopback harness does not prove real OS routing, DNS or leak behaviour.
+- The gateway echoes inner packets in v1 harness mode; TUN egress is next.
+- Dedup classifies a copy of an already-advanced sequence as stale (dropped,
+  not counted as duplicate). Both are rejected; counters differ.
+- Path 0 (the opening path) is tracked by the gateway registry, while the session
+  store counts only joined paths; effective paths per session can be 1 + 4.
+- Join grants are currently issued in-process by the demo; a real grant channel
+  belongs to the control service (M3/M4).
+- The legacy Flutter client is unrelated to DoomVpn and its Windows release zip
+  is still pending a rebuild; its wordmark has a known glyph-overlap defect.
 
 ## Decisions that need the owner
 
-- License for the DoomVpn code (none declared yet; `publish = false`).
-- Whether the legacy sing-box generator and Flutter client stay in this repository (ADR-0004 keeps them untouched).
-- Hosted multi-tenant service scope and timeline.
+- License for DoomVpn code (none declared; packages are `publish = false`).
+- Keep or retire the legacy sing-box generator/Flutter app (ADR-0004 keeps both).
+- Hosted multi-tenant scope and timeline.
 
 ## Next exact task
 
-M1 step 1: implement the inner packet pipeline foundation without TUN first:
+M1 step 2 — privileged Linux lab and TUN:
 
-1. `core/protocol`: sender/receiver packet IDs are ready; add a bounded deduplication window with tests (sliding window per flow, late-copy rejection, tombstones).
-2. `services/gateway`: accept QUIC DATAGRAM frames, parse the envelope, enforce session/epoch, deduplicate, echo a synthetic inner packet (harness endpoint).
-3. `clients/cli`: add `doomvpn demo` that sends IP fixtures through two local QUIC connections with deterministic impairment and proves dedup/failover continuity.
-
-Then the privileged Linux lab (`lab/netns.sh`), TUN, nftables and DNS.
+1. `lab/netns.sh up|down|status`: client namespace, two router namespaces, gateway
+   namespace and destination namespace; veth pairs, explicit forward/return routes,
+   `tc netem` shaping, DNS trap and a transfer endpoint with a known hash.
+2. `clients/linux`: TUN read/write, envelope send over both authenticated paths,
+   reverse path injection, fail-closed when no path is eligible.
+3. `docs/evidence/`: routing tables, captures at each boundary, hash comparison and
+   DNS/leak checks for NET-01, then the first NET-06 checks.
 
 ## Evidence index
 
 - `docs/evidence/m0-doctor-linux.txt`
 - `docs/evidence/m0-selftest-linux.txt`
-- `target/evidence/handshake-selftest.json` (machine-readable, regenerated by `doomvpn selftest`)
+- `docs/evidence/m1-datapath-demo.txt` (and `target/evidence/datapath-demo.json`)
+- `target/evidence/handshake-selftest.json`
 - `docs/PROTOCOL.md`, `docs/THREAT_MODEL.md`, `docs/adr/`

@@ -54,13 +54,16 @@ pub enum ControlMessage {
         expires_at_unix: u64,
         session_grace_secs: u32,
         gateway_id: String,
-        /// Echo of the HELLO nonce, binding the reply to this handshake.
+        /// Path this ACCEPT belongs to (0 is the opening path).
+        path_id: u32,
+        /// Echo of the HELLO or JOIN nonce, binding the reply to this handshake.
         nonce: String,
     },
     /// Attach a second path to an existing logical session.
     Join {
         grant: String,
         path_id: u32,
+        nonce: String,
     },
     /// The gateway validated the path transport and is ready to schedule on it.
     PathReady {
@@ -176,9 +179,19 @@ impl ControlMessage {
                     return Err(ProtocolError::InvalidField("nonce"));
                 }
             }
-            Self::Join { grant, .. } => {
+            Self::Join {
+                grant,
+                path_id,
+                nonce,
+            } => {
                 if grant.is_empty() || grant.len() > MAX_GRANT_LEN {
                     return Err(ProtocolError::InvalidField("grant"));
+                }
+                if *path_id == 0 {
+                    return Err(ProtocolError::InvalidField("path_id"));
+                }
+                if nonce.len() != 32 || !nonce.bytes().all(|b| b.is_ascii_hexdigit()) {
+                    return Err(ProtocolError::InvalidField("nonce"));
                 }
             }
             Self::Close { message, .. } => {
@@ -294,6 +307,7 @@ mod tests {
             expires_at_unix: 1_800_000_000,
             session_grace_secs: 30,
             gateway_id: "gw-test".into(),
+            path_id: 0,
             nonce: "ffeeddccbbaa99887766554433221100".into(),
         }
     }
@@ -306,6 +320,7 @@ mod tests {
             ControlMessage::Join {
                 grant: "grant-token".into(),
                 path_id: 2,
+                nonce: "00112233445566778899aabbccddeeff".into(),
             },
             ControlMessage::PathReady { path_id: 2 },
             ControlMessage::Heartbeat { seq: 99 },
@@ -421,6 +436,7 @@ mod tests {
             expires_at_unix: 1_800_000_000,
             session_grace_secs: 30,
             gateway_id: "gw-test".into(),
+            path_id: 0,
             nonce: "ffeeddccbbaa99887766554433221100".into(),
         };
         assert!(matches!(

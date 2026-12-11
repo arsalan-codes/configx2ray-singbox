@@ -303,6 +303,32 @@ impl SessionManager {
         }
     }
 
+    /// Validates a presented grant and returns the session it belongs to,
+    /// without consuming it. Used to route a JOIN on a new connection.
+    pub fn resolve_grant(&self, token: &str, now: UnixSeconds) -> Result<u64, SessionError> {
+        let (grant_id, tag) = grant::parse_token(token)?;
+        let stored = self
+            .grants
+            .get(grant_id)
+            .ok_or(SessionError::GrantInvalid)?;
+        grant::verify_token(&self.secret, stored, &tag)?;
+        if stored.used {
+            return Err(SessionError::GrantReused);
+        }
+        if now >= stored.expires_at {
+            return Err(SessionError::GrantExpired);
+        }
+        let session = self
+            .sessions
+            .get(&stored.session_id)
+            .ok_or(SessionError::UnknownSession(stored.session_id))?;
+        session.ensure_live(now)?;
+        if session.epoch != stored.epoch {
+            return Err(SessionError::GrantInvalid);
+        }
+        Ok(session.id)
+    }
+
     /// Redeems a join grant and attaches a path to an existing session.
     ///
     /// The token is verified before any grant state is revealed, then burned

@@ -16,12 +16,14 @@
 //! * Every state transition is validated; traffic admission requires a state
 //!   that has completed verification.
 
+mod dedup;
 mod error;
 mod grant;
 mod lease;
 mod manager;
 mod state;
 
+pub use dedup::{DedupWindow, Verdict, DEFAULT_WINDOW, MAX_WINDOW};
 pub use error::SessionError;
 pub use grant::JoinGrant;
 pub use lease::{AddressLease, LeasePool};

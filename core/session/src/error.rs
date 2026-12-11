@@ -48,6 +48,9 @@ pub enum SessionError {
     #[error("device identity or tenant is invalid")]
     InvalidIdentity,
 
+    #[error("duplicate-suppression window is smaller than 64 sequences")]
+    WindowTooSmall,
+
     #[error("invalid transition {from:?} -> {to:?}")]
     InvalidTransition {
         from: &'static str,

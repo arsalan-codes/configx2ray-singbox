@@ -25,6 +25,20 @@ impl HelloOptions {
             capabilities: vec!["datagram".into()],
         }
     }
+
+    pub fn with_capability(mut self, capability: &str) -> Self {
+        if !self.capabilities.iter().any(|item| item == capability) {
+            self.capabilities.push(capability.to_string());
+        }
+        self
+    }
+}
+
+/// Credentials presented in JOIN to attach a second path.
+#[derive(Clone, Debug)]
+pub struct JoinOptions {
+    pub grant: String,
+    pub path_id: u32,
 }
 
 /// Validated fields from the gateway's ACCEPT.
@@ -36,6 +50,7 @@ pub struct AcceptInfo {
     pub max_datagram_size: u16,
     pub expires_at_unix: u64,
     pub session_grace_secs: u32,
+    pub path_id: u32,
 }
 
 /// An admitted QUIC path and its authenticated control stream.
@@ -49,7 +64,7 @@ pub struct ClientSession {
     pub policy_generation: u64,
 }
 
-/// Dials the gateway and completes HELLO/ACCEPT on one authenticated path.
+/// Dials the gateway and opens a new logical session on this path.
 ///
 /// Server identity is enforced by TLS using the CA passed to the endpoint; the
 /// negotiated ALPN must be `doomvpn/1`, DATAGRAM must be available, and the
@@ -61,41 +76,73 @@ pub async fn open_session(
     hello: HelloOptions,
     timeout: Duration,
 ) -> Result<ClientSession, TransportError> {
-    tokio::time::timeout(
-        timeout,
-        open_session_inner(endpoint, address, server_name, hello),
-    )
+    tokio::time::timeout(timeout, async {
+        let connection = connect(endpoint, address, server_name).await?;
+        let (mut send, recv) = connection.open_bi().await?;
+        let nonce = new_nonce();
+        write_control(
+            &mut send,
+            &ControlMessage::Hello {
+                version: PROTOCOL_VERSION,
+                device_id: hello.device_id,
+                tenant: hello.tenant,
+                capabilities: hello.capabilities,
+                nonce: nonce.clone(),
+            },
+        )
+        .await?;
+        finish_accept(connection, send, recv, &nonce).await
+    })
     .await
     .map_err(|_| TransportError::Timeout)?
 }
 
-async fn open_session_inner(
+/// Attaches a second path to an existing session using a join grant.
+pub async fn join_session(
     endpoint: &Endpoint,
     address: SocketAddr,
     server_name: &str,
-    hello: HelloOptions,
+    join: JoinOptions,
+    timeout: Duration,
 ) -> Result<ClientSession, TransportError> {
-    let connecting = endpoint.connect(address, server_name)?;
-    let connection = connecting.await?;
+    tokio::time::timeout(timeout, async {
+        let connection = connect(endpoint, address, server_name).await?;
+        let (mut send, recv) = connection.open_bi().await?;
+        let nonce = new_nonce();
+        write_control(
+            &mut send,
+            &ControlMessage::Join {
+                grant: join.grant,
+                path_id: join.path_id,
+                nonce: nonce.clone(),
+            },
+        )
+        .await?;
+        finish_accept(connection, send, recv, &nonce).await
+    })
+    .await
+    .map_err(|_| TransportError::Timeout)?
+}
+
+async fn connect(
+    endpoint: &Endpoint,
+    address: SocketAddr,
+    server_name: &str,
+) -> Result<Connection, TransportError> {
+    let connection = endpoint.connect(address, server_name)?.await?;
     verify_application_protocol(&connection)?;
     if connection.max_datagram_size().is_none() {
         return Err(TransportError::DatagramsUnsupported);
     }
+    Ok(connection)
+}
 
-    let (mut send, mut recv) = connection.open_bi().await?;
-    let nonce = new_nonce();
-    write_control(
-        &mut send,
-        &ControlMessage::Hello {
-            version: PROTOCOL_VERSION,
-            device_id: hello.device_id,
-            tenant: hello.tenant,
-            capabilities: hello.capabilities,
-            nonce: nonce.clone(),
-        },
-    )
-    .await?;
-
+async fn finish_accept(
+    connection: Connection,
+    send: SendStream,
+    mut recv: RecvStream,
+    nonce: &str,
+) -> Result<ClientSession, TransportError> {
     let reply = read_control_timeout(&mut recv, Duration::from_secs(5)).await?;
     match reply {
         ControlMessage::Accept {
@@ -109,6 +156,7 @@ async fn open_session_inner(
             expires_at_unix,
             session_grace_secs,
             gateway_id,
+            path_id,
             nonce: echoed,
         } => {
             if echoed != nonce {
@@ -132,6 +180,7 @@ async fn open_session_inner(
                     max_datagram_size,
                     expires_at_unix,
                     session_grace_secs,
+                    path_id,
                 },
                 resolver,
                 gateway_id,
@@ -148,15 +197,5 @@ async fn open_session_inner(
             retryable,
         }),
         _ => Err(TransportError::UnexpectedMessage),
-    }
-}
-
-impl HelloOptions {
-    /// Convenience for error tests that need an unreachable target.
-    pub fn with_capability(mut self, capability: &str) -> Self {
-        if !self.capabilities.iter().any(|item| item == capability) {
-            self.capabilities.push(capability.to_string());
-        }
-        self
     }
 }

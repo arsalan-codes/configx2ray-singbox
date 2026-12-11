@@ -120,10 +120,11 @@ Rules enforced today:
 - Closing the QUIC path releases the session, its lease and its grants.
 - Sessions expire after a bounded TTL (default 12 hours).
 
-## 5. Join grants (unit verified, transport wiring pending)
+## 5. Join grants (implemented for the opening path and JOIN)
 
 A join grant lets a second authenticated path attach to an existing logical
-session. It is never sufficient on its own.
+session. It is never sufficient on its own: the new connection must present a
+certificate for the same device and tenant.
 
 - Token format: `{22-char base64url id}.{64 hex chars}`.
 - The tag is HMAC-SHA256 over a domain string and the binding fields: session
@@ -133,29 +134,39 @@ session. It is never sufficient on its own.
 - Redemption requires a live session with the same id and epoch, the same device
   and tenant as the certificate, an unused, unexpired grant, and an unused path
   id. The grant is marked used before the path is inserted.
+- A JOIN connection sends `join { grant, path_id, nonce }` as its first control
+  frame. The gateway resolves the grant, redeems it, echoes the same ACCEPT
+  fields as the session (id, epoch, lease) with its own `path_id`, then runs the
+  path.
+- The gateway keeps a per-session path registry. A session closes only when its
+  last path closes; closing one path of two keeps the session, epoch and lease.
 - Grants expire after 60 seconds by default (capped at 300) and never outlive
   the session. At most 16 grant records are retained per session; expired
   unused grants are pruned.
 - Replayed, tampered, cross-session, cross-tenant and expired grants have
   dedicated tests.
 
-## 6. Planned data path (M1/M2)
+## 6. Data path in version 1 (harness)
 
-- Gateway and client read/write layer-3 packets through TUN.
-- Each packet is wrapped once and scheduled across eligible paths; every copy
-  goes to its own secured QUIC connection.
-- The receiver keeps a bounded sliding window per flow and direction, delivers
-  the first valid copy at most once, and rejects stale epochs, far-out-of-window
-  sequences and malformed frames. Tombstones defend against delayed copies after
-  eviction.
-- Out-of-order bulk packets are held for a bounded deadline; interactive flows
-  drop stale packets by policy instead of blocking.
-- Effective payload size is `min(envelope limit, path datagram limit)`. Packets
-  larger than that are fragmented with a bounded fragment table, or the path is
-  excluded; the plan is not silent black-holing.
-- IPv6 is blocked at the firewall in v1 and disclosed in the client.
-- Flow state, sequence counters and dedup windows are per session and expire
-  with it.
+Implemented and verified on loopback:
+
+- A client opens one QUIC connection per path; additional paths JOIN the same
+  session.
+- Each synthetic inner packet is wrapped once in an envelope and sent as a QUIC
+  DATAGRAM on one path.
+- The gateway checks ALPN, DATAGRAM availability, session id, epoch, kind, flow
+  and sequence, then consults **one dedup window per (session, flow) shared by
+  every path**. The first valid copy is delivered; later copies, stale sequences
+  and far-ahead sequences are dropped.
+- In harness mode the accepted datagram is echoed unchanged, which proves the
+  authenticated round trip. TUN injection and egress replace the echo next.
+- Flow tables are capped per session (256) and process-wide (16 384); exceeding a
+  cap drops new flows instead of growing memory.
+- Closing the first path leaves the session alive on the remaining path; the
+  session closes when its last path closes.
+
+Still planned: TUN, routing/NAT, reordering buffering, flow expiry timers, MTU
+adaptation, fragmentation, return-path scheduling and real aggregation.
 
 ## 7. Version negotiation and downgrade
 

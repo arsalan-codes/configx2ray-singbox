@@ -77,8 +77,11 @@ create load within `max_sessions`; per-tenant accounting is M4.
 
 - Control frames are bounded at 8 KiB; envelopes at 1350 bytes.
 - Session count and per-session paths/grants are capped.
-- No unbounded queue or allocation is reachable from a malformed frame in M0.
-- DATAGRAM rate limiting, per-flow memory caps, conntrack limits and CPU budgets
+- Dedup windows are fixed-size bitsets, one per (session, flow), shared across
+  paths; flow tables are capped per session and per process.
+- No unbounded queue or allocation is reachable from a malformed frame in the
+  loopback harness.
+- DATAGRAM rate limiting, per-flow byte caps, conntrack limits and CPU budgets
   are M1/M2 work and are currently absent.
 
 ### A6. Supply chain and build integrity

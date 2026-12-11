@@ -17,6 +17,7 @@ Evidence is committed under `docs/evidence/`; machine output lives in
 | M0-03 | Doctor command | Detects platform prerequisites | verified | `clients/cli/src/doctor.rs` | run on Linux and (later) Windows | `docs/evidence/m0-doctor-linux.txt` |
 | M0-04 | Executable test harness | Real handshake, not a mock | verified | `clients/cli/src/selftest.rs` | `doomvpn selftest` | `docs/evidence/m0-selftest-linux.txt` |
 | M0-05 | First secure handshake | Wrong server rejected | verified | `core/transport`, `services/gateway` | 6 negative cases in selftest | `docs/evidence/m0-selftest-linux.txt` |
+| M1-01 | Loopback data-path harness | Two paths, one session, DATAGRAM echo, dedup, path-loss continuity | verified | gateway `run_path`, CLI `demo` | `doomvpn demo` | `docs/evidence/m1-datapath-demo.txt` |
 
 ## Acceptance tests from the brief
 
@@ -46,10 +47,10 @@ Evidence is committed under `docs/evidence/`; machine output lives in
 | PROTO-04 | QUIC DATAGRAM support required and explicitly negotiated | verified | gateway admission, HELLO capability | selftest (missing capability rejected) |
 | PROTO-05 | Bounded control frames, explicit kinds, strict length checks | verified | `core/protocol/src/control.rs` | unit + property tests |
 | PROTO-06 | Single-use join grant bound to identity, tenant, session, epoch, with expiry and atomic burn | implemented + unit verified | `core/session/src/{grant,manager}.rs` | 8 session tests |
-| PROTO-07 | JOIN over a second authenticated path | planned (M1) | parsed in gateway, not wired | none |
+| PROTO-07 | JOIN over a second authenticated path | verified (loopback) | gateway first-frame JOIN + path registry; `join_session` | `doomvpn demo` joins a second path to the same session |
 | PROTO-08 | Unpredictable session id, fresh epoch, exclusive address lease | verified | `SessionManager::open` | selftest + unit tests |
 | PROTO-09 | Session grace, authenticated reattachment after total loss | planned (M2) | state fields exist | none |
-| PROTO-10 | Bounded deduplication/reordering and flow expiry | planned (M1/M2) | not implemented | none |
+| PROTO-10 | Bounded deduplication across paths; reordering and flow expiry | partially verified | `DedupWindow`, shared per-session flow table in gateway | gateway/demo duplicate suppressed; reordering window is unit tested, integration pending |
 | PROTO-11 | Inner MTU adaptation, PMTU, fragmentation | planned (M2) | constants only | none |
 
 ## Security and privacy requirements

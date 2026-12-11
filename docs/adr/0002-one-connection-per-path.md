@@ -21,16 +21,19 @@ and share the session.
 ## Consequences
 
 - Loss or loss of an interface affects one connection, not the whole session.
-- The gateway must keep per-session state across connections and must
-  reference-count paths before releasing a session (M1).
+- The gateway keeps per-session state across connections; a path registry closes
+  the session only when its last path closes.
 - MTU, congestion and RTT are measured per path, matching the scheduler model.
 - The gateway address must be reachable from every path; discovery/affinity is
   a later concern (M4).
-- Currently, admission creates one session per connection and closing it
-  releases the session. JOIN over the transport is not wired yet; that is the
-  first M1 task after the data path foundation.
+- Path ids are chosen by the client for joins; the opening path is id 0. A
+  duplicate path id and a fifth joined path are rejected.
+- The loopback harness (`doomvpn demo`) verifies JOIN, shared-session continuity
+  and the path-loss behaviour; OS-level routing is still missing.
 
 ## Verification
 
 `doomvpn selftest` shows one admitted path, its exclusive lease and session
-release on close. Multi-path behaviour is not yet implemented.
+release on close. `doomvpn demo` joins path B to path A's session, exchanges
+encrypted DATAGRAMs on both, drops a duplicate copy, closes path A and continues
+on path B with the same session id, epoch and lease.

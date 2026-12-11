@@ -17,7 +17,9 @@ mod frames;
 mod identity;
 pub mod pki;
 
-pub use client::{open_session, AcceptInfo, ClientSession, HelloOptions};
+pub use client::{
+    join_session, open_session, AcceptInfo, ClientSession, HelloOptions, JoinOptions,
+};
 pub use endpoint::{
     client_endpoint, client_endpoint_with_roots, identity_from_pem, idle_timeout, roots_from_pem,
     server_endpoint, server_endpoint_with_roots, verify_application_protocol,

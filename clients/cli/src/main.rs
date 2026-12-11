@@ -1,3 +1,4 @@
+mod demo;
 mod doctor;
 mod pki_cmd;
 mod selftest;
@@ -29,6 +30,12 @@ enum Command {
     /// Run a real QUIC/TLS handshake against an in-process gateway and verify
     /// that wrong certificates, names, ALPNs and identities are rejected.
     Selftest {
+        #[arg(long)]
+        json: bool,
+    },
+    /// Loopback data-path harness: two paths, one session, encrypted DATAGRAM
+    /// echo, duplicate suppression and continuity when a path is closed.
+    Demo {
         #[arg(long)]
         json: bool,
     },
@@ -109,6 +116,37 @@ async fn main() -> ExitCode {
                 ExitCode::FAILURE
             }
         }
+        Command::Demo { json } => match demo::run().await {
+            Ok(report) => {
+                if json {
+                    print_json(&report);
+                } else {
+                    println!(
+                        "DoomVpn data-path harness · session {} epoch {} · lease {}",
+                        report.session_id, report.epoch, report.lease
+                    );
+                    println!(
+                        "paths: A={} packet(s) before close, B={} packet(s) · echoed {}/20",
+                        report.path_a_packets, report.path_b_packets, report.packets_echoed
+                    );
+                    println!(
+                        "same lease after join: {} · session survived path A loss: {} · duplicate echoed: {}",
+                        report.same_lease_after_join,
+                        report.session_survived_path_loss,
+                        report.duplicate_echoed
+                    );
+                    println!(
+                        "result: pass in {} ms · evidence {}",
+                        report.elapsed_ms, report.evidence_path
+                    );
+                }
+                ExitCode::SUCCESS
+            }
+            Err(error) => {
+                eprintln!("data-path harness failed: {error:#}");
+                ExitCode::FAILURE
+            }
+        },
         Command::Pki {
             out,
             server_name,
