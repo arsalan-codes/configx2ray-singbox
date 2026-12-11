@@ -56,7 +56,10 @@ class VpnController extends ChangeNotifier {
   final FlutterSingBox _engine;
   final SubscriptionRepository _repository;
   final EngineApi _api;
-  final ThroughputProbe _throughput;
+
+  /// Rebuilt when the profile changes so the probe always uses the profile's
+  /// own local proxy port instead of a hard-coded one.
+  ThroughputProbe _throughput;
   final Connectivity _connectivity = Connectivity();
 
   SharedPreferences? _prefs;
@@ -401,6 +404,12 @@ class VpnController extends ChangeNotifier {
     _catalogGeneration++;
     _pruneDelays();
     _health.prune(_catalog.servers.map((server) => server.tag).toSet());
+    if (_profileJson.isNotEmpty) {
+      // A cached profile may use a different local proxy port than the default.
+      _throughput = ThroughputProbe(
+        findProxy: ProfileEndpoints.fromProfile(_profileJson).findProxy,
+      );
+    }
     if (_selectedServerTag != null &&
         _catalog.byTag(_selectedServerTag!) == null) {
       _selectedServerTag = null;
@@ -646,6 +655,8 @@ class VpnController extends ChangeNotifier {
           _startingSince = null;
           _connectWatchdog?.cancel();
           _log(ConnectionEventKind.connect, tag: activeServer?.tag);
+          _healthChecks = 0;
+          _healthFailures = 0;
           _startHealthTimer();
           _connectedSince ??= DateTime.now();
           _startTicker();
@@ -1576,6 +1587,9 @@ class VpnController extends ChangeNotifier {
     _catalog = next;
     _catalogGeneration++;
     _updatedAt = bundle.updatedAt;
+    _throughput = ThroughputProbe(
+      findProxy: ProfileEndpoints.fromProfile(bundle.json).findProxy,
+    );
     _pruneDelays();
     _health.prune(_catalog.servers.map((server) => server.tag).toSet());
     if (_catalog.isEmpty) {

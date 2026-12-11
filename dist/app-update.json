@@ -2,20 +2,20 @@
     "schema_version":  1,
     "latest":  "0.6.2",
     "minimum_supported":  "0.5.0",
-    "published_at":  "2026-12-11T16:04:44Z",
+    "published_at":  "2026-12-11T16:44:37Z",
     "release_url":  "https://github.com/arsalan-codes/configx2ray-singbox/releases/tag/app-v0.6.2",
     "notes_fa":  "مدیریت واقعی سرورها: حذف نسخه‌های تکراری، پینگ از مسیر خود سرور، سنجش سرعت واقعی و انتخاب بهترین سرور در حالت خودکار، بهینه‌سازی مصرف باتری و اصلاح نمایش دانلود/آپلود.",
     "notes_en":  "Real server management: duplicate nodes collapsed, per-node latency through the proxy, measured throughput, best-node automatic mode, battery optimisations and a fixed download/upload meter.",
     "platforms":  {
                       "android":  {
                                       "url":  "https://github.com/arsalan-codes/configx2ray-singbox/releases/download/app-v0.6.2/DoomVpn-0.6.2.apk",
-                                      "sha256":  "e85244d8c6c20dbaeb6a1f0f8d9cd5095667601689af4732b61ed6eb6bd93c9d",
+                                      "sha256":  "6c96b4da62c119786c1389d75c6a68a19d413e5f776db1fc8a87c3957dda7e83",
                                       "size":  299943594
                                   },
                       "windows":  {
                                       "url":  "https://github.com/arsalan-codes/configx2ray-singbox/releases/download/app-v0.6.2/DoomVpn-0.6.2-windows-x64.zip",
-                                      "sha256":  "44abe115f02abfe28913587e27c9cd5c77c5e2c42093922c84bf853e187af435",
-                                      "size":  80075820
+                                      "sha256":  "e5068f49aa8a04aaf1f72a4449808de70ffec6e65cd3f0e0eae1d95c1135737f",
+                                      "size":  80074862
                                   }
                   }
 }
