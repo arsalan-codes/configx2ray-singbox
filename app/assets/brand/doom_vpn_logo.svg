@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1181" height="246" viewBox="0 0 1181 246" role="img">
+<title>DoomVpn — On-Light</title>
+<g transform="translate(8 8)"><defs>
+ <linearGradient id="foldShade" gradientUnits="userSpaceOnUse" x1="0" y1="97" x2="15" y2="116">
+  <stop stop-color="#8B1C09"/><stop offset=".3" stop-color="#C93513"/><stop offset="1" stop-color="#FF4824"/>
+ </linearGradient>
+</defs>
+<g id="D">
+ <path fill-rule="evenodd" fill="url(#foldShade)" d="M0 0H87C152 0 196 39 196 95.5C196 152 152 191 87 191H0Z M56 48V139H88C117 139 137 120 137 93.5S117 48 88 48Z"/>
+ <path fill="#FF8655" d="M0 0H87Q105 0 120 3L0 97Z"/>
+</g>
+<g id="oomVpn" fill="#151518">
+ <path fill-rule="evenodd" transform="translate(201 0)" d="M74 46C116 46 148 76 148 116.5S116 187 74 187S0 157 0 116.5S32 46 74 46Z M74 87C57 87 45 99.5 45 116.5S57 146 74 146S103 133.5 103 116.5S91 87 74 87Z"/>
+ <path fill-rule="evenodd" transform="translate(354 0)" d="M74 46C116 46 148 76 148 116.5S116 187 74 187S0 157 0 116.5S32 46 74 46Z M74 87C57 87 45 99.5 45 116.5S57 146 74 146S103 133.5 103 116.5S91 87 74 87Z"/>
+ <path id="m" d="M508 183V48H553V59C562 50 574 46 589 46C606 46 619 52 628 65C638 52 652 46 670 46C702 46 723 67 723 104V183H677V110C677 95 670 87 658 87C645 87 638 96 638 111V183H593V110C593 95 586 87 574 87S554 96 554 111V183Z"/>
+ <path id="V" d="M705 2H755L797 123L839 2H890L821 183H773Z"/>
+ <path id="p" fill-rule="evenodd" d="M878 230V48H924V59C933 50 945 45 960 45C996 45 1023 75 1023 115.5S996 186 960 186C945 186 933 181 924 173V230Z M950 85C934 85 922 98 922 115.5S934 146 950 146S978 133 978 115.5S966 85 950 85Z"/>
+ <path id="n" d="M1030 183V48H1075V58C1085 49 1097 45 1112 45C1145 45 1165 68 1165 103V183H1119V111C1119 95 1111 86 1098 86C1084 86 1076 96 1076 112V183Z"/>
+</g></g>
+</svg>

@@ -13,7 +13,9 @@ class AppStrings {
 
   // --------------------------------------------------------------- branding
 
-  String get appName => 'arsalanConfs';
+  static const appVersion = '0.3.0';
+
+  String get appName => 'DOOM VPN';
   String get tagline => pick('VPN سریع و امن', 'Fast, secure VPN');
   String get menu => pick('منو', 'Menu');
   String get close => pick('بستن', 'Close');
@@ -133,13 +135,14 @@ class AppStrings {
     'The server list updates automatically from the subscription.',
   );
   String get aboutBody => pick(
-    'arsalanConfs یک کلاینت ساده VPN است. سرورها بر اساس لوکیشن مرتب شده‌اند '
+    'DOOM VPN یک کلاینت ساده VPN است. سرورها بر اساس لوکیشن مرتب شده‌اند '
         'و لیست آن‌ها به‌صورت خودکار به‌روزرسانی می‌شود. تنظیمات فنی مخفی است '
         'تا فقط انتخاب سرور در اختیار شما باشد.',
-    'arsalanConfs is a simple VPN client. Servers are organized by location '
+    'DOOM VPN is a simple VPN client. Servers are organized by location '
         'and the list updates automatically. Technical settings stay hidden, '
         'so all you choose is a server.',
   );
+  String get versionLabel => '$version $appVersion';
   String get footerNote => pick(
     'ترافیک دستگاه از طریق تونل امن عبور می‌کند.',
     'Device traffic is routed through a secure tunnel.',

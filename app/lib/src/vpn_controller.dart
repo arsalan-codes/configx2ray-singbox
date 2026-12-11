@@ -10,6 +10,7 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'errors.dart';
+import 'latency_probe.dart';
 import 'models/server_info.dart';
 import 'subscription_repository.dart';
 
@@ -18,6 +19,8 @@ const _kUpdated = 'servers_updated_at';
 const _kTrafficDays = 'stats_traffic_days';
 const _kConnections = 'stats_connections';
 const _kFailures = 'stats_failures';
+const _kDelays = 'server_delays';
+const _kDelaysAt = 'server_delays_at';
 
 /// Period selector used by the statistics section.
 enum StatsPeriod { today, month, all }
@@ -45,8 +48,16 @@ class VpnController extends ChangeNotifier {
   ProxyState _proxyState = ProxyState.stopped;
   List<ClientGroup> _groups = const [];
   Map<String, int> _delays = const {};
+  DateTime? _delaysAt;
   ClientStatus? _traffic;
   WindowsServiceStatus? _serviceStatus;
+
+  final LatencyProbe _latencyProbe = LatencyProbe();
+  bool _probing = false;
+  int _catalogGeneration = 0;
+  DateTime? _lastDelaysSave;
+  Timer? _probeTimer;
+  Timer? _urlTestTimer;
 
   final List<int> _usageSamples = [];
   final List<int> _latencySamples = [];
@@ -85,6 +96,8 @@ class VpnController extends ChangeNotifier {
   int get serverCount => _catalog.count;
   int get countryCount => _catalog.countryCount;
   Map<String, int> get delays => _delays;
+  DateTime? get delaysAt => _delaysAt;
+  bool get probingDelays => _probing;
   ProxyState get proxyState => _proxyState;
   ClientStatus? get traffic => _traffic;
   WindowsServiceStatus? get serviceStatus => _serviceStatus;
@@ -198,6 +211,11 @@ class VpnController extends ChangeNotifier {
     _successConnections = prefs.getInt(_kConnections) ?? 0;
     _failedConnections = prefs.getInt(_kFailures) ?? 0;
     _trafficDays = _decodeDays(prefs.getString(_kTrafficDays));
+    _delays = _decodeDelays(prefs.getString(_kDelays));
+    final delaysAt = prefs.getInt(_kDelaysAt);
+    if (delaysAt != null) {
+      _delaysAt = DateTime.fromMillisecondsSinceEpoch(delaysAt);
+    }
     final updated = prefs.getInt(_kUpdated);
     if (updated != null) {
       _updatedAt = DateTime.fromMillisecondsSinceEpoch(updated);
@@ -209,6 +227,8 @@ class VpnController extends ChangeNotifier {
       _profileJson = '';
     }
     _catalog = ServerCatalog.parse(_profileJson);
+    _catalogGeneration++;
+    _pruneDelays();
     if (_selectedServerTag != null &&
         _catalog.byTag(_selectedServerTag!) == null) {
       _selectedServerTag = null;
@@ -230,6 +250,10 @@ class VpnController extends ChangeNotifier {
     if (_catalog.isEmpty || stale) {
       unawaited(refresh(silent: true));
     }
+    _probeTimer ??= Timer.periodic(const Duration(minutes: 5), (_) {
+      if (!isConnected) unawaited(_probeLatency());
+    });
+    unawaited(_probeLatency());
   }
 
   void _listen() {
@@ -252,6 +276,7 @@ class VpnController extends ChangeNotifier {
           _error = null;
           _connectedSince ??= DateTime.now();
           _startTicker();
+          _startUrlTestTimer();
           if (!_countedConnection) {
             _countedConnection = true;
             _successConnections++;
@@ -260,7 +285,13 @@ class VpnController extends ChangeNotifier {
           if (_selectedServerTag != null) {
             unawaited(_applySelectionAfterStart());
           }
+          unawaited(
+            Future<void>.delayed(const Duration(seconds: 2), () {
+              if (isConnected) unawaited(_runUrlTest());
+            }),
+          );
         } else if (state is ProxyStopped) {
+          _stopUrlTestTimer();
           if (state.errMessage != null && wasConnected) {
             _error = AppError(
               AppErrorKind.connection,
@@ -271,6 +302,7 @@ class VpnController extends ChangeNotifier {
             unawaited(_endSession());
           }
           _countedConnection = false;
+          unawaited(_probeLatency());
         }
         if (!isConnected) {
           _traffic = null;
@@ -285,15 +317,23 @@ class VpnController extends ChangeNotifier {
     _subscriptions.add(
       _engine.groupStream.listen((groups) {
         _groups = groups;
-        final delays = <String, int>{};
+        final merged = Map<String, int>.from(_delays);
+        var changed = false;
         for (final group in groups) {
           for (final item in group.items ?? const <ClientGroupItem>[]) {
-            if (item.urlTestDelay > 0 && _catalog.byTag(item.tag) != null) {
-              delays[item.tag] = item.urlTestDelay;
+            final delay = item.urlTestDelay;
+            if (delay <= 0 || _catalog.byTag(item.tag) == null) continue;
+            if (merged[item.tag] != delay) {
+              merged[item.tag] = delay;
+              changed = true;
             }
           }
         }
-        _delays = Map.unmodifiable(delays);
+        if (changed) {
+          _delays = Map.unmodifiable(merged);
+          _delaysAt = DateTime.now();
+          unawaited(_saveDelays());
+        }
         notifyListeners();
       }),
     );
@@ -311,6 +351,104 @@ class VpnController extends ChangeNotifier {
       );
     } catch (_) {
       // Traffic is best-effort; some platforms may not implement it.
+    }
+  }
+
+  // -------------------------------------------------------------- latency
+
+  /// Fills the list with real measurements: a TCP handshake probe while
+  /// disconnected, the engine's URL test while the tunnel is up.
+  Future<void> _probeLatency() async {
+    if (_probing) return;
+    _probing = true;
+    _notify();
+    try {
+      if (isConnected) {
+        await _runUrlTest();
+        return;
+      }
+      final generation = _catalogGeneration;
+      final results = await _latencyProbe.measure(_catalog);
+      if (generation != _catalogGeneration || isConnected) return;
+      if (results.isEmpty) return;
+      _delays = Map.unmodifiable({..._delays, ...results});
+      _delaysAt = DateTime.now();
+      _notify();
+      unawaited(_saveDelays(force: true));
+    } finally {
+      _probing = false;
+      _notify();
+    }
+  }
+
+  Future<void> _runUrlTest() async {
+    if (!isConnected) return;
+    final tag = _catalog.defaultGroupTag;
+    try {
+      await _engine.urlTest(groupTag: tag);
+    } catch (_) {
+      // Latency is best-effort; a failed test must never surface as an error.
+    }
+  }
+
+  void _startUrlTestTimer() {
+    _urlTestTimer ??= Timer.periodic(
+      const Duration(seconds: 60),
+      (_) => unawaited(_runUrlTest()),
+    );
+  }
+
+  void _stopUrlTestTimer() {
+    _urlTestTimer?.cancel();
+    _urlTestTimer = null;
+  }
+
+  Future<void> _saveDelays({bool force = false}) async {
+    final prefs = _prefs;
+    if (prefs == null) return;
+    final now = DateTime.now();
+    if (!force &&
+        _lastDelaysSave != null &&
+        now.difference(_lastDelaysSave!) < const Duration(seconds: 20)) {
+      return;
+    }
+    _lastDelaysSave = now;
+    try {
+      await prefs.setString(_kDelays, jsonEncode(_delays));
+      final at = _delaysAt;
+      if (at != null) {
+        await prefs.setInt(_kDelaysAt, at.millisecondsSinceEpoch);
+      }
+    } catch (_) {
+      // Persistence is optional; the in-memory samples still render.
+    }
+  }
+
+  void _pruneDelays() {
+    if (_delays.isEmpty || _catalog.isEmpty) return;
+    final pruned = <String, int>{
+      for (final entry in _delays.entries)
+        if (_catalog.byTag(entry.key) != null) entry.key: entry.value,
+    };
+    if (pruned.length != _delays.length) {
+      _delays = Map.unmodifiable(pruned);
+    }
+  }
+
+  static Map<String, int> _decodeDelays(String? raw) {
+    if (raw == null || raw.isEmpty) return {};
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map) return {};
+      return {
+        for (final entry in decoded.entries)
+          if (entry.key is String &&
+              entry.value is num &&
+              (entry.value as num) > 0)
+            entry.key as String: (entry.value as num).toInt(),
+      };
+    } catch (_) {
+      return {};
     }
   }
 
@@ -433,7 +571,9 @@ class VpnController extends ChangeNotifier {
   Future<void> _apply(ProfileBundle bundle) async {
     _profileJson = bundle.json;
     _catalog = ServerCatalog.parse(bundle.json);
+    _catalogGeneration++;
     _updatedAt = bundle.updatedAt;
+    _pruneDelays();
     if (_catalog.isEmpty) {
       _error = const AppError(AppErrorKind.unsupportedFormat);
     }
@@ -448,6 +588,7 @@ class VpnController extends ChangeNotifier {
     } catch (_) {
       // A failed cache write must not hide a successfully parsed catalog.
     }
+    if (!_catalog.isEmpty) unawaited(_probeLatency());
   }
 
   /// Selects a server, or auto mode when [server] is null.
@@ -634,6 +775,10 @@ class VpnController extends ChangeNotifier {
   @override
   void dispose() {
     _stopTicker();
+    _probeTimer?.cancel();
+    _probeTimer = null;
+    _stopUrlTestTimer();
+    unawaited(_saveDelays(force: true));
     for (final subscription in _subscriptions) {
       unawaited(subscription.cancel());
     }

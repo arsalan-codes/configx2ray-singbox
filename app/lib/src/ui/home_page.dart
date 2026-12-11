@@ -10,6 +10,7 @@ import '../models/server_info.dart';
 import '../theme.dart';
 import '../vpn_controller.dart';
 import 'app_drawer.dart';
+import 'brand.dart';
 import 'connection_card.dart';
 import 'servers_page.dart';
 import 'widgets.dart';
@@ -183,15 +184,7 @@ class _HomePageState extends State<HomePage> {
           icon: const Icon(Icons.menu_rounded, size: 26),
           tooltip: strings.menu,
         ),
-        title: Text(
-          strings.appName,
-          style: const TextStyle(
-            fontSize: 23,
-            fontWeight: FontWeight.w900,
-            letterSpacing: -0.6,
-            color: AppColors.ink,
-          ),
-        ),
+        title: const BrandWordmark(height: 27),
         actions: [
           Padding(
             padding: const EdgeInsetsDirectional.only(end: 12),
@@ -448,19 +441,13 @@ class _PeriodTabs extends StatelessWidget {
           active: period == StatsPeriod.today,
           onTap: () => onChanged(StatsPeriod.today),
         ),
-        const Text(
-          '|',
-          style: TextStyle(fontSize: 12, color: Color(0xFFC3C9D0)),
-        ),
+        const TabDivider(),
         GraphTab(
           label: strings.thisMonth,
           active: period == StatsPeriod.month,
           onTap: () => onChanged(StatsPeriod.month),
         ),
-        const Text(
-          '|',
-          style: TextStyle(fontSize: 12, color: Color(0xFFC3C9D0)),
-        ),
+        const TabDivider(),
         GraphTab(
           label: strings.allTime,
           active: period == StatsPeriod.all,

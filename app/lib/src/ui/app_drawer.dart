@@ -5,6 +5,7 @@ import '../i18n/language.dart';
 import '../i18n/locale_controller.dart';
 import '../theme.dart';
 import '../vpn_controller.dart';
+import 'brand.dart';
 
 /// Side menu: language switch, server refresh and about. No config surface.
 class AppDrawer extends StatelessWidget {
@@ -34,7 +35,7 @@ class AppDrawer extends StatelessWidget {
             ),
             const SizedBox(height: 14),
             Text(
-              '${strings.version} 0.2.0',
+              strings.versionLabel,
               style: const TextStyle(fontSize: 12, color: AppColors.faint),
             ),
           ],
@@ -73,30 +74,10 @@ class AppDrawer extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    width: 54,
-                    height: 54,
-                    decoration: const BoxDecoration(
-                      color: Colors.white,
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.shield_rounded,
-                      color: AppColors.mintDeep,
-                      size: 28,
-                    ),
-                  ),
+                  const BrandMark(size: 54),
                   const SizedBox(height: 12),
-                  Text(
-                    strings.appName,
-                    style: const TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: -0.5,
-                      color: AppColors.ink,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
+                  const BrandWordmark(height: 28),
+                  const SizedBox(height: 4),
                   Text(
                     strings.tagline,
                     style: const TextStyle(
@@ -214,7 +195,7 @@ class AppDrawer extends StatelessWidget {
               child: Row(
                 children: [
                   Text(
-                    '${strings.version} 0.2.0',
+                    strings.versionLabel,
                     style: const TextStyle(
                       fontSize: 11,
                       color: AppColors.faint,

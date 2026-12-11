@@ -90,12 +90,12 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "dev.arsalan" "\0"
-            VALUE "FileDescription", "arsalan_confs" "\0"
+            VALUE "FileDescription", "DOOM VPN" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "arsalan_confs" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2026 dev.arsalan. All rights reserved." "\0"
-            VALUE "OriginalFilename", "arsalan_confs.exe" "\0"
-            VALUE "ProductName", "arsalan_confs" "\0"
+            VALUE "OriginalFilename", "DoomVpn.exe" "\0"
+            VALUE "ProductName", "DOOM VPN" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

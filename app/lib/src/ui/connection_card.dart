@@ -90,50 +90,11 @@ class _ConnectionHeaderCardState extends State<ConnectionHeaderCard> {
             style: const TextStyle(fontSize: 13, color: AppColors.muted),
           ),
           const SizedBox(height: 12),
-          SizedBox(
-            height: 38,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    GraphTab(
-                      label: strings.usage,
-                      active: _metric == GraphMetric.usage,
-                      onTap: () => setState(() => _metric = GraphMetric.usage),
-                    ),
-                    const _TabDivider(),
-                    GraphTab(
-                      label: strings.latency,
-                      active: _metric == GraphMetric.latency,
-                      onTap: () =>
-                          setState(() => _metric = GraphMetric.latency),
-                    ),
-                    const _TabDivider(),
-                    GraphTab(
-                      label: strings.loss,
-                      active: _metric == GraphMetric.loss,
-                      onTap: () => setState(() => _metric = GraphMetric.loss),
-                    ),
-                  ],
-                ),
-                PositionedDirectional(
-                  end: 0,
-                  top: 0,
-                  bottom: 0,
-                  child: IconButton(
-                    onPressed: widget.onCopy,
-                    tooltip: strings.copySummary,
-                    icon: const Icon(
-                      Icons.ios_share_rounded,
-                      size: 19,
-                      color: AppColors.muted,
-                    ),
-                  ),
-                ),
-              ],
-            ),
+          MetricTabs(
+            strings: strings,
+            metric: _metric,
+            onMetricChanged: (metric) => setState(() => _metric = metric),
+            onShare: widget.onCopy,
           ),
           const SizedBox(height: 2),
           SizedBox(
@@ -153,14 +114,69 @@ class _ConnectionHeaderCardState extends State<ConnectionHeaderCard> {
   }
 }
 
-class _TabDivider extends StatelessWidget {
-  const _TabDivider();
+/// Centered metric tabs with a reserved share action on the trailing side.
+class MetricTabs extends StatelessWidget {
+  const MetricTabs({
+    super.key,
+    required this.strings,
+    required this.metric,
+    required this.onMetricChanged,
+    required this.onShare,
+  });
+
+  final AppStrings strings;
+  final GraphMetric metric;
+  final ValueChanged<GraphMetric> onMetricChanged;
+  final VoidCallback onShare;
 
   @override
   Widget build(BuildContext context) {
-    return const Text(
-      '|',
-      style: TextStyle(fontSize: 12, color: Color(0xFFC3C9D0)),
+    return SizedBox(
+      height: 44,
+      child: Row(
+        children: [
+          const SizedBox(width: 44),
+          Expanded(
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                GraphTab(
+                  label: strings.usage,
+                  active: metric == GraphMetric.usage,
+                  onTap: () => onMetricChanged(GraphMetric.usage),
+                ),
+                const TabDivider(),
+                GraphTab(
+                  label: strings.latency,
+                  active: metric == GraphMetric.latency,
+                  onTap: () => onMetricChanged(GraphMetric.latency),
+                ),
+                const TabDivider(),
+                GraphTab(
+                  label: strings.loss,
+                  active: metric == GraphMetric.loss,
+                  onTap: () => onMetricChanged(GraphMetric.loss),
+                ),
+              ],
+            ),
+          ),
+          SizedBox(
+            width: 44,
+            height: 44,
+            child: IconButton(
+              onPressed: onShare,
+              tooltip: strings.copySummary,
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints.tightFor(width: 40, height: 40),
+              icon: const Icon(
+                Icons.ios_share_rounded,
+                size: 19,
+                color: AppColors.muted,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

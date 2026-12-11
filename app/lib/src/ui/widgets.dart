@@ -443,6 +443,21 @@ class ErrorBanner extends StatelessWidget {
   }
 }
 
+/// Thin vertical divider used between metric and period tabs.
+class TabDivider extends StatelessWidget {
+  const TabDivider({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 1,
+      height: 14,
+      margin: const EdgeInsets.symmetric(horizontal: 6),
+      color: const Color(0xFFC3C9D0),
+    );
+  }
+}
+
 /// Small label used for tabs such as Usage | Latency | Loss.
 class GraphTab extends StatelessWidget {
   const GraphTab({
@@ -460,18 +475,21 @@ class GraphTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(6),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: active ? FontWeight.w700 : FontWeight.w500,
-            color: active ? AppColors.ink : AppColors.faint,
-            letterSpacing: 0.2,
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(9),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+              color: active ? AppColors.ink : AppColors.faint,
+              letterSpacing: 0.2,
+            ),
           ),
         ),
       ),

@@ -2,7 +2,7 @@
     <!-- Release builds fetch the subscription; debug manifests don't apply here. -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <application
-        android:label="arsalanConfs"
+        android:label="DOOM VPN"
         android:name=".MyApplication"
         android:icon="@mipmap/ic_launcher"
         android:usesCleartextTraffic="true">

@@ -13,7 +13,7 @@ class ArpApp extends StatelessWidget {
   Widget build(BuildContext context) {
     final locale = context.watch<LocaleController>();
     return MaterialApp(
-      title: 'arsalanConfs',
+      title: 'DOOM VPN',
       debugShowCheckedModeBanner: false,
       theme: buildAppTheme(),
       locale: locale.locale,

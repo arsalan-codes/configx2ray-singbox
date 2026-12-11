@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_sing_box/flutter_sing_box.dart';
 import 'package:mmkv/mmkv.dart';
 import 'package:provider/provider.dart';
@@ -6,10 +7,22 @@ import 'package:provider/provider.dart';
 import 'src/app.dart';
 import 'src/i18n/locale_controller.dart';
 import 'src/theme.dart';
+import 'src/ui/brand.dart';
 import 'src/vpn_controller.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  SystemChrome.setSystemUIOverlayStyle(
+    const SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: Brightness.dark,
+      statusBarBrightness: Brightness.light,
+      systemNavigationBarColor: Colors.white,
+      systemNavigationBarIconBrightness: Brightness.dark,
+      systemNavigationBarDividerColor: Colors.transparent,
+      systemNavigationBarContrastEnforced: false,
+    ),
+  );
   runApp(const BootstrapApp());
 }
 
@@ -80,23 +93,11 @@ class _BootstrapAppState extends State<BootstrapApp> {
                           ],
                         ),
                       ),
-                      child: const Icon(
-                        Icons.shield_rounded,
-                        size: 44,
-                        color: AppColors.mintDeep,
-                      ),
+                      alignment: Alignment.center,
+                      child: const BrandMark(size: 66),
                     ),
                     const SizedBox(height: 18),
-                    const Text(
-                      'arsalanConfs',
-                      style: TextStyle(
-                        fontFamily: 'Vazirmatn',
-                        fontSize: 24,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: -0.6,
-                        color: AppColors.ink,
-                      ),
-                    ),
+                    const BrandWordmark(height: 26),
                     const SizedBox(height: 28),
                     if (snapshot.hasError) ...[
                       const Icon(

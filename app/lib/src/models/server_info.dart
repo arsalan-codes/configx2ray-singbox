@@ -24,6 +24,15 @@ class ServerInfo {
   String get numberLabel => number.toString().padLeft(2, '0');
 }
 
+/// Network address used only for latency probing; never shown to the user.
+class ProbeTarget {
+  const ProbeTarget(this.tag, this.host, this.port);
+
+  final String tag;
+  final String host;
+  final int port;
+}
+
 /// All servers in the active profile, parsed locally so the list is available
 /// even before a VPN connection exists.
 class ServerCatalog {
@@ -31,6 +40,7 @@ class ServerCatalog {
     required this.servers,
     required this.rootTag,
     required this.defaultGroupTag,
+    this.probeTargets = const [],
     this._byTag = const {},
   });
 
@@ -47,6 +57,9 @@ class ServerCatalog {
 
   /// Group the selector uses by default (normally `fast`), i.e. auto mode.
   final String defaultGroupTag;
+
+  /// TCP endpoints used for latency measurement while disconnected.
+  final List<ProbeTarget> probeTargets;
 
   final Map<String, ServerInfo> _byTag;
 
@@ -116,6 +129,7 @@ class ServerCatalog {
         'tor',
       };
       final servers = <ServerInfo>[];
+      final probeTargets = <ProbeTarget>[];
       final seen = <String>{};
       var fallbackNumber = 0;
 
@@ -125,6 +139,14 @@ class ServerCatalog {
         if (tag == null || tag.isEmpty || !seen.add(tag)) continue;
         if (hiddenTypes.contains(type)) continue;
         fallbackNumber++;
+        final host = node['server']?.toString();
+        final rawPort = node['server_port'];
+        final port = rawPort is int
+            ? rawPort
+            : int.tryParse(rawPort?.toString() ?? '');
+        if (host != null && host.isNotEmpty && port != null && port > 0) {
+          probeTargets.add(ProbeTarget(tag, host, port));
+        }
         final match = RegExp(r'^([A-Za-z]{2})-(\d+)$').firstMatch(tag);
         var code = '';
         var number = fallbackNumber;
@@ -154,6 +176,7 @@ class ServerCatalog {
         servers: List.unmodifiable(servers),
         rootTag: rootTag,
         defaultGroupTag: defaultGroup,
+        probeTargets: List.unmodifiable(probeTargets),
         byTag: Map.unmodifiable({for (final s in servers) s.tag: s}),
       );
     } catch (_) {
