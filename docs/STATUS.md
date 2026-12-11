@@ -13,9 +13,9 @@ are the remaining M1 work.
 
 ## Current revision
 
-- M0 commit: `1e92bf9`.
-- M1 data-path commit: `e330953` (`feat(doomvpn): M1 data-path harness with JOIN, DATAGRAM echo and dedup`).
-- Evidence was regenerated on the clean `e330953` tree; the revision is printed in each evidence file.
+- M0 commit: `6f9a492`.
+- M1 data-path commit: `4f642b2`.
+- Evidence was regenerated at `2f495b9` (code identical to `4f642b2`; later commits are documentation only) and each evidence file prints its revision.
 
 ## What actually works
 
@@ -85,8 +85,9 @@ checks as skipped; the gateway and client are not verified on Windows.
   store counts only joined paths; effective paths per session can be 1 + 4.
 - Join grants are currently issued in-process by the demo; a real grant channel
   belongs to the control service (M3/M4).
-- The legacy Flutter client is unrelated to DoomVpn and its Windows release zip
-  is still pending a rebuild; its wordmark has a known glyph-overlap defect.
+- The legacy Flutter client is unrelated to DoomVpn. Its Windows release zip was
+  rebuilt and smoke-tested (`app/release/DoomVpn-windows-x64.zip`, window title
+  `DOOM VPN`), but its wordmark still has a known glyph-overlap defect.
 
 ## Decisions that need the owner
 
