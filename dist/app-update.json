@@ -2,7 +2,7 @@
     "schema_version":  1,
     "latest":  "0.6.5",
     "minimum_supported":  "0.5.0",
-    "published_at":  "2026-12-11T22:07:08Z",
+    "published_at":  "2026-12-11T22:16:44Z",
     "release_url":  "https://github.com/arsalan-codes/configx2ray-singbox/releases/tag/app-v0.6.5",
     "notes_fa":  "تست واقعی تاخیر برای همه سرورها بدون نیاز به اتصال، اصلاح قطعی نمایش دانلود/آپلود و پشتیبانی از هسته Xray.",
     "notes_en":  "Real server management: duplicate nodes collapsed, per-node latency through the proxy, measured throughput, best-node automatic mode, battery optimisations and a fixed download/upload meter.",
