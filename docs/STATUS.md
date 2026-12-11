@@ -9,9 +9,9 @@ Next milestone: **M1 — Linux single-path VPN (TUN client, gateway data path, D
 
 ## Current revision
 
-- Base revision before M0 work: `b9df4d1`.
-- M0 commit: `M0_COMMIT_PLACEHOLDER` (this commit).
-- Verified tree: M0 commit, no local modifications except generated `target/` and `app/release/` (git-ignored).
+- Previous revision: `b9df4d1`.
+- M0 commit: `1e92bf9` (`feat(doomvpn): M0 secure QUIC handshake, sessions, scheduler and doctor`).
+- Evidence below was regenerated against `1e92bf9` on a clean tree.
 
 ## What actually works
 

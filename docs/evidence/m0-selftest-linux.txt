@@ -1,6 +1,6 @@
-DoomVpn selftest · gateway 127.0.0.1:38598 · b9df4d1
-[pass] gateway binds an ephemeral loopback listener — listening on 127.0.0.1:38598
-[pass] valid mTLS handshake is accepted — session 17759112427646521844 epoch 3310809789 lease 10.66.0.2
+DoomVpn selftest · gateway 127.0.0.1:50111 · 1e92bf9
+[pass] gateway binds an ephemeral loopback listener — listening on 127.0.0.1:50111
+[pass] valid mTLS handshake is accepted — session 15741460577584960211 epoch 1744699441 lease 10.66.0.2
 [pass] session lease is exclusive and inside the pool — lease 10.66.0.2 prefix 16
 [pass] gateway binds the session to the authenticated identity — active sessions 1, identity match true
 [pass] wrong server certificate is rejected — rejected as expected: connection failed: the cryptographic handshake failed: error 48: invalid peer certificate: UnknownIssuer
