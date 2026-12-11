@@ -99,6 +99,39 @@ void main() {
     expect(book.of('NL-01')!.failures, 0);
   });
 
+  test('throughput reorders nodes that share a latency', () {
+    final book = HealthBook();
+    book.recordSuccess('slow-but-close', 40, t0);
+    book.recordSuccess('fast-but-far', 120, t0);
+    book.recordThroughput('slow-but-close', 0.4, t0);
+    book.recordThroughput('fast-but-far', 25, t0);
+
+    final slow = book.scoreOf('slow-but-close', t0)!;
+    final fast = book.scoreOf('fast-but-far', t0)!;
+
+    expect(fast, lessThan(slow), reason: 'a crawling node must lose the ranking');
+    expect(
+      book.stabilityOf('fast-but-far', t0),
+      greaterThan(book.stabilityOf('slow-but-close', t0)!),
+    );
+  });
+
+  test('throughput survives a persist round-trip and expires', () {
+    final book = HealthBook();
+    book.recordThroughput('DE-01', 12.5, t0);
+
+    final restored = HealthBook.decode(book.encode());
+    expect(restored.throughputOf('DE-01', t0), closeTo(12.5, 0.01));
+    // Older than the trust window: the ranking must not use it.
+    expect(
+      restored.throughputOf('DE-01', t0.add(const Duration(hours: 1))),
+      isNull,
+    );
+
+    restored.clearThroughput();
+    expect(restored.throughputOf('DE-01', t0), isNull);
+  });
+
   test('stability labels bucket the 0..1 score', () {
     expect(labelFor(null), HealthLabel.unknown);
     expect(labelFor(0.95), HealthLabel.excellent);

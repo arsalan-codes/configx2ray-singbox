@@ -307,6 +307,7 @@ class _LocationsTabState extends State<LocationsTab> {
                           controller.recommendedServer?.tag == server.tag,
                       quality: controller.healthLabelOf(server),
                       quarantined: controller.isQuarantined(server),
+                      mbps: controller.mbpsOf(server),
                       onTap: () {
                         controller.selectServer(server);
                         if (!controller.isConnected) controller.connect();
@@ -608,6 +609,7 @@ class _ServerTile extends StatelessWidget {
     required this.recommended,
     required this.quality,
     required this.quarantined,
+    required this.mbps,
     required this.onTap,
   });
 
@@ -618,6 +620,7 @@ class _ServerTile extends StatelessWidget {
   final bool recommended;
   final HealthLabel quality;
   final bool quarantined;
+  final double? mbps;
   final VoidCallback onTap;
 
   @override
@@ -670,11 +673,43 @@ class _ServerTile extends StatelessWidget {
                           )
                         else
                           HealthBadge(label: quality, strings: strings),
+                        if (server.duplicateCount > 0) ...[
+                          const SizedBox(width: 8),
+                          Tooltip(
+                            message: strings.sameServerTooltip,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 5,
+                                vertical: 1,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppColors.section,
+                                borderRadius: BorderRadius.circular(999),
+                              ),
+                              child: Text(
+                                '×${strings.digits(server.duplicateCount + 1)}',
+                                textDirection: TextDirection.ltr,
+                                style: const TextStyle(
+                                  fontSize: 9,
+                                  color: AppColors.muted,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ],
                     ),
                   ],
                 ),
               ),
+              if (mbps != null) ...[
+                Text(
+                  strings.throughput(mbps!),
+                  textDirection: TextDirection.ltr,
+                  style: const TextStyle(fontSize: 10, color: AppColors.muted),
+                ),
+                const SizedBox(width: 6),
+              ],
               DelayStars(delay: delay, size: 13),
               const SizedBox(width: 8),
               DelayText(milliseconds: delay, strings: strings, fontSize: 12),

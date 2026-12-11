@@ -1,11 +1,13 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:flutter_sing_box/flutter_sing_box.dart';
 import 'package:http/http.dart' as http;
 import 'package:path/path.dart' as p;
 
 import 'errors.dart';
+import 'profile_tuning.dart';
 
 /// Subscription used by the app; the user never sees or edits this value.
 const defaultSubscriptionUrl =
@@ -87,13 +89,14 @@ class SubscriptionRepository {
   ///
   /// Android resolves `using_config` to `<dir>/using_config.json`; Windows does
   /// the same and also bakes that path into the installed system service, so
-  /// the file must exist before the first connect.
+  /// the file must exist before the first connect. The engine receives a tuned
+  /// copy ([ProfileTuning]); the stored profile stays verbatim.
   Future<void> prepareForEngine(String json, String profileName) async {
     final core = CoreStorage();
     final dir = await core.getStorageDirectory();
     await dir.create(recursive: true);
     final target = File(p.join(dir.path, 'using_config.json'));
-    await target.writeAsString(json, flush: true);
+    await target.writeAsString(ProfileTuning.apply(json), flush: true);
     core.setUsingConfig(dir.path);
     core.setSelectedProfileName(profileName);
   }
@@ -104,18 +107,16 @@ class SubscriptionRepository {
       throw const SubscriptionException(AppError(AppErrorKind.emptyResponse));
     }
     if (trimmed.startsWith('{')) {
-      try {
-        final decoded = jsonDecode(trimmed);
-        if (decoded is Map<String, dynamic> && _looksLikeProfile(decoded)) {
-          return ProfileBundle(
-            json: trimmed,
-            name: 'arsalanConfs',
-            nodes: _countNodes(decoded),
-            updatedAt: DateTime.now(),
-          );
-        }
-      } on FormatException {
-        // Not JSON: fall through to the plugin parser (Base64/YAML).
+      // Inspect off the UI isolate: the profile is decoded once for validation
+      // and once more for the catalog, and neither pass should jank a frame.
+      final nodes = await Isolate.run(() => _inspectProfile(trimmed));
+      if (nodes != null) {
+        return ProfileBundle(
+          json: trimmed,
+          name: 'arsalanConfs',
+          nodes: nodes,
+          updatedAt: DateTime.now(),
+        );
       }
     }
 
@@ -140,6 +141,20 @@ class SubscriptionRepository {
     return map['inbounds'] is List &&
         outbounds is List &&
         outbounds.length >= 2;
+  }
+
+  /// Returns the node count for a valid sing-box profile, or null when the
+  /// body is not JSON we should keep verbatim.
+  static int? _inspectProfile(String body) {
+    try {
+      final decoded = jsonDecode(body);
+      if (decoded is Map<String, dynamic> && _looksLikeProfile(decoded)) {
+        return _countNodes(decoded);
+      }
+    } catch (_) {
+      // Not JSON: fall through to the plugin parser (Base64/YAML).
+    }
+    return null;
   }
 
   static int _countNodes(Map<String, dynamic> map) {

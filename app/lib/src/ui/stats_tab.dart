@@ -124,13 +124,16 @@ class _StatsTabState extends State<StatsTab> {
                 ],
               ),
               const SizedBox(height: 12),
-              TrafficChart(
-                usage: controller.usageSamples,
-                latency: controller.latencySamples,
-                loss: controller.lossSamples,
-                metric: _metric,
-                connected: controller.isConnected,
-                height: 140,
+              ValueListenableBuilder<int>(
+                valueListenable: controller.graphRevision,
+                builder: (context, revision, child) => TrafficChart(
+                  usage: controller.usageSamples,
+                  latency: controller.latencySamples,
+                  loss: controller.lossSamples,
+                  metric: _metric,
+                  connected: controller.isConnected,
+                  height: 140,
+                ),
               ),
               const SizedBox(height: 8),
               SingleChildScrollView(
@@ -149,8 +152,10 @@ class _StatsTabState extends State<StatsTab> {
           icon: Icons.timer_rounded,
           color: AppColors.mint,
           title: strings.connectedTime,
-          value: strings.duration(
-            Duration(seconds: controller.connectedSeconds),
+          valueBuilder: (context) => ValueListenableBuilder<int>(
+            valueListenable: controller.connectedClock,
+            builder: (context, seconds, _) =>
+                Text(strings.duration(Duration(seconds: seconds))),
           ),
         ),
         const SizedBox(height: 10),
@@ -292,13 +297,18 @@ class _StatCard extends StatelessWidget {
     required this.icon,
     required this.color,
     required this.title,
-    required this.value,
-  });
+    this.value,
+    this.valueBuilder,
+  }) : assert(value != null || valueBuilder != null);
 
   final IconData icon;
   final Color color;
   final String title;
-  final String value;
+  final String? value;
+
+  /// Used by values that update on their own (the session clock), so the rest
+  /// of the tab does not rebuild every second.
+  final WidgetBuilder? valueBuilder;
 
   @override
   Widget build(BuildContext context) {
@@ -335,17 +345,28 @@ class _StatCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 2),
-                Text(
-                  value,
-                  textDirection: TextDirection.ltr,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.ink,
+                if (valueBuilder != null)
+                  DefaultTextStyle(
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.ink,
+                      fontFamily: 'Vazirmatn',
+                    ),
+                    child: valueBuilder!(context),
+                  )
+                else
+                  Text(
+                    value!,
+                    textDirection: TextDirection.ltr,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.ink,
+                    ),
                   ),
-                ),
               ],
             ),
           ),

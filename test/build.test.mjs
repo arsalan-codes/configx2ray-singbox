@@ -95,6 +95,24 @@ test("duplicate servers stay unique with a numeric suffix", () => {
   );
 });
 
+test("identical nodes published under several tags collapse to one", () => {
+  const link = "vless://11111111-2222-3333-4444-555555555555@203.0.113.5:443?security=tls&sni=x.com";
+  const base = { proto: "vless", addedAt: new Date().toISOString() };
+  const entries = [
+    { ...base, key: "a1", country: "US", link: `${link}#one`, speed: { mbps: 2, at: new Date().toISOString() } },
+    { ...base, key: "a2", country: "US", link: `${link}#two`, speed: { mbps: 12, at: new Date().toISOString() } },
+    { ...base, key: "a3", country: "US", link: `${link}#three` },
+    { ...base, key: "b1", country: "US", link: "vless://11111111-2222-3333-4444-555555555555@203.0.113.5:443?security=tls&sni=x.com&type=ws&path=%2Fws#other" },
+  ];
+  const { items, outbounds, duplicates } = buildOutbounds(entries, { naming: { scheme: "country-index", order: "speed" } });
+
+  assert.equal(duplicates, 2);
+  assert.equal(outbounds.length, 2, "a different transport path is a different node");
+  assert.equal(items.length, 2);
+  // The fastest copy is the one that survives.
+  assert.equal(freshSpeed(items[0].entry), 12);
+});
+
 test("profile name, auto group and gemini group follow the country data", () => {
   const base = { proto: "vless", addedAt: new Date().toISOString() };
   const entries = [

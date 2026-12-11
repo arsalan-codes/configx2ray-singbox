@@ -38,7 +38,9 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state != AppLifecycleState.resumed) return;
+    final resumed = state == AppLifecycleState.resumed;
+    context.read<VpnController>().setForeground(resumed);
+    if (!resumed) return;
     context.read<UpdateController>().onAppResumed();
   }
 

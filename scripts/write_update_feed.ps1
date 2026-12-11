@@ -4,14 +4,14 @@
 # the matching GitHub release tag before publishing the feed, otherwise the app
 # will report a download failure.
 param(
-    [string]$Version = "0.6.1",
-    [string]$Tag = "app-v0.6.1",
+    [string]$Version = "0.6.2",
+    [string]$Tag = "app-v0.6.2",
     [string]$Repo = "arsalan-codes/configx2ray-singbox",
     [string]$Minimum = "0.5.0",
     [string]$Apk = "",
     [string]$Zip = "",
-    [string]$NotesFa = "رفع باگ‌های اتصال و بروزرسانی: اتصال خودکار پایدار در اولین اجرا، لغو اتصال در حال اتصال، بررسی مجدد SHA-256 فایل ذخیره‌شده و تلاش دوباره پس از خطای بررسی نسخه.",
-    [string]$NotesEn = "Connection and updater fixes: reliable first-launch auto-connect, cancellable connects, re-verified cached archives and retry after failed update checks.",
+    [string]$NotesFa = "مدیریت واقعی سرورها: حذف نسخه‌های تکراری، پینگ از مسیر خود سرور، سنجش سرعت واقعی و انتخاب بهترین سرور در حالت خودکار، بهینه‌سازی مصرف باتری و اصلاح نمایش دانلود/آپلود.",
+    [string]$NotesEn = "Real server management: duplicate nodes collapsed, per-node latency through the proxy, measured throughput, best-node automatic mode, battery optimisations and a fixed download/upload meter.",
     [string]$Out = "dist/app-update.json"
 )
 

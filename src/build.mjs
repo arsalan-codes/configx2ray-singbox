@@ -167,6 +167,48 @@ export function nameItems(parsed, { naming = {}, overrides = {}, profileName = "
 }
 
 /**
+ * Identity of a node, ignoring its tag. The upstream channel republishes the
+ * same config under many links (one run had 24 identical US entries), which
+ * inflates the profile, makes every client probe the same endpoint repeatedly
+ * and hides the real choice from the user.
+ */
+export function outboundIdentity(outbound) {
+  const canonical = (value) => {
+    if (Array.isArray(value)) return value.map(canonical);
+    if (value && typeof value === "object") {
+      return Object.fromEntries(
+        Object.keys(value)
+          .sort((a, b) => a.localeCompare(b))
+          .map((key) => [key, canonical(value[key])])
+      );
+    }
+    return value;
+  };
+  const copy = { ...outbound };
+  // The tag is only a label; everything else defines the actual connection, so
+  // two nodes with the same credentials but a different transport must stay
+  // separate.
+  delete copy.tag;
+  return JSON.stringify(canonical(copy));
+}
+
+/** Keeps the copy with the best measured speed, then the lowest real delay. */
+function preferCopy(candidate, current) {
+  const candidateSpeed = freshSpeed(candidate.entry);
+  const currentSpeed = freshSpeed(current.entry);
+  if (typeof candidateSpeed === "number" && typeof currentSpeed === "number" && candidateSpeed !== currentSpeed) {
+    return candidateSpeed > currentSpeed;
+  }
+  const candidateDelay = freshRealDelay(candidate.entry);
+  const currentDelay = freshRealDelay(current.entry);
+  if (typeof candidateDelay === "number" && typeof currentDelay === "number" && candidateDelay !== currentDelay) {
+    return candidateDelay < currentDelay;
+  }
+  if (typeof candidateDelay === "number" && typeof currentDelay !== "number") return true;
+  return false;
+}
+
+/**
  * Turn stored share links into sing-box outbounds.
  * The channel's own remarks are just "@ConfigX2ray🌐12" noise, so names are
  * generated from the server's country and address.
@@ -207,13 +249,27 @@ export function buildOutbounds(entries, { profileName = "proxy", naming = {}, ov
     }
   }
 
-  const items = nameItems(parsed, { naming, overrides, profileName });
+  const named = nameItems(parsed, { naming, overrides, profileName });
+  const byIdentity = new Map();
+  let duplicates = 0;
+  for (const item of named) {
+    const identity = outboundIdentity(item.outbound);
+    const current = byIdentity.get(identity);
+    if (!current) {
+      byIdentity.set(identity, item);
+      continue;
+    }
+    duplicates++;
+    if (preferCopy(item, current)) byIdentity.set(identity, item);
+  }
+  const items = [...byIdentity.values()];
 
   return {
     items,
     outbounds: items.filter((item) => item.kind !== "endpoint").map((item) => item.outbound),
     endpoints: items.filter((item) => item.kind === "endpoint").map((item) => item.outbound),
     skipped,
+    duplicates,
     unreachable,
     realDelayFailed,
     tooSlow,
@@ -467,7 +523,10 @@ export function writeOutputs(config, entries) {
     );
     build = buildOutbounds(entries, { ...buildOptions, minMbps: 0 });
   }
-  const { items, outbounds, endpoints, skipped, unreachable, realDelayFailed, tooSlow, used } = build;
+  const { items, outbounds, endpoints, skipped, unreachable, realDelayFailed, tooSlow, duplicates, used } = build;
+  if (duplicates) {
+    log.info(`deduplicated ${duplicates} repeated config(s): the same node was published under several tags`);
+  }
   if (!outbounds.length && !endpoints.length) {
     throw new Error("no usable outbounds were produced; keeping previous dist files");
   }

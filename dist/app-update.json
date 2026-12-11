@@ -1,21 +1,21 @@
 {
     "schema_version":  1,
-    "latest":  "0.6.1",
+    "latest":  "0.6.2",
     "minimum_supported":  "0.5.0",
-    "published_at":  "2026-12-11T11:47:36Z",
-    "release_url":  "https://github.com/arsalan-codes/configx2ray-singbox/releases/tag/app-v0.6.1",
-    "notes_fa":  "رفع باگ‌های اتصال و بروزرسانی: اتصال خودکار پایدار در اولین اجرا، لغو اتصال در حال اتصال، بررسی مجدد SHA-256 فایل ذخیره‌شده و تلاش دوباره پس از خطای بررسی نسخه.",
-    "notes_en":  "Connection and updater fixes: reliable first-launch auto-connect, cancellable connects, re-verified cached archives and retry after failed update checks.",
+    "published_at":  "2026-12-11T16:04:44Z",
+    "release_url":  "https://github.com/arsalan-codes/configx2ray-singbox/releases/tag/app-v0.6.2",
+    "notes_fa":  "مدیریت واقعی سرورها: حذف نسخه‌های تکراری، پینگ از مسیر خود سرور، سنجش سرعت واقعی و انتخاب بهترین سرور در حالت خودکار، بهینه‌سازی مصرف باتری و اصلاح نمایش دانلود/آپلود.",
+    "notes_en":  "Real server management: duplicate nodes collapsed, per-node latency through the proxy, measured throughput, best-node automatic mode, battery optimisations and a fixed download/upload meter.",
     "platforms":  {
                       "android":  {
-                                      "url":  "https://github.com/arsalan-codes/configx2ray-singbox/releases/download/app-v0.6.1/DoomVpn-0.6.1.apk",
-                                      "sha256":  "2b18997bcc597fd04d2ccee1527db38e416383ec7475bcb9e454b18403931390",
-                                      "size":  299746990
+                                      "url":  "https://github.com/arsalan-codes/configx2ray-singbox/releases/download/app-v0.6.2/DoomVpn-0.6.2.apk",
+                                      "sha256":  "e85244d8c6c20dbaeb6a1f0f8d9cd5095667601689af4732b61ed6eb6bd93c9d",
+                                      "size":  299943594
                                   },
                       "windows":  {
-                                      "url":  "https://github.com/arsalan-codes/configx2ray-singbox/releases/download/app-v0.6.1/DoomVpn-0.6.1-windows-x64.zip",
-                                      "sha256":  "9bf518435bcbdf8e0a6503fe7a8d0cde2c66cab1dc3440faeecaead8512dd09c",
-                                      "size":  80052451
+                                      "url":  "https://github.com/arsalan-codes/configx2ray-singbox/releases/download/app-v0.6.2/DoomVpn-0.6.2-windows-x64.zip",
+                                      "sha256":  "44abe115f02abfe28913587e27c9cd5c77c5e2c42093922c84bf853e187af435",
+                                      "size":  80075820
                                   }
                   }
 }

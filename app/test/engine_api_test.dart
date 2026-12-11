@@ -1,0 +1,123 @@
+import 'dart:convert';
+
+import 'package:arsalan_confs/src/engine_api.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+
+void main() {
+  group('EngineApi', () {
+    test('returns the measured delay for a node', () async {
+      late Uri seen;
+      final api = EngineApi(
+        baseUrl: 'http://127.0.0.1:9090',
+        client: MockClient((request) async {
+          seen = request.url;
+          return http.Response(jsonEncode({'delay': 143}), 200);
+        }),
+      );
+
+      final result = await api.proxyDelay('US-22');
+
+      expect(result.delayMs, 143);
+      expect(seen.path, '/proxies/US-22/delay');
+      expect(seen.queryParameters['url'], EngineApi.probeUrl);
+      expect(seen.queryParameters['timeout'], '4000');
+    });
+
+    test('a 404 means the node is not exposed, not that it is fast', () async {
+      final api = EngineApi(
+        baseUrl: 'http://127.0.0.1:9090',
+        client: MockClient((_) async => http.Response('not found', 404)),
+      );
+
+      final result = await api.proxyDelay('CA-01');
+
+      expect(result.delayMs, isNull);
+      expect(result.unavailable, isTrue);
+    });
+
+    test('timeouts and engine errors stay unknown', () async {
+      final api = EngineApi(
+        baseUrl: 'http://127.0.0.1:9090',
+        client: MockClient((_) async => http.Response('{}', 504)),
+      );
+      expect((await api.proxyDelay('DE-01')).delayMs, isNull);
+
+      final broken = EngineApi(
+        baseUrl: 'http://127.0.0.1:9090',
+        client: MockClient((_) async => http.Response('nonsense', 200)),
+      );
+      expect((await broken.proxyDelay('DE-01')).delayMs, isNull);
+    });
+
+    test('reads group delays and ignores non-positive values', () async {
+      final api = EngineApi(
+        baseUrl: 'http://127.0.0.1:9090',
+        client: MockClient(
+          (request) async => http.Response(
+            jsonEncode({'US-22': 90, 'DE-01': 0, 'JP-01': 210}),
+            request.url.path.startsWith('/group') ? 200 : 404,
+          ),
+        ),
+      );
+
+      final delays = await api.groupDelays('auto');
+      expect(delays, {'US-22': 90, 'JP-01': 210});
+    });
+
+    test('selection reports whether the engine accepted it', () async {
+      final calls = <String>[];
+      final api = EngineApi(
+        baseUrl: 'http://127.0.0.1:9090',
+        client: MockClient((request) async {
+          calls.add('${request.method} ${request.url.path} ${request.body}');
+          return http.Response('', 204);
+        }),
+      );
+
+      expect(await api.select('arsalanConfs', 'DE-03'), isTrue);
+      expect(calls.single, contains('PUT /proxies/arsalanConfs'));
+
+      final refusing = EngineApi(
+        baseUrl: 'http://127.0.0.1:9090',
+        client: MockClient((_) async => http.Response('nope', 400)),
+      );
+      expect(await refusing.select('arsalanConfs', 'DE-03'), isFalse);
+    });
+  });
+
+  group('ProfileEndpoints', () {
+    test('uses the loopback proxy inbound from the profile', () {
+      final profile = jsonEncode({
+        'inbounds': [
+          {'type': 'tun', 'tag': 'tun-in'},
+          {'type': 'mixed', 'tag': 'mixed-in', 'listen': '127.0.0.1', 'listen_port': 2080},
+        ],
+      });
+
+      final endpoints = ProfileEndpoints.fromProfile(profile);
+
+      expect(endpoints.proxyPort, 2080);
+      expect(endpoints.findProxy, 'PROXY 127.0.0.1:2080');
+    });
+
+    test('falls back to the documented default for unusable profiles', () {
+      expect(ProfileEndpoints.fromProfile('not json').proxyPort, 2080);
+      expect(
+        ProfileEndpoints.fromProfile(jsonEncode({'inbounds': []})).proxyPort,
+        2080,
+      );
+      expect(
+        ProfileEndpoints.fromProfile(
+          jsonEncode({
+            'inbounds': [
+              {'type': 'mixed', 'listen_port': 0},
+            ],
+          }),
+        ).proxyPort,
+        2080,
+      );
+    });
+  });
+}

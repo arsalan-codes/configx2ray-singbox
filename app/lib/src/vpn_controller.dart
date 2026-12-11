@@ -12,12 +12,15 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'errors.dart';
+import 'engine_api.dart';
 import 'events.dart';
 import 'health.dart';
 import 'latency_probe.dart';
 import 'models/server_info.dart';
 import 'reconnect.dart';
 import 'subscription_repository.dart';
+import 'throughput_probe.dart';
+import 'traffic_meter.dart';
 
 const _kServer = 'selected_server';
 const _kUpdated = 'servers_updated_at';
@@ -40,12 +43,20 @@ enum StatsPeriod { today, month, all }
 
 /// Owns the server catalog, the engine lifecycle and all UI-facing state.
 class VpnController extends ChangeNotifier {
-  VpnController({FlutterSingBox? engine, SubscriptionRepository? repository})
-    : _engine = engine ?? FlutterSingBox(),
-      _repository = repository ?? SubscriptionRepository();
+  VpnController({
+    FlutterSingBox? engine,
+    SubscriptionRepository? repository,
+    EngineApi? api,
+    ThroughputProbe? throughput,
+  }) : _engine = engine ?? FlutterSingBox(),
+       _repository = repository ?? SubscriptionRepository(),
+       _api = api ?? EngineApi(),
+       _throughput = throughput ?? ThroughputProbe();
 
   final FlutterSingBox _engine;
   final SubscriptionRepository _repository;
+  final EngineApi _api;
+  final ThroughputProbe _throughput;
   final Connectivity _connectivity = Connectivity();
 
   SharedPreferences? _prefs;
@@ -88,10 +99,12 @@ class VpnController extends ChangeNotifier {
   int _switchWindowCount = 0;
   DateTime? _lastHealthCheckAt;
   int? _lastHealthCheckMs;
-  DateTime? _lastUrlTestResultsAt;
   int _activeZeroDelays = 0;
   ProxyMode? _windowsTunnelMode;
-
+  Future<void>? _healthCheckFuture;
+  Timer? _healthSaveTimer;
+  bool _healthDirty = false;
+  bool _foreground = true;
   bool _verifying = false;
   DateTime? _lastVerifiedAt;
   int _lastVerifyMs = 0;
@@ -110,23 +123,30 @@ class VpnController extends ChangeNotifier {
   int _catalogGeneration = 0;
   DateTime? _lastDelaysSave;
   Timer? _probeTimer;
-  Timer? _urlTestTimer;
+  Timer? _sweepTimer;
+  Future<void>? _sweepFuture;
+  DateTime? _lastSweepAt;
+  DateTime? _lastThroughputAt;
+  DateTime? _lastAutoPickAt;
+  int _throughputFailures = 0;
+  double? _activeMbps;
 
   int _downlinkRate = 0;
   int _uplinkRate = 0;
 
+  final TrafficMeter _meter = TrafficMeter();
   final List<int> _usageSamples = [];
   final List<int> _latencySamples = [];
   final List<double> _lossSamples = [];
   static const _maxSamples = 28;
+  int _healthChecks = 0;
+  int _healthFailures = 0;
 
   DateTime? _connectedSince;
   Timer? _ticker;
+  final ValueNotifier<int> _connectedClock = ValueNotifier(0);
+  final ValueNotifier<int> _graphRevision = ValueNotifier(0);
   bool _countedConnection = false;
-  int _downTotal = 0;
-  int _upTotal = 0;
-  int _attempts = 0;
-  int _failedAttempts = 0;
 
   Map<String, int> _trafficDays = {};
   int _successConnections = 0;
@@ -163,6 +183,10 @@ class VpnController extends ChangeNotifier {
   List<int> get latencySamples => List.unmodifiable(_latencySamples);
   List<double> get lossSamples => List.unmodifiable(_lossSamples);
   DateTime? get connectedSince => _connectedSince;
+  ValueListenable<int> get connectedClock => _connectedClock;
+
+  /// Ticks once per second so only the graph repaints, not the whole shell.
+  ValueListenable<int> get graphRevision => _graphRevision;
   int get successfulConnections => _successConnections;
   int get failedConnections => _failedConnections;
   int get downlinkRate => _downlinkRate;
@@ -179,6 +203,8 @@ class VpnController extends ChangeNotifier {
   bool get isReconnecting => _reconnectTimer != null;
   int get reconnectAttempt => _reconnectAttempt;
   DateTime? get reconnectAt => _reconnectAt;
+  double? get activeMbps => _activeMbps;
+  int get entryCount => _catalog.entryCount;
   String get connectionStrategy =>
       _selectedServerTag == null ? 'automatic' : 'manual';
   bool get autoSwitch => _autoSwitch;
@@ -221,8 +247,7 @@ class VpnController extends ChangeNotifier {
     ServerInfo? best;
     double? bestScore;
     final now = DateTime.now();
-    for (final server in _catalog.servers) {
-      if (server.countryCode != code) continue;
+    for (final server in _catalog.serversInCountry(code)) {
       final score = _health.scoreOf(
         server.tag,
         now,
@@ -239,6 +264,10 @@ class VpnController extends ChangeNotifier {
 
   ServerInfo? get selectedServer =>
       _selectedServerTag == null ? null : _catalog.byTag(_selectedServerTag!);
+
+  /// Last measured throughput for a node, or null when never measured.
+  double? mbpsOf(ServerInfo server) =>
+      _health.throughputOf(server.tag, DateTime.now());
 
   ServerInfo? get recommendedServer {
     ServerInfo? best;
@@ -304,13 +333,16 @@ class VpnController extends ChangeNotifier {
   }
 
   double get lossPercent {
-    if (_attempts == 0) return 0;
-    return (_failedAttempts / _attempts) * 100;
+    if (_healthChecks == 0) return 0;
+    return (_healthFailures / _healthChecks) * 100;
   }
 
-  int get sessionBytes => _downTotal + _upTotal;
-  int get receivedBytes => _downTotal;
-  int get sentBytes => _upTotal;
+  int get sessionBytes => _meter.sessionBytes;
+  int get receivedBytes => _meter.sessionDown;
+  int get sentBytes => _meter.sessionUp;
+
+  /// True when the engine reports usable traffic counters on this platform.
+  bool get trafficAvailable => _traffic?.trafficAvailable ?? false;
 
   int get connectedSeconds {
     final since = _connectedSince;
@@ -469,7 +501,12 @@ class VpnController extends ChangeNotifier {
     _networkDebounce?.cancel();
     _networkDebounce = Timer(const Duration(milliseconds: 1200), () {
       if (isConnected) {
-        unawaited(_runUrlTest());
+        // A different network means every throughput sample came from a path
+        // that no longer exists; latency is still a usable ordering hint.
+        _health.clearThroughput();
+        _activeMbps = null;
+        _throughputFailures = 0;
+        unawaited(_sweepDelays(force: true));
         unawaited(_checkActiveHealth());
         return;
       }
@@ -554,8 +591,6 @@ class VpnController extends ChangeNotifier {
     _trafficDays = {};
     _successConnections = 0;
     _failedConnections = 0;
-    _attempts = 0;
-    _failedAttempts = 0;
     await _saveStats();
     _notify();
   }
@@ -595,8 +630,7 @@ class VpnController extends ChangeNotifier {
         if (state is ProxyStarting &&
             !wasConnected &&
             _connectedSince == null) {
-          _downTotal = 0;
-          _upTotal = 0;
+          _meter.reset();
           _flushedBytes = 0;
           _traffic = null;
           _usageSamples.clear();
@@ -615,7 +649,7 @@ class VpnController extends ChangeNotifier {
           _startHealthTimer();
           _connectedSince ??= DateTime.now();
           _startTicker();
-          _startUrlTestTimer();
+          _startSweepTimer();
           if (!_countedConnection) {
             _countedConnection = true;
             _successConnections++;
@@ -624,18 +658,22 @@ class VpnController extends ChangeNotifier {
           if (_selectedServerTag != null) {
             unawaited(_applySelectionAfterStart());
           }
+          // Measure the nodes that actually exist, then let automatic mode pick
+          // the best measured one instead of trusting a stale group ordering.
           unawaited(
-            Future<void>.delayed(const Duration(seconds: 2), () {
-              if (isConnected) unawaited(_runUrlTest());
+            Future<void>.delayed(const Duration(seconds: 3), () {
+              if (isConnected) unawaited(_sweepDelays(force: true));
             }),
           );
         } else if (state is ProxyStopped) {
-          _stopUrlTestTimer();
+          _stopSweepTimer();
           _stopHealthTimer();
           _startingSince = null;
           _connectWatchdog?.cancel();
           _activeZeroDelays = 0;
-          _lastUrlTestResultsAt = null;
+          _lastSweepAt = null;
+          _throughputFailures = 0;
+          _activeMbps = null;
           unawaited(_saveHealth());
           _log(
             ConnectionEventKind.disconnect,
@@ -679,13 +717,22 @@ class VpnController extends ChangeNotifier {
         for (final group in groups) {
           for (final item in group.items ?? const <ClientGroupItem>[]) {
             final delay = item.urlTestDelay;
-            if (delay <= 0 || _catalog.byTag(item.tag) == null) continue;
-            if (isConnected) {
-              _lastUrlTestResultsAt = now;
-              _health.recordSuccess(item.tag, delay, now);
+            if (delay <= 0) continue;
+            final server = _catalog.resolve(item.tag);
+            if (server == null) continue;
+            // `urlTestTime` tells whether this item was measured in this round.
+            // Without it, a cached result from minutes ago looked as fresh as a
+            // new one, so a dead node could keep a "good" delay forever.
+            final measuredAt = item.urlTestTime > 0
+                ? DateTime.fromMillisecondsSinceEpoch(item.urlTestTime)
+                : now;
+            final fresh =
+                now.difference(measuredAt) < const Duration(seconds: 120);
+            if (isConnected && fresh) {
+              _health.recordSuccess(server.tag, delay, now);
             }
-            if (merged[item.tag] != delay) {
-              merged[item.tag] = delay;
+            if (merged[server.tag] != delay) {
+              merged[server.tag] = delay;
               changed = true;
             }
           }
@@ -703,11 +750,21 @@ class VpnController extends ChangeNotifier {
       _subscriptions.add(
         _engine.connectedStatusStream.listen((status) {
           _traffic = status;
-          _downlinkRate = status.downlink;
-          _uplinkRate = status.uplink;
-          _downTotal = math.max(_downTotal, status.downlinkTotal);
-          _upTotal = math.max(_upTotal, status.uplinkTotal);
-          _appendSamples(status);
+          final accepted = _meter.update(
+            downTotal: status.downlinkTotal,
+            upTotal: status.uplinkTotal,
+            at: DateTime.now(),
+            available: status.trafficAvailable,
+          );
+          if (accepted) {
+            // Trust the engine's own smoothed rate when it publishes one, and
+            // keep the measured delta rate when it does not (Android often
+            // reports totals only).
+            _downlinkRate = status.downlink > 0
+                ? status.downlink
+                : _meter.downlinkRate;
+            _uplinkRate = status.uplink > 0 ? status.uplink : _meter.uplinkRate;
+          }
           _maybeFlush();
           notifyListeners();
         }),
@@ -719,69 +776,273 @@ class VpnController extends ChangeNotifier {
 
   // ---------------------------------------------------------- health probes
 
+  /// Health polling backs off while everything is healthy.
+  ///
+  /// A fixed 30 s timer kept the radio awake for the whole session. The active
+  /// node only needs a fast check right after connecting, then progressively
+  /// slower checks; any failure, network change or resume resets it.
+  Duration get _healthInterval =>
+      const [Duration(seconds: 20), Duration(seconds: 45), Duration(seconds: 90)][
+        _healthCheckLevel.clamp(0, 2)
+      ];
+
+  int _healthCheckLevel = 0;
+
   void _startHealthTimer() {
     _healthTimer?.cancel();
-    _healthTimer = Timer.periodic(const Duration(seconds: 30), (_) {
-      unawaited(_checkActiveHealth());
+    _healthCheckLevel = 0;
+    _scheduleHealthCheck(const Duration(seconds: 10));
+  }
+
+  void _scheduleHealthCheck(Duration delay) {
+    _healthTimer?.cancel();
+    _healthTimer = Timer(delay, () async {
+      if (!isConnected) return;
+      await _checkActiveHealth();
+      if (!isConnected) return;
+      // A backgrounded app still detects a dead tunnel, just far less often.
+      _scheduleHealthCheck(
+        _foreground ? _healthInterval : const Duration(minutes: 3),
+      );
     });
-    unawaited(
-      Future<void>.delayed(const Duration(seconds: 12), () {
-        if (isConnected) unawaited(_checkActiveHealth());
-      }),
-    );
+  }
+
+  void _bumpHealthLevel() {
+    if (_healthCheckLevel < 2) _healthCheckLevel++;
   }
 
   void _stopHealthTimer() {
     _healthTimer?.cancel();
     _healthTimer = null;
+    _healthCheckLevel = 0;
   }
 
-  /// Probes the engine's URL test on the root selector so both automatic and
-  /// manual servers are measured with the engine's own protected sockets.
+  /// Probes the active connection through the engine's own controller so a
+  /// measurement reflects the proxy path, not the CDN edge in front of it.
   Future<void> _checkActiveHealth() async {
     if (!isConnected) return;
+    final running = _healthCheckFuture;
+    if (running != null) return;
+    final future = _checkActiveHealthOnce();
+    _healthCheckFuture = future;
+    try {
+      await future;
+    } finally {
+      if (identical(_healthCheckFuture, future)) _healthCheckFuture = null;
+    }
+  }
+
+  Future<void> _checkActiveHealthOnce() async {
     final server = activeServer;
     if (server == null) return;
-
-    await _runUrlTest(groupTag: _rootGroup?.tag);
-    await Future<void>.delayed(const Duration(seconds: 2));
-    if (!isConnected) return;
-
     final now = DateTime.now();
-    final resultsAt = _lastUrlTestResultsAt;
-    final measuredRecently =
-        resultsAt != null &&
-        now.difference(resultsAt) < const Duration(seconds: 6);
-    if (!measuredRecently) {
-      // The engine could not run a test at all; do not blame the server.
-      _lastHealthCheckAt = now;
+    final result = await _api.proxyDelay(server.tag);
+    if (!isConnected) return;
+    _lastHealthCheckAt = now;
+    _healthChecks++;
+    if (_healthChecks > 1000000) _healthChecks = 1;
+
+    if (result.delayMs != null) {
+      _health.recordSuccess(server.tag, result.delayMs!, now);
+      _lastHealthCheckMs = result.delayMs;
+      _activeZeroDelays = 0;
+      _bumpHealthLevel();
+      _saveHealthSoon();
       _notify();
       return;
     }
 
-    final delay = delayOf(server);
-    _lastHealthCheckAt = now;
-    if (delay > 0) {
-      _health.recordSuccess(server.tag, delay, now);
-      _lastHealthCheckMs = delay;
+    // The controller could not answer at all. Fall back to whatever the group
+    // stream already knows before blaming the node.
+    final known = delayOf(server);
+    if (result.unavailable && known > 0) {
+      _health.recordSuccess(server.tag, known, now);
+      _lastHealthCheckMs = known;
       _activeZeroDelays = 0;
-      unawaited(_saveHealth());
       _notify();
       return;
     }
 
     _lastHealthCheckMs = null;
     _activeZeroDelays++;
+    _healthFailures++;
     if (_activeZeroDelays < 3) {
       _notify();
       return;
     }
     _activeZeroDelays = 0;
+    _healthCheckLevel = 0;
     _health.recordFailure(server.tag, now);
     _log(ConnectionEventKind.healthDrop, tag: server.tag);
-    unawaited(_saveHealth());
+    _saveHealthSoon();
     _notify();
     await _considerAutoSwitch(server);
+  }
+
+  /// Checks every node's real latency through the engine, one batch at a time.
+  ///
+  /// This is the core of the reported problem: the list showed many entries
+  /// with identical "pings" because the old probe opened a TCP socket to the
+  /// endpoint (a shared CDN edge) instead of requesting through each node.
+  Future<void> _sweepDelays({bool force = false}) async {
+    if (!isConnected || _catalog.isEmpty) return;
+    if (!_foreground && !force) return;
+    final running = _sweepFuture;
+    if (running != null) {
+      await running;
+      return;
+    }
+    final now = DateTime.now();
+    if (!force &&
+        _lastSweepAt != null &&
+        now.difference(_lastSweepAt!) < const Duration(minutes: 4)) {
+      return;
+    }
+    final future = _sweepDelaysOnce();
+    _sweepFuture = future;
+    try {
+      await future;
+    } finally {
+      if (identical(_sweepFuture, future)) _sweepFuture = null;
+    }
+  }
+
+  Future<void> _sweepDelaysOnce() async {
+    final reachable = await _api.isReachable();
+    if (!reachable) {
+      // Older/embedded engines without the HTTP controller still expose the
+      // plugin's group test; use it so the list is not left blank.
+      await _runUrlTest(groupTag: _catalog.defaultGroupTag);
+      return;
+    }
+
+    final servers = _catalog.servers;
+    if (servers.isEmpty) return;
+    final generation = _catalogGeneration;
+    final measured = <String, int>{};
+    var cursor = 0;
+
+    Future<void> worker() async {
+      while (cursor < servers.length) {
+        if (!isConnected || generation != _catalogGeneration) return;
+        final server = servers[cursor++];
+        final result = await _api.proxyDelay(server.tag);
+        if (result.delayMs != null) measured[server.tag] = result.delayMs!;
+      }
+    }
+
+    await Future.wait(
+      List.generate(math.min(4, servers.length), (_) => worker()),
+    );
+    if (generation != _catalogGeneration) return;
+
+    final at = DateTime.now();
+    _lastSweepAt = at;
+    for (final entry in measured.entries) {
+      _health.recordSuccess(entry.key, entry.value, at);
+    }
+    if (measured.isNotEmpty) {
+      _delays = Map.unmodifiable({..._delays, ...measured});
+      _delaysAt = at;
+      _saveHealthSoon();
+      unawaited(_saveDelays(force: true));
+    }
+    _notify();
+    await _verifyActiveThroughput();
+    await _maybeAutoPick();
+  }
+
+  /// Measures throughput on the active node and reacts to a collapsing tunnel.
+  ///
+  /// A node can pass the latency check and still deliver almost nothing; that
+  /// is the "connected but video will not load" report. Two bad samples in a
+  /// row mark the node unhealthy and hand over to the switch logic.
+  Future<void> _verifyActiveThroughput({bool force = false}) async {
+    if (!isConnected) return;
+    // Downloading hundreds of kilobytes in the background would waste the
+    // user's data; the first sample after returning to the app is enough.
+    if (!_foreground && !force) return;
+    final server = activeServer;
+    if (server == null) return;
+    final mobile = _networkType == 'mobile';
+    final interval = mobile
+        ? const Duration(minutes: 20)
+        : const Duration(minutes: 8);
+    final now = DateTime.now();
+    if (!force &&
+        _lastThroughputAt != null &&
+        now.difference(_lastThroughputAt!) < interval) {
+      return;
+    }
+    _lastThroughputAt = now;
+
+    final sample = await _throughput.measure(
+      maxBytes: mobile ? 256 * 1024 : 512 * 1024,
+    );
+    if (!isConnected || activeServer?.tag != server.tag) return;
+
+    final at = DateTime.now();
+    if (sample.failed || !sample.usable) {
+      _throughputFailures++;
+      _activeMbps = null;
+      if (_throughputFailures >= 2) {
+        _throughputFailures = 0;
+        _health.recordFailure(server.tag, at);
+        _log(
+          ConnectionEventKind.healthDrop,
+          tag: server.tag,
+          detail: 'throughput',
+        );
+        _saveHealthSoon();
+        _notify();
+        await _considerAutoSwitch(server);
+      }
+      return;
+    }
+
+    _throughputFailures = 0;
+    _activeMbps = sample.mbps;
+    _health.recordThroughput(server.tag, sample.mbps!, at);
+    _saveHealthSoon();
+    _notify();
+    if ((sample.mbps ?? 0) < _unusableMbps) {
+      _log(
+        ConnectionEventKind.healthDrop,
+        tag: server.tag,
+        detail: 'slow',
+      );
+      await _considerAutoSwitch(server);
+    }
+  }
+
+  /// Below this a node is not usable for pages or video, whatever its ping.
+  static const _unusableMbps = 0.5;
+
+  /// Chooses the best measured node while staying in automatic mode.
+  Future<void> _maybeAutoPick({bool force = false}) async {
+    if (!isConnected || !isAutomatic) return;
+    final now = DateTime.now();
+    if (!force &&
+        _lastAutoPickAt != null &&
+        now.difference(_lastAutoPickAt!) < const Duration(seconds: 60)) {
+      return;
+    }
+    final best = recommendedServer;
+    if (best == null) return;
+    final current = activeServer;
+    if (current != null && current.tag == best.tag) return;
+    if (current != null && !force) {
+      final currentScore = scoreOf(current);
+      final bestScore = scoreOf(best);
+      // Only move for a meaningful gain; constant switching is its own bug.
+      if (currentScore != null &&
+          bestScore != null &&
+          currentScore - bestScore < 60) {
+        return;
+      }
+    }
+    _lastAutoPickAt = now;
+    await _selectNode(best.tag, reason: 'auto');
   }
 
   /// Switches to the best healthy server without leaving automatic mode.
@@ -820,14 +1081,49 @@ class VpnController extends ChangeNotifier {
     _switchWindowCount++;
     _log(ConnectionEventKind.autoSwitch, tag: best.tag);
     _notify();
-    try {
-      final root = _rootGroup?.tag ?? _catalog.rootTag;
-      await _engine.selectOutbound(groupTag: root, outboundTag: best.tag);
-    } catch (_) {
-      _health.recordFailure(best.tag, DateTime.now());
-      _log(ConnectionEventKind.failure, tag: best.tag, detail: 'switch failed');
-      _notify();
+    await _selectNode(best.tag, reason: 'auto-switch');
+  }
+
+  /// Selects a node through the engine's controller, falling back to the
+  /// platform channel when the controller is unavailable.
+  ///
+  /// The controller path is what makes automatic mode deterministic: the plugin
+  /// only selects inside a group, while `/proxies/<root>` accepts a concrete
+  /// node and reports whether it worked.
+  Future<bool> _selectNode(String tag, {required String reason}) async {
+    final server = _catalog.resolve(tag);
+    final target = server?.tag ?? tag;
+    final root = _rootGroup?.tag ?? _catalog.rootTag;
+    var ok = await _api.select(root, target);
+    if (!ok) {
+      try {
+        await _engine.selectOutbound(groupTag: root, outboundTag: target);
+        ok = true;
+      } catch (e) {
+        if (server != null) {
+          _health.recordFailure(server.tag, DateTime.now());
+          _saveHealthSoon();
+        }
+        if (reason != 'auto' && reason != 'auto-switch') {
+          _error = AppError(AppErrorKind.nodeSelect, detail: _short(e));
+        }
+        _log(
+          ConnectionEventKind.failure,
+          tag: server?.tag,
+          detail: 'switch failed',
+        );
+        _notify();
+        return false;
+      }
     }
+    _log(
+      reason == 'manual'
+          ? ConnectionEventKind.switchServer
+          : ConnectionEventKind.autoSwitch,
+      tag: target,
+    );
+    _notify();
+    return true;
   }
 
   ServerInfo? _bestAlternative(ServerInfo failed) {
@@ -907,20 +1203,38 @@ class VpnController extends ChangeNotifier {
     }
   }
 
+  /// Coalesces health writes: a sweep records dozens of samples and each one
+  /// must not touch disk on the UI isolate.
+  void _saveHealthSoon() {
+    if (_healthSaveTimer != null) return;
+    _healthDirty = true;
+    _healthSaveTimer = Timer(const Duration(seconds: 3), () {
+      _healthSaveTimer = null;
+      if (!_healthDirty) return;
+      _healthDirty = false;
+      unawaited(_saveHealth());
+    });
+  }
+
   // -------------------------------------------------------------- latency
 
   /// Re-measures server latency on demand (also used by settings).
-  Future<void> refreshLatency() => _probeLatency();
+  Future<void> refreshLatency() => _probeLatency(force: true);
 
-  /// Fills the list with real measurements: a TCP handshake probe while
-  /// disconnected, the engine's URL test while the tunnel is up.
-  Future<void> _probeLatency() async {
+  /// Fills the list with measurements: real per-node latency through the engine
+  /// while connected, a bounded TCP reachability probe while disconnected.
+  ///
+  /// [force] is for a user gesture. The automatic timer skips probing while the
+  /// app is backgrounded, and skips a full sweep of every endpoint on mobile
+  /// data: that was a steady battery cost with no benefit to the user.
+  Future<void> _probeLatency({bool force = false}) async {
     if (_probing) return;
+    if (!force && (!_foreground || _networkType == 'mobile')) return;
     _probing = true;
     _notify();
     try {
       if (isConnected) {
-        await _runUrlTest();
+        await _sweepDelays(force: true);
         return;
       }
       final generation = _catalogGeneration;
@@ -928,12 +1242,11 @@ class VpnController extends ChangeNotifier {
       if (generation != _catalogGeneration || isConnected) return;
       if (results.isEmpty) return;
       final now = DateTime.now();
-      for (final entry in results.entries) {
-        _health.recordSuccess(entry.key, entry.value, now);
-      }
+      // A TCP handshake measures the network path to the endpoint, not the
+      // proxy. Keep it as a provisional ordering hint only; the engine's real
+      // per-node delay replaces it as soon as the tunnel is up.
       _delays = Map.unmodifiable({..._delays, ...results});
       _delaysAt = now;
-      unawaited(_saveHealth());
       _notify();
       unawaited(_saveDelays(force: true));
     } finally {
@@ -952,16 +1265,19 @@ class VpnController extends ChangeNotifier {
     }
   }
 
-  void _startUrlTestTimer() {
-    _urlTestTimer ??= Timer.periodic(
-      const Duration(seconds: 60),
-      (_) => unawaited(_runUrlTest()),
+  void _startSweepTimer() {
+    _sweepTimer ??= Timer.periodic(
+      const Duration(minutes: 4),
+      (_) {
+        if (!isConnected) return;
+        unawaited(_sweepDelays());
+      },
     );
   }
 
-  void _stopUrlTestTimer() {
-    _urlTestTimer?.cancel();
-    _urlTestTimer = null;
+  void _stopSweepTimer() {
+    _sweepTimer?.cancel();
+    _sweepTimer = null;
   }
 
   Future<void> _saveDelays({bool force = false}) async {
@@ -987,11 +1303,18 @@ class VpnController extends ChangeNotifier {
 
   void _pruneDelays() {
     if (_delays.isEmpty || _catalog.isEmpty) return;
-    final pruned = <String, int>{
-      for (final entry in _delays.entries)
-        if (_catalog.byTag(entry.key) != null) entry.key: entry.value,
-    };
-    if (pruned.length != _delays.length) {
+    final pruned = <String, int>{};
+    for (final entry in _delays.entries) {
+      // A delay measured under an alias belongs to the canonical node.
+      final server = _catalog.resolve(entry.key);
+      if (server == null) continue;
+      final existing = pruned[server.tag];
+      if (existing == null || entry.value < existing) {
+        pruned[server.tag] = entry.value;
+      }
+    }
+    if (pruned.length != _delays.length ||
+        pruned.entries.any((entry) => _delays[entry.key] != entry.value)) {
       _delays = Map.unmodifiable(pruned);
     }
   }
@@ -1054,11 +1377,9 @@ class VpnController extends ChangeNotifier {
     _cancelReconnect();
     _startingSince = DateTime.now();
     _activeZeroDelays = 0;
-    _lastUrlTestResultsAt = null;
     _startConnectWatchdog();
     _busy = true;
     _error = null;
-    _attempts++;
     _notify();
     try {
       if (_profileJson.isEmpty || _catalog.isEmpty) {
@@ -1246,7 +1567,7 @@ class VpnController extends ChangeNotifier {
   }
 
   Future<void> _apply(ProfileBundle bundle) async {
-    final next = ServerCatalog.parse(bundle.json);
+    final next = await ServerCatalog.parseAsync(bundle.json);
     if (next.isEmpty && !_catalog.isEmpty) {
       // A blank or broken reply must not wipe a working server list.
       throw const SubscriptionException(AppError(AppErrorKind.unsupportedFormat));
@@ -1299,25 +1620,19 @@ class VpnController extends ChangeNotifier {
   }
 
   Future<void> _switchNow() async {
-    final root = _rootGroup?.tag ?? _catalog.rootTag;
-    var target = _selectedServerTag ?? _catalog.defaultGroupTag;
-    if (target.isEmpty) target = 'fast';
-    try {
-      await _engine.selectOutbound(groupTag: root, outboundTag: target);
-      _log(ConnectionEventKind.switchServer, tag: target);
-    } catch (e) {
-      final server = _catalog.byTag(target);
-      if (server != null) {
-        _health.recordFailure(server.tag, DateTime.now());
-        unawaited(_saveHealth());
-      }
-      _error = AppError(AppErrorKind.nodeSelect, detail: _short(e));
-      _log(
-        ConnectionEventKind.failure,
-        tag: server?.tag,
-        detail: 'switch failed',
-      );
-      _notify();
+    final target = _selectedServerTag ?? _catalog.defaultGroupTag;
+    if (target.isEmpty) return;
+    final ok = await _selectNode(target, reason: _selectedServerTag == null ? 'auto' : 'manual');
+    if (ok) await _verifyActiveThroughput(force: true);
+  }
+
+  /// Called by the shell as the app moves between foreground and background.
+  void setForeground(bool value) {
+    if (_foreground == value) return;
+    _foreground = value;
+    if (value && isConnected) {
+      unawaited(_verifyActiveThroughput());
+      unawaited(_sweepDelays());
     }
   }
 
@@ -1329,8 +1644,13 @@ class VpnController extends ChangeNotifier {
 
   // ----------------------------------------------------------------- stats
 
-  void _appendSamples(ClientStatus status) {
-    _usageSamples.add(status.downlink + status.uplink);
+  /// Appends one fixed-cadence sample for the graph.
+  ///
+  /// Sampling happens on the one-second ticker instead of on every engine
+  /// status event, so the chart has a stable time axis and the same reading
+  /// cannot be counted twice.
+  void _sampleGraph() {
+    _usageSamples.add(_downlinkRate + _uplinkRate);
     _latencySamples.add(activeDelay);
     _lossSamples.add(lossPercent);
     while (_usageSamples.length > _maxSamples) {
@@ -1363,6 +1683,7 @@ class VpnController extends ChangeNotifier {
     _stopTicker();
     await _flushTraffic();
     _connectedSince = null;
+    _connectedClock.value = 0;
     _notify();
   }
 
@@ -1403,7 +1724,6 @@ class VpnController extends ChangeNotifier {
       '${date.day.toString().padLeft(2, '0')}';
 
   void _registerFailure() {
-    _failedAttempts++;
     _failedConnections++;
     unawaited(_saveStats());
   }
@@ -1440,7 +1760,18 @@ class VpnController extends ChangeNotifier {
   }
 
   void _startTicker() {
-    _ticker ??= Timer.periodic(const Duration(seconds: 1), (_) => _notify());
+    _ticker ??= Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!hasListeners) {
+        _stopTicker();
+        return;
+      }
+      // One cadence for the graph, and only the session clock notifies the
+      // widget tree directly; rebuilding every tab at 1 Hz was a measurable
+      // battery and jank cost on low-end phones.
+      _sampleGraph();
+      _connectedClock.value = connectedSeconds;
+      _graphRevision.value++;
+    });
   }
 
   void _stopTicker() {
@@ -1483,12 +1814,15 @@ class VpnController extends ChangeNotifier {
     _stopTicker();
     _probeTimer?.cancel();
     _probeTimer = null;
-    _stopUrlTestTimer();
+    _stopSweepTimer();
     _stopHealthTimer();
     _connectWatchdog?.cancel();
     _networkDebounce?.cancel();
+    _healthSaveTimer?.cancel();
+    _connectedClock.dispose();
     _cancelReconnect();
     _connectivitySubscription?.cancel();
+    _api.close();
     unawaited(_saveHealth());
     unawaited(_saveDelays(force: true));
     for (final subscription in _subscriptions) {

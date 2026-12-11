@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:isolate';
 import 'dart:math' as math;
 
 /// Rolling health for one server tag.
@@ -13,6 +14,8 @@ class ServerHealth {
 
   double? latencyMs;
   double? jitterMs;
+  double? mbps;
+  DateTime? mbpsAt;
   int successes = 0;
   int failures = 0;
   int consecutiveFailures = 0;
@@ -35,20 +38,41 @@ class ServerHealth {
   bool isQuarantined(DateTime now) =>
       quarantinedUntil != null && quarantinedUntil!.isAfter(now);
 
-  int failuresWithin(DateTime now) => recentFailures
-      .where((time) => now.difference(time) <= _failureWindow)
-      .length;
+  int failuresWithin(DateTime now) {
+    var count = 0;
+    for (final failure in recentFailures) {
+      if (now.difference(failure) <= _failureWindow) count++;
+    }
+    return count;
+  }
 
   /// Expected delivery time in milliseconds; lower is better.
   ///
-  /// Falls back to the last raw delay when no EWMA exists, and to a neutral
-  /// value when nothing has been measured at all.
+  /// Latency alone cannot rank nodes: a 40 ms node that delivers 200 kbit/s is
+  /// much worse than a 120 ms node that delivers 20 Mbit/s. The measured
+  /// throughput therefore contributes an estimated transfer time for a
+  /// representative payload.
   double score(DateTime now, {int fallbackDelay = 0}) {
     final base =
         latencyMs ?? (fallbackDelay > 0 ? fallbackDelay.toDouble() : 1200);
     final jitter = jitterMs ?? 0;
     final penalty = consecutiveFailures * 300.0 + failuresWithin(now) * 60.0;
-    return base + jitter * 0.5 + penalty;
+    return base + jitter * 0.5 + penalty + transferPenaltyMs();
+  }
+
+  /// Time to move ~512 KiB at the measured rate, capped so one bad sample
+  /// cannot dominate the ranking forever.
+  double transferPenaltyMs() {
+    final rate = mbps;
+    if (rate == null || rate <= 0) return 0;
+    final expected = (512 * 1024 * 8) / (rate * 1e6) * 1000;
+    return expected.clamp(0, 20000) * 0.35;
+  }
+
+  /// True when the last throughput sample is still recent enough to trust.
+  bool hasFreshThroughput(DateTime now, {Duration maxAge = const Duration(minutes: 30)}) {
+    final at = mbpsAt;
+    return mbps != null && at != null && now.difference(at) <= maxAge;
   }
 
   /// 0..1 quality estimate used for the stability label.
@@ -61,13 +85,22 @@ class ServerHealth {
     final latencyQuality = latency == null
         ? 0.65
         : (1 - ((latency - 60) / 900)).clamp(0.0, 1.0).toDouble();
+    final rate = hasFreshThroughput(now) ? mbps : null;
+    final speedQuality = rate == null
+        ? null
+        : (rate / 8).clamp(0.0, 1.0).toDouble();
     final failurePenalty = math.min(0.5, consecutiveFailures * 0.18);
     final recentPenalty = math.min(0.25, failuresWithin(now) * 0.05);
-    final value =
-        successRate * 0.55 +
-        latencyQuality * 0.45 -
-        failurePenalty -
-        recentPenalty;
+    final value = speedQuality == null
+        ? successRate * 0.55 +
+              latencyQuality * 0.45 -
+              failurePenalty -
+              recentPenalty
+        : successRate * 0.40 +
+              latencyQuality * 0.25 +
+              speedQuality * 0.35 -
+              failurePenalty -
+              recentPenalty;
     return value.clamp(0.0, 1.0).toDouble();
   }
 
@@ -110,10 +143,27 @@ class ServerHealth {
     }
   }
 
+  /// Records a real throughput sample (Mbit/s). A slow sample also counts as a
+  /// partial failure for ranking, without immediately quarantining the node.
+  void recordThroughput(double value, DateTime now) {
+    if (value <= 0) return;
+    final previous = mbps;
+    mbps = previous == null ? value : previous * 0.6 + value * 0.4;
+    mbpsAt = now;
+  }
+
+  /// Clears a throughput sample that came from a different network path.
+  void clearThroughput() {
+    mbps = null;
+    mbpsAt = null;
+  }
+
   Map<String, Object?> toJson() => {
     'tag': tag,
     'latency': latencyMs,
     'jitter': jitterMs,
+    'mbps': mbps,
+    'mbpsAt': mbpsAt?.millisecondsSinceEpoch,
     'successes': successes,
     'failures': failures,
     'consecutive': consecutiveFailures,
@@ -131,6 +181,7 @@ class ServerHealth {
     final health = ServerHealth(tag: json['tag'] as String);
     health.latencyMs = (json['latency'] as num?)?.toDouble();
     health.jitterMs = (json['jitter'] as num?)?.toDouble();
+    health.mbps = (json['mbps'] as num?)?.toDouble();
     health.successes = (json['successes'] as num?)?.toInt() ?? 0;
     health.failures = (json['failures'] as num?)?.toInt() ?? 0;
     health.consecutiveFailures = (json['consecutive'] as num?)?.toInt() ?? 0;
@@ -141,6 +192,7 @@ class ServerHealth {
     health.lastSuccessAt = date(json['lastSuccess']);
     health.lastFailureAt = date(json['lastFailure']);
     health.quarantinedUntil = date(json['quarantinedUntil']);
+    health.mbpsAt = date(json['mbpsAt']);
     final history = json['history'];
     if (history is List) {
       health.history.addAll(history.whereType<num>().map((v) => v.toInt()));
@@ -190,6 +242,25 @@ class HealthBook {
     _servers.putIfAbsent(tag, () => ServerHealth(tag: tag)).recordFailure(now);
   }
 
+  void recordThroughput(String tag, double mbps, DateTime now) {
+    _servers
+        .putIfAbsent(tag, () => ServerHealth(tag: tag))
+        .recordThroughput(mbps, now);
+  }
+
+  double? throughputOf(String tag, DateTime now) {
+    final health = _servers[tag];
+    if (health == null || !health.hasFreshThroughput(now)) return null;
+    return health.mbps;
+  }
+
+  /// Clears throughput samples, e.g. after a network change invalidated them.
+  void clearThroughput() {
+    for (final health in _servers.values) {
+      health.clearThroughput();
+    }
+  }
+
   /// Drops entries for servers that no longer exist in the subscription.
   void prune(Set<String> validTags) {
     _servers.removeWhere((tag, _) => !validTags.contains(tag));
@@ -228,6 +299,13 @@ class HealthBook {
       return HealthBook();
     }
   }
+
+  /// Decodes persisted health on a worker isolate; the book can hold a hundred
+  /// entries and its JSON parse should not delay the first frame.
+  static Future<HealthBook> decodeAsync(
+    String? raw, {
+    Set<String>? validTags,
+  }) => Isolate.run(() => decode(raw, validTags: validTags));
 
   int get length => _servers.length;
 }

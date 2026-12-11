@@ -1,5 +1,54 @@
 # DOOM VPN client changelog
 
+## 0.6.2 — real server measurement, throughput health and battery
+
+Server management
+- The published feed contains the same node under many tags (one cluster had 24
+  identical entries). The app now collapses entries that share the full
+  connection definition, so the list shows nodes instead of copies and country
+  counts reflect reality. Different transports or credentials stay separate.
+- Duplicate tags remain selectable and every alias still maps to its node.
+
+Measurement
+- Ping is now measured through the engine's own controller
+  (`/proxies/<tag>/delay`): a real request through that node. The old probe
+  opened a TCP socket to the endpoint, which measured the shared CDN edge in
+  front of several nodes and produced identical "pings".
+- Automatic mode measures every node, then selects the best one explicitly
+  instead of trusting a stale `fast` group ordering.
+- Stale URL-test results are detected per item via the engine timestamp instead
+  of a single global flag.
+
+Throughput
+- Added a real throughput probe through the tunnel's local proxy inbound. A node
+  that answers 204 pings and then delivers 200 kbit/s is now ranked last
+  instead of "excellent", and two bad samples in a row trigger a switch.
+- Health scoring combines latency, jitter, failures and measured throughput.
+- Probes pause in the background, on mobile data use a smaller sample, and
+  reset when the network changes.
+
+Stability (core)
+- The engine now receives a tuned copy of the profile: TUN MTU capped at 1400
+  (9000 stalled large packets on mobile paths), DNS cache enabled, and URL-test
+  tolerance narrowed to stop flapping. The stored profile stays verbatim.
+- The engine's background URL test runs every 30 minutes instead of 5, since the
+  app measures nodes itself.
+
+Battery
+- Health checks back off from 20 s to 45 s to 90 s while healthy, and to three
+  minutes while backgrounded.
+- The 1 Hz UI ticker no longer rebuilds the whole shell: only the session clock
+  and the graph update.
+- Health writes are coalesced instead of one disk write per sample.
+
+Traffic display
+- Session totals come from a meter that survives engine counter resets instead
+  of freezing at the old peak after a service reload.
+- Live rates are derived from cumulative deltas with smoothing when the engine
+  only publishes totals (common on Android).
+- The graph samples at a fixed 1 Hz; "loss" is now the probe failure ratio
+  instead of an unused connect-attempt counter.
+
 ## 0.6.1 — stability and updater hardening
 
 Connection

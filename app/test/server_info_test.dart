@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:arsalan_confs/src/i18n/app_strings.dart';
 import 'package:arsalan_confs/src/i18n/language.dart';
@@ -75,6 +76,75 @@ void main() {
   test('malformed profiles fall back to an empty catalog', () {
     expect(ServerCatalog.parse('not json').isEmpty, isTrue);
     expect(ServerCatalog.parse('[]').isEmpty, isTrue);
+  });
+
+  test('identical nodes are collapsed and keep every alias', () {
+    final node = {
+      'type': 'vmess',
+      'server': '203.0.113.9',
+      'server_port': 18000,
+      'uuid': 'f8c8dc3d-0d37-46b0-8b34-a7232882fcfe',
+    };
+    final profile = {
+      'inbounds': [
+        {'type': 'tun', 'tag': 'tun-in'},
+      ],
+      'outbounds': [
+        {'type': 'selector', 'tag': 'arsalanConfs', 'outbounds': ['fast'], 'default': 'fast'},
+        {'type': 'urltest', 'tag': 'fast', 'outbounds': ['US-01', 'US-02', 'US-03']},
+        {...node, 'tag': 'US-01'},
+        {...node, 'tag': 'US-02'},
+        {...node, 'tag': 'US-03'},
+        {
+          'type': 'vmess',
+          'server': '203.0.113.9',
+          'server_port': 18000,
+          'uuid': 'f8c8dc3d-0d37-46b0-8b34-a7232882fcfe',
+          'transport': {'type': 'ws', 'path': '/ws'},
+          'tag': 'US-04',
+        },
+      ],
+      'route': {'final': 'arsalanConfs'},
+    };
+
+    final catalog = ServerCatalog.parse(jsonEncode(profile));
+
+    expect(catalog.entryCount, 4);
+    expect(catalog.count, 2, reason: 'a different transport is a different node');
+    final collapsed = catalog.byTag('US-01')!;
+    expect(collapsed.aliases, ['US-02', 'US-03']);
+    expect(collapsed.duplicateCount, 2);
+    // Every alias resolves to the same canonical node.
+    expect(catalog.resolve('US-03')!.tag, 'US-01');
+    expect(catalog.canonicalTag('US-02'), 'US-01');
+    expect(catalog.resolve('US-04')!.tag, 'US-04');
+    // One probe per unique node, not per published tag.
+    expect(catalog.probeTargets.length, 2);
+  });
+
+  test('the published feed collapses to fewer unique nodes per country', () {
+    final candidates = [
+      File('../dist/arsalanConfs.json'),
+      File('dist/arsalanConfs.json'),
+    ];
+    final file = candidates.where((file) => file.existsSync()).firstOrNull;
+    if (file == null) {
+      markTestSkipped('published feed is not present in this checkout');
+      return;
+    }
+    final catalog = ServerCatalog.parse(file.readAsStringSync());
+
+    expect(catalog.entryCount, greaterThan(catalog.count));
+    expect(catalog.countryCount, greaterThan(5));
+
+    // The feed ships one US node under more than twenty tags; the user must
+    // see one row, not twenty copies of the same server.
+    final us = catalog.countries.firstWhere((country) => country.code == 'US');
+    final usEntries = us.servers.fold<int>(
+      0,
+      (sum, server) => sum + 1 + server.aliases.length,
+    );
+    expect(usEntries, greaterThan(us.count));
   });
 
   test('counts are localized with correct English plurality', () {

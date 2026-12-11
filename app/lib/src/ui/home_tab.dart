@@ -499,26 +499,30 @@ class _SessionLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final seconds = controller.connectedSeconds;
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        const Icon(Icons.timer_outlined, size: 14, color: AppColors.muted),
-        const SizedBox(width: 5),
-        Text(
-          strings.duration(Duration(seconds: seconds)),
-          textDirection: TextDirection.ltr,
-          style: const TextStyle(fontSize: 11.5, color: AppColors.muted),
-        ),
-        const SizedBox(width: 14),
-        const Icon(Icons.swap_vert_rounded, size: 14, color: AppColors.muted),
-        const SizedBox(width: 5),
-        Text(
-          strings.bytes(controller.sessionBytes),
-          textDirection: TextDirection.ltr,
-          style: const TextStyle(fontSize: 11.5, color: AppColors.muted),
-        ),
-      ],
+    return ValueListenableBuilder<int>(
+      valueListenable: controller.connectedClock,
+      builder: (context, seconds, _) {
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(Icons.timer_outlined, size: 14, color: AppColors.muted),
+            const SizedBox(width: 5),
+            Text(
+              strings.duration(Duration(seconds: seconds)),
+              textDirection: TextDirection.ltr,
+              style: const TextStyle(fontSize: 11.5, color: AppColors.muted),
+            ),
+            const SizedBox(width: 14),
+            const Icon(Icons.swap_vert_rounded, size: 14, color: AppColors.muted),
+            const SizedBox(width: 5),
+            Text(
+              strings.bytes(controller.sessionBytes),
+              textDirection: TextDirection.ltr,
+              style: const TextStyle(fontSize: 11.5, color: AppColors.muted),
+            ),
+          ],
+        );
+      },
     );
   }
 }
