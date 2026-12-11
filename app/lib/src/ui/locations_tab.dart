@@ -237,6 +237,17 @@ class _LocationsTabState extends State<LocationsTab> {
   Future<void> _openCountry(ServerCountry country) async {
     final controller = widget.controller;
     final strings = widget.strings;
+    // Best measured node first; unknown nodes stay reachable at the bottom
+    // instead of being hidden.
+    final ordered = [...country.servers]..sort((a, b) {
+      final sa = controller.scoreOf(a);
+      final sb = controller.scoreOf(b);
+      if (sa == null && sb == null) return a.number.compareTo(b.number);
+      if (sa == null) return 1;
+      if (sb == null) return -1;
+      final byScore = sa.compareTo(sb);
+      return byScore != 0 ? byScore : a.number.compareTo(b.number);
+    });
     await showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
@@ -294,9 +305,9 @@ class _LocationsTabState extends State<LocationsTab> {
               Flexible(
                 child: ListView.builder(
                   shrinkWrap: true,
-                  itemCount: country.servers.length,
+                  itemCount: ordered.length,
                   itemBuilder: (context, index) {
-                    final server = country.servers[index];
+                    final server = ordered[index];
                     final selected = controller.selectedServerTag == server.tag;
                     return _ServerTile(
                       server: server,

@@ -11,6 +11,7 @@ import 'package:http/http.dart' as http;
 import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'calibration.dart';
 import 'errors.dart';
 import 'engine_api.dart';
 import 'events.dart';
@@ -131,6 +132,8 @@ class VpnController extends ChangeNotifier {
   DateTime? _lastSweepAt;
   DateTime? _lastThroughputAt;
   DateTime? _lastAutoPickAt;
+  DateTime? _lastCalibrateAt;
+  int _sweepCursor = 0;
   int _throughputFailures = 0;
   double? _activeMbps;
 
@@ -236,11 +239,22 @@ class VpnController extends ChangeNotifier {
   HealthLabel healthLabelOf(ServerInfo server) => labelFor(stabilityOf(server));
 
   /// Health-adjusted expected delay in milliseconds; lower is better.
-  double? scoreOf(ServerInfo server) => _health.scoreOf(
-    server.tag,
-    DateTime.now(),
-    fallbackDelay: _delays[server.tag] ?? 0,
-  );
+  ///
+  /// A node that was never measured keeps a latency-only score, but once any
+  /// node in the catalog has a real throughput sample, unproven nodes are
+  /// pushed behind proven ones: on the live feed most nodes answer the ping
+  /// test and move no data, so "never measured" must not outrank "measured and
+  /// working".
+  double? scoreOf(ServerInfo server) {
+    final base = _health.scoreOf(
+      server.tag,
+      DateTime.now(),
+      fallbackDelay: _delays[server.tag] ?? 0,
+    );
+    if (base == null) return null;
+    if (mbpsOf(server) != null) return base;
+    return base + (_throughputSampleCount > 0 ? 400 : 0);
+  }
 
   bool isQuarantined(ServerInfo server) =>
       _health.isQuarantined(server.tag, DateTime.now());
@@ -249,13 +263,8 @@ class VpnController extends ChangeNotifier {
   ServerInfo? bestServerInCountry(String code) {
     ServerInfo? best;
     double? bestScore;
-    final now = DateTime.now();
     for (final server in _catalog.serversInCountry(code)) {
-      final score = _health.scoreOf(
-        server.tag,
-        now,
-        fallbackDelay: _delays[server.tag] ?? 0,
-      );
+      final score = scoreOf(server);
       if (score == null) continue;
       if (bestScore == null || score < bestScore) {
         best = server;
@@ -275,13 +284,8 @@ class VpnController extends ChangeNotifier {
   ServerInfo? get recommendedServer {
     ServerInfo? best;
     double? bestScore;
-    final now = DateTime.now();
     for (final server in _catalog.servers) {
-      final score = _health.scoreOf(
-        server.tag,
-        now,
-        fallbackDelay: _delays[server.tag] ?? 0,
-      );
+      final score = scoreOf(server);
       if (score == null) continue;
       if (bestScore == null || score < bestScore) {
         best = server;
@@ -676,10 +680,10 @@ class VpnController extends ChangeNotifier {
           if (_selectedServerTag != null) {
             unawaited(_applySelectionAfterStart());
           }
-          // Measure the nodes that actually exist, then let automatic mode pick
-          // the best measured one instead of trusting a stale group ordering.
+          // Measure the nodes that actually exist, then let automatic mode find
+          // one that really downloads instead of trusting a stale group order.
           unawaited(
-            Future<void>.delayed(const Duration(seconds: 3), () {
+            Future<void>.delayed(const Duration(seconds: 2), () {
               if (isConnected) unawaited(_sweepDelays(force: true));
             }),
           );
@@ -934,23 +938,42 @@ class VpnController extends ChangeNotifier {
       return;
     }
 
-    final servers = _catalog.servers;
-    if (servers.isEmpty) return;
+    final all = _catalog.servers;
+    if (all.isEmpty) return;
+    // A full pass over a feed where most nodes are blocked costs minutes of
+    // radio time and battery. Sweep a bounded window, rotated every round, and
+    // stop early once enough nodes answered to give automatic mode a choice.
+    const window = 24;
+    const enough = 8;
     final generation = _catalogGeneration;
+    final start = _sweepCursor % all.length;
+    final candidates = <ServerInfo>[];
+    final now = DateTime.now();
+    for (var offset = 0; offset < all.length && candidates.length < window; offset++) {
+      final server = all[(start + offset) % all.length];
+      if (_health.isQuarantined(server.tag, now)) continue;
+      candidates.add(server);
+    }
+    if (candidates.isEmpty) return;
+    _sweepCursor = start + candidates.length;
+
     final measured = <String, int>{};
     var cursor = 0;
-
     Future<void> worker() async {
-      while (cursor < servers.length) {
+      while (cursor < candidates.length) {
         if (!isConnected || generation != _catalogGeneration) return;
-        final server = servers[cursor++];
-        final result = await _api.proxyDelay(server.tag);
+        if (measured.length >= enough) return;
+        final server = candidates[cursor++];
+        final result = await _api.proxyDelay(
+          server.tag,
+          timeout: const Duration(milliseconds: 2500),
+        );
         if (result.delayMs != null) measured[server.tag] = result.delayMs!;
       }
     }
 
     await Future.wait(
-      List.generate(math.min(4, servers.length), (_) => worker()),
+      List.generate(math.min(6, candidates.length), (_) => worker()),
     );
     if (generation != _catalogGeneration) return;
 
@@ -966,9 +989,83 @@ class VpnController extends ChangeNotifier {
       unawaited(_saveDelays(force: true));
     }
     _notify();
-    await _verifyActiveThroughput();
-    await _maybeAutoPick();
+
+    // With almost the whole feed unreachable, latency alone cannot decide:
+    // find a node that really downloads before settling.
+    if (_throughputSampleCount < 1) {
+      await _calibrate();
+    } else {
+      await _verifyActiveThroughput();
+      await _maybeAutoPick();
+    }
   }
+
+  /// Number of nodes that carry a throughput sample this session.
+  int get _throughputSampleCount {
+    var count = 0;
+    for (final server in _catalog.servers) {
+      if (mbpsOf(server) != null) count++;
+    }
+    return count;
+  }
+
+  /// Tries a few candidate nodes with a real download and keeps the first one
+  /// that is actually usable.
+  ///
+  /// This is the practical answer to a feed where the ping test passes for a
+  /// handful of nodes and real traffic works for an overlapping but different
+  /// handful: order candidates, measure, stop as soon as one is good.
+  Future<void> _calibrate({bool force = false}) async {
+    if (!isConnected || !isAutomatic) return;
+    final now = DateTime.now();
+    if (!force &&
+        _lastCalibrateAt != null &&
+        now.difference(_lastCalibrateAt!) < const Duration(minutes: 10)) {
+      return;
+    }
+    _lastCalibrateAt = now;
+
+    final mobile = _networkType == 'mobile';
+    final quarantined = <String>{
+      for (final server in _catalog.servers)
+        if (_health.isQuarantined(server.tag, now)) server.tag,
+    };
+    final candidates = calibrationOrder(
+      servers: _catalog.servers,
+      delays: _delays,
+      quarantined: quarantined,
+      activeTag: activeServer?.tag,
+      limit: mobile ? 3 : 4,
+    );
+    if (candidates.isEmpty) return;
+
+    for (final tag in candidates) {
+      if (!isConnected || !isAutomatic) return;
+      if (!await _selectNode(tag, reason: 'auto')) continue;
+      final sample = await _throughput.measure(
+        maxBytes: mobile ? 256 * 1024 : 512 * 1024,
+      );
+      if (!isConnected) return;
+      final at = DateTime.now();
+      if (sample.failed || !sample.usable) {
+        _health.recordFailure(tag, at);
+        _saveHealthSoon();
+        continue;
+      }
+      _health.recordThroughput(tag, sample.mbps!, at);
+      _activeMbps = sample.mbps;
+      _throughputFailures = 0;
+      _lastThroughputAt = at;
+      _saveHealthSoon();
+      _notify();
+      if ((sample.mbps ?? 0) >= _goodEnoughMbps) return;
+    }
+    // Nothing was good enough; keep whatever is selected and let the regular
+    // health loop try again later.
+  }
+
+  /// A node above this is kept instead of continuing to probe candidates.
+  static const _goodEnoughMbps = 2.0;
 
   /// Measures throughput on the active node and reacts to a collapsing tunnel.
   ///
@@ -1147,14 +1244,9 @@ class VpnController extends ChangeNotifier {
   ServerInfo? _bestAlternative(ServerInfo failed) {
     ServerInfo? best;
     double? bestScore;
-    final now = DateTime.now();
     for (final server in _catalog.servers) {
       if (server.tag == failed.tag) continue;
-      final score = _health.scoreOf(
-        server.tag,
-        now,
-        fallbackDelay: _delays[server.tag] ?? 0,
-      );
+      final score = scoreOf(server);
       if (score == null) continue;
       if (bestScore == null || score < bestScore) {
         best = server;

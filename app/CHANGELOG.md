@@ -1,5 +1,30 @@
 # DOOM VPN client changelog
 
+## 0.6.3 — measured calibration and ABI-sized downloads
+
+Measured behaviour of the live feed
+- Of 156 published entries (110 unique nodes), a real delay test answered for
+  3–6 nodes from a normal home connection; the rest answered nothing. Several of
+  the "answering" nodes moved 5–13 Mbit/s while reporting 0.4–3.4 s delays.
+  Conclusion: ping is a weak signal on this feed, and "no ping" must not mean
+  "estimated fast".
+
+Selection
+- Automatic mode now calibrates with a real download: it orders candidates
+  (measured latency first, then never-measured nodes), selects each, measures
+  throughput, and keeps the first node above 2 Mbit/s. A node that answers pings
+  but moves no data is penalised, not recommended.
+- Once any node has a throughput sample, unproven nodes rank behind proven ones.
+- The latency sweep is bounded: 24 nodes per round on a rotating cursor, at most
+  8 answers, 2.5 s timeout, quarantined nodes skipped. A feed where most nodes
+  are dead no longer causes minutes of radio time every few minutes.
+- The location sheet lists nodes best-first instead of by tag number.
+
+Downloads
+- Android builds are split per ABI and the updater picks the artifact for the
+  device: ~100 MB per phone instead of a ~300 MB universal APK. The feed keeps
+  the universal entry as a fallback when it exists.
+
 ## 0.6.2 — real server measurement, throughput health and battery
 
 Server management

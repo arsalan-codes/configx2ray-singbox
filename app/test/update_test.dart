@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:ffi';
 import 'dart:io';
 
 import 'package:archive/archive.dart';
@@ -112,6 +113,47 @@ void main() {
       decoded['notes_fa'] = '';
       final manifest = UpdateManifest.tryParse(jsonEncode(decoded));
       expect(manifest!.notes(true), 'English notes');
+    });
+
+    test('accepts per-ABI Android entries and ignores unknown keys', () {
+      final decoded = jsonDecode(_feed()) as Map<String, dynamic>;
+      decoded['platforms']['android_arm64'] = {
+        'url': 'https://example.com/DoomVpn-0.6.0-arm64-v8a.apk',
+        'sha256': _sha,
+        'size': 512,
+      };
+      decoded['platforms']['ios'] = {
+        'url': 'https://example.com/app.ipa',
+        'sha256': _sha,
+        'size': 1,
+      };
+      final manifest = UpdateManifest.tryParse(jsonEncode(decoded))!;
+
+      expect(manifest.forPlatform('android_arm64')!.size, 512);
+      expect(manifest.forPlatform('ios'), isNull);
+    });
+
+    test('picks the ABI artifact and falls back to the universal build', () {
+      final decoded = jsonDecode(_feed()) as Map<String, dynamic>;
+      final universal = UpdateManifest.tryParse(jsonEncode(decoded))!;
+      expect(androidAssetKey(universal, abi: Abi.androidArm64), 'android');
+      expect(androidAssetKey(universal, abi: Abi.androidArm), 'android');
+
+      decoded['platforms']['android_arm64'] = {
+        'url': 'https://example.com/DoomVpn-0.6.0-arm64-v8a.apk',
+        'sha256': _sha,
+        'size': 512,
+      };
+      decoded['platforms']['android_armv7'] = {
+        'url': 'https://example.com/DoomVpn-0.6.0-armeabi-v7a.apk',
+        'sha256': _sha,
+        'size': 256,
+      };
+      final split = UpdateManifest.tryParse(jsonEncode(decoded))!;
+
+      expect(androidAssetKey(split, abi: Abi.androidArm64), 'android_arm64');
+      expect(androidAssetKey(split, abi: Abi.androidArm), 'android_armv7');
+      expect(androidAssetKey(split, abi: Abi.androidX64), 'android');
     });
   });
 
@@ -506,7 +548,17 @@ void main() {
       expect(await feed.exists(), isTrue);
       final manifest = UpdateManifest.tryParse(await feed.readAsString());
       expect(manifest, isNotNull);
-      for (final platform in ['android', 'windows']) {
+
+      // A feed may publish a universal Android build, per-ABI splits, or both.
+      final androidKeys = [
+        'android',
+        'android_arm64',
+        'android_armv7',
+        'android_x64',
+      ].where((key) => manifest!.forPlatform(key) != null).toList();
+      expect(androidKeys, isNotEmpty, reason: 'no Android artifact in the feed');
+
+      for (final platform in [...androidKeys, 'windows']) {
         final release = manifest!.forPlatform(platform);
         expect(release, isNotNull, reason: platform);
         expect(release!.isTrusted, isTrue, reason: platform);

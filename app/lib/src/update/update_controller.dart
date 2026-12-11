@@ -133,7 +133,7 @@ class UpdateController extends ChangeNotifier {
     try {
       final manifest = await _service.fetchManifest();
       final platformKey = Platform.isAndroid
-          ? 'android'
+          ? androidAssetKey(manifest)
           : Platform.isWindows
           ? 'windows'
           : null;

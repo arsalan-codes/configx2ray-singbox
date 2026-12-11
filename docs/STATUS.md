@@ -87,20 +87,26 @@ checks as skipped; the gateway and client are not verified on Windows.
   store counts only joined paths; effective paths per session can be 1 + 4.
 - Join grants are currently issued in-process by the demo; a real grant channel
   belongs to the control service (M3/M4).
-- The legacy Flutter client is unrelated to DoomVpn. Its 0.6.2 release reworks
+- The legacy Flutter client is unrelated to DoomVpn. Its 0.6.3 release reworks
   server measurement and stability: nodes are collapsed by full connection
   identity (the published feed repeated one node under up to 24 tags), latency is
   measured per node through the engine's controller instead of a TCP socket to a
-  shared CDN edge, automatic mode picks the best measured node, and a real
-  throughput probe demotes "fast ping, crawling download" nodes. The engine
-  receives a tuned profile copy (MTU 1400, DNS cache, 30-minute URL test). Battery
-  work: backoff health checks, background-aware probing, no 1 Hz shell rebuild and
-  coalesced health writes. The traffic meter now survives engine counter resets
-  and derives rates from cumulative deltas. `flutter analyze` is clean and all 73
-  app tests pass. Android runtime behaviour is still compile-verified only (no
-  device/emulator here); the Windows replacement script and every pure component
-  are covered by tests. Previous releases shipped as `app/release/DoomVpn-0.5.0.*`,
-  `DoomVpn-0.6.0.*` and `DoomVpn-0.6.1.*`.
+  shared CDN edge, automatic mode calibrates by real download and keeps the first
+  node above 2 Mbit/s, and a throughput probe demotes "fast ping, crawling
+  download" nodes. Evidence from the live feed on a home connection: 156 entries
+  / 110 unique nodes, only 3–6 answered a real delay test, and answering nodes
+  moved 5–13 Mbit/s at 0.4–3.4 s delay, so ranking by ping alone was wrong.
+  The engine receives a tuned profile copy (MTU 1400, DNS cache, 30-minute URL
+  test). Battery work: backoff health checks, background-aware probing, bounded
+  rotating sweeps, no 1 Hz shell rebuild and coalesced health writes. The traffic
+  meter survives engine counter resets and derives rates from cumulative deltas.
+  Android artifacts are split per ABI (~100 MB per phone instead of 300 MB
+  universal) and the updater picks the device's ABI. `flutter analyze` is clean
+  and all 81 app tests pass. Android runtime behaviour is still compile-verified
+  only (no device/emulator here); the Windows replacement script and every pure
+  component are covered by tests. Previous releases shipped as
+  `app/release/DoomVpn-0.5.0.*`, `DoomVpn-0.6.0.*`, `DoomVpn-0.6.1.*` and
+  `DoomVpn-0.6.2.*`.
 - The generator now deduplicates identical nodes before publishing
   (`outboundIdentity`). A full pipeline run is needed to put that into the live
   feed; a `--build-only` run must not be used for that because it skips the

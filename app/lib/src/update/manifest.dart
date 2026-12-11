@@ -1,6 +1,26 @@
 import 'dart:convert';
+import 'dart:ffi';
 
 import 'semver.dart';
+
+/// Chooses the Android artifact for this device's ABI.
+///
+/// A universal build triples the download (and tripled the release upload,
+/// which kept timing out). When the feed publishes a per-ABI build we take it;
+/// otherwise the single `android` entry is used.
+String androidAssetKey(UpdateManifest manifest, {Abi? abi}) {
+  final current = abi ?? Abi.current();
+  final specific = switch (current) {
+    Abi.androidArm64 => 'android_arm64',
+    Abi.androidArm => 'android_armv7',
+    Abi.androidX64 => 'android_x64',
+    _ => null,
+  };
+  if (specific != null && manifest.forPlatform(specific) != null) {
+    return specific;
+  }
+  return 'android';
+}
 
 /// One downloadable artifact for a platform.
 class PlatformRelease {
@@ -45,6 +65,17 @@ class UpdateManifest {
   static const maxNotesLength = 4096;
   static const maxAssetBytes = 1600 * 1024 * 1024;
 
+  /// Feed keys this client understands. Android is split per ABI so a phone
+  /// downloads ~100 MB instead of a ~300 MB universal APK; `android` remains
+  /// the fallback for feeds that publish a single build.
+  static const _platformKeys = {
+    'android',
+    'android_arm64',
+    'android_armv7',
+    'android_x64',
+    'windows',
+  };
+
   PlatformRelease? forPlatform(String key) => releases[key];
 
   String notes(bool persian) {
@@ -70,7 +101,7 @@ class UpdateManifest {
       if (rawReleases is Map) {
         for (final entry in rawReleases.entries) {
           final key = entry.key.toString();
-          if (key != 'android' && key != 'windows') continue;
+          if (!_platformKeys.contains(key)) continue;
           final value = entry.value;
           if (value is! Map) continue;
           final url = Uri.tryParse(value['url']?.toString() ?? '');
