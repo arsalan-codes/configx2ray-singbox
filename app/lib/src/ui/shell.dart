@@ -5,6 +5,7 @@ import '../events.dart';
 import '../i18n/app_strings.dart';
 import '../i18n/locale_controller.dart';
 import '../theme.dart';
+import '../update/update_controller.dart';
 import '../vpn_controller.dart';
 import 'brand.dart';
 import 'home_tab.dart';
@@ -31,19 +32,26 @@ class _MainShellState extends State<MainShell> {
   @override
   Widget build(BuildContext context) {
     final controller = context.watch<VpnController>();
+    final updates = context.watch<UpdateController>();
     final locale = context.watch<LocaleController>();
     final strings = locale.strings;
 
     final pages = <Widget>[
       HomeTab(
         controller: controller,
+        updates: updates,
         strings: strings,
         onOpenLocations: () => _open(1),
         onOpenSettings: () => _open(3),
       ),
       LocationsTab(controller: controller, strings: strings),
       StatsTab(controller: controller, strings: strings),
-      SettingsTab(controller: controller, strings: strings, locale: locale),
+      SettingsTab(
+        controller: controller,
+        updates: updates,
+        strings: strings,
+        locale: locale,
+      ),
     ];
 
     return Scaffold(

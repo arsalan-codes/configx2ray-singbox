@@ -1,6 +1,7 @@
 import 'package:arsalan_confs/src/i18n/language.dart';
 import 'package:arsalan_confs/src/i18n/locale_controller.dart';
 import 'package:arsalan_confs/src/ui/shell.dart';
+import 'package:arsalan_confs/src/update/update_controller.dart';
 import 'package:arsalan_confs/src/vpn_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -12,16 +13,20 @@ void main() {
     WidgetTester tester, {
     required VpnController controller,
     required LocaleController locale,
+    UpdateController? updates,
     Size size = const Size(360, 780),
   }) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = size;
     addTearDown(tester.view.reset);
+    final updater = updates ?? UpdateController();
+    addTearDown(updater.dispose);
     await tester.pumpWidget(
       MultiProvider(
         providers: [
           ChangeNotifierProvider<VpnController>.value(value: controller),
           ChangeNotifierProvider<LocaleController>.value(value: locale),
+          ChangeNotifierProvider<UpdateController>.value(value: updater),
         ],
         child: MaterialApp(locale: locale.locale, home: const MainShell()),
       ),

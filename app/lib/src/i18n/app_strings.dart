@@ -13,7 +13,7 @@ class AppStrings {
 
   // --------------------------------------------------------------- branding
 
-  static const appVersion = '0.5.0';
+  static const appVersion = '0.6.0';
 
   String get appName => 'DOOM VPN';
   String get tagline => pick('VPN سریع و امن', 'Fast, secure VPN');
@@ -287,6 +287,61 @@ class AppStrings {
   );
 
   // ------------------------------------------------------------ diagnostics
+
+  String get updatesTitle => pick('بروزرسانی برنامه', 'App updates');
+  String get checkForUpdates => pick('بررسی بروزرسانی', 'Check for updates');
+  String get checkingUpdates =>
+      pick('در حال بررسی نسخه جدید…', 'Checking for updates…');
+  String get upToDate =>
+      pick('آخرین نسخه نصب است', 'You are on the latest version');
+  String updateAvailableTitle(String version) => isFa
+      ? 'نسخه ${digits(version)} آماده است'
+      : 'Version $version is available';
+  String get updateSize => pick('حجم دانلود', 'Download size');
+  String get updatePublished => pick('انتشار', 'Published');
+  String get downloadAndInstall => pick('دانلود و نصب', 'Download and install');
+  String get downloadingUpdate => pick('در حال دانلود…', 'Downloading…');
+  String get verifyingUpdate => pick('بررسی فایل دانلودشده…', 'Verifying download…');
+  String get installingUpdate => pick('در حال نصب…', 'Installing…');
+  String get readyToInstall => pick(
+    'نصب‌کننده سیستم باز شد؛ ادامه را تایید کنید.',
+    'The system installer opened; confirm the install.',
+  );
+  String get updateReadyRestart => pick(
+    'برنامه برای نصب بسته می‌شود و دوباره باز خواهد شد.',
+    'The app will close to install and reopen automatically.',
+  );
+  String get later => pick('بعداً', 'Later');
+  String get cancelDownload => pick('لغو دانلود', 'Cancel download');
+  String get autoUpdateCheck => pick('بررسی خودکار بروزرسانی', 'Check automatically');
+  String get autoUpdateCheckHint => pick(
+    'حداکثر هر ۶ ساعت یک بار در پس‌زمینه بررسی می‌شود.',
+    'Checks in the background at most once every 6 hours.',
+  );
+  String get lastUpdateCheck => pick('آخرین بررسی', 'Last checked');
+  String get currentVersionLabel => pick('نسخه فعلی', 'Current version');
+  String get updateFailed => pick('بروزرسانی ناموفق بود', 'Update failed');
+  String get retryUpdate => pick('تلاش دوباره', 'Retry');
+  String get installPermission => pick(
+    'برای نصب، اجازه «نصب برنامه‌های ناشناس» را به DOOM VPN بدهید و دوباره تلاش کنید.',
+    'Allow “install unknown apps” for DOOM VPN, then try again.',
+  );
+  String get notWritable => pick(
+    'پوشه برنامه قابل نوشتن نیست؛ برنامه را به پوشه کاربر منتقل کنید.',
+    'The app folder is not writable. Move DOOM VPN to a user folder and retry.',
+  );
+  String get unsupportedUpdate => pick(
+    'بروزرسانی درون‌برنامه‌ای برای این سیستم پشتیبانی نمی‌شود.',
+    'In-app updates are not supported on this system.',
+  );
+  String get updateUnavailableForDevice => pick(
+    'نسخه جدیدی برای این سیستم منتشر نشده است.',
+    'No update is published for this device.',
+  );
+  String get updateNotesTitle => pick('تغییرات این نسخه', 'What’s new');
+  String get viewUpdate => pick('مشاهده بروزرسانی', 'View update');
+  String get checkingShort => pick('در حال بررسی…', 'Checking…');
+  String get newVersion => pick('نسخه جدید', 'New version');
 
   String get checkTitle => pick('بررسی اتصال', 'Connection check');
   String get checkBody => pick(

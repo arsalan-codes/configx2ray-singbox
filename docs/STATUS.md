@@ -87,9 +87,11 @@ checks as skipped; the gateway and client are not verified on Windows.
   store counts only joined paths; effective paths per session can be 1 + 4.
 - Join grants are currently issued in-process by the demo; a real grant channel
   belongs to the control service (M3/M4).
-- The legacy Flutter client is unrelated to DoomVpn. Its Windows release zip was
-  rebuilt and smoke-tested (`app/release/DoomVpn-windows-x64.zip`, window title
-  `DOOM VPN`), but its wordmark still has a known glyph-overlap defect.
+- The legacy Flutter client is unrelated to DoomVpn. Its 0.6.0 release adds a
+  feed-driven in-app updater (Android installer handoff, Windows self-replace and
+  relaunch). The Windows replacement script is exercised by a test; the Android
+  install flow is compile-verified only because no device/emulator is available
+  here. Previous releases shipped as `app/release/DoomVpn-0.5.0.*`.
 
 ## Decisions that need the owner
 

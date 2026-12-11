@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_sing_box/flutter_sing_box.dart';
@@ -8,6 +10,7 @@ import 'src/app.dart';
 import 'src/i18n/locale_controller.dart';
 import 'src/theme.dart';
 import 'src/ui/brand.dart';
+import 'src/update/update_controller.dart';
 import 'src/vpn_controller.dart';
 
 void main() {
@@ -37,6 +40,7 @@ class BootstrapApp extends StatefulWidget {
 
 class _BootstrapAppState extends State<BootstrapApp> {
   final LocaleController _locale = LocaleController();
+  final UpdateController _updates = UpdateController();
   late Future<VpnController> _boot = _initialise();
 
   Future<VpnController> _initialise() async {
@@ -46,7 +50,16 @@ class _BootstrapAppState extends State<BootstrapApp> {
     await FlutterSingBox().init();
     final controller = VpnController();
     await controller.load();
+    await _updates.load();
+    // Never block startup on the network; the banner appears when it settles.
+    unawaited(_updates.autoCheckIfDue());
     return controller;
+  }
+
+  @override
+  void dispose() {
+    _updates.dispose();
+    super.dispose();
   }
 
   void _retry() {
@@ -64,6 +77,7 @@ class _BootstrapAppState extends State<BootstrapApp> {
             providers: [
               ChangeNotifierProvider.value(value: snapshot.data!),
               ChangeNotifierProvider.value(value: _locale),
+              ChangeNotifierProvider.value(value: _updates),
             ],
             child: const ArpApp(),
           );

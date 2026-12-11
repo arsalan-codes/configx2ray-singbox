@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import '../i18n/app_strings.dart';
 import '../models/server_info.dart';
 import '../theme.dart';
+import '../update/update_controller.dart';
 import '../vpn_controller.dart';
 import 'health_badge.dart';
+import 'update_card.dart';
 import 'widgets.dart';
 
 /// Dashboard: live state, one-tap connect, best locations and quick stats.
@@ -12,12 +14,14 @@ class HomeTab extends StatelessWidget {
   const HomeTab({
     super.key,
     required this.controller,
+    required this.updates,
     required this.strings,
     required this.onOpenLocations,
     required this.onOpenSettings,
   });
 
   final VpnController controller;
+  final UpdateController updates;
   final AppStrings strings;
   final VoidCallback onOpenLocations;
   final VoidCallback onOpenSettings;
@@ -40,6 +44,14 @@ class HomeTab extends StatelessWidget {
         ),
         if (controller.isReconnecting)
           _ReconnectBanner(controller: controller, strings: strings),
+        if (updates.updateAvailable && !updates.dismissed)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+            child: _UpdateBanner(
+              updates: updates,
+              strings: strings,
+            ),
+          ),
         if (error != null)
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
@@ -860,8 +872,102 @@ class _ReconnectBanner extends StatelessWidget {
   }
 }
 
-class _EmptyLocations extends StatelessWidget {
-  const _EmptyLocations({required this.strings, required this.controller});
+class _UpdateBanner extends StatelessWidget {
+  const _UpdateBanner({required this.updates, required this.strings});
+
+  final UpdateController updates;
+  final AppStrings strings;
+
+  @override
+  Widget build(BuildContext context) {
+    final version = updates.manifest?.latest.toString() ?? '';
+    final notes = updates.manifest?.notes(strings.isFa) ?? '';
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
+      decoration: BoxDecoration(
+        color: AppColors.softCyan,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: AppColors.cyan.withValues(alpha: 0.28),
+        ),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: const Icon(
+              Icons.new_releases_rounded,
+              size: 18,
+              color: AppColors.cyan,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  strings.updateAvailableTitle(version),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.ink,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  notes.trim().isEmpty
+                      ? strings.updateNotesTitle
+                      : notes.replaceAll('\n', ' '),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 10.5,
+                    color: AppColors.muted,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 4),
+          TextButton(
+            onPressed: () => showUpdateSheet(context, updates, strings),
+            style: TextButton.styleFrom(
+              foregroundColor: AppColors.cyan,
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              minimumSize: const Size(0, 36),
+              textStyle: const TextStyle(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            child: Text(strings.viewUpdate),
+          ),
+          IconButton(
+            onPressed: updates.dismissBanner,
+            tooltip: strings.later,
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints.tightFor(width: 30, height: 30),
+            icon: const Icon(
+              Icons.close_rounded,
+              size: 16,
+              color: AppColors.muted,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _EmptyLocations extends StatelessWidget {  const _EmptyLocations({required this.strings, required this.controller});
 
   final AppStrings strings;
   final VpnController controller;

@@ -9,18 +9,22 @@ import '../i18n/app_strings.dart';
 import '../i18n/language.dart';
 import '../i18n/locale_controller.dart';
 import '../theme.dart';
+import '../update/update_controller.dart';
 import '../vpn_controller.dart';
+import 'update_card.dart';
 
 /// Settings: connection behaviour, language, data and diagnostics.
 class SettingsTab extends StatelessWidget {
   const SettingsTab({
     super.key,
     required this.controller,
+    required this.updates,
     required this.strings,
     required this.locale,
   });
 
   final VpnController controller;
+  final UpdateController updates;
   final AppStrings strings;
   final LocaleController locale;
 
@@ -252,6 +256,16 @@ class SettingsTab extends StatelessWidget {
                   height: 1.6,
                 ),
               ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 14),
+        _Group(
+          title: strings.updatesTitle,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+              child: UpdateCard(updates: updates, strings: strings),
             ),
           ],
         ),

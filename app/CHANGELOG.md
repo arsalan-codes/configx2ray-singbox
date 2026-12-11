@@ -1,5 +1,20 @@
 # DOOM VPN client changelog
 
+## 0.6.0 — in-app updates
+
+- Settings now shows the installed version and checks a signed-over-HTTPS
+  version feed; automatic checks run at most once every six hours.
+- Available releases show localized notes, size, publish date and a download
+  progress bar with cancellation.
+- Downloads must match the exact byte size and SHA-256 published in the feed;
+  files that fail verification are deleted.
+- Android hands the verified APK to the system package installer (the OS still
+  asks for confirmation and the unknown-apps permission when needed).
+- Windows extracts the verified ZIP, closes the app, replaces its own files and
+  relaunches automatically. Read-only install folders are reported instead of
+  half-updating.
+- The home tab shows a dismissible banner when a new version is detected.
+
 ## 0.5.0 — smart health, stable state and diagnostics
 
 Smart connection health
