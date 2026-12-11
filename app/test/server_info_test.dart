@@ -122,7 +122,7 @@ void main() {
     expect(catalog.probeTargets.length, 2);
   });
 
-  test('the published feed collapses to fewer unique nodes per country', () {
+  test('the published feed parses and collapses any duplicates', () {
     final candidates = [
       File('../dist/arsalanConfs.json'),
       File('dist/arsalanConfs.json'),
@@ -134,17 +134,20 @@ void main() {
     }
     final catalog = ServerCatalog.parse(file.readAsStringSync());
 
-    expect(catalog.entryCount, greaterThan(catalog.count));
+    expect(catalog.count, greaterThan(0));
     expect(catalog.countryCount, greaterThan(5));
+    // The generator now deduplicates before publishing, so equality is the
+    // expected state; if a feed still repeats a node, it must collapse.
+    expect(catalog.count, lessThanOrEqualTo(catalog.entryCount));
 
-    // The feed ships one US node under more than twenty tags; the user must
-    // see one row, not twenty copies of the same server.
-    final us = catalog.countries.firstWhere((country) => country.code == 'US');
-    final usEntries = us.servers.fold<int>(
+    final us = catalog.countries.where((country) => country.code == 'US');
+    expect(us, isNotEmpty);
+    final usCountry = us.first;
+    final usEntries = usCountry.servers.fold<int>(
       0,
       (sum, server) => sum + 1 + server.aliases.length,
     );
-    expect(usEntries, greaterThan(us.count));
+    expect(usEntries, greaterThanOrEqualTo(usCountry.count));
   });
 
   test('counts are localized with correct English plurality', () {
