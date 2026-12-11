@@ -21,8 +21,26 @@ class MainShell extends StatefulWidget {
   State<MainShell> createState() => _MainShellState();
 }
 
-class _MainShellState extends State<MainShell> {
+class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
   int _index = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) return;
+    context.read<UpdateController>().onAppResumed();
+  }
 
   void _open(int index) {
     if (_index == index) return;
@@ -125,10 +143,12 @@ class StatusPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final connected = controller.isConnected;
     final phase = controller.phase;
+    final connecting = phase == VpnPhase.connecting;
     final transitioning =
-        phase == VpnPhase.connecting ||
+        connecting ||
         phase == VpnPhase.disconnecting ||
         phase == VpnPhase.reconnecting;
+    final action = connected || connecting ? strings.disconnect : strings.connect;
     final label = switch (phase) {
       VpnPhase.reconnecting => strings.reconnecting,
       VpnPhase.connecting => strings.statusConnectingShort,
@@ -142,11 +162,13 @@ class StatusPill extends StatelessWidget {
       button: true,
       label: label,
       child: Tooltip(
-        message: connected ? strings.disconnect : strings.connect,
+        message: action,
         child: InkWell(
           borderRadius: BorderRadius.circular(999),
-          onTap: controller.canConnect
-              ? (connected ? controller.disconnect : controller.connect)
+          onTap: controller.canConnect || connecting
+              ? (connected || connecting
+                    ? controller.disconnect
+                    : controller.connect)
               : null,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),

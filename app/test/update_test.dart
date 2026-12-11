@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:archive/archive.dart';
 import 'package:arsalan_confs/src/update/manifest.dart';
 import 'package:arsalan_confs/src/update/semver.dart';
+import 'package:arsalan_confs/src/update/update_controller.dart';
 import 'package:arsalan_confs/src/update/update_service.dart';
 import 'package:arsalan_confs/src/update/windows_updater.dart';
 import 'package:crypto/crypto.dart';
@@ -212,6 +213,93 @@ void main() {
           ),
         ),
       );
+    });
+
+    test('verifies a cached file before trusting it', () async {
+      final service = serviceReturning(payload);
+      final file = File(p.join(temp.path, 'app.apk'));
+      await file.writeAsBytes(payload);
+
+      expect(await service.verifyFile(file, releaseFor(payload)), isTrue);
+      expect(
+        await service.verifyFile(file, releaseFor(payload, sha: 'b' * 64)),
+        isFalse,
+      );
+      expect(
+        await service.verifyFile(file, releaseFor(payload, size: payload.length + 1)),
+        isFalse,
+      );
+
+      await file.delete();
+      expect(await service.verifyFile(file, releaseFor(payload)), isFalse);
+    });
+  });
+
+  group('UpdateController', () {
+    final fixedNow = DateTime.utc(2026, 12, 12, 9, 30);
+
+    UpdateController controllerWith(MockClient client) {
+      return UpdateController(
+        service: UpdateService(
+          client: client,
+          manifestUrl: 'https://example.com/app-update.json',
+        ),
+        clock: () => fixedNow,
+      );
+    }
+
+    test('a failed silent check does not consume the throttle window', () async {
+      var calls = 0;
+      final controller = controllerWith(
+        MockClient((request) async {
+          calls++;
+          if (calls == 1) return http.Response('nope', 500);
+          return http.Response.bytes(utf8.encode(_feed(latest: '0.7.0')), 200);
+        }),
+      );
+
+      await controller.check(silent: true);
+      expect(controller.phase, UpdatePhase.idle);
+      expect(controller.lastCheckedAt, isNull);
+
+      // The next due check runs immediately instead of waiting six hours.
+      await controller.autoCheckIfDue();
+      expect(calls, 2);
+      expect(controller.lastCheckedAt, fixedNow);
+      expect(controller.phase, UpdatePhase.available);
+    });
+
+    test('a failed manual check is recorded and shown', () async {
+      final controller = controllerWith(
+        MockClient((request) async => http.Response('nope', 500)),
+      );
+
+      await controller.check();
+      expect(controller.phase, UpdatePhase.error);
+      expect(controller.errorCode, 'http_status');
+      expect(controller.lastCheckedAt, fixedNow);
+    });
+
+    test('a newer feed without a platform asset is reported', () async {
+      final decoded = jsonDecode(_feed(latest: '0.7.0')) as Map<String, dynamic>;
+      (decoded['platforms'] as Map<String, dynamic>).remove('windows');
+      var calls = 0;
+      final controller = controllerWith(
+        MockClient((request) async {
+          calls++;
+          return http.Response.bytes(utf8.encode(jsonEncode(decoded)), 200);
+        }),
+      );
+
+      await controller.check(silent: true);
+      expect(controller.phase, UpdatePhase.error);
+      expect(controller.errorCode, 'missing_asset');
+      expect(controller.lastCheckedAt, isNull);
+      expect(controller.updateAvailable, isFalse);
+
+      // Not throttled: a publishing gap is retried on the next check.
+      await controller.autoCheckIfDue();
+      expect(calls, 2);
     });
   });
 

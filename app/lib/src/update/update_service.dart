@@ -159,6 +159,19 @@ class UpdateService {
     return target;
   }
 
+  /// True when [file] exists with the exact size and SHA-256 declared by
+  /// [release]. Used before trusting a file cached from an earlier attempt.
+  Future<bool> verifyFile(File file, PlatformRelease release) async {
+    try {
+      if (!await file.exists()) return false;
+      if (await file.length() != release.size) return false;
+      final digest = await sha256.bind(file.openRead()).first;
+      return digest.toString() == release.sha256;
+    } catch (_) {
+      return false;
+    }
+  }
+
   static Future<void> _deleteQuietly(File file) async {
     try {
       if (await file.exists()) await file.delete();

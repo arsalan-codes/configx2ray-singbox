@@ -54,6 +54,10 @@ class VpnController extends ChangeNotifier {
 
   bool _busy = false;
   bool _fetching = false;
+  Future<void>? _refreshFuture;
+  bool _refreshSurfaceError = false;
+  AppError? _refreshFailure;
+  int _connectIntent = 0;
   AppError? _error;
   String _profileJson = '';
   DateTime? _updatedAt;
@@ -1045,6 +1049,7 @@ class VpnController extends ChangeNotifier {
 
   Future<void> connect() async {
     if (_busy) return;
+    final intent = ++_connectIntent;
     _manualDisconnect = false;
     _cancelReconnect();
     _startingSince = DateTime.now();
@@ -1057,7 +1062,10 @@ class VpnController extends ChangeNotifier {
     _notify();
     try {
       if (_profileJson.isEmpty || _catalog.isEmpty) {
+        // Share a refresh already in flight instead of returning empty-handed
+        // and reporting a bogus "no profile" error on first launch.
         await refresh();
+        if (intent != _connectIntent) return;
         if (_catalog.isEmpty) {
           _error ??= const AppError(AppErrorKind.noProfile);
           _registerFailure();
@@ -1065,6 +1073,7 @@ class VpnController extends ChangeNotifier {
         }
       }
       await _repository.prepareForEngine(_profileJson, 'arsalanConfs');
+      if (intent != _connectIntent) return;
 
       if (Platform.isWindows) {
         await _ensureWindowsService();
@@ -1073,7 +1082,18 @@ class VpnController extends ChangeNotifier {
           await Permission.notification.request();
         }
       }
+      if (intent != _connectIntent) return;
       await _engine.startVpn();
+      if (intent != _connectIntent) {
+        // A cancel arrived while the engine was starting; stop it again so a
+        // late start cannot leave the tunnel up after the user cancelled.
+        try {
+          await _engine.stopVpn();
+        } catch (_) {
+          // The original intent is still honoured by the reconnect guards.
+        }
+        return;
+      }
       if (_selectedServerTag != null) {
         unawaited(_applySelectionAfterStart());
       }
@@ -1082,13 +1102,34 @@ class VpnController extends ChangeNotifier {
     } catch (e) {
       _failWith(_mapError(e));
     } finally {
+      final failed =
+          _error != null && intent == _connectIntent && !isConnected;
       _busy = false;
       if (!isConnected && !isTransitioning) {
         _startingSince = null;
         _connectWatchdog?.cancel();
       }
       _notify();
+      if (failed) _retryAfterFailedConnect();
     }
+  }
+
+  /// Retries automatically after a failed start, but not for configuration or
+  /// permission failures that a retry cannot fix. [ReconnectPolicy] caps the
+  /// attempts and a user disconnect cancels the chain.
+  void _retryAfterFailedConnect() {
+    final kind = _error?.kind;
+    if (kind == null || _manualDisconnect || !_autoReconnect) return;
+    const permanent = {
+      AppErrorKind.invalidUrl,
+      AppErrorKind.noProfile,
+      AppErrorKind.unsupportedFormat,
+      AppErrorKind.vpnPermission,
+      AppErrorKind.noActivity,
+      AppErrorKind.serviceInstall,
+    };
+    if (permanent.contains(kind)) return;
+    _scheduleReconnect();
   }
 
   Future<void> _ensureWindowsService() async {
@@ -1128,7 +1169,10 @@ class VpnController extends ChangeNotifier {
   }
 
   Future<void> disconnect() async {
-    if (_busy) return;
+    // Connecting is cancellable: a 40 s watchdog must not be the only escape.
+    final connecting = _busy && _startingSince != null;
+    if (_busy && !connecting) return;
+    _connectIntent++;
     _manualDisconnect = true;
     _cancelReconnect();
     _stopHealthTimer();
@@ -1148,33 +1192,67 @@ class VpnController extends ChangeNotifier {
   }
 
   /// Downloads the hidden subscription and applies it.
+  ///
+  /// Concurrent callers share one network round-trip. A background refresh
+  /// never replaces the visible error state, and a user-triggered refresh that
+  /// joins a silent one promotes its failure to the UI.
   Future<void> refresh({bool silent = false}) async {
-    if (_fetching) return;
+    final inFlight = _refreshFuture;
+    if (inFlight != null) {
+      if (!silent) _refreshSurfaceError = true;
+      await inFlight;
+      if (!silent && _error == null && _refreshFailure != null) {
+        _error = _refreshFailure;
+        _notify();
+      }
+      return;
+    }
+    final future = _refresh(silent: silent);
+    _refreshFuture = future;
+    try {
+      await future;
+    } finally {
+      if (identical(_refreshFuture, future)) _refreshFuture = null;
+    }
+  }
+
+  Future<void> _refresh({required bool silent}) async {
     _fetching = true;
+    _refreshFailure = null;
     if (!silent) _error = null;
     _notify();
     try {
       final bundle = await _repository.loadRemote();
       await _apply(bundle);
+      _refreshFailure = null;
       if (isConnected) {
         await _repository.prepareForEngine(_profileJson, 'arsalanConfs');
         try {
           await _engine.serviceReload();
         } catch (_) {
-          _error = const AppError(AppErrorKind.reload);
+          if (!silent) _error = const AppError(AppErrorKind.reload);
         }
       }
     } catch (e) {
-      _error = _mapError(e);
+      _refreshFailure = _mapError(e);
+      if (!silent || _refreshSurfaceError) {
+        _error = _refreshFailure;
+      }
     } finally {
       _fetching = false;
+      _refreshSurfaceError = false;
       _notify();
     }
   }
 
   Future<void> _apply(ProfileBundle bundle) async {
+    final next = ServerCatalog.parse(bundle.json);
+    if (next.isEmpty && !_catalog.isEmpty) {
+      // A blank or broken reply must not wipe a working server list.
+      throw const SubscriptionException(AppError(AppErrorKind.unsupportedFormat));
+    }
     _profileJson = bundle.json;
-    _catalog = ServerCatalog.parse(bundle.json);
+    _catalog = next;
     _catalogGeneration++;
     _updatedAt = bundle.updatedAt;
     _pruneDelays();

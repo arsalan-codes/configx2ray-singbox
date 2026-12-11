@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../events.dart';
 import '../i18n/app_strings.dart';
 import '../models/server_info.dart';
 import '../theme.dart';
@@ -335,17 +336,21 @@ class _PowerButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final connected = controller.isConnected;
+    final connecting = controller.phase == VpnPhase.connecting;
     final busy = controller.busy || controller.isTransitioning;
-    final enabled = controller.canConnect;
+    final enabled = controller.canConnect || connecting;
+    final action = connected || connecting ? strings.disconnect : strings.connect;
 
     return Semantics(
       button: true,
-      label: connected ? strings.disconnect : strings.connect,
+      label: action,
       child: Tooltip(
-        message: connected ? strings.disconnect : strings.connect,
+        message: action,
         child: GestureDetector(
           onTap: enabled
-              ? (connected ? controller.disconnect : controller.connect)
+              ? (connected || connecting
+                    ? controller.disconnect
+                    : controller.connect)
               : null,
           child: SizedBox(
             width: 148,

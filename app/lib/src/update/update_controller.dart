@@ -127,6 +127,9 @@ class UpdateController extends ChangeNotifier {
     _errorDetail = null;
     notifyListeners();
 
+    // A failed background check must not consume the throttle window; the next
+    // launch or resume retries instead of waiting six hours.
+    var persistCheck = !silent;
     try {
       final manifest = await _service.fetchManifest();
       final platformKey = Platform.isAndroid
@@ -139,14 +142,26 @@ class UpdateController extends ChangeNotifier {
       if (_downloaded != null && !await _downloaded!.exists()) _downloaded = null;
 
       if (_release == null) {
-        _phase = UpdatePhase.idle;
-        _errorCode = 'unsupported_platform';
+        if (manifest.latest.isNewerThan(currentVersion)) {
+          // The feed promises a newer release but has no artifact for this
+          // platform: surface it instead of silently claiming "up to date".
+          _phase = UpdatePhase.error;
+          _errorCode = 'missing_asset';
+          _errorDetail = platformKey == null
+              ? 'No build is published for this platform.'
+              : 'No $platformKey build is published for ${manifest.latest}.';
+        } else {
+          _phase = UpdatePhase.idle;
+          _errorCode = 'unsupported_platform';
+        }
       } else if (manifest.latest.isNewerThan(currentVersion)) {
         _phase = UpdatePhase.available;
         _dismissed = false;
       } else {
         _phase = UpdatePhase.upToDate;
       }
+      // A publishing gap is transient; retry it on the next check.
+      persistCheck = _errorCode != 'missing_asset';
     } on UpdateException catch (error) {
       _applyCheckError(error, silent, previous);
     } catch (error) {
@@ -156,11 +171,13 @@ class UpdateController extends ChangeNotifier {
         previous,
       );
     } finally {
-      _lastCheckedAt = _clock();
-      final prefs = _prefs;
-      if (prefs != null) {
-        await prefs.setInt(_kLastCheck, _lastCheckedAt!.millisecondsSinceEpoch);
-        await prefs.setBool(_kAutoCheck, _autoCheck);
+      if (persistCheck) {
+        _lastCheckedAt = _clock();
+        final prefs = _prefs;
+        if (prefs != null) {
+          await prefs.setInt(_kLastCheck, _lastCheckedAt!.millisecondsSinceEpoch);
+          await prefs.setBool(_kAutoCheck, _autoCheck);
+        }
       }
       notifyListeners();
     }
@@ -173,8 +190,9 @@ class UpdateController extends ChangeNotifier {
   ) {
     if (silent) {
       // A background check failure must not replace a usable state or nag.
-      _phase = previous == UpdatePhase.available
-          ? UpdatePhase.available
+      _phase =
+          previous == UpdatePhase.available || previous == UpdatePhase.upToDate
+          ? previous
           : UpdatePhase.idle;
       return;
     }
@@ -221,14 +239,35 @@ class UpdateController extends ChangeNotifier {
     }
   }
 
+  /// Called when the app returns to the foreground: finish an install that was
+  /// waiting for the system permission screen, then retry a check that the
+  /// throttle skipped after a failure.
+  Future<void> onAppResumed() async {
+    final downloaded = _downloaded;
+    if (_errorCode == 'install_permission' &&
+        downloaded != null &&
+        await downloaded.exists() &&
+        await AndroidInstaller.canInstall()) {
+      await downloadAndInstall();
+      return;
+    }
+    await autoCheckIfDue();
+  }
+
   Future<File> _obtainArchive(
     PlatformRelease release,
     UpdateManifest manifest,
   ) async {
     final cached = _downloaded;
-    if (cached != null && await cached.exists()) {
-      final length = await cached.length();
-      if (length == release.size) return cached;
+    if (cached != null) {
+      if (await _service.verifyFile(cached, release)) return cached;
+      // A cached file that no longer matches the feed is never installed.
+      _downloaded = null;
+      try {
+        if (await cached.exists()) await cached.delete();
+      } catch (_) {
+        // The download below overwrites the same path.
+      }
     }
 
     final directory = Directory(

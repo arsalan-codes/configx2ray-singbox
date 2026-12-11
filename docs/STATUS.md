@@ -87,11 +87,15 @@ checks as skipped; the gateway and client are not verified on Windows.
   store counts only joined paths; effective paths per session can be 1 + 4.
 - Join grants are currently issued in-process by the demo; a real grant channel
   belongs to the control service (M3/M4).
-- The legacy Flutter client is unrelated to DoomVpn. Its 0.6.0 release adds a
+- The legacy Flutter client is unrelated to DoomVpn. Its 0.6.1 release adds a
   feed-driven in-app updater (Android installer handoff, Windows self-replace and
-  relaunch). The Windows replacement script is exercised by a test; the Android
-  install flow is compile-verified only because no device/emulator is available
-  here. Previous releases shipped as `app/release/DoomVpn-0.5.0.*`.
+  relaunch) plus stability fixes: shared subscription refreshes, recoverable
+  first-launch auto-connect, cancellable connects, verified cached archives,
+  non-consuming failed update checks and Android permission-resume retry.
+  `flutter analyze` is clean and all 46 app tests pass. The Windows replacement
+  script is exercised by a test; the Android install flow is compile-verified
+  only because no device/emulator is available here. Previous releases shipped
+  as `app/release/DoomVpn-0.5.0.*` and `DoomVpn-0.6.0.*`.
 
 ## Decisions that need the owner
 

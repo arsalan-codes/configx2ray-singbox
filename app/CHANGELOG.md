@@ -1,5 +1,30 @@
 # DOOM VPN client changelog
 
+## 0.6.1 — stability and updater hardening
+
+Connection
+- First-launch auto-connect now waits for the subscription refresh already in
+  flight instead of failing with a false “no profile” error.
+- Concurrent subscription refreshes share one request; a background refresh can
+  no longer replace the visible error state.
+- A blank or malformed subscription reply is rejected without wiping the last
+  working server list.
+- Connecting can be cancelled from the power button or status chip; a late
+  engine start cannot leave the tunnel up after cancellation.
+- A failed connection attempt retries automatically with the existing backoff
+  (except configuration and permission errors), capped by the reconnect policy.
+
+Updater
+- A failed automatic version check no longer consumes the six-hour throttle
+  window; the next launch or app resume retries.
+- Cached update archives are re-verified against the feed’s SHA-256 before they
+  are installed, not just their size.
+- Returning from the Android “install unknown apps” screen retries the pending
+  install automatically.
+- A feed that announces a newer version but has no artifact for this platform
+  is reported instead of silently showing “up to date”.
+- App resume also retries checks and grants the update banner a fresh chance.
+
 ## 0.6.0 — in-app updates
 
 - Settings now shows the installed version and checks a signed-over-HTTPS

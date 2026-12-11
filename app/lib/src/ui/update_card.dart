@@ -145,6 +145,7 @@ class UpdateCard extends StatelessWidget {
     return switch (code) {
       'install_permission' => strings.installPermission,
       'not_writable' => strings.notWritable,
+      'missing_asset' => strings.updateUnavailableForDevice,
       'unsupported_platform' => strings.unsupportedUpdate,
       'checksum_mismatch' || 'size_mismatch' => strings.pick(
         'فایل دانلودشده معتبر نیست و پاک شد.',

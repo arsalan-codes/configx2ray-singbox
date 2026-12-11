@@ -4,14 +4,14 @@
 # the matching GitHub release tag before publishing the feed, otherwise the app
 # will report a download failure.
 param(
-    [string]$Version = "0.6.0",
-    [string]$Tag = "app-v0.6.0",
+    [string]$Version = "0.6.1",
+    [string]$Tag = "app-v0.6.1",
     [string]$Repo = "arsalan-codes/configx2ray-singbox",
     [string]$Minimum = "0.5.0",
     [string]$Apk = "",
     [string]$Zip = "",
-    [string]$NotesFa = "بروزرسانی درون‌برنامه‌ای، بررسی خودکار نسخه و نصب امن با تایید SHA-256.",
-    [string]$NotesEn = "In-app updates, automatic version checks and SHA-256 verified installs.",
+    [string]$NotesFa = "رفع باگ‌های اتصال و بروزرسانی: اتصال خودکار پایدار در اولین اجرا، لغو اتصال در حال اتصال، بررسی مجدد SHA-256 فایل ذخیره‌شده و تلاش دوباره پس از خطای بررسی نسخه.",
+    [string]$NotesEn = "Connection and updater fixes: reliable first-launch auto-connect, cancellable connects, re-verified cached archives and retry after failed update checks.",
     [string]$Out = "dist/app-update.json"
 )
 
