@@ -3,14 +3,14 @@
   "platform": {
     "arch": "x86_64",
     "cli_version": "0.1.0",
-    "git_revision": "de2411b",
+    "git_revision": "e330953",
     "kernel": "6.6.114.1-microsoft-standard-WSL2",
     "os": "linux"
   },
   "report": {
     "duplicate_echoed": false,
     "elapsed_ms": 473,
-    "epoch": 1842550121,
+    "epoch": 2464832540,
     "evidence_path": "",
     "lease": "10.66.0.2/16",
     "packets_echoed": 20,
@@ -18,7 +18,7 @@
     "path_a_packets": 6,
     "path_b_packets": 14,
     "same_lease_after_join": true,
-    "session_id": 1107888508966985461,
+    "session_id": 17101596668429531153,
     "session_survived_path_loss": true
   }
 }

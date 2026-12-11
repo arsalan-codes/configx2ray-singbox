@@ -1,4 +1,4 @@
-DoomVpn data-path harness · session 1107888508966985461 epoch 1842550121 · lease 10.66.0.2/16
+DoomVpn data-path harness · session 17101596668429531153 epoch 2464832540 · lease 10.66.0.2/16
 paths: A=6 packet(s) before close, B=14 packet(s) · echoed 20/20
 same lease after join: true · session survived path A loss: true · duplicate echoed: false
 result: pass in 473 ms · evidence /mnt/c/Users/Arsalan/Documents/config master/target/evidence/datapath-demo.json

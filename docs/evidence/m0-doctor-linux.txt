@@ -1,5 +1,5 @@
-DoomVpn doctor 0.1.0 (1e92bf9) on linux x86_64 · kernel 6.6.114.1-microsoft-standard-WSL2
-[pass] process      pid 253 executable /root/doom-target/debug/doomvpn
+DoomVpn doctor 0.1.0 (e330953) on linux x86_64 · kernel 6.6.114.1-microsoft-standard-WSL2
+[pass] process      pid 256 executable /root/doom-target/debug/doomvpn
 [pass] tun          /dev/net/tun is present
 [pass] netns        network namespaces can be created and deleted
 [pass] nft          nftables v1.1.7 (Commodore Bullmoose #8)

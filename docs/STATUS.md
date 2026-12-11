@@ -14,9 +14,8 @@ are the remaining M1 work.
 ## Current revision
 
 - M0 commit: `1e92bf9`.
-- M1 data-path commit: `M1_COMMIT_PLACEHOLDER` (this commit).
-- Evidence was regenerated against the committed tree; see the revision printed
-  in each evidence file.
+- M1 data-path commit: `e330953` (`feat(doomvpn): M1 data-path harness with JOIN, DATAGRAM echo and dedup`).
+- Evidence was regenerated on the clean `e330953` tree; the revision is printed in each evidence file.
 
 ## What actually works
 
