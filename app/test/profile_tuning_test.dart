@@ -94,4 +94,23 @@ void main() {
 
     expect(tuned['route']['default_domain_resolver'], isNull);
   });
+
+  test('the measurement profile drops TUN and keeps a proxy and controller', () {
+    final profile = _profile();
+    profile['experimental'] = {
+      'cache_file': {'enabled': true},
+    };
+
+    final measured = jsonDecode(
+      ProfileTuning.measurementProfile(jsonEncode(profile)),
+    ) as Map<String, dynamic>;
+    final inbounds = (measured['inbounds'] as List).cast<Map>();
+
+    expect(inbounds.any((inbound) => inbound['type'] == 'tun'), isFalse);
+    final mixed = inbounds.firstWhere((inbound) => inbound['type'] == 'mixed');
+    expect(mixed['listen'], '127.0.0.1');
+    expect(measured['experimental']['clash_api']['external_controller'], '127.0.0.1:9090');
+    // Outbounds are untouched: the controller still needs every node.
+    expect((measured['outbounds'] as List).length, 3);
+  });
 }

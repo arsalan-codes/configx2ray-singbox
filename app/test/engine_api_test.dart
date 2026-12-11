@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:arsalan_confs/src/engine_api.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -86,8 +87,7 @@ void main() {
       expect(totals.upload, 512);
     });
 
-    test('a controller without totals yields null instead of zeroes', () async {
-      final missing = EngineApi(
+    test('a controller without totals yields null instead of zeroes', () async {      final missing = EngineApi(
         baseUrl: 'http://127.0.0.1:9090',
         client: MockClient((_) async => http.Response('{}', 200)),
       );
@@ -118,6 +118,36 @@ void main() {
         client: MockClient((_) async => http.Response('nope', 400)),
       );
       expect(await refusing.select('arsalanConfs', 'DE-03'), isFalse);
+    });
+  });
+
+  group('EngineApi.resolveBaseUrl', () {
+    test('finds the port that actually answers', () async {
+      final api = EngineApi(
+        baseUrl: 'http://127.0.0.1:9090',
+        client: MockClient((request) async {
+          if (request.url.port == 9099) {
+            return http.Response('{"version":"sing-box 1.14"}', 200);
+          }
+          throw const SocketException('refused');
+        }),
+      );
+
+      final resolved = await api.resolveBaseUrl(force: true);
+
+      expect(resolved, 'http://127.0.0.1:9099');
+      expect(api.baseUrl, 'http://127.0.0.1:9099');
+    });
+
+    test('returns null when nothing answers', () async {
+      final api = EngineApi(
+        baseUrl: 'http://127.0.0.1:9090',
+        client: MockClient((_) async {
+          throw const SocketException('refused');
+        }),
+      );
+
+      expect(await api.resolveBaseUrl(force: true), isNull);
     });
   });
 

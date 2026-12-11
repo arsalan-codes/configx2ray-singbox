@@ -434,7 +434,9 @@ class _LiveSpeeds extends StatelessWidget {
               child: _SpeedValue(
                 icon: Icons.arrow_downward_rounded,
                 label: strings.liveDownload,
-                value: strings.rate(controller.downlinkRate),
+                value: controller.trafficKnown
+                    ? strings.rate(controller.downlinkRate)
+                    : strings.unknown,
               ),
             ),
             Container(width: 1, height: 30, color: AppColors.border),
@@ -442,7 +444,9 @@ class _LiveSpeeds extends StatelessWidget {
               child: _SpeedValue(
                 icon: Icons.arrow_upward_rounded,
                 label: strings.liveUpload,
-                value: strings.rate(controller.uplinkRate),
+                value: controller.trafficKnown
+                    ? strings.rate(controller.uplinkRate)
+                    : strings.unknown,
               ),
             ),
           ],

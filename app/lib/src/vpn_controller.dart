@@ -16,8 +16,8 @@ import 'errors.dart';
 import 'engine_api.dart';
 import 'events.dart';
 import 'health.dart';
-import 'latency_probe.dart';
 import 'models/server_info.dart';
+import 'profile_tuning.dart';
 import 'reconnect.dart';
 import 'subscription_repository.dart';
 import 'throughput_probe.dart';
@@ -140,8 +140,9 @@ class VpnController extends ChangeNotifier {
   ClientStatus? _traffic;
   WindowsServiceStatus? _serviceStatus;
 
-  final LatencyProbe _latencyProbe = LatencyProbe();
   bool _probing = false;
+  bool _probingReal = false;
+  bool _measurementSession = false;
   int _catalogGeneration = 0;
   DateTime? _lastDelaysSave;
   Timer? _probeTimer;
@@ -172,6 +173,8 @@ class VpnController extends ChangeNotifier {
   final ValueNotifier<int> _graphRevision = ValueNotifier(0);
   final ValueNotifier<int> _trafficRevision = ValueNotifier(0);
   bool _trafficPolling = false;
+  bool _trafficKnown = false;
+  DateTime? _lastResolveAt;
   bool _countedConnection = false;
 
   Map<String, int> _trafficDays = {};
@@ -185,10 +188,11 @@ class VpnController extends ChangeNotifier {
   bool get busy => _busy;
   bool get fetching => _fetching;
   AppError? get error => _error;
-  bool get isConnected => _proxyState is ProxyStarted;
+  bool get isConnected => !_measurementSession && _proxyState is ProxyStarted;
   bool get isTransitioning =>
       _proxyState is ProxyStarting || _proxyState is ProxyStopping;
-  bool get canConnect => !_busy && !_fetching && !isTransitioning;
+  bool get canConnect =>
+      !_busy && !_fetching && !isTransitioning && !_probingReal;
   bool get hasServers => !_catalog.isEmpty;
   bool get serviceNeedsInstall =>
       Platform.isWindows && _serviceStatus == WindowsServiceStatus.notInstalled;
@@ -216,6 +220,10 @@ class VpnController extends ChangeNotifier {
 
   /// Ticks when new traffic totals arrive; the speed labels listen to it.
   ValueListenable<int> get trafficRevision => _trafficRevision;
+
+  /// False while the engine's counters cannot be read; the UI shows "unknown"
+  /// rather than a confident 0 B/s.
+  bool get trafficKnown => _trafficKnown;
   int get successfulConnections => _successConnections;
   int get failedConnections => _failedConnections;
   int get downlinkRate => _downlinkRate;
@@ -504,9 +512,9 @@ class VpnController extends ChangeNotifier {
       unawaited(refresh(silent: true));
     }
     _probeTimer ??= Timer.periodic(const Duration(minutes: 5), (_) {
-      if (!isConnected) unawaited(_probeLatency());
+      if (!isConnected) unawaited(measureAllDelays());
     });
-    unawaited(_probeLatency());
+    unawaited(measureAllDelays());
 
     if (_autoConnect) {
       _autoConnectTriggered = true;
@@ -725,6 +733,12 @@ class VpnController extends ChangeNotifier {
           _latencySamples.clear();
           _lossSamples.clear();
         }
+        if (_measurementSession) {
+          // A measurement instance must never look like a user connection:
+          // no session timer, no statistics, no reconnect logic.
+          notifyListeners();
+          return;
+        }
         if (state is ProxyStarted) {
           _error = null;
           _manualDisconnect = false;
@@ -781,7 +795,7 @@ class VpnController extends ChangeNotifier {
             unawaited(_endSession());
           }
           _countedConnection = false;
-          unawaited(_probeLatency());
+          unawaited(measureAllDelays());
           if (unexpected && _autoReconnect) {
             _scheduleReconnect();
           }
@@ -967,108 +981,6 @@ class VpnController extends ChangeNotifier {
     _saveHealthSoon();
     _notify();
     await _considerAutoSwitch(server);
-  }
-
-  /// Checks every node's real latency through the engine, one batch at a time.
-  ///
-  /// This is the core of the reported problem: the list showed many entries
-  /// with identical "pings" because the old probe opened a TCP socket to the
-  /// endpoint (a shared CDN edge) instead of requesting through each node.
-  Future<void> _sweepDelays({bool force = false}) async {
-    // Under Xray the engine exposes one proxy (the Xray link), so per-node
-    // latency cannot be measured through the controller.
-    if (_core == CoreKind.xray) return;
-    if (!isConnected || _catalog.isEmpty) return;
-    if (!_foreground && !force) return;
-    final running = _sweepFuture;
-    if (running != null) {
-      await running;
-      return;
-    }
-    final now = DateTime.now();
-    if (!force &&
-        _lastSweepAt != null &&
-        now.difference(_lastSweepAt!) < const Duration(minutes: 4)) {
-      return;
-    }
-    final future = _sweepDelaysOnce();
-    _sweepFuture = future;
-    try {
-      await future;
-    } finally {
-      if (identical(_sweepFuture, future)) _sweepFuture = null;
-    }
-  }
-
-  Future<void> _sweepDelaysOnce() async {
-    final reachable = await _api.isReachable();
-    if (!reachable) {
-      // Older/embedded engines without the HTTP controller still expose the
-      // plugin's group test; use it so the list is not left blank.
-      await _runUrlTest(groupTag: _catalog.defaultGroupTag);
-      return;
-    }
-
-    final all = _catalog.servers;
-    if (all.isEmpty) return;
-    // A full pass over a feed where most nodes are blocked costs minutes of
-    // radio time and battery. Sweep a bounded window, rotated every round, and
-    // stop early once enough nodes answered to give automatic mode a choice.
-    const window = 24;
-    const enough = 8;
-    final generation = _catalogGeneration;
-    final start = _sweepCursor % all.length;
-    final candidates = <ServerInfo>[];
-    final now = DateTime.now();
-    for (var offset = 0; offset < all.length && candidates.length < window; offset++) {
-      final server = all[(start + offset) % all.length];
-      if (_health.isQuarantined(server.tag, now)) continue;
-      candidates.add(server);
-    }
-    if (candidates.isEmpty) return;
-    _sweepCursor = start + candidates.length;
-
-    final measured = <String, int>{};
-    var cursor = 0;
-    Future<void> worker() async {
-      while (cursor < candidates.length) {
-        if (!isConnected || generation != _catalogGeneration) return;
-        if (measured.length >= enough) return;
-        final server = candidates[cursor++];
-        final result = await _api.proxyDelay(
-          server.tag,
-          timeout: const Duration(milliseconds: 2500),
-        );
-        if (result.delayMs != null) measured[server.tag] = result.delayMs!;
-      }
-    }
-
-    await Future.wait(
-      List.generate(math.min(6, candidates.length), (_) => worker()),
-    );
-    if (generation != _catalogGeneration) return;
-
-    final at = DateTime.now();
-    _lastSweepAt = at;
-    for (final entry in measured.entries) {
-      _health.recordSuccess(entry.key, entry.value, at);
-    }
-    if (measured.isNotEmpty) {
-      _delays = Map.unmodifiable({..._delays, ...measured});
-      _delaysAt = at;
-      _saveHealthSoon();
-      unawaited(_saveDelays(force: true));
-    }
-    _notify();
-
-    // With almost the whole feed unreachable, latency alone cannot decide:
-    // find a node that really downloads before settling.
-    if (_throughputSampleCount < 1) {
-      await _calibrate();
-    } else {
-      await _verifyActiveThroughput();
-      await _maybeAutoPick();
-    }
   }
 
   /// Number of nodes that carry a throughput sample this session.
@@ -1402,39 +1314,169 @@ class VpnController extends ChangeNotifier {
   // -------------------------------------------------------------- latency
 
   /// Re-measures server latency on demand (also used by settings).
-  Future<void> refreshLatency() => _probeLatency(force: true);
+  Future<void> refreshLatency() => measureAllDelays(force: true);
 
-  /// Fills the list with measurements: real per-node latency through the engine
-  /// while connected, a bounded TCP reachability probe while disconnected.
+  /// Measures real per-node latency through the engine.
   ///
-  /// [force] is for a user gesture. The automatic timer skips probing while the
-  /// app is backgrounded, and skips a full sweep of every endpoint on mobile
-  /// data: that was a steady battery cost with no benefit to the user.
-  Future<void> _probeLatency({bool force = false}) async {
-    if (_probing) return;
+  /// Connected: the running tunnel is used. Disconnected on Windows: a short
+  /// measurement instance runs with the TUN inbound removed, so the app can make
+  /// a real request through every node without touching system routing. Android
+  /// cannot start the engine without VpnService consent, so it stays unmeasured
+  /// until a connection exists: an honest "—" instead of a TCP handshake that
+  /// only measured a shared CDN edge.
+  Future<void> measureAllDelays({bool force = false}) async {
+    if (_core == CoreKind.xray) return;
+    if (_catalog.isEmpty) return;
     if (!force && (!_foreground || _networkType == 'mobile')) return;
+    if (isConnected) {
+      await _sweepDelays(force: force);
+      return;
+    }
+    if (!Platform.isWindows) return;
+    if (_probingReal || _busy) return;
+    _probingReal = true;
+    _notify();
+    try {
+      await _repository.prepareForEngine(
+        ProfileTuning.measurementProfile(_profileJson),
+        'measure',
+      );
+      _measurementSession = true;
+      _notify();
+      await _engine.startVpn();
+      if (await _api.resolveBaseUrl(force: true) == null) return;
+      await _measureNodes(throughTunnel: false);
+    } catch (_) {
+      // Measurement is advisory: a failure must never break the app.
+    } finally {
+      try {
+        await _engine.stopVpn();
+      } catch (_) {
+        // Nothing to stop.
+      }
+      await _repository.prepareForEngine(_profileJson, 'arsalanConfs');
+      _measurementSession = false;
+      _probingReal = false;
+      _notify();
+    }
+  }
+
+  /// Fills the list with real measurements while a tunnel is up.
+  Future<void> _sweepDelays({bool force = false}) async {
+    // Under Xray the engine exposes one proxy (the Xray link), so per-node
+    // latency cannot be measured through the controller.
+    if (_core == CoreKind.xray) return;
+    if (!isConnected || _catalog.isEmpty) return;
+    if (!_foreground && !force) return;
+    final running = _sweepFuture;
+    if (running != null) {
+      await running;
+      return;
+    }
+    final now = DateTime.now();
+    if (!force &&
+        _lastSweepAt != null &&
+        now.difference(_lastSweepAt!) < const Duration(minutes: 4)) {
+      return;
+    }
+    final future = _sweepDelaysOnce();
+    _sweepFuture = future;
+    try {
+      await future;
+    } finally {
+      if (identical(_sweepFuture, future)) _sweepFuture = null;
+    }
+  }
+
+  Future<void> _sweepDelaysOnce() async {
+    await _measureNodes(throughTunnel: true);
+    if (_throughputSampleCount < 1) {
+      await _calibrate();
+    } else {
+      await _verifyActiveThroughput();
+      await _maybeAutoPick();
+    }
+  }
+
+  /// The shared worker: bounded window, rotating cursor, early stop.
+  Future<void> _measureNodes({required bool throughTunnel}) async {
     _probing = true;
     _notify();
     try {
-      if (isConnected) {
-        await _sweepDelays(force: true);
-        return;
-      }
-      final generation = _catalogGeneration;
-      final results = await _latencyProbe.measure(_catalog);
-      if (generation != _catalogGeneration || isConnected) return;
-      if (results.isEmpty) return;
-      final now = DateTime.now();
-      // A TCP handshake measures the network path to the endpoint, not the
-      // proxy. Keep it as a provisional ordering hint only; the engine's real
-      // per-node delay replaces it as soon as the tunnel is up.
-      _delays = Map.unmodifiable({..._delays, ...results});
-      _delaysAt = now;
-      _notify();
-      unawaited(_saveDelays(force: true));
+      await _measureNodesInner(throughTunnel: throughTunnel);
     } finally {
       _probing = false;
       _notify();
+    }
+  }
+
+  Future<void> _measureNodesInner({required bool throughTunnel}) async {
+    if (await _api.resolveBaseUrl(force: true) == null) {
+      if (throughTunnel) await _runUrlTest(groupTag: _catalog.defaultGroupTag);
+      return;
+    }
+
+    final all = _catalog.servers;
+    if (all.isEmpty) return;
+    // A full pass over a feed where most nodes are blocked costs minutes of
+    // radio time and battery. Sweep a bounded window, rotated every round, and
+    // stop early once enough nodes answered to give automatic mode a choice.
+    const window = 24;
+    const enough = 8;
+    final generation = _catalogGeneration;
+    final start = _sweepCursor % all.length;
+    final candidates = <ServerInfo>[];
+    final now = DateTime.now();
+    for (var offset = 0; offset < all.length && candidates.length < window; offset++) {
+      final server = all[(start + offset) % all.length];
+      if (_health.isQuarantined(server.tag, now)) continue;
+      candidates.add(server);
+    }
+    if (candidates.isEmpty) return;
+    _sweepCursor = start + candidates.length;
+
+    final measured = <String, int>{};
+    var cursor = 0;
+    bool stillRunning() =>
+        generation == _catalogGeneration &&
+        (throughTunnel ? isConnected : _probingReal);
+
+    Future<void> worker() async {
+      while (cursor < candidates.length) {
+        if (!stillRunning()) return;
+        if (measured.length >= enough) return;
+        final server = candidates[cursor++];
+        var result = await _api.proxyDelay(
+          server.tag,
+          timeout: const Duration(milliseconds: 3000),
+        );
+        if (result.delayMs == null) {
+          // One endpoint can be filtered while the node itself is fine.
+          result = await _api.proxyDelay(
+            server.tag,
+            url: EngineApi.fallbackProbeUrl,
+            timeout: const Duration(milliseconds: 3000),
+          );
+        }
+        if (result.delayMs != null) measured[server.tag] = result.delayMs!;
+      }
+    }
+
+    await Future.wait(
+      List.generate(math.min(6, candidates.length), (_) => worker()),
+    );
+    if (generation != _catalogGeneration) return;
+
+    final at = DateTime.now();
+    _lastSweepAt = at;
+    for (final entry in measured.entries) {
+      _health.recordSuccess(entry.key, entry.value, at);
+    }
+    if (measured.isNotEmpty) {
+      _delays = Map.unmodifiable({..._delays, ...measured});
+      _delaysAt = at;
+      _saveHealthSoon();
+      unawaited(_saveDelays(force: true));
     }
   }
 
@@ -1554,7 +1596,7 @@ class VpnController extends ChangeNotifier {
   }
 
   Future<void> connect() async {
-    if (_busy) return;
+    if (_busy || _probingReal) return;
     final intent = ++_connectIntent;
     _manualDisconnect = false;
     _cancelReconnect();
@@ -1821,7 +1863,7 @@ class VpnController extends ChangeNotifier {
     } catch (_) {
       // A failed cache write must not hide a successfully parsed catalog.
     }
-    if (!_catalog.isEmpty) unawaited(_probeLatency());
+    if (!_catalog.isEmpty) unawaited(measureAllDelays());
   }
 
   /// Selects a server, or auto mode when [server] is null.
@@ -2079,19 +2121,39 @@ class VpnController extends ChangeNotifier {
   ///
   /// This is the authoritative source: the plugin's status stream is missing on
   /// Windows, so relying on it left the home screen at 0 B/s. The controller is
-  /// local, costs a few hundred microseconds, and works on both platforms.
+  /// local, costs a few hundred microseconds, and works on both platforms. When
+  /// it cannot be reached the UI says "unknown" instead of claiming zero.
   Future<void> _pollTraffic() async {
     if (_trafficPolling || !isConnected) return;
     _trafficPolling = true;
     try {
-      final totals = await _api.trafficTotals();
-      if (totals == null || !isConnected) return;
+      var totals = await _api.trafficTotals();
+      if (totals == null) {
+        // The controller may live on another port or have just restarted.
+        final now = DateTime.now();
+        if (_lastResolveAt == null ||
+            now.difference(_lastResolveAt!) > const Duration(seconds: 8)) {
+          _lastResolveAt = now;
+          if (await _api.resolveBaseUrl(force: true) != null) {
+            totals = await _api.trafficTotals();
+          }
+        }
+      }
+      if (!isConnected) return;
+      if (totals == null) {
+        if (_trafficKnown) {
+          _trafficKnown = false;
+          _trafficRevision.value++;
+        }
+        return;
+      }
       final accepted = _meter.update(
         downTotal: totals.download,
         upTotal: totals.upload,
         at: DateTime.now(),
       );
       if (!accepted) return;
+      _trafficKnown = true;
       _downlinkRate = _meter.downlinkRate;
       _uplinkRate = _meter.uplinkRate;
       _maybeFlush();

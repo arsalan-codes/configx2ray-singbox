@@ -51,8 +51,62 @@ class ProfileTuning {
     return duration <= _shortInterval;
   }
 
-  static String apply(String json) {
+  /// Builds the profile used for measurement only.
+  ///
+  /// The TUN inbound is removed so starting the engine does not touch the
+  /// system's routing: the app can then ask the controller to make a real
+  /// request through any node without stealing the user's traffic. A mixed
+  /// inbound and the controller are added when the profile lacks them.
+  static String measurementProfile(String json) {
     if (json.trim().isEmpty) return json;
+    try {
+      final decoded = jsonDecode(json);
+      if (decoded is! Map<String, dynamic>) return json;
+
+      final inboundList = decoded['inbounds'];
+      final kept = <Map>[];
+      var hasMixed = false;
+      if (inboundList is List) {
+        for (final inbound in inboundList.whereType<Map>()) {
+          final type = inbound['type']?.toString();
+          if (type == 'tun') continue;
+          if (type == 'mixed' || type == 'http' || type == 'socks') {
+            hasMixed = true;
+            // Never expose a proxy outside this machine during measurement.
+            inbound['listen'] = '127.0.0.1';
+          }
+          kept.add(inbound);
+        }
+      }
+      if (!hasMixed) {
+        kept.add({
+          'type': 'mixed',
+          'tag': 'mixed-in',
+          'listen': '127.0.0.1',
+          'listen_port': 2080,
+        });
+      }
+      decoded['inbounds'] = kept;
+
+      final experimental = decoded['experimental'];
+      final map = experimental is Map
+          ? Map<String, dynamic>.from(experimental)
+          : <String, dynamic>{};
+      final clash = map['clash_api'];
+      final clashMap = clash is Map
+          ? Map<String, dynamic>.from(clash)
+          : <String, dynamic>{};
+      clashMap['external_controller'] ??= '127.0.0.1:9090';
+      map['clash_api'] = clashMap;
+      decoded['experimental'] = map;
+
+      return jsonEncode(decoded);
+    } catch (_) {
+      return json;
+    }
+  }
+
+  static String apply(String json) {    if (json.trim().isEmpty) return json;
     try {
       final decoded = jsonDecode(json);
       if (decoded is! Map<String, dynamic>) return json;

@@ -94,17 +94,25 @@ class _StatsTabState extends State<StatsTab> {
                 valueListenable: controller.trafficRevision,
                 builder: (context, revision, child) => Row(
                   children: [
-                    _MiniValue(
-                      label: strings.received,
-                      value: strings.bytes(controller.receivedBytes),
+                    Expanded(
+                      child: _MiniValue(
+                        label: strings.received,
+                        value: controller.trafficKnown
+                            ? strings.bytes(controller.receivedBytes)
+                            : strings.unknown,
+                      ),
                     ),
-                    const SizedBox(width: 18),
-                    _MiniValue(
-                      label: strings.sent,
-                      value: strings.bytes(controller.sentBytes),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: _MiniValue(
+                        label: strings.sent,
+                        value: controller.trafficKnown
+                            ? strings.bytes(controller.sentBytes)
+                            : strings.unknown,
+                      ),
                     ),
-                    const Spacer(),
-                    if (controller.isConnected)
+                    if (controller.isConnected) ...[
+                      const SizedBox(width: 8),
                       Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 9,
@@ -123,6 +131,7 @@ class _StatsTabState extends State<StatsTab> {
                           ),
                         ),
                       ),
+                    ],
                   ],
                 ),
               ),
@@ -280,15 +289,23 @@ class _MiniValue extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
-          label,
-          style: const TextStyle(fontSize: 10.5, color: AppColors.muted),
+        Flexible(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 10.5, color: AppColors.muted),
+          ),
         ),
         const SizedBox(width: 5),
-        Text(
-          value,
-          textDirection: TextDirection.ltr,
-          style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600),
+        Flexible(
+          child: Text(
+            value,
+            textDirection: TextDirection.ltr,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600),
+          ),
         ),
       ],
     );

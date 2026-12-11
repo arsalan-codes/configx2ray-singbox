@@ -1,5 +1,28 @@
 # DOOM VPN client changelog
 
+## 0.6.5 — real delay without a tunnel, and traffic that never lies
+
+Real delay instead of TCP
+- The TCP handshake probe is gone. While connected, every node is measured with a
+  real request through that node via the engine controller.
+- While disconnected on Windows the app starts a short measurement instance of
+  the engine with the TUN inbound removed: the controller can still request
+  through every node, but system routing is untouched. Results are cached and
+  refreshed on demand.
+- Android cannot start the engine without VpnService consent, so nothing is
+  invented there: latency stays "—" until a connection exists, then the real
+  measurement runs.
+
+Traffic counters
+- The controller port is now discovered by probing instead of trusting a single
+  guess, and re-resolved when polls fail; a wrong port used to make every poll
+  fail silently and leave the screen at 0 B/s.
+- When counters cannot be read, the UI shows "unknown" instead of a confident
+  zero, so the display is never wrong about what it does not know.
+- Totals still come from the engine's `/connections` (works on Windows, where the
+  plugin's status stream does not exist) and feed the session bytes, graph and
+  daily statistics.
+
 ## 0.6.4 — Xray core and correct traffic counters
 
 Traffic display (root cause)

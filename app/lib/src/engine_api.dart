@@ -29,12 +29,23 @@ class DelayResult {
 class EngineApi {
   EngineApi({http.Client? client, String? baseUrl})
     : _client = client ?? http.Client(),
-      _baseUrl = baseUrl ?? _discoverBaseUrl();
+      // The field is mutable so a resolved port can be cached per run.
+      // ignore: prefer_initializing_formals
+      _baseUrl = baseUrl;
 
   /// Request target used by the app's own latency probes.
-  static const probeUrl = 'https://www.gstatic.com/generate_204';
+  ///
+  /// Cloudflare's 204 endpoint is what the published profile's own URL test
+  /// uses, so it is reachable from the same exits; gstatic is the fallback for
+  /// nodes that block one but not the other.
+  static const probeUrl = 'https://cp.cloudflare.com/generate_204';
+  static const fallbackProbeUrl = 'https://www.gstatic.com/generate_204';
 
-  static String _discoverBaseUrl() {
+  /// Ports to try when the stored one does not answer. The plugin's own client
+  /// defaults to 9090, and the bundled profiles ask for 9090 as well.
+  static const candidatePorts = [9090, 9091, 9099, 6170];
+
+  static String _configuredBaseUrl() {
     var port = 9090;
     try {
       final configured = CsSettingsStorage().getClashApiPort();
@@ -47,9 +58,46 @@ class EngineApi {
   }
 
   final http.Client _client;
-  final String _baseUrl;
+  String? _baseUrl;
+  String? _workingBaseUrl;
 
-  String get baseUrl => _baseUrl;
+  String get baseUrl => _workingBaseUrl ?? _baseUrl ?? _configuredBaseUrl();
+
+  /// Finds the controller that actually answers and remembers it for this run.
+  ///
+  /// A single guessed port was the weak point: if the engine listened elsewhere
+  /// every poll failed silently and the UI showed zeros.
+  Future<String?> resolveBaseUrl({bool force = false}) async {
+    if (!force) {
+      final known = _workingBaseUrl;
+      if (known != null && await _reachable(known)) return known;
+    }
+    final candidates = <String>{
+      baseUrl,
+      _configuredBaseUrl(),
+      for (final port in candidatePorts) 'http://127.0.0.1:$port',
+    };
+    for (final candidate in candidates) {
+      if (await _reachable(candidate)) {
+        _workingBaseUrl = candidate;
+        _baseUrl = candidate;
+        return candidate;
+      }
+    }
+    _workingBaseUrl = null;
+    return null;
+  }
+
+  Future<bool> _reachable(String base) async {
+    try {
+      final response = await _client
+          .get(Uri.parse('$base/version'))
+          .timeout(const Duration(milliseconds: 900));
+      return response.statusCode == 200;
+    } catch (_) {
+      return false;
+    }
+  }
 
   /// End-to-end latency of [tag] through the tunnel.
   Future<DelayResult> proxyDelay(
@@ -58,7 +106,7 @@ class EngineApi {
     Duration timeout = const Duration(milliseconds: 4000),
   }) async {
     final uri = Uri.parse(
-      '$_baseUrl/proxies/${Uri.encodeComponent(tag)}/delay'
+      '$baseUrl/proxies/${Uri.encodeComponent(tag)}/delay'
       '?url=${Uri.encodeQueryComponent(url)}&timeout=${timeout.inMilliseconds}',
     );
     final http.Response response;
@@ -91,7 +139,7 @@ class EngineApi {
     Duration timeout = const Duration(milliseconds: 5000),
   }) async {
     final uri = Uri.parse(
-      '$_baseUrl/group/${Uri.encodeComponent(groupTag)}/delay'
+      '$baseUrl/group/${Uri.encodeComponent(groupTag)}/delay'
       '?url=${Uri.encodeQueryComponent(url)}&timeout=${timeout.inMilliseconds}',
     );
     try {
@@ -116,7 +164,7 @@ class EngineApi {
     try {
       final response = await _client
           .put(
-            Uri.parse('$_baseUrl/proxies/${Uri.encodeComponent(groupTag)}'),
+            Uri.parse('$baseUrl/proxies/${Uri.encodeComponent(groupTag)}'),
             headers: const {'Content-Type': 'application/json'},
             body: jsonEncode({'name': tag}),
           )
@@ -131,7 +179,7 @@ class EngineApi {
   Future<String?> currentSelection(String groupTag) async {
     try {
       final response = await _client
-          .get(Uri.parse('$_baseUrl/proxies/${Uri.encodeComponent(groupTag)}'))
+          .get(Uri.parse('$baseUrl/proxies/${Uri.encodeComponent(groupTag)}'))
           .timeout(const Duration(seconds: 3));
       if (response.statusCode != 200) return null;
       final body = jsonDecode(response.body);
@@ -149,7 +197,7 @@ class EngineApi {
   Future<bool> isReachable() async {
     try {
       final response = await _client
-          .get(Uri.parse('$_baseUrl/version'))
+          .get(Uri.parse('$baseUrl/version'))
           .timeout(const Duration(seconds: 2));
       return response.statusCode == 200;
     } catch (_) {
@@ -166,7 +214,7 @@ class EngineApi {
   Future<TrafficTotals?> trafficTotals() async {
     try {
       final response = await _client
-          .get(Uri.parse('$_baseUrl/connections'))
+          .get(Uri.parse('$baseUrl/connections'))
           .timeout(const Duration(seconds: 2));
       if (response.statusCode != 200) return null;
       final body = jsonDecode(response.body);

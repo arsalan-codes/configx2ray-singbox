@@ -87,24 +87,21 @@ checks as skipped; the gateway and client are not verified on Windows.
   store counts only joined paths; effective paths per session can be 1 + 4.
 - Join grants are currently issued in-process by the demo; a real grant channel
   belongs to the control service (M3/M4).
-- The legacy Flutter client is unrelated to DoomVpn. Its 0.6.4 release fixes the
-  traffic counters and adds an optional Xray core. Windows never received the
-  plugin's status stream, so the home screen showed 0 B/s; counters now come from
-  the engine's `/connections` endpoint once per second on both platforms.
-  0.6.3/0.6.2 reworked measurement: nodes are collapsed by full connection
-  identity (the feed repeated one node under up to 24 tags), latency is measured
-  per node through the engine's controller, automatic mode calibrates by real
-  download and keeps the first node above 2 Mbit/s, and a throughput probe demotes
-  "fast ping, crawling download" nodes. Evidence from the live feed on a home
-  connection: 156 entries / 110 unique nodes, only 3–6 answered a real delay test,
-  and answering nodes moved 5–13 Mbit/s at 0.4–3.4 s delay. Xray runs beside
-  sing-box as the proxy outbound on Windows and was verified with the real 26.11
-  binary (start, 204 through the tunnel, measured download); WireGuard, QUIC and
-  `allowInsecure` nodes are refused because Xray cannot run them. Android builds
-  are split per ABI (~100 MB per phone). `flutter analyze` is clean and all 92 app
-  tests pass. Android runtime behaviour is still compile-verified only (no
-  device/emulator here). Previous releases shipped as `app/release/DoomVpn-0.5.0.*`
-  through `DoomVpn-0.6.3.*`.
+- The legacy Flutter client is unrelated to DoomVpn. Its 0.6.5 release replaces the
+  TCP "ping" with a real delay test in every state: the engine controller is asked
+  for `/proxies/<tag>/delay`, and while disconnected on Windows a short measurement
+  instance runs with the TUN inbound removed so nodes can be measured without
+  touching system routing. Android has no such mode (VpnService consent), so
+  latency stays "—" there until a connection exists instead of showing a TCP
+  number. Traffic counters now come from the engine's `/connections` endpoint with
+  the controller port discovered by probing; the plugin's status stream does not
+  exist on Windows, which was why the screen showed 0 B/s. When counters cannot be
+  read the UI says "unknown" rather than zero. 0.6.4 added an optional Xray core,
+  verified with the real 26.11 binary; 0.6.3 added measured calibration and per-ABI
+  builds. `flutter analyze` is clean and all 94 app tests plus 39 generator tests
+  pass. Android runtime behaviour is still compile-verified only (no device or
+  emulator here). Previous releases shipped as `app/release/DoomVpn-0.5.0.*`
+  through `DoomVpn-0.6.4.*`.
 - The generator now deduplicates identical nodes before publishing
   (`outboundIdentity`). A full pipeline run is needed to put that into the live
   feed; a `--build-only` run must not be used for that because it skips the
