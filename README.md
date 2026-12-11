@@ -1,5 +1,31 @@
 <div dir="rtl">
 
+<!-- DoomVpn (new product, separate from the generator below) -->
+
+## DoomVpn
+
+This repository also contains **DoomVpn**, an independent, self-hostable
+bonding VPN written in Rust. Its workspace, tests and documentation are at the
+repository root:
+
+- `docs/STATUS.md` — current milestone, verified capabilities and next task
+- `docs/REQUIREMENTS.md` — requirement status and evidence
+- `docs/PROTOCOL.md` — wire format and handshake
+- `docs/THREAT_MODEL.md` — trust boundaries and adversaries
+
+Quick start on Linux (or WSL2):
+
+```bash
+make doctor     # check TUN, namespaces, nftables, tc
+make test       # workspace tests
+make selftest   # real QUIC/TLS handshake + rejection checks
+make verify     # formatting, clippy, tests, selftest
+```
+
+DoomVpn is separate from the sing-box configuration generator described below;
+neither product shares code with the other.
+
+
 # ConfigX2ray → sing-box
 
 ابزاری که کانال عمومی [ConfigX2ray@](https://t.me/ConfigX2ray) را دنبال می‌کند، فایل‌های `.npvt` را دانلود می‌کند، با مبدل آفلاین

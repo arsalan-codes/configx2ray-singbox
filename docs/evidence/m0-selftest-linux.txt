@@ -1,0 +1,13 @@
+DoomVpn selftest · gateway 127.0.0.1:38598 · b9df4d1
+[pass] gateway binds an ephemeral loopback listener — listening on 127.0.0.1:38598
+[pass] valid mTLS handshake is accepted — session 17759112427646521844 epoch 3310809789 lease 10.66.0.2
+[pass] session lease is exclusive and inside the pool — lease 10.66.0.2 prefix 16
+[pass] gateway binds the session to the authenticated identity — active sessions 1, identity match true
+[pass] wrong server certificate is rejected — rejected as expected: connection failed: the cryptographic handshake failed: error 48: invalid peer certificate: UnknownIssuer
+[pass] wrong server name is rejected — rejected as expected: connection failed: the cryptographic handshake failed: error 42: invalid peer certificate: certificate not valid for name "not-the-gateway.test"; certificate is only valid for DnsName("gateway.test") or IpAddress(127.0.0.1)
+[pass] missing client certificate is rejected — rejected as expected: stream ended early: connection lost
+[pass] unrelated ALPN is rejected — rejected as expected: connection failed: aborted by peer: the cryptographic handshake failed: error 120: peer doesn't support any known protocol
+[pass] HELLO identity mismatch is rejected — rejected as expected: gateway rejected the session: Forbidden: device identity does not match this deployment
+[pass] missing datagram capability is rejected — rejected as expected: gateway rejected the session: DatagramsUnsupported: client must negotiate datagram support
+[pass] path close releases the gateway session — active sessions dropped to zero
+result: pass · evidence /mnt/c/Users/Arsalan/Documents/config master/target/evidence/handshake-selftest.json

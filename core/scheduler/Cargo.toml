@@ -1,0 +1,13 @@
+[package]
+name = "doomvpn-scheduler"
+description = "DoomVpn deterministic path eligibility, scoring and scheduling plans"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+doomvpn-session = { path = "../session" }
+
+[dev-dependencies]
+serde_json.workspace = true

@@ -1,0 +1,32 @@
+[
+    {
+        "name": "v1 data, small payload",
+        "kind": "data",
+        "session_id": 72623859790382856,
+        "epoch": 168496141,
+        "flow_id": 7,
+        "sequence": 9,
+        "payload_hex": "48656c6c6f",
+        "wire_hex": "44564e310101000001020304050607080a0b0c0d00000007000000000000000948656c6c6f"
+    },
+    {
+        "name": "v1 probe, empty payload",
+        "kind": "probe",
+        "session_id": 1,
+        "epoch": 2,
+        "flow_id": 0,
+        "sequence": 0,
+        "payload_hex": "",
+        "wire_hex": "44564e3101020000000000000000000100000002000000000000000000000000"
+    },
+    {
+        "name": "v1 feedback, single byte",
+        "kind": "feedback",
+        "session_id": 18446744073709551615,
+        "epoch": 4294967295,
+        "flow_id": 4294967295,
+        "sequence": 18446744073709551615,
+        "payload_hex": "ff",
+        "wire_hex": "44564e3101030000ffffffffffffffffffffffffffffffffffffffffffffffffff"
+    }
+]

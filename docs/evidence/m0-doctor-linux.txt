@@ -1,0 +1,10 @@
+DoomVpn doctor 0.1.0 (b9df4d1) on linux x86_64 · kernel 6.6.114.1-microsoft-standard-WSL2
+[pass] process      pid 242 executable /root/doom-target/debug/doomvpn
+[pass] tun          /dev/net/tun is present
+[pass] netns        network namespaces can be created and deleted
+[pass] nft          nftables v1.1.7 (Commodore Bullmoose #8)
+[pass] tc           tc utility, iproute2-7.3.0, libbpf 1.8.0
+[pass] ip-forward   host net.ipv4.ip_forward=0
+[pass] ipv6         IPv6 is blocked by policy in protocol version 1
+[pass] quic-runtime doomvpn-transport 0.1.0 (quinn/rustls)
+verdict: pass

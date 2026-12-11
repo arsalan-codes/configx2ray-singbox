@@ -1,0 +1,33 @@
+[package]
+name = "doomvpn-gateway"
+description = "DoomVpn gateway: authenticated QUIC admission and session ownership"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lib]
+name = "doomvpn_gateway"
+path = "src/lib.rs"
+
+[[bin]]
+name = "doomvpn-gateway"
+path = "src/main.rs"
+
+[dependencies]
+anyhow.workspace = true
+clap.workspace = true
+doomvpn-protocol = { path = "../../core/protocol" }
+doomvpn-session = { path = "../../core/session" }
+doomvpn-transport = { path = "../../core/transport" }
+quinn.workspace = true
+rustls-pemfile = "2.2"
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+
+[dev-dependencies]
+doomvpn-transport = { path = "../../core/transport" }
