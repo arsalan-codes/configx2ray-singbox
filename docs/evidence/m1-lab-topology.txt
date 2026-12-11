@@ -1,6 +1,6 @@
 DoomVpn lab topology evidence
-date: 2026-12-11T08:45:08Z
-revision: 3b54f72
+date: 2026-12-11T08:53:57Z
+revision: 68e5c84
 kernel: 6.6.114.1-microsoft-standard-WSL2
 shaping: 20mbit / 30ms
 
@@ -29,8 +29,8 @@ default via 10.200.2.1 dev vb-client metric 200
 RTNETLINK answers: Invalid argument
 
 == qdisc ==
-qdisc netem 8001: root refcnt 33 limit 1000 delay 30ms rate 20Mbit seed 7633374054739535455
-qdisc netem 8003: root refcnt 33 limit 1000 delay 30ms rate 20Mbit seed 870389323000164931
+qdisc netem 8001: root refcnt 33 limit 1000 delay 30ms rate 20Mbit seed 14404246424384438067
+qdisc netem 8003: root refcnt 33 limit 1000 delay 30ms rate 20Mbit seed 7490233321795126879
 
 == connectivity ==
 
