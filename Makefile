@@ -36,6 +36,17 @@ demo:
 	@mkdir -p $(EVIDENCE)
 	$(CARGO) run --quiet -p doomvpn-cli -- demo | tee $(EVIDENCE)/datapath-demo.txt
 
+# Privileged Linux lab (requires root in the current environment).
+# Use: sudo make lab-up   (or run `sudo bash lab/netns.sh up`)
+lab-up:
+	bash lab/netns.sh up
+
+lab-verify:
+	bash lab/netns.sh verify
+
+lab-down:
+	bash lab/netns.sh down
+
 # The gate used before committing or handing off.
 verify: fmt-check clippy test selftest
 

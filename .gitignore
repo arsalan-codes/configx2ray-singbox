@@ -6,3 +6,8 @@ bin/
 
 # Rust build output (DoomVpn)
 /target/
+
+# DoomVpn lab runtime state
+lab/state/
+lab/__pycache__/
+

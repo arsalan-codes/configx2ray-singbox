@@ -8,8 +8,9 @@ Last updated: 2026-12-11 (session 1)
 **M1 in progress**: the portable data-path foundation is done — a second path joins
 the same logical session, versioned envelopes travel as encrypted QUIC DATAGRAMs,
 duplicates are suppressed by a per-session window, and traffic continues after the
-first path is closed. TUN, real routing, DNS, leak prevention and the Linux lab
-are the remaining M1 work.
+first path is closed. The privileged Linux lab (client, two shaped WANs, gateway,
+destination, DNS/HTTP traps) is provisioned and verified. TUN injection, real
+routing, DNS and leak prevention are the remaining M1 work.
 
 ## Current revision
 
@@ -32,6 +33,7 @@ Verified on Linux (WSL2, kernel 6.6.114.1-microsoft-standard-WSL2, root):
 | Versioned envelope carried as QUIC DATAGRAM, validated and echoed, byte-exact | verified (loopback harness) | same |
 | Per-(session, flow) dedup window shared across paths; duplicate copies dropped | verified (harness + unit) | `m1-datapath-demo`, `cargo test -p doomvpn-session` |
 | Session, epoch and lease survive loss of the first path | verified (loopback harness) | `m1-datapath-demo.txt` |
+| Privileged Linux lab: 5 namespaces, two shaped WAN paths, gateway, destination, DNS/HTTP traps, clean teardown | verified | `docs/evidence/m1-lab-topology.txt` |
 | Scheduler decision layer: roles, metered consent, budgets, four modes, baselines | verified (unit) | `cargo test -p doomvpn-scheduler` |
 
 Not implemented (do not claim otherwise):
@@ -97,20 +99,27 @@ checks as skipped; the gateway and client are not verified on Windows.
 
 ## Next exact task
 
-M1 step 2 — privileged Linux lab and TUN:
+M1 step 3 — TUN data path on the verified lab:
 
-1. `lab/netns.sh up|down|status`: client namespace, two router namespaces, gateway
-   namespace and destination namespace; veth pairs, explicit forward/return routes,
-   `tc netem` shaping, DNS trap and a transfer endpoint with a known hash.
-2. `clients/linux`: TUN read/write, envelope send over both authenticated paths,
-   reverse path injection, fail-closed when no path is eligible.
-3. `docs/evidence/`: routing tables, captures at each boundary, hash comparison and
-   DNS/leak checks for NET-01, then the first NET-06 checks.
+1. `core/tun`: create/read/write a Linux TUN device without extra crates and
+   test the ioctl layer.
+2. `clients/linux` (or a CLI subcommand): read inner IPv4 packets, wrap them in
+   the version 1 envelope, send over the authenticated path, and write returned
+   packets back to TUN; configure the lease on the device.
+3. Gateway: replace the echo with TUN injection plus return-path dispatch by
+   lease address, keeping the reverse route and the destination trap intact.
+4. Evidence for NET-01: ping, TCP/UDP, file hash, routing tables and absence of
+   direct destination traffic; then the first NET-06 leak checks.
+
+The lab is proven but **WSL2 does not keep namespace mounts between separate
+`wsl` invocations**; run `bash lab/netns.sh up` and `verify` in one shell (as
+`lab-up` does). On a normal Linux host this limitation does not apply.
 
 ## Evidence index
 
 - `docs/evidence/m0-doctor-linux.txt`
 - `docs/evidence/m0-selftest-linux.txt`
 - `docs/evidence/m1-datapath-demo.txt` (and `target/evidence/datapath-demo.json`)
+- `docs/evidence/m1-lab-topology.txt`
 - `target/evidence/handshake-selftest.json`
 - `docs/PROTOCOL.md`, `docs/THREAT_MODEL.md`, `docs/adr/`

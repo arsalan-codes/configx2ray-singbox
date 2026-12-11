@@ -18,6 +18,7 @@ Evidence is committed under `docs/evidence/`; machine output lives in
 | M0-04 | Executable test harness | Real handshake, not a mock | verified | `clients/cli/src/selftest.rs` | `doomvpn selftest` | `docs/evidence/m0-selftest-linux.txt` |
 | M0-05 | First secure handshake | Wrong server rejected | verified | `core/transport`, `services/gateway` | 6 negative cases in selftest | `docs/evidence/m0-selftest-linux.txt` |
 | M1-01 | Loopback data-path harness | Two paths, one session, DATAGRAM echo, dedup, path-loss continuity | verified | gateway `run_path`, CLI `demo` | `doomvpn demo` | `docs/evidence/m1-datapath-demo.txt` |
+| M1-02 | Privileged Linux lab | Client, two shaped WANs, gateway, destination, DNS/HTTP traps, clean teardown | verified | `lab/netns.sh`, `lab/dns_trap.py`, `lab/http_endpoint.py` | `sudo bash lab/netns.sh up` | `docs/evidence/m1-lab-topology.txt` |
 
 ## Acceptance tests from the brief
 
