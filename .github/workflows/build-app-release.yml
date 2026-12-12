@@ -2,6 +2,11 @@ name: Build DOOM VPN release packages
 
 on:
   workflow_dispatch:
+    inputs:
+      fresh_install:
+        description: Sign for a fresh installation with a temporary release key
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -71,6 +76,7 @@ jobs:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
       - name: Load Android signing and Psiphon provisioning
         env:
+          FRESH_INSTALL: ${{ inputs.fresh_install }}
           KEYSTORE_B64: ${{ secrets.DOOM_ANDROID_KEYSTORE_B64 }}
           KEYSTORE_PASSWORD: ${{ secrets.DOOM_ANDROID_KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.DOOM_ANDROID_KEY_ALIAS }}
@@ -87,12 +93,16 @@ jobs:
           import os
           from pathlib import Path
           import re
+          import secrets
           import subprocess
 
-          required = (
-              "KEYSTORE_B64", "KEYSTORE_PASSWORD", "KEY_ALIAS",
-              "KEY_PASSWORD", "PSIPHON_CONFIG_B64", "RELEASE_CERT",
-          )
+          fresh = os.environ.get("FRESH_INSTALL") == "true"
+          required = ["PSIPHON_CONFIG_B64"]
+          if not fresh:
+              required += [
+                  "KEYSTORE_B64", "KEYSTORE_PASSWORD", "KEY_ALIAS",
+                  "KEY_PASSWORD", "RELEASE_CERT",
+              ]
           missing = [key for key in required if not os.environ.get(key)]
           if missing:
               print("::error title=Android release inputs missing::" + ", ".join(missing))
@@ -100,18 +110,31 @@ jobs:
           private = Path(os.environ["RUNNER_TEMP"]) / "doom-release"
           private.mkdir()
           keystore = private / "release.keystore"
-          keystore.write_bytes(base64.b64decode(os.environ["KEYSTORE_B64"], validate=True))
-          expected = os.environ["RELEASE_CERT"].replace(":", "").lower()
-          if not re.fullmatch(r"[a-f0-9]{64}", expected):
-              raise SystemExit("Set DOOM_ANDROID_CERT_SHA256 to the installed release certificate fingerprint.")
+          if fresh:
+              password = secrets.token_urlsafe(32)
+              os.environ.update(KEYSTORE_PASSWORD=password, KEY_PASSWORD=password,
+                                KEY_ALIAS="doomvpn")
+              subprocess.run([
+                  "keytool", "-genkeypair", "-noprompt", "-storetype", "PKCS12",
+                  "-keystore", str(keystore), "-alias", os.environ["KEY_ALIAS"],
+                  "-storepass:env", "KEYSTORE_PASSWORD", "-keypass:env", "KEY_PASSWORD",
+                  "-keyalg", "RSA", "-keysize", "3072", "-validity", "10000",
+                  "-dname", "CN=DOOM VPN",
+              ], check=True)
+          else:
+              keystore.write_bytes(base64.b64decode(os.environ["KEYSTORE_B64"], validate=True))
           cert = subprocess.check_output([
               "keytool", "-exportcert", "-keystore", str(keystore),
               "-alias", os.environ["KEY_ALIAS"], "-storepass:env", "KEYSTORE_PASSWORD",
           ])
           import hashlib
-          if hashlib.sha256(cert).hexdigest() != expected:
-              raise SystemExit("The keystore certificate does not match the installed release.")
-
+          fingerprint = hashlib.sha256(cert).hexdigest()
+          if not fresh:
+              expected = os.environ["RELEASE_CERT"].replace(":", "").lower()
+              if not re.fullmatch(r"[a-f0-9]{64}", expected) or fingerprint != expected:
+                  raise SystemExit("The keystore certificate does not match the installed release.")
+          with Path(os.environ["GITHUB_ENV"]).open("a", encoding="utf-8") as file:
+              file.write(f"DOOM_RUN_CERT={fingerprint}\n")
           def property_value(value):
               return value.replace("\\", "\\\\").replace("\n", "\\n").replace("\r", "\\r").replace(" ", "\\ ")
 
@@ -168,12 +191,10 @@ jobs:
             cp "build/app/outputs/flutter-apk/app-$abi-release.apk" "release/DoomVpn-$version-$abi.apk"
           done
       - name: Verify the Android packages
-        env:
-          RELEASE_CERT: ${{ vars.DOOM_ANDROID_CERT_SHA256 }}
         shell: bash
         run: |
           python3 scripts/prepare_app_release.py verify-android --assets app/release \
-            --android-cert-sha256 "$RELEASE_CERT" \
+            --android-cert-sha256 "$DOOM_RUN_CERT" \
             --aapt "$ANDROID_HOME/build-tools/37.0.0/aapt" \
             --apksigner "$ANDROID_HOME/build-tools/37.0.0/apksigner"
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
