@@ -1,31 +1,31 @@
 {
     "schema_version":  1,
-    "latest":  "0.6.5",
+    "latest":  "0.6.6",
     "minimum_supported":  "0.5.0",
-    "published_at":  "2026-12-11T22:16:44Z",
-    "release_url":  "https://github.com/arsalan-codes/configx2ray-singbox/releases/tag/app-v0.6.5",
+    "published_at":  "2026-12-12T21:34:11Z",
+    "release_url":  "https://github.com/arsalan-codes/configx2ray-singbox/releases/tag/app-v0.6.6",
     "notes_fa":  "تست واقعی تاخیر برای همه سرورها بدون نیاز به اتصال، اصلاح قطعی نمایش دانلود/آپلود و پشتیبانی از هسته Xray.",
     "notes_en":  "Real server management: duplicate nodes collapsed, per-node latency through the proxy, measured throughput, best-node automatic mode, battery optimisations and a fixed download/upload meter.",
     "platforms":  {
                       "android_arm64":  {
-                                            "url":  "https://github.com/arsalan-codes/configx2ray-singbox/releases/download/app-v0.6.5/DoomVpn-0.6.5-arm64-v8a.apk",
-                                            "sha256":  "7ad3e77821f83c00fd98ca19fb7ee22b28c98ba1f8188375aaad8d9968b72055",
-                                            "size":  102943592
+                                            "url":  "https://github.com/arsalan-codes/configx2ray-singbox/releases/download/app-v0.6.6/DoomVpn-0.6.6-arm64-v8a.apk",
+                                            "sha256":  "59741cea1e6c44e7ab5a8d3c36cc657076946e7f1a0c07e58fada6ed10da5ce3",
+                                            "size":  103009192
                                         },
                       "android_armv7":  {
-                                            "url":  "https://github.com/arsalan-codes/configx2ray-singbox/releases/download/app-v0.6.5/DoomVpn-0.6.5-armeabi-v7a.apk",
-                                            "sha256":  "bde10b4554ccbedd58c6793a8b32cd8f4f8e1557cc60dd68955e51874e581d41",
-                                            "size":  91235628
+                                            "url":  "https://github.com/arsalan-codes/configx2ray-singbox/releases/download/app-v0.6.6/DoomVpn-0.6.6-armeabi-v7a.apk",
+                                            "sha256":  "7d08af35d69e65bd573d0a0614ccd508805f00993fc2783c7e774548b9018168",
+                                            "size":  91317616
                                         },
                       "android_x64":  {
-                                          "url":  "https://github.com/arsalan-codes/configx2ray-singbox/releases/download/app-v0.6.5/DoomVpn-0.6.5-x86_64.apk",
-                                          "sha256":  "c72c67d2b8b2f7c4b2af1ac7d95760b9803d2c27a4c59dee332fab5f9036bc3a",
-                                          "size":  109134798
+                                          "url":  "https://github.com/arsalan-codes/configx2ray-singbox/releases/download/app-v0.6.6/DoomVpn-0.6.6-x86_64.apk",
+                                          "sha256":  "aa482fba600bc0e729ee1509541d71759d20aac168200205f0c9e3ec6bfbd8a6",
+                                          "size":  109200398
                                       },
                       "windows":  {
-                                      "url":  "https://github.com/arsalan-codes/configx2ray-singbox/releases/download/app-v0.6.5/DoomVpn-0.6.5-windows-x64.zip",
-                                      "sha256":  "58d00b4a744587854eece7003406bfe05ed6ab3db6fac0d19a6d605e43726083",
-                                      "size":  80107721
+                                      "url":  "https://github.com/arsalan-codes/configx2ray-singbox/releases/download/app-v0.6.6/DoomVpn-0.6.6-windows-x64.zip",
+                                      "sha256":  "fe08c0a44cf50ecf91a9a283a71be4449080a613047d103e8e7cd172798d1f23",
+                                      "size":  80134702
                                   }
                   }
 }

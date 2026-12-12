@@ -14,7 +14,7 @@ void main() {
     );
     expect(outbound['server'], '127.0.0.1');
     expect(outbound['server_port'], 10808);
-    expect(profile['route']['final'], 'xray');
+    expect(profile['route']['final'], 'external');
 
     final inbound = (profile['inbounds'] as List).firstWhere(
       (item) => item['type'] == 'mixed',

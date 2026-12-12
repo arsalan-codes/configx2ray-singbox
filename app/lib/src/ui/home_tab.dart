@@ -182,7 +182,9 @@ class _HeroCard extends StatelessWidget {
     final connected = controller.isConnected;
     final busy = controller.busy || controller.isTransitioning;
     final server = controller.activeServer;
-    final location = server == null
+    final location = controller.isLocalProxyCore
+        ? '${strings.coreLabel}: ${controller.localProxyLabel}'
+        : server == null
         ? strings.fastestAutomatic
         : '${server.flag}  ${countryName(server.countryCode, strings.language)}  ·  '
               '${strings.server(server.number)}';

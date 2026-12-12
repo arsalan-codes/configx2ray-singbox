@@ -11,7 +11,6 @@ import '../i18n/locale_controller.dart';
 import '../theme.dart';
 import '../update/update_controller.dart';
 import '../vpn_controller.dart';
-import '../xray/xray_core.dart';
 import 'update_card.dart';
 
 /// Settings: connection behaviour, language, data and diagnostics.
@@ -489,17 +488,60 @@ class _SwitchTile extends StatelessWidget {
   }
 }
 
-/// Core selector. Xray is only offered when its binary is actually present.
-class _CoreTile extends StatelessWidget {
+/// Core selector.
+///
+/// Tor, Psiphon and a custom SOCKS proxy route through a proxy already running
+/// on the device; they are only enabled when something is listening.
+class _CoreTile extends StatefulWidget {
   const _CoreTile({required this.controller, required this.strings});
 
   final VpnController controller;
   final AppStrings strings;
 
   @override
+  State<_CoreTile> createState() => _CoreTileState();
+}
+
+class _CoreTileState extends State<_CoreTile> {
+  late final TextEditingController _host = TextEditingController(
+    text: widget.controller.proxyHost,
+  );
+  late final TextEditingController _port = TextEditingController(
+    text: '${widget.controller.proxyPort}',
+  );
+
+  @override
+  void dispose() {
+    _host.dispose();
+    _port.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final xray = controller.xrayAvailable;
-    final usingXray = controller.core == CoreKind.xray;
+    final controller = widget.controller;
+    final strings = widget.strings;
+    final core = controller.core;
+    final available = switch (core) {
+      CoreKind.xray => controller.xrayAvailable,
+      CoreKind.tor || CoreKind.psiphon || CoreKind.customProxy =>
+        controller.localProxyAvailable,
+      _ => true,
+    };
+    final subtitle = switch (core) {
+      CoreKind.xray => controller.xrayAvailable
+          ? strings.coreXrayReady
+          : strings.coreXrayMissing,
+      CoreKind.tor => available
+          ? strings.coreTorReady
+          : strings.coreTorMissing,
+      CoreKind.psiphon => available
+          ? strings.corePsiphonReady
+          : strings.corePsiphonMissing,
+      CoreKind.customProxy => strings.coreCustomHint,
+      _ => strings.coreSingboxHint,
+    };
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
       child: Column(
@@ -515,52 +557,95 @@ class _CoreTile extends StatelessWidget {
                   style: const TextStyle(fontSize: 13, color: AppColors.ink),
                 ),
               ),
-              if (!xray && XrayCore.isSupported)
-                IconButton(
-                  onPressed: controller.refreshXrayAvailability,
-                  tooltip: strings.coreXray,
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints.tightFor(
-                    width: 30,
-                    height: 30,
-                  ),
-                  icon: const Icon(Icons.refresh_rounded, size: 17),
-                ),
+              IconButton(
+                onPressed: () async {
+                  await controller.refreshXrayAvailability();
+                  await controller.refreshProxyAvailability();
+                },
+                tooltip: strings.coreRefresh,
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints.tightFor(width: 30, height: 30),
+                icon: const Icon(Icons.refresh_rounded, size: 17),
+              ),
             ],
           ),
           const SizedBox(height: 8),
           SizedBox(
             width: double.infinity,
-            child: SegmentedButton<CoreKind>(
-              style: const ButtonStyle(
-                visualDensity: VisualDensity.compact,
-                textStyle: WidgetStatePropertyAll(
-                  TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
-                ),
-              ),
-              segments: [
-                ButtonSegment(
+            child: DropdownButton<CoreKind>(
+              value: core,
+              isExpanded: true,
+              isDense: true,
+              items: [
+                DropdownMenuItem(
                   value: CoreKind.singbox,
-                  label: Text(strings.coreSingbox),
+                  child: Text(strings.coreSingbox),
                 ),
-                ButtonSegment(
+                DropdownMenuItem(
                   value: CoreKind.xray,
-                  label: Text(strings.coreXray),
-                  enabled: xray,
+                  enabled: controller.xrayAvailable,
+                  child: Text(strings.coreXray),
+                ),
+                DropdownMenuItem(
+                  value: CoreKind.tor,
+                  child: Text(strings.coreTor),
+                ),
+                DropdownMenuItem(
+                  value: CoreKind.psiphon,
+                  child: Text(strings.corePsiphon),
+                ),
+                DropdownMenuItem(
+                  value: CoreKind.customProxy,
+                  child: Text(strings.coreCustom),
                 ),
               ],
-              selected: {controller.core},
-              showSelectedIcon: false,
-              onSelectionChanged: (selection) {
-                controller.setCore(selection.first);
+              onChanged: (value) {
+                if (value != null) controller.setCore(value);
               },
             ),
           ),
+          if (core == CoreKind.psiphon || core == CoreKind.customProxy) ...[
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(
+                  flex: 3,
+                  child: TextField(
+                    controller: _host,
+                    decoration: InputDecoration(
+                      labelText: strings.coreHost,
+                      isDense: true,
+                      border: const OutlineInputBorder(),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  flex: 2,
+                  child: TextField(
+                    controller: _port,
+                    keyboardType: TextInputType.number,
+                    decoration: InputDecoration(
+                      labelText: strings.corePort,
+                      isDense: true,
+                      border: const OutlineInputBorder(),
+                    ),
+                  ),
+                ),
+                IconButton(
+                  onPressed: () => controller.setProxyAddress(
+                    _host.text,
+                    int.tryParse(_port.text) ?? 0,
+                  ),
+                  tooltip: strings.coreApply,
+                  icon: const Icon(Icons.check_rounded, size: 18),
+                ),
+              ],
+            ),
+          ],
           const SizedBox(height: 6),
           Text(
-            xray
-                ? (usingXray ? strings.coreXrayActive : strings.coreXrayReady)
-                : strings.coreXrayMissing,
+            subtitle,
             style: const TextStyle(
               fontSize: 10.5,
               color: AppColors.muted,

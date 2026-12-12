@@ -13,7 +13,7 @@ class AppStrings {
 
   // --------------------------------------------------------------- branding
 
-  static const appVersion = '0.6.5';
+  static const appVersion = '0.6.6';
 
   String get appName => 'DOOM VPN';
   String get tagline => pick('VPN سریع و امن', 'Fast, secure VPN');
@@ -114,6 +114,18 @@ class AppStrings {
   String get coreLabel => pick('هسته اتصال', 'Proxy core');
   String get coreSingbox => 'sing-box';
   String get coreXray => 'Xray';
+  String get coreTor => 'Tor';
+  String get corePsiphon => 'Psiphon';
+  String get coreCustom => pick('پروکسی دلخواه', 'Custom proxy');
+  String get coreRefresh => pick('بررسی مجدد هسته', 'Re-check core');
+  String get coreApply => pick('اعمال آدرس', 'Apply address');
+  String get coreHost => pick('آدرس', 'Host');
+  String get corePort => pick('پورت', 'Port');
+
+  String get coreSingboxHint => pick(
+    'هسته پیشفرض: تونل، DNS و مسیرها توسط sing-box اداره میشوند.',
+    'Default core: sing-box owns the tunnel, DNS and routing.',
+  );
 
   String get coreXrayReady => pick(
     'Xray نصب است. با انتخاب آن، ترافیک از Xray عبور می‌کند و sing-box فقط تونل و مسیرها را نگه می‌دارد.',
@@ -123,6 +135,29 @@ class AppStrings {
   String get coreXrayActive => pick(
     'ترافیک از Xray عبور می‌کند. سرورهای WireGuard و سرورهایی که به «نادیده گرفتن گواهی» نیاز دارند با Xray اجرا نمی‌شوند.',
     'Traffic uses Xray. WireGuard nodes and nodes needing skipped certificate checks cannot run on Xray.',
+  );
+
+  String get coreTorReady =>
+      pick('Tor detected: traffic goes through the local Tor proxy (port 9050).', 'Tor detected');
+
+  String get coreTorMissing => pick(
+    'Run Orbot (Android) or the Tor daemon (Windows); this app does not bundle Tor.',
+    'Tor is not reachable. Run Orbot (Android) or the Tor daemon (Windows); this app does not bundle Tor.',
+  );
+
+  String get corePsiphonReady => pick(
+    'A Psiphon proxy is reachable. Your Psiphon client chooses the exit server.',
+    'Psiphon proxy detected',
+  );
+
+  String get corePsiphonMissing => pick(
+    'Start the Psiphon client and its local proxy, or enter its address below.',
+    'Psiphon is not reachable. Start the Psiphon client and its local proxy, or enter its address below.',
+  );
+
+  String get coreCustomHint => pick(
+    'Enter any reachable local SOCKS proxy. sing-box handles the tunnel and routing.',
+    'Enter any reachable local SOCKS proxy. sing-box handles the tunnel and routing.',
   );
 
   String get coreXrayMissing => pick(

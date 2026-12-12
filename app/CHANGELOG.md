@@ -1,5 +1,19 @@
 # DOOM VPN client changelog
 
+## 0.6.6 — Tor, Psiphon and custom local proxies
+
+- Added three more cores alongside sing-box and Xray: Tor, Psiphon and a custom
+  local SOCKS proxy. sing-box keeps the TUN/DNS/routing layer and hands traffic to
+  the proxy that is already running on the device.
+- Tor defaults to `127.0.0.1:9050` (Orbot on Android, Tor daemon on desktop).
+  Psiphon probes its common local ports and the address can be overridden. A
+  custom SOCKS host/port can be entered in Settings.
+- A core is only offered when its proxy actually answers; the app never pretends
+  to bundle a Tor or Psiphon binary. The user keeps their own client and its
+  server choice, and the home screen names the active core instead of a node.
+- Per-node latency and speed measurements are disabled in these modes: only one
+  local proxy exists, so asking the engine about catalog nodes would be a lie.
+
 ## 0.6.5 — real delay without a tunnel, and traffic that never lies
 
 Real delay instead of TCP

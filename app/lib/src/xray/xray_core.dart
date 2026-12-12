@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 
+import '../proxy_core.dart';
 import 'xray_config.dart';
 
 /// Where an Xray binary can come from, in priority order.
@@ -170,59 +171,12 @@ class XrayCore {
   static String singboxProfile({
     int mixedPort = 2080,
     int socksPort = 10808,
-  }) {
-    return jsonEncode({
-      'log': {'level': 'warn'},
-      'dns': {
-        'servers': [{'tag': 'dns-local', 'type': 'local'}],
-        'final': 'dns-local',
-      },
-      'inbounds': [
-        {
-          'type': 'tun',
-          'tag': 'tun-in',
-          'address': ['172.19.0.1/30', 'fdfe:dcba:9876::1/126'],
-          'mtu': 1400,
-          'auto_route': true,
-          'stack': 'mixed',
-        },
-        {
-          'type': 'mixed',
-          'tag': 'mixed-in',
-          'listen': '127.0.0.1',
-          'listen_port': mixedPort,
-        },
-      ],
-      'outbounds': [
-        {
-          'type': 'socks',
-          'tag': 'xray',
-          'server': '127.0.0.1',
-          'server_port': socksPort,
-          'version': '5',
-        },
-        {'type': 'direct', 'tag': 'direct'},
-        {'type': 'block', 'tag': 'block'},
-      ],
-      'route': {
-        'rules': [
-          {'action': 'sniff'},
-          {'protocol': 'dns', 'action': 'hijack-dns'},
-          {'ip_is_private': true, 'outbound': 'direct'},
-        ],
-        'final': 'xray',
-        'auto_detect_interface': true,
-        'default_domain_resolver': 'dns-local',
-      },
-      'experimental': {
-        'cache_file': {'enabled': true},
-        'clash_api': {
-          'external_controller': '127.0.0.1:9090',
-          'default_mode': 'rule',
-        },
-      },
-    });
-  }
+  }) =>
+      LocalProxyCore.singboxProfile(
+        host: '127.0.0.1',
+        port: socksPort,
+        mixedPort: mixedPort,
+      );
 }
 
 /// Failure from the Xray backend, with a stable [code] for the UI.

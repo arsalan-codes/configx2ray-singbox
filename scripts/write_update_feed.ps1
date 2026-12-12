@@ -4,8 +4,8 @@
 # the matching GitHub release tag before publishing the feed, otherwise the app
 # will report a download failure.
 param(
-    [string]$Version = "0.6.5",
-    [string]$Tag = "app-v0.6.5",
+    [string]$Version = "0.6.6",
+    [string]$Tag = "app-v0.6.6",
     [string]$Repo = "arsalan-codes/configx2ray-singbox",
     [string]$Minimum = "0.5.0",
     [string]$Apk = "",

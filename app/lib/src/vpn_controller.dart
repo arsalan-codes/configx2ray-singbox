@@ -18,6 +18,7 @@ import 'events.dart';
 import 'health.dart';
 import 'models/server_info.dart';
 import 'profile_tuning.dart';
+import 'proxy_core.dart';
 import 'reconnect.dart';
 import 'subscription_repository.dart';
 import 'throughput_probe.dart';
@@ -38,6 +39,8 @@ const _kAutoReconnect = 'pref_auto_reconnect';
 const _kAutoSwitch = 'pref_auto_switch';
 const _kFavorites = 'favorite_countries';
 const _kCore = 'pref_core';
+const _kProxyHost = 'pref_proxy_host';
+const _kProxyPort = 'pref_proxy_port';
 
 /// Connectivity check endpoint: a no-content response proves reachability.
 const _kCheckUrl = 'https://cp.cloudflare.com/generate_204';
@@ -50,7 +53,7 @@ enum StatsPeriod { today, month, all }
 /// sing-box owns the tunnel and is the default. Xray can run beside it as the
 /// proxy outbound on Windows; it needs an installed `xray.exe` and is reported
 /// unavailable otherwise instead of failing at connect time.
-enum CoreKind { singbox, xray }
+enum CoreKind { singbox, xray, tor, psiphon, customProxy }
 
 /// Owns the server catalog, the engine lifecycle and all UI-facing state.
 class VpnController extends ChangeNotifier {
@@ -127,6 +130,9 @@ class VpnController extends ChangeNotifier {
   final XrayCore _xray = XrayCore();
   String? _activeXrayTag;
   bool _xrayAvailable = false;
+  String _proxyHost = '127.0.0.1';
+  int _proxyPort = 9050;
+  bool _localProxyAvailable = false;
   bool _verifying = false;
   DateTime? _lastVerifiedAt;
   int _lastVerifyMs = 0;
@@ -251,6 +257,41 @@ class VpnController extends ChangeNotifier {
   CoreKind get core => _core;
   bool get xrayAvailable => _xrayAvailable && XrayCore.isSupported;
 
+  /// Tor/Psiphon/custom rely on a proxy that is already running on this device.
+  bool get isLocalProxyCore =>
+      _core == CoreKind.tor ||
+      _core == CoreKind.psiphon ||
+      _core == CoreKind.customProxy;
+  bool get localProxyAvailable => _localProxyAvailable;
+  String get proxyHost => _proxyHost;
+  int get proxyPort => _proxyPort;
+  String get localProxyLabel {
+    switch (_core) {
+      case CoreKind.tor:
+        return 'Tor';
+      case CoreKind.psiphon:
+        return 'Psiphon';
+      case CoreKind.customProxy:
+        return '$_proxyHost:$_proxyPort';
+      default:
+        return '';
+    }
+  }
+
+  /// The proxy this core hands traffic to, or null for a bundled engine core.
+  LocalProxyCore? get localProxy {
+    switch (_core) {
+      case CoreKind.tor:
+        return LocalProxyCore.tor;
+      case CoreKind.psiphon:
+        return LocalProxyCore(host: _proxyHost, port: _proxyPort, label: 'Psiphon');
+      case CoreKind.customProxy:
+        return LocalProxyCore(host: _proxyHost, port: _proxyPort, label: 'SOCKS');
+      default:
+        return null;
+    }
+  }
+
   /// Node tags Xray can run from the current profile.
   List<String> get xrayTags => XrayConfig.supportedTags(_profileJson);
   String get connectionStrategy =>
@@ -339,6 +380,7 @@ class VpnController extends ChangeNotifier {
 
   /// Resolves the selector chain down to the node actually carrying traffic.
   ServerInfo? get activeServer {
+    if (isLocalProxyCore) return null;
     if (_core == CoreKind.xray) {
       final tag = _activeXrayTag;
       if (tag != null) {
@@ -441,7 +483,14 @@ class VpnController extends ChangeNotifier {
     _autoConnect = prefs.getBool(_kAutoConnect) ?? false;
     _autoReconnect = prefs.getBool(_kAutoReconnect) ?? true;
     _autoSwitch = prefs.getBool(_kAutoSwitch) ?? true;
-    _core = prefs.getString(_kCore) == 'xray' ? CoreKind.xray : CoreKind.singbox;
+    _core = prefs.getString(_kCore) == null
+        ? CoreKind.singbox
+        : CoreKind.values.firstWhere(
+            (value) => value.name == prefs.getString(_kCore),
+            orElse: () => CoreKind.singbox,
+          );
+    _proxyHost = prefs.getString(_kProxyHost) ?? '127.0.0.1';
+    _proxyPort = prefs.getInt(_kProxyPort) ?? 9050;
     if (XrayCore.isSupported) {
       _xrayAvailable = await XrayCore.findBinary() != null;
       // A stored Xray choice without a binary must not keep the app unusable.
@@ -619,14 +668,43 @@ class VpnController extends ChangeNotifier {
     _notify();
   }
 
-  /// Switches the proxy core. Only offered when the binary is actually present.
+  /// Switches the proxy core. Local cores are only offered when their proxy is
+  /// listening (or, for a custom proxy, when an address has been supplied).
   Future<void> setCore(CoreKind value) async {
     if (value == _core) return;
     if (value == CoreKind.xray && !xrayAvailable) return;
+    if (value == CoreKind.tor || value == CoreKind.psiphon) {
+      final proxy = value == CoreKind.tor
+          ? LocalProxyCore.tor
+          : LocalProxyCore(host: _proxyHost, port: _proxyPort);
+      if (!await proxy.isReachable()) return;
+    }
     if (isConnected) await disconnect();
     _core = value;
     _activeXrayTag = null;
     await _prefs?.setString(_kCore, value.name);
+    await refreshProxyAvailability();
+    _notify();
+  }
+
+  /// Sets the address of the Tor/Psiphon/custom local proxy.
+  Future<void> setProxyAddress(String host, int port) async {
+    if (host.trim().isEmpty || port <= 0 || port > 65535) return;
+    _proxyHost = host.trim();
+    _proxyPort = port;
+    await _prefs?.setString(_kProxyHost, _proxyHost);
+    await _prefs?.setInt(_kProxyPort, _proxyPort);
+    await refreshProxyAvailability();
+    _notify();
+  }
+
+  /// Probes the local proxy used by Tor/Psiphon/custom.
+  Future<void> refreshProxyAvailability() async {
+    final proxy = localProxy;
+    if (proxy == null) return;
+    final available = await proxy.isReachable();
+    if (available == _localProxyAvailable) return;
+    _localProxyAvailable = available;
     _notify();
   }
 
@@ -999,6 +1077,7 @@ class VpnController extends ChangeNotifier {
   /// handful of nodes and real traffic works for an overlapping but different
   /// handful: order candidates, measure, stop as soon as one is good.
   Future<void> _calibrate({bool force = false}) async {
+    if (isLocalProxyCore) return;
     if (_core == CoreKind.xray) return;
     if (!isConnected || !isAutomatic) return;
     final now = DateTime.now();
@@ -1119,6 +1198,7 @@ class VpnController extends ChangeNotifier {
 
   /// Chooses the best measured node while staying in automatic mode.
   Future<void> _maybeAutoPick({bool force = false}) async {
+    if (isLocalProxyCore) return;
     if (_core == CoreKind.xray) return;
     if (!isConnected || !isAutomatic) return;
     final now = DateTime.now();
@@ -1325,6 +1405,7 @@ class VpnController extends ChangeNotifier {
   /// until a connection exists: an honest "—" instead of a TCP handshake that
   /// only measured a shared CDN edge.
   Future<void> measureAllDelays({bool force = false}) async {
+    if (isLocalProxyCore) return;
     if (_core == CoreKind.xray) return;
     if (_catalog.isEmpty) return;
     if (!force && (!_foreground || _networkType == 'mobile')) return;
@@ -1363,6 +1444,7 @@ class VpnController extends ChangeNotifier {
 
   /// Fills the list with real measurements while a tunnel is up.
   Future<void> _sweepDelays({bool force = false}) async {
+    if (isLocalProxyCore) return;
     // Under Xray the engine exposes one proxy (the Xray link), so per-node
     // latency cannot be measured through the controller.
     if (_core == CoreKind.xray) return;
@@ -1626,6 +1708,17 @@ class VpnController extends ChangeNotifier {
           _registerFailure();
           return;
         }
+      } else if (isLocalProxyCore) {
+        final proxy = localProxy!;
+        if (!await proxy.isReachable()) {
+          _error = const AppError(AppErrorKind.coreUnavailable);
+          _registerFailure();
+          return;
+        }
+        await _repository.prepareForEngine(
+          LocalProxyCore.singboxProfile(host: proxy.host, port: proxy.port),
+          'arsalanConfs',
+        );
       } else {
         await _repository.prepareForEngine(_profileJson, 'arsalanConfs');
       }
@@ -1815,7 +1908,21 @@ class VpnController extends ChangeNotifier {
       await _apply(bundle);
       _refreshFailure = null;
       if (isConnected) {
-        await _repository.prepareForEngine(_profileJson, 'arsalanConfs');
+        // Keep the active core's side of the setup when the catalog updates.
+        final proxy = localProxy;
+        if (proxy != null) {
+          await _repository.prepareForEngine(
+            LocalProxyCore.singboxProfile(host: proxy.host, port: proxy.port),
+            'arsalanConfs',
+          );
+        } else if (_core == CoreKind.xray) {
+          await _repository.prepareForEngine(
+            XrayCore.singboxProfile(socksPort: _xray.socksPort),
+            'arsalanConfs',
+          );
+        } else {
+          await _repository.prepareForEngine(_profileJson, 'arsalanConfs');
+        }
         try {
           await _engine.serviceReload();
         } catch (_) {
@@ -1937,6 +2044,7 @@ class VpnController extends ChangeNotifier {
   /// the user accepts a short pause per node, and the result is remembered for
   /// every later ranking and switch decision.
   Future<void> measureAllServers() async {
+    if (isLocalProxyCore) return;
     if (_measuringAll || !isConnected || _catalog.isEmpty) return;
     _measuringAll = true;
     _measuredServers = 0;
