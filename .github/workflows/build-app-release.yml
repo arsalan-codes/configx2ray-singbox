@@ -15,11 +15,19 @@ jobs:
     runs-on: windows-2025
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
-      - uses: subosito/flutter-action@fd55f4c5af5b953cc57a2be44cb082c8f6635e8e # v2.21.0
-        with:
-          channel: stable
-          flutter-version: '3.47.9'
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+      - name: Install pinned Flutter SDK
+        shell: pwsh
+        run: |
+          $sdk = Join-Path $env:RUNNER_TEMP flutter
+          git clone --depth 1 --branch 3.47.9 https://github.com/flutter/flutter.git $sdk
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ((git -C $sdk rev-parse HEAD) -ne 'c197ca5199e9ee5661e865596c9c07294dfab51c') {
+            throw 'Unexpected Flutter SDK revision'
+          }
+          $bin = Join-Path $sdk bin
+          $bin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          & (Join-Path $bin flutter.bat) --version
       - name: Validate Flutter application
         working-directory: app
         run: |
@@ -34,7 +42,7 @@ jobs:
         run: >-
           python scripts/prepare_app_release.py package-windows
           --build app/build/windows/x64/runner/Release --assets app/release
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: doomvpn-windows-release
           path: app/release/DoomVpn-*-windows-x64.zip
@@ -45,7 +53,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
       - name: Load Android signing and Psiphon provisioning
         env:
           KEYSTORE_B64: ${{ secrets.DOOM_ANDROID_KEYSTORE_B64 }}
@@ -72,7 +80,8 @@ jobs:
           )
           missing = [key for key in required if not os.environ.get(key)]
           if missing:
-              raise SystemExit("Missing release inputs: " + ", ".join(missing))
+              print("::error title=Android release inputs missing::" + ", ".join(missing))
+              raise SystemExit(1)
           private = Path(os.environ["RUNNER_TEMP"]) / "doom-release"
           private.mkdir()
           keystore = private / "release.keystore"
@@ -108,10 +117,15 @@ jobs:
           if entries:
               (private / "entries.txt").write_bytes(base64.b64decode(entries, validate=True))
           PY
-      - uses: subosito/flutter-action@fd55f4c5af5b953cc57a2be44cb082c8f6635e8e # v2.21.0
-        with:
-          channel: stable
-          flutter-version: '3.47.9'
+      - name: Install pinned Flutter SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdk="$RUNNER_TEMP/flutter"
+          git clone --depth 1 --branch 3.47.9 https://github.com/flutter/flutter.git "$sdk"
+          test "$(git -C "$sdk" rev-parse HEAD)" = "c197ca5199e9ee5661e865596c9c07294dfab51c"
+          echo "$sdk/bin" >> "$GITHUB_PATH"
+          "$sdk/bin/flutter" --version
       - name: Prepare verified Android cores
         env:
           GH_TOKEN: ${{ github.token }}
@@ -147,7 +161,7 @@ jobs:
             --android-cert-sha256 "$RELEASE_CERT" \
             --aapt "$ANDROID_HOME/build-tools/37.0.0/aapt" \
             --apksigner "$ANDROID_HOME/build-tools/37.0.0/apksigner"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: doomvpn-android-release
           path: app/release/DoomVpn-*.apk
