@@ -9,16 +9,38 @@ DoomVpn workspace is a separate implementation.
 | Core | Setup |
 | --- | --- |
 | sing-box | Bundled on Android and Windows |
-| Xray | The Windows package includes Xray. Development builds may use `DOOM_XRAY_BIN` or a trusted `xray.exe` next to the app. Xray accepts the node types its config adapter supports. |
-| Tor | Start Orbot in proxy mode on Android or a Tor daemon on Windows. The app checks loopback ports 9050 and 9150 by default. |
-| Psiphon | Start Psiphon and enable its local proxy. The app checks HTTP CONNECT and SOCKS5 on common loopback ports. |
+| Xray | Bundled for Android arm64 and x86_64 and in the Windows release package. Development builds on Windows may use `DOOM_XRAY_BIN`. |
+| Tor | Android starts the bundled Tor service and waits for its first circuit. On Windows, start a separate local Tor proxy. |
+| Psiphon | Android can start the pinned Client Library when the build includes authorized Psiphon provisioning. The upstream library supports arm64 and armv7 on 4 KiB page devices. On Windows, start a separate local Psiphon proxy. |
 | Custom | Enter the address and port of a SOCKS5 proxy that supports unauthenticated connections. |
 
-Set an explicit proxy address in Settings when the external client uses a
-different endpoint. Android allows one active VPN service, so an external
-client must expose a local proxy independently of its VPN mode. The app
-routes DNS through the chosen proxy and excludes the standard Orbot and
-Psiphon Android packages from its VPN routes.
+The Android app's own UID is excluded from the VPN while an internal core is
+active so the core can reach its upstream. Other apps use the VPN. The client's
+HTTPS diagnostics explicitly use the active outbound. Android VPN lockdown or
+an existing per-app allowlist can prevent these modes from starting.
+
+### Preparing the Android cores
+
+Run from the repository root before building the APK:
+
+```sh
+python3 scripts/prepare_android_cores.py
+```
+
+This stages verified Xray binaries and the Tor Android library in the ignored
+`app/android/generated-cores` directory. To build an APK with a working
+Psiphon distribution, use a fresh staging directory and supply the
+operator-authorized Psiphon configuration plus embedded entries if the
+configuration does not have a signed remote list:
+
+```sh
+python3 scripts/prepare_android_cores.py --psiphon-config /secure/config.json --psiphon-entries /secure/server-entries.txt
+```
+
+Treat provisioned data as extractable from the APK. Confirm permission to
+distribute the configuration and the obligations of the bundled libraries
+before publishing. Psiphon Tunnel Core is licensed under GPL-3.0. The packager
+does not invent credentials or server entries.
 
 ## Measurement
 
@@ -71,7 +93,7 @@ python scripts/prepare_app_release.py prepare-feed --assets app/release --androi
 ```
 
 The command checks each APK's signer, package, version and ABI, and checks
-the Windows package. It writes the candidate feed to `app/release/`. Publish
+the bundled native files and the Windows package. It writes the candidate feed to `app/release/`. Publish
 all four packages to the GitHub release tagged `app-v<version>` on the build
 commit. Run `python scripts/prepare_app_release.py verify-published --feed app/release/app-update.json`
 before committing the verified feed to `dist/app-update.json` on `main`.

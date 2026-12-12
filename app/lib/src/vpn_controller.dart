@@ -14,6 +14,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'calibration.dart';
 import 'errors.dart';
 import 'engine_api.dart';
+import 'android_cores.dart';
 import 'events.dart';
 import 'health.dart';
 import 'models/server_info.dart';
@@ -39,6 +40,7 @@ const _kAutoReconnect = 'pref_auto_reconnect';
 const _kAutoSwitch = 'pref_auto_switch';
 const _kFavorites = 'favorite_countries';
 const _kCore = 'pref_core';
+const _kNativeRouting = 'native_core_routing_backup';
 const _kProxyHost = 'pref_proxy_host';
 const _kProxyPort = 'pref_proxy_port';
 
@@ -128,6 +130,9 @@ class VpnController extends ChangeNotifier {
 
   CoreKind _core = CoreKind.singbox;
   final XrayCore _xray = XrayCore();
+  final AndroidCores _androidCores = AndroidCores();
+  Future<void>? _coreStop;
+  bool _androidPsiphonAvailable = false;
   String? _activeXrayTag;
   bool _xrayAvailable = false;
   String _proxyHost = '127.0.0.1';
@@ -263,6 +268,9 @@ class VpnController extends ChangeNotifier {
       _core == CoreKind.tor ||
       _core == CoreKind.psiphon ||
       _core == CoreKind.customProxy;
+  bool get usesAndroidCore =>
+      Platform.isAndroid && (_core == CoreKind.xray || _core == CoreKind.tor || _core == CoreKind.psiphon);
+  bool get androidPsiphonAvailable => _androidPsiphonAvailable;
   bool get localProxyAvailable => _localProxyAvailable;
   String get proxyHost => _prefs?.getString('$_kProxyHost.${_core.name}') ??
       (_core == CoreKind.customProxy ? _proxyHost : '127.0.0.1');
@@ -605,6 +613,7 @@ class VpnController extends ChangeNotifier {
     if (_catalog.isEmpty || stale) {
       unawaited(refresh(silent: true));
     }
+    if (Platform.isAndroid) unawaited(_refreshAndroidPsiphon());
     if (isLocalProxyCore) unawaited(refreshProxyAvailability());
     _probeTimer ??= Timer.periodic(const Duration(minutes: 5), (_) {
       if (!isConnected) unawaited(measureAllDelays());
@@ -740,8 +749,23 @@ class VpnController extends ChangeNotifier {
     _notify();
   }
 
+  Future<void> _refreshAndroidPsiphon() async {
+    try {
+      _androidPsiphonAvailable = await _androidCores.psiphonAvailable();
+    } on PlatformException {
+      _androidPsiphonAvailable = false;
+    } on MissingPluginException {
+      _androidPsiphonAvailable = false;
+    }
+    _notify();
+  }
+
   Future<void> refreshProxyAvailability() async {
     if (!isLocalProxyCore) return;
+    if (usesAndroidCore) {
+      if (_core == CoreKind.psiphon) await _refreshAndroidPsiphon();
+      return;
+    }
     final core = _core;
     final host = proxyHost;
     final port = proxyPort;
@@ -935,6 +959,7 @@ class VpnController extends ChangeNotifier {
             unawaited(_endSession());
           }
           _countedConnection = false;
+          if (unexpected) unawaited(_stopCore());
           unawaited(measureAllDelays());
           if (unexpected && _autoReconnect) {
             _scheduleReconnect();
@@ -1364,7 +1389,8 @@ class VpnController extends ChangeNotifier {
         _connectWatchdog?.cancel();
         return;
       }
-      if (DateTime.now().difference(since) > const Duration(seconds: 40)) {
+      final timeout = usesAndroidCore && _core != CoreKind.xray ? 80 : 40;
+      if (DateTime.now().difference(since) > Duration(seconds: timeout)) {
         _connectWatchdog?.cancel();
         unawaited(_abortStuckConnect());
       }
@@ -1374,12 +1400,14 @@ class VpnController extends ChangeNotifier {
   Future<void> _abortStuckConnect() async {
     if (_aborting) return;
     _aborting = true;
+    _connectIntent++;
     _startingSince = null;
     try {
       await _engine.stopVpn();
     } catch (_) {
       // The engine is already unhealthy; the user still gets a clear error.
     }
+    await _stopCore();
     _aborting = false;
     _error = const AppError(
       AppErrorKind.connection,
@@ -1742,6 +1770,8 @@ class VpnController extends ChangeNotifier {
     _error = null;
     _notify();
     try {
+      await _coreStop;
+      if (intent != _connectIntent) return;
       if (!isLocalProxyCore && (_profileJson.isEmpty || _catalog.isEmpty)) {
         // Share a refresh already in flight instead of returning empty-handed
         // and reporting a bogus "no profile" error on first launch.
@@ -1762,7 +1792,9 @@ class VpnController extends ChangeNotifier {
           return;
         }
       } else if (isLocalProxyCore) {
-        final proxy = await _resolveLocalProxy();
+        final proxy = usesAndroidCore
+            ? await _startAndroidProxy()
+            : await _resolveLocalProxy();
         if (intent != _connectIntent) return;
         _localProxyAvailable = proxy != null;
         if (proxy == null) {
@@ -1786,6 +1818,14 @@ class VpnController extends ChangeNotifier {
       } else if (Platform.isAndroid) {
         if (!await Permission.notification.isGranted) {
           await Permission.notification.request();
+        }
+      }
+      if (intent != _connectIntent) return;
+      if (Platform.isAndroid) {
+        if (usesAndroidCore) {
+          await _excludeAndroidCoreFromTunnel();
+        } else {
+          await _restoreAndroidRouting();
         }
       }
       if (intent != _connectIntent) return;
@@ -1816,7 +1856,10 @@ class VpnController extends ChangeNotifier {
         _connectWatchdog?.cancel();
       }
       _notify();
-      if (failed) _retryAfterFailedConnect();
+      if (failed) {
+        await _stopCore();
+        _retryAfterFailedConnect();
+      }
     }
   }
 
@@ -1922,11 +1965,87 @@ class VpnController extends ChangeNotifier {
     } catch (e) {
       _error = _mapError(e);
     } finally {
-      await _xray.stop();
+      await _stopCore();
       _activeXrayTag = null;
       _busy = false;
       _traffic = null;
       _notify();
+    }
+  }
+
+  Future<LocalProxyCore?> _startAndroidProxy() async {
+    try {
+      if (_core == CoreKind.tor) return await _androidCores.startTor();
+      if (await _androidCores.psiphonAvailable()) {
+        return await _androidCores.startPsiphon();
+      }
+    } catch (_) {
+      // Configuration and startup details may contain private endpoints.
+    }
+    return null;
+  }
+
+  /// The current sing-box Android service reads per-app rules from MMKV.
+  /// Excluding this UID keeps the integrated cores' sockets out of their own
+  /// tunnel while the other apps still use the VPN.
+  Future<void> _excludeAndroidCoreFromTunnel() async {
+    final prefs = _prefs;
+    if (prefs == null) throw StateError('Android routing preferences unavailable.');
+    final settings = CsSettingsStorage();
+    final mode = settings.getPerAppProxyMode();
+    const excludeMode = 2;
+    if (mode == 1) {
+      throw StateError('Allowlist routing conflicts with Android native cores.');
+    }
+    final original = settings.getAppList(excludeMode);
+    final package = await androidCoresChannel.invokeMethod<String>('packageName');
+    if (package == null) throw StateError('Android application ID unavailable.');
+    if (!prefs.containsKey(_kNativeRouting)) {
+      final saved = await prefs.setString(
+        _kNativeRouting,
+        jsonEncode({'mode': mode, 'exclude': original}),
+      );
+      if (!saved) throw StateError('Could not save Android routing preferences.');
+    }
+    settings.setAppList([
+      if (mode == excludeMode) ...original.where((value) => value != package),
+      package,
+    ], excludeMode);
+  }
+
+  Future<void> _restoreAndroidRouting() async {
+    final backup = _prefs?.getString(_kNativeRouting);
+    if (backup == null) return;
+    final original = jsonDecode(backup) as Map<String, dynamic>;
+    final settings = CsSettingsStorage();
+    settings.setAppList(List<String>.from(original['exclude'] as List), 2);
+    settings.setPerAppProxyMode(original['mode'] as int);
+    await _prefs?.remove(_kNativeRouting);
+  }
+
+  Future<void> _stopCore() {
+    final running = _coreStop;
+    if (running != null) return running;
+    final future = _stopCoreOnce().whenComplete(() {
+      _coreStop = null;
+    });
+    _coreStop = future;
+    return future;
+  }
+
+  Future<void> _stopCoreOnce() async {
+    try {
+      await _xray.stop();
+      if (Platform.isAndroid) await _androidCores.stop();
+    } catch (_) {
+      // Still restore per-app settings after a native shutdown failure.
+    }
+    if (Platform.isAndroid) {
+      try {
+        await _restoreAndroidRouting();
+      } catch (_) {
+        _log(ConnectionEventKind.failure, detail: 'Android routing restore');
+      }
     }
   }
 
@@ -2434,7 +2553,7 @@ class VpnController extends ChangeNotifier {
     _cancelReconnect();
     _connectivitySubscription?.cancel();
     _api.close();
-    unawaited(_xray.stop());
+    unawaited(_stopCore());
     unawaited(_saveHealth());
     unawaited(_saveDelays(force: true));
     for (final subscription in _subscriptions) {

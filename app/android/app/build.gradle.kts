@@ -18,6 +18,8 @@ fun releaseSigningValue(name: String): String =
         "Missing $name in android/key.properties"
     }
 
+val bundledCores = rootProject.file("generated-cores")
+
 android {
     namespace = "dev.arsalan.arsalan_confs"
     compileSdk = 37
@@ -49,6 +51,19 @@ android {
         }
     }
 
+    packaging {
+        jniLibs {
+            // Xray is an executable installed in the APK native library directory.
+            useLegacyPackaging = true
+            keepDebugSymbols += "**/libdoom_xray.so"
+        }
+    }
+
+    sourceSets.getByName("main") {
+        jniLibs.srcDir(bundledCores.resolve("jni"))
+        assets.srcDir(bundledCores.resolve("assets"))
+    }
+
     buildTypes {
         release {
             // Local builds can use the development key. Preparing a public
@@ -59,7 +74,17 @@ android {
     }
 }
 
+tasks.named("preBuild") {
+    doFirst {
+        check(bundledCores.resolve("tor-android.aar").isFile) {
+            "Run scripts/prepare_android_cores.py before building Android."
+        }
+    }
+}
+
 dependencies {
+    implementation(files(bundledCores.resolve("tor-android.aar")))
+    implementation("androidx.localbroadcastmanager:localbroadcastmanager:1.1.0")
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
     // Keep the Flutter MMKV runtime and the plugin's AAR on the same version.
     implementation("com.tencent:mmkv:2.4.3")

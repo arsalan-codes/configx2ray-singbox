@@ -127,6 +127,31 @@ class AppStrings {
     'Default core: sing-box owns the tunnel, DNS and routing.',
   );
 
+  String get coreAndroidXray => pick(
+    'هستهٔ داخلی Xray برای این دستگاه آماده است.',
+    'Bundled Xray is available on this device.',
+  );
+
+  String get coreAndroidUnsupported => pick(
+    'این APK هستهٔ Xray را برای معماری دستگاه شما ندارد.',
+    'This APK has no Xray build for your device architecture.',
+  );
+
+  String get coreAndroidTor => pick(
+    'تور داخل برنامه اجرا می‌شود. اتصال اولیه ممکن است کمی طول بکشد.',
+    'Tor runs inside the app. Establishing the first circuit can take a moment.',
+  );
+
+  String get coreAndroidPsiphon => pick(
+    'سایفون با تنظیمات همراه این APK اجرا می‌شود.',
+    'Psiphon runs with the configuration packaged in this APK.',
+  );
+
+  String get coreAndroidPsiphonMissing => pick(
+    'این APK کتابخانه یا تنظیمات اتصال سایفون برای دستگاه شما را ندارد.',
+    'This APK lacks the Psiphon library or connection configuration for this device.',
+  );
+
   String get coreXrayReady => pick(
     'Xray نصب است. با انتخاب آن، ترافیک از Xray عبور می‌کند و sing-box فقط تونل و مسیرها را نگه می‌دارد.',
     'Xray is installed. When selected, traffic goes through Xray while sing-box keeps the tunnel and routing.',

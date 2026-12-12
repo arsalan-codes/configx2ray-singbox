@@ -103,6 +103,28 @@ def verify_apk(path, abi, signer, app_version, build_code, apksigner, aapt):
         raise ValueError(f"{path.name} must contain native libraries for {abi} only.")
 
 
+def verify_android_cores(path, abi):
+    with ZipFile(path) as apk:
+        required = [
+            f"lib/{abi}/libtor.so",
+            "assets/doom-cores/SOURCES.txt",
+        ]
+        if abi in ("arm64-v8a", "x86_64"):
+            required.extend([
+                f"lib/{abi}/libdoom_xray.so",
+                "assets/doom-cores/xray/geoip.dat",
+                "assets/doom-cores/xray/geosite.dat",
+            ])
+        if abi in ("arm64-v8a", "armeabi-v7a"):
+            required.extend([
+                f"lib/{abi}/libpsiphontunnel.so",
+                "assets/doom-cores/psiphon/config.json",
+            ])
+        for name in required:
+            if apk.getinfo(name).file_size == 0:
+                raise ValueError(f"{path.name} contains an empty {name}")
+
+
 def prepare_feed(assets, signer, apksigner, aapt):
     app_version, build_code = version()
     tag = f"app-v{app_version}"
@@ -127,6 +149,7 @@ def prepare_feed(assets, signer, apksigner, aapt):
     for key, (abi, split_id) in ANDROID_ABIS.items():
         split_version_code = split_id * 1000 + int(build_code)
         verify_apk(files[key], abi, signer, app_version, split_version_code, apksigner, aapt)
+        verify_android_cores(files[key], abi)
     platforms = {}
     for key, path in files.items():
         with path.open("rb") as stream:
@@ -139,8 +162,8 @@ def prepare_feed(assets, signer, apksigner, aapt):
         "minimum_supported": previous["minimum_supported"],
         "published_at": datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
         "release_url": f"{release_url}/tag/{tag}",
-        "notes_fa": "داشبورد جدید، سنجش چندنمونه‌ای تأخیر HTTPS و Xray همراه نسخهٔ ویندوز.",
-        "notes_en": "Redesigned dashboard, sampled HTTPS latency and bundled Xray on Windows.",
+        "notes_fa": "سنجش تأخیر HTTPS و هسته‌های داخلی Xray، تور و سایفون در دستگاه‌های سازگار.",
+        "notes_en": "Sampled HTTPS latency and Android packages with Xray, Tor and provisioned Psiphon on supported devices.",
         "platforms": platforms,
     }
     candidate.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

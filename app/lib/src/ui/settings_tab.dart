@@ -529,15 +529,18 @@ class _CoreTileState extends State<_CoreTile> {
       _ => true,
     };
     final subtitle = switch (core) {
+      CoreKind.xray when Platform.isAndroid => controller.xrayAvailable
+          ? strings.coreAndroidXray
+          : strings.coreAndroidUnsupported,
       CoreKind.xray => controller.xrayAvailable
           ? strings.coreXrayReady
           : strings.coreXrayMissing,
-      CoreKind.tor => available
-          ? strings.coreTorReady
-          : strings.coreTorMissing,
-      CoreKind.psiphon => available
-          ? strings.corePsiphonReady
-          : strings.corePsiphonMissing,
+      CoreKind.tor when Platform.isAndroid => strings.coreAndroidTor,
+      CoreKind.tor => available ? strings.coreTorReady : strings.coreTorMissing,
+      CoreKind.psiphon when Platform.isAndroid => controller.androidPsiphonAvailable
+          ? strings.coreAndroidPsiphon
+          : strings.coreAndroidPsiphonMissing,
+      CoreKind.psiphon => available ? strings.corePsiphonReady : strings.corePsiphonMissing,
       CoreKind.customProxy => strings.coreCustomHint,
       _ => strings.coreSingboxHint,
     };
@@ -610,7 +613,7 @@ class _CoreTileState extends State<_CoreTile> {
                     },
             ),
           ),
-          if (controller.isLocalProxyCore) ...[
+          if (controller.isLocalProxyCore && !controller.usesAndroidCore) ...[
             const SizedBox(height: 8),
             Row(
               children: [

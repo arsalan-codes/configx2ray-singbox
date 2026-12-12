@@ -12,8 +12,11 @@ import java.io.File
 class MainActivity : FlutterActivity() {
     private val channelName = "doomvpn/updater"
 
+    private val cores by lazy { AndroidCores(applicationContext) }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        cores.install(MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "doomvpn/cores"))
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, channelName)
             .setMethodCallHandler { call, result ->
                 when (call.method) {

@@ -2,7 +2,10 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
+
+import '../android_cores.dart';
 
 import '../proxy_core.dart';
 import 'xray_config.dart';
@@ -10,13 +13,7 @@ import 'xray_config.dart';
 /// Where an Xray binary can come from, in priority order.
 const _envVar = 'DOOM_XRAY_BIN';
 
-/// Runs an Xray-core process next to the app and exposes it as a local proxy.
-///
-/// The app never ships a binary it cannot verify: [findBinary] only returns a
-/// path that exists, and every platform other than Windows reports
-/// [isSupported] false because Android needs a native library (libXray), not an
-/// executable. The setting is therefore hidden where it would not work instead
-/// of failing at connect time.
+/// Runs a packaged Android Xray or an installed Windows Xray process.
 class XrayCore {
   XrayCore({this.socksPort = 10808, this.httpPort = 10809, Directory? workDir})
     : _injectedWorkDir = workDir;
@@ -27,11 +24,20 @@ class XrayCore {
 
   Process? _process;
 
-  static bool get isSupported => Platform.isWindows;
+  static bool get isSupported => Platform.isWindows || Platform.isAndroid;
 
   /// Searches the documented locations for `xray.exe`.
   static Future<String?> findBinary() async {
     if (!isSupported) return null;
+    if (Platform.isAndroid) {
+      try {
+        return await androidCoresChannel.invokeMethod<String>('xrayPath');
+      } on PlatformException {
+        return null;
+      } on MissingPluginException {
+        return null;
+      }
+    }
     final candidates = <String>[];
     final fromEnv = Platform.environment[_envVar];
     if (fromEnv != null && fromEnv.isNotEmpty) candidates.add(fromEnv);
@@ -55,11 +61,16 @@ class XrayCore {
     required String nodeTag,
   }) async {
     await stop();
-    final binary = await findBinary();
+    final android = Platform.isAndroid
+        ? await androidCoresChannel.invokeMapMethod<String, String>('xray')
+        : null;
+    final binary = Platform.isAndroid
+        ? (android?['executable'])
+        : await findBinary();
     if (binary == null) {
       throw const XrayException(
         'not_installed',
-        'Xray is not installed. Place xray.exe next to the app or set DOOM_XRAY_BIN.',
+        'Xray is unavailable for this installation or device architecture.',
       );
     }
     final config = XrayConfig.build(
@@ -84,7 +95,10 @@ class XrayCore {
         binary,
         ['run', '-c', configFile.path],
         workingDirectory: workDir.path,
-        environment: {'XRAY_LOCATION_ASSET': File(binary).absolute.parent.path},
+        environment: {
+          'XRAY_LOCATION_ASSET':
+              android?['assets'] ?? File(binary).absolute.parent.path,
+        },
         runInShell: false,
       );
     } on IOException {
@@ -95,10 +109,12 @@ class XrayCore {
       );
     }
     _process = process;
-    unawaited(process.exitCode.then((_) async {
-      if (identical(_process, process)) _process = null;
-      await _removeOwnedWorkDir(workDir);
-    }));
+    unawaited(
+      process.exitCode.then((_) async {
+        if (identical(_process, process)) _process = null;
+        await _removeOwnedWorkDir(workDir);
+      }),
+    );
     var log = '';
     process.stderr.listen((chunk) {
       if (log.length < 4000) log += utf8.decode(chunk, allowMalformed: true);
@@ -142,7 +158,8 @@ class XrayCore {
       if (!identical(_process, process)) return -1;
       final proxy = LocalProxyCore(host: '127.0.0.1', port: socksPort);
       if (await proxy.isReachable(timeout: const Duration(milliseconds: 300)) &&
-          !exited && identical(_process, process)) {
+          !exited &&
+          identical(_process, process)) {
         return null;
       }
       await Future<void>.delayed(const Duration(milliseconds: 150));
@@ -180,10 +197,7 @@ class XrayCore {
   /// Keeping `clash_api` means traffic totals and the throughput probe keep
   /// working; per-node latency is Xray's own concern, so the app skips the
   /// per-node sweep in this mode.
-  static String singboxProfile({
-    int mixedPort = 2080,
-    int socksPort = 10808,
-  }) =>
+  static String singboxProfile({int mixedPort = 2080, int socksPort = 10808}) =>
       LocalProxyCore.singboxProfile(
         host: '127.0.0.1',
         port: socksPort,
