@@ -190,14 +190,29 @@ jobs:
             fi
           fi
           python3 scripts/prepare_android_cores.py "${options[@]}"
+      - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3.2.2
+        with:
+          packages: "platform-tools platforms;android-37 build-tools;37.0.0"
       - name: Build signed Android APKs
         working-directory: app
         shell: bash
         run: |
           set -euo pipefail
-          sdkmanager 'platforms;android-37' 'build-tools;37.0.0'
           flutter pub get --enforce-lockfile
-          flutter build apk --release --split-per-abi --no-pub
+          log="$RUNNER_TEMP/doom-android-build.log"
+          if ! flutter build apk --release --split-per-abi --no-pub 2>&1 | tee "$log"; then
+            python3 - "$log" <<'PYERROR'
+          import re
+          from pathlib import Path
+          import sys
+          lines = Path(sys.argv[1]).read_text(errors="replace").splitlines()
+          for line in [line for line in lines if re.search(
+              r"Error:|error:|failed|What went wrong|Could not|Exception|not found|^> ", line
+          )][-18:]:
+              print("::error title=Android build::" + line.replace("%", "%25"))
+          PYERROR
+            exit 1
+          fi
           version="$(sed -nE 's/^version: ([0-9.]+)\+.*/\1/p' pubspec.yaml)"
           test -n "$version"
           mkdir -p release
