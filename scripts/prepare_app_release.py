@@ -125,15 +125,28 @@ def verify_android_cores(path, abi):
                 raise ValueError(f"{path.name} contains an empty {name}")
 
 
-def prepare_feed(assets, signer, apksigner, aapt):
+def verify_android(assets, signer, apksigner, aapt):
     app_version, build_code = version()
+    files = {}
+    for key, (abi, split_id) in ANDROID_ABIS.items():
+        path = assets / f"DoomVpn-{app_version}-{abi}.apk"
+        if not path.is_file() or path.stat().st_size == 0:
+            raise ValueError(f"Missing release artifact: {path}")
+        split_version_code = split_id * 1000 + int(build_code)
+        verify_apk(path, abi, signer, app_version, split_version_code, apksigner, aapt)
+        verify_android_cores(path, abi)
+        files[key] = path
+    return files
+
+
+def prepare_feed(assets, signer, apksigner, aapt):
+    app_version, _ = version()
     tag = f"app-v{app_version}"
     release_url = f"https://github.com/{REPO}/releases"
     previous = json.loads((ROOT / "dist/app-update.json").read_text(encoding="utf-8"))
     if tuple(map(int, app_version.split("."))) <= tuple(map(int, previous["latest"].split("."))):
         raise ValueError("The new version must be newer than the live update feed.")
-    files = {key: assets / f"DoomVpn-{app_version}-{abi}.apk"
-             for key, (abi, _) in ANDROID_ABIS.items()}
+    files = verify_android(assets, signer, apksigner, aapt)
     files["windows"] = assets / f"DoomVpn-{app_version}-windows-x64.zip"
     for path in files.values():
         if not path.is_file() or path.stat().st_size == 0:
@@ -146,10 +159,6 @@ def prepare_feed(assets, signer, apksigner, aapt):
         with bundle.open("xray/xray.exe") as stream:
             if sha256(stream) != XRAY_EXE_SHA256:
                 raise ValueError("Windows bundle contains an unexpected Xray executable.")
-    for key, (abi, split_id) in ANDROID_ABIS.items():
-        split_version_code = split_id * 1000 + int(build_code)
-        verify_apk(files[key], abi, signer, app_version, split_version_code, apksigner, aapt)
-        verify_android_cores(files[key], abi)
     platforms = {}
     for key, path in files.items():
         with path.open("rb") as stream:
@@ -198,11 +207,12 @@ def main():
     windows.add_argument("--build", type=Path, required=True)
     windows.add_argument("--assets", type=Path, required=True)
     windows.add_argument("--xray-archive", type=Path)
-    feed = commands.add_parser("prepare-feed")
-    feed.add_argument("--assets", type=Path, required=True)
-    feed.add_argument("--android-cert-sha256", required=True)
-    feed.add_argument("--apksigner", default="apksigner")
-    feed.add_argument("--aapt", default="aapt")
+    for name in ("prepare-feed", "verify-android"):
+        command = commands.add_parser(name)
+        command.add_argument("--assets", type=Path, required=True)
+        command.add_argument("--android-cert-sha256", required=True)
+        command.add_argument("--apksigner", default="apksigner")
+        command.add_argument("--aapt", default="aapt")
     published = commands.add_parser("verify-published")
     published.add_argument("--feed", type=Path, required=True)
     args = parser.parse_args()
@@ -215,7 +225,11 @@ def main():
             signer = args.android_cert_sha256.replace(":", "").lower()
             if not re.fullmatch(r"[a-f0-9]{64}", signer):
                 raise ValueError("Supply the SHA-256 certificate fingerprint from an installed release.")
-            prepare_feed(args.assets, signer, args.apksigner, args.aapt)
+            if args.command == "verify-android":
+                paths = verify_android(args.assets, signer, args.apksigner, args.aapt)
+                print("Verified Android packages:", ", ".join(path.name for path in paths.values()))
+            else:
+                prepare_feed(args.assets, signer, args.apksigner, args.aapt)
     except (BadZipFile, ValueError, KeyError, OSError, subprocess.SubprocessError) as error:
         parser.exit(1, f"{error}\n")
 

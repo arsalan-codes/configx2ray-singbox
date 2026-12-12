@@ -1,0 +1,155 @@
+name: Build DOOM VPN release packages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: doom-app-packages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+      - uses: subosito/flutter-action@fd55f4c5af5b953cc57a2be44cb082c8f6635e8e # v2.21.0
+        with:
+          channel: stable
+          flutter-version: '3.47.9'
+      - name: Validate Flutter application
+        working-directory: app
+        run: |
+          flutter pub get --enforce-lockfile
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          flutter test
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          flutter build windows --release --no-pub
+      - name: Package Windows with verified Xray
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          python scripts/prepare_app_release.py package-windows
+          --build app/build/windows/x64/runner/Release --assets app/release
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: doomvpn-windows-release
+          path: app/release/DoomVpn-*-windows-x64.zip
+          if-no-files-found: error
+          compression-level: 0
+
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+      - name: Load Android signing and Psiphon provisioning
+        env:
+          KEYSTORE_B64: ${{ secrets.DOOM_ANDROID_KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.DOOM_ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.DOOM_ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.DOOM_ANDROID_KEY_PASSWORD }}
+          PSIPHON_CONFIG_B64: ${{ secrets.DOOM_PSIPHON_CONFIG_B64 }}
+          PSIPHON_ENTRIES_B64: ${{ secrets.DOOM_PSIPHON_ENTRIES_B64 }}
+          RELEASE_CERT: ${{ vars.DOOM_ANDROID_CERT_SHA256 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          python3 - <<'PY'
+          import base64
+          import os
+          from pathlib import Path
+          import re
+          import subprocess
+
+          required = (
+              "KEYSTORE_B64", "KEYSTORE_PASSWORD", "KEY_ALIAS",
+              "KEY_PASSWORD", "PSIPHON_CONFIG_B64", "RELEASE_CERT",
+          )
+          missing = [key for key in required if not os.environ.get(key)]
+          if missing:
+              raise SystemExit("Missing release inputs: " + ", ".join(missing))
+          private = Path(os.environ["RUNNER_TEMP"]) / "doom-release"
+          private.mkdir()
+          keystore = private / "release.keystore"
+          keystore.write_bytes(base64.b64decode(os.environ["KEYSTORE_B64"], validate=True))
+          expected = os.environ["RELEASE_CERT"].replace(":", "").lower()
+          if not re.fullmatch(r"[a-f0-9]{64}", expected):
+              raise SystemExit("Set DOOM_ANDROID_CERT_SHA256 to the installed release certificate fingerprint.")
+          cert = subprocess.check_output([
+              "keytool", "-exportcert", "-keystore", str(keystore),
+              "-alias", os.environ["KEY_ALIAS"], "-storepass:env", "KEYSTORE_PASSWORD",
+          ])
+          import hashlib
+          if hashlib.sha256(cert).hexdigest() != expected:
+              raise SystemExit("The keystore certificate does not match the installed release.")
+
+          def property_value(value):
+              return value.replace("\\", "\\\\").replace("\n", "\\n").replace("\r", "\\r").replace(" ", "\\ ")
+
+          values = {
+              "storeFile": str(keystore),
+              "storePassword": os.environ["KEYSTORE_PASSWORD"],
+              "keyAlias": os.environ["KEY_ALIAS"],
+              "keyPassword": os.environ["KEY_PASSWORD"],
+          }
+          Path("app/android/key.properties").write_text(
+              "".join(f"{key}={property_value(value)}\n" for key, value in values.items()),
+              encoding="utf-8",
+          )
+          (private / "psiphon.json").write_bytes(
+              base64.b64decode(os.environ["PSIPHON_CONFIG_B64"], validate=True)
+          )
+          entries = os.environ.get("PSIPHON_ENTRIES_B64")
+          if entries:
+              (private / "entries.txt").write_bytes(base64.b64decode(entries, validate=True))
+          PY
+      - uses: subosito/flutter-action@fd55f4c5af5b953cc57a2be44cb082c8f6635e8e # v2.21.0
+        with:
+          channel: stable
+          flutter-version: '3.47.9'
+      - name: Prepare verified Android cores
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          provision="$RUNNER_TEMP/doom-release"
+          options=(--psiphon-config "$provision/psiphon.json")
+          if [[ -f "$provision/entries.txt" ]]; then
+            options+=(--psiphon-entries "$provision/entries.txt")
+          fi
+          python3 scripts/prepare_android_cores.py "${options[@]}"
+      - name: Build signed Android APKs
+        working-directory: app
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdkmanager 'platforms;android-37' 'build-tools;37.0.0'
+          flutter pub get --enforce-lockfile
+          flutter build apk --release --split-per-abi --no-pub
+          version="$(sed -nE 's/^version: ([0-9.]+)\+.*/\1/p' pubspec.yaml)"
+          test -n "$version"
+          mkdir -p release
+          for abi in arm64-v8a armeabi-v7a x86_64; do
+            cp "build/app/outputs/flutter-apk/app-$abi-release.apk" "release/DoomVpn-$version-$abi.apk"
+          done
+      - name: Verify the Android packages
+        env:
+          RELEASE_CERT: ${{ vars.DOOM_ANDROID_CERT_SHA256 }}
+        shell: bash
+        run: |
+          python3 scripts/prepare_app_release.py verify-android --assets app/release \
+            --android-cert-sha256 "$RELEASE_CERT" \
+            --aapt "$ANDROID_HOME/build-tools/37.0.0/aapt" \
+            --apksigner "$ANDROID_HOME/build-tools/37.0.0/apksigner"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: doomvpn-android-release
+          path: app/release/DoomVpn-*.apk
+          if-no-files-found: error
+          compression-level: 0
