@@ -87,24 +87,29 @@ def package_windows(build, destination, archive):
     print(target)
 
 
-def verify_apk(path, abi, signer, app_version, build_code, apksigner, aapt):
+def verify_apk(path, signer, app_version, allowed_codes, apksigner, aapt):
     certificates = re.findall(
-        r"(?m)^Signer #\d+ certificate SHA-256 digest: ([0-9a-fA-F]{64})$",
+        r"(?m)^Signer #\d+ certificate SHA-256 digest: ([0-9a-fA-F]{64})[ \t]*$",
         output(apksigner, "verify", "--print-certs", str(path)),
     )
     if [value.lower() for value in certificates] != [signer]:
-        raise ValueError(f"{path.name} is not signed with the installed app's certificate.")
+        raise ValueError(f"{path.name} signing certificate differs from the expected release certificate.")
     info = output(aapt, "dump", "badging", str(path))
-    expected = f"name='{PACKAGE}' versionCode='{build_code}' versionName='{app_version}'"
-    if not any(line.startswith(f"package: {expected}") for line in info.splitlines()):
-        raise ValueError(f"{path.name} has an unexpected application ID or version.")
-    libraries = next((line for line in info.splitlines() if line.startswith("native-code:")), "")
-    if re.findall(r"'([^']+)'", libraries) != [abi]:
-        raise ValueError(f"{path.name} must contain native libraries for {abi} only.")
+    package = next((line for line in info.splitlines() if line.startswith("package:")), "")
+    fields = dict(re.findall(r"(\w+)='([^']*)'", package))
+    if (fields.get("name") != PACKAGE or fields.get("versionName") != app_version
+            or fields.get("versionCode") not in allowed_codes):
+        observed = {key: fields.get(key) for key in ("name", "versionName", "versionCode")}
+        raise ValueError(f"{path.name} has unexpected package metadata: {observed}")
 
 
 def verify_android_cores(path, abi, *, include_psiphon=True):
     with ZipFile(path) as apk:
+        names = set(apk.namelist())
+        found_abis = {name.split("/")[1] for name in names
+                      if name.startswith("lib/") and name.endswith(".so")}
+        if found_abis != {abi}:
+            raise ValueError(f"{path.name} native ABIs are {sorted(found_abis)} rather than {abi}.")
         required = [
             f"lib/{abi}/libtor.so",
             "assets/doom-cores/SOURCES.txt",
@@ -126,11 +131,11 @@ def verify_android_cores(path, abi, *, include_psiphon=True):
         ):
             raise ValueError(f"{path.name} unexpectedly bundles Psiphon")
         for name in required:
-            if apk.getinfo(name).file_size == 0:
-                raise ValueError(f"{path.name} contains an empty {name}")
+            if name not in names or apk.getinfo(name).file_size == 0:
+                raise ValueError(f"{path.name} is missing a non-empty {name}")
 
 
-def verify_android(assets, signer, apksigner, aapt, *, include_psiphon=True):
+def verify_android(assets, signer, apksigner, aapt, *, include_psiphon=True, fresh=False):
     app_version, build_code = version()
     files = {}
     for key, (abi, split_id) in ANDROID_ABIS.items():
@@ -138,7 +143,10 @@ def verify_android(assets, signer, apksigner, aapt, *, include_psiphon=True):
         if not path.is_file() or path.stat().st_size == 0:
             raise ValueError(f"Missing release artifact: {path}")
         split_version_code = split_id * 1000 + int(build_code)
-        verify_apk(path, abi, signer, app_version, split_version_code, apksigner, aapt)
+        allowed_codes = {str(split_version_code)}
+        if fresh:
+            allowed_codes.add(build_code)
+        verify_apk(path, signer, app_version, allowed_codes, apksigner, aapt)
         verify_android_cores(path, abi, include_psiphon=include_psiphon)
         files[key] = path
     return files
@@ -220,6 +228,7 @@ def main():
         command.add_argument("--aapt", default="aapt")
         if name == "verify-android":
             command.add_argument("--without-psiphon", action="store_true")
+            command.add_argument("--fresh-install", action="store_true")
     published = commands.add_parser("verify-published")
     published.add_argument("--feed", type=Path, required=True)
     args = parser.parse_args()
@@ -235,7 +244,7 @@ def main():
             if args.command == "verify-android":
                 paths = verify_android(
                     args.assets, signer, args.apksigner, args.aapt,
-                    include_psiphon=not args.without_psiphon,
+                    include_psiphon=not args.without_psiphon, fresh=args.fresh_install,
                 )
                 print("Verified Android packages:", ", ".join(path.name for path in paths.values()))
             else:
