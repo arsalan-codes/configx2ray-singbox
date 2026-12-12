@@ -99,6 +99,7 @@ jobs:
           umask 077
           python3 - <<'PY'
           import base64
+          import json
           import os
           from pathlib import Path
           import re
@@ -154,6 +155,7 @@ jobs:
               "keyAlias": os.environ["KEY_ALIAS"],
               "keyPassword": os.environ["KEY_PASSWORD"],
           }
+          (private / "signing.json").write_text(json.dumps(values), encoding="utf-8")
           Path("app/android/key.properties").write_text(
               "".join(f"{key}={property_value(value)}\n" for key, value in values.items()),
               encoding="utf-8",
@@ -231,10 +233,31 @@ jobs:
           fi
           version="$(sed -nE 's/^version: ([0-9.]+)\+.*/\1/p' pubspec.yaml)"
           test -n "$version"
-          mkdir -p release
-          for abi in arm64-v8a armeabi-v7a x86_64; do
-            cp "build/app/outputs/flutter-apk/app-$abi-release.apk" "release/DoomVpn-$version-$abi.apk"
-          done
+          python3 - "$version" <<'PYSIGN'
+          import json
+          import os
+          from pathlib import Path
+          import subprocess
+          import sys
+
+          version = sys.argv[1]
+          signing = Path(os.environ["RUNNER_TEMP"]) / "doom-release/signing.json"
+          values = json.loads(signing.read_text(encoding="utf-8"))
+          env = dict(os.environ, DOOM_STORE_PASS=values["storePassword"],
+                     DOOM_KEY_PASS=values["keyPassword"])
+          tool = Path(os.environ["ANDROID_HOME"]) / "build-tools/37.0.0/apksigner"
+          output = Path("release")
+          output.mkdir(exist_ok=True)
+          for abi in ("arm64-v8a", "armeabi-v7a", "x86_64"):
+              apk = Path(f"build/app/outputs/flutter-apk/app-{abi}-release.apk")
+              signed = output / f"DoomVpn-{version}-{abi}.apk"
+              subprocess.run([
+                  str(tool), "sign", "--ks", values["storeFile"],
+                  "--ks-key-alias", values["keyAlias"],
+                  "--ks-pass", "env:DOOM_STORE_PASS", "--key-pass", "env:DOOM_KEY_PASS",
+                  "--out", str(signed), str(apk),
+              ], env=env, check=True)
+          PYSIGN
       - name: Verify the Android packages
         shell: bash
         env:
