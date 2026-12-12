@@ -593,10 +593,13 @@ class _CoreTileState extends State<_CoreTile> {
                   value: CoreKind.tor,
                   child: Text(strings.coreTor),
                 ),
-                DropdownMenuItem(
-                  value: CoreKind.psiphon,
-                  child: Text(strings.corePsiphon),
-                ),
+                if (!Platform.isAndroid ||
+                    controller.androidPsiphonAvailable ||
+                    core == CoreKind.psiphon)
+                  DropdownMenuItem(
+                    value: CoreKind.psiphon,
+                    child: Text(strings.corePsiphon),
+                  ),
                 DropdownMenuItem(
                   value: CoreKind.customProxy,
                   child: Text(strings.coreCustom),

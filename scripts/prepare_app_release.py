@@ -103,7 +103,7 @@ def verify_apk(path, abi, signer, app_version, build_code, apksigner, aapt):
         raise ValueError(f"{path.name} must contain native libraries for {abi} only.")
 
 
-def verify_android_cores(path, abi):
+def verify_android_cores(path, abi, *, include_psiphon=True):
     with ZipFile(path) as apk:
         required = [
             f"lib/{abi}/libtor.so",
@@ -115,17 +115,22 @@ def verify_android_cores(path, abi):
                 "assets/doom-cores/xray/geoip.dat",
                 "assets/doom-cores/xray/geosite.dat",
             ])
-        if abi in ("arm64-v8a", "armeabi-v7a"):
+        if include_psiphon and abi in ("arm64-v8a", "armeabi-v7a"):
             required.extend([
                 f"lib/{abi}/libpsiphontunnel.so",
                 "assets/doom-cores/psiphon/config.json",
             ])
+        if not include_psiphon and (
+            f"lib/{abi}/libpsiphontunnel.so" in apk.namelist()
+            or "assets/doom-cores/psiphon/config.json" in apk.namelist()
+        ):
+            raise ValueError(f"{path.name} unexpectedly bundles Psiphon")
         for name in required:
             if apk.getinfo(name).file_size == 0:
                 raise ValueError(f"{path.name} contains an empty {name}")
 
 
-def verify_android(assets, signer, apksigner, aapt):
+def verify_android(assets, signer, apksigner, aapt, *, include_psiphon=True):
     app_version, build_code = version()
     files = {}
     for key, (abi, split_id) in ANDROID_ABIS.items():
@@ -134,7 +139,7 @@ def verify_android(assets, signer, apksigner, aapt):
             raise ValueError(f"Missing release artifact: {path}")
         split_version_code = split_id * 1000 + int(build_code)
         verify_apk(path, abi, signer, app_version, split_version_code, apksigner, aapt)
-        verify_android_cores(path, abi)
+        verify_android_cores(path, abi, include_psiphon=include_psiphon)
         files[key] = path
     return files
 
@@ -213,6 +218,8 @@ def main():
         command.add_argument("--android-cert-sha256", required=True)
         command.add_argument("--apksigner", default="apksigner")
         command.add_argument("--aapt", default="aapt")
+        if name == "verify-android":
+            command.add_argument("--without-psiphon", action="store_true")
     published = commands.add_parser("verify-published")
     published.add_argument("--feed", type=Path, required=True)
     args = parser.parse_args()
@@ -226,7 +233,10 @@ def main():
             if not re.fullmatch(r"[a-f0-9]{64}", signer):
                 raise ValueError("Supply the SHA-256 certificate fingerprint from an installed release.")
             if args.command == "verify-android":
-                paths = verify_android(args.assets, signer, args.apksigner, args.aapt)
+                paths = verify_android(
+                    args.assets, signer, args.apksigner, args.aapt,
+                    include_psiphon=not args.without_psiphon,
+                )
                 print("Verified Android packages:", ", ".join(path.name for path in paths.values()))
             else:
                 prepare_feed(args.assets, signer, args.apksigner, args.aapt)

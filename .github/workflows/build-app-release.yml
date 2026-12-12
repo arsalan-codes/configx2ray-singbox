@@ -7,6 +7,14 @@ on:
         description: Sign for a fresh installation with a temporary release key
         type: boolean
         default: true
+      include_psiphon:
+        description: Bundle provisioned Psiphon in the Android packages
+        type: boolean
+        default: true
+      publish_release:
+        description: Publish a matching GitHub draft after both packages pass
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -77,6 +85,7 @@ jobs:
       - name: Load Android signing and Psiphon provisioning
         env:
           FRESH_INSTALL: ${{ inputs.fresh_install }}
+          INCLUDE_PSIPHON: ${{ inputs.include_psiphon }}
           KEYSTORE_B64: ${{ secrets.DOOM_ANDROID_KEYSTORE_B64 }}
           KEYSTORE_PASSWORD: ${{ secrets.DOOM_ANDROID_KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.DOOM_ANDROID_KEY_ALIAS }}
@@ -97,7 +106,8 @@ jobs:
           import subprocess
 
           fresh = os.environ.get("FRESH_INSTALL") == "true"
-          required = ["PSIPHON_CONFIG_B64"]
+          include_psiphon = os.environ.get("INCLUDE_PSIPHON") == "true"
+          required = ["PSIPHON_CONFIG_B64"] if include_psiphon else []
           if not fresh:
               required += [
                   "KEYSTORE_B64", "KEYSTORE_PASSWORD", "KEY_ALIAS",
@@ -148,12 +158,13 @@ jobs:
               "".join(f"{key}={property_value(value)}\n" for key, value in values.items()),
               encoding="utf-8",
           )
-          (private / "psiphon.json").write_bytes(
-              base64.b64decode(os.environ["PSIPHON_CONFIG_B64"], validate=True)
-          )
-          entries = os.environ.get("PSIPHON_ENTRIES_B64")
-          if entries:
-              (private / "entries.txt").write_bytes(base64.b64decode(entries, validate=True))
+          if include_psiphon:
+              (private / "psiphon.json").write_bytes(
+                  base64.b64decode(os.environ["PSIPHON_CONFIG_B64"], validate=True)
+              )
+              entries = os.environ.get("PSIPHON_ENTRIES_B64")
+              if entries:
+                  (private / "entries.txt").write_bytes(base64.b64decode(entries, validate=True))
           PY
       - name: Install pinned Flutter SDK
         shell: bash
@@ -171,9 +182,12 @@ jobs:
         run: |
           set -euo pipefail
           provision="$RUNNER_TEMP/doom-release"
-          options=(--psiphon-config "$provision/psiphon.json")
-          if [[ -f "$provision/entries.txt" ]]; then
-            options+=(--psiphon-entries "$provision/entries.txt")
+          options=()
+          if [[ -f "$provision/psiphon.json" ]]; then
+            options+=(--psiphon-config "$provision/psiphon.json")
+            if [[ -f "$provision/entries.txt" ]]; then
+              options+=(--psiphon-entries "$provision/entries.txt")
+            fi
           fi
           python3 scripts/prepare_android_cores.py "${options[@]}"
       - name: Build signed Android APKs
@@ -192,8 +206,14 @@ jobs:
           done
       - name: Verify the Android packages
         shell: bash
+        env:
+          INCLUDE_PSIPHON: ${{ inputs.include_psiphon }}
         run: |
-          python3 scripts/prepare_app_release.py verify-android --assets app/release \
+          options=()
+          if [[ "$INCLUDE_PSIPHON" != true ]]; then
+            options+=(--without-psiphon)
+          fi
+          python3 scripts/prepare_app_release.py verify-android --assets app/release "${options[@]}" \
             --android-cert-sha256 "$DOOM_RUN_CERT" \
             --aapt "$ANDROID_HOME/build-tools/37.0.0/aapt" \
             --apksigner "$ANDROID_HOME/build-tools/37.0.0/apksigner"
@@ -203,3 +223,52 @@ jobs:
           path: app/release/DoomVpn-*.apk
           if-no-files-found: error
           compression-level: 0
+
+  publish:
+    if: inputs.publish_release && inputs.fresh_install
+    needs: [windows, android]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          pattern: doomvpn-*-release
+          path: app/release
+          merge-multiple: true
+      - name: Attach and publish verified fresh-install packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(sed -nE 's/^version: ([0-9.]+)\+.*/\1/p' app/pubspec.yaml)"
+          test -n "$version"
+          tag="app-v$version"
+          if ! gh release view "$tag" --json isDraft,targetCommitish |
+            jq -e --arg sha "$GITHUB_SHA" '.isDraft and .targetCommitish == $sha' >/dev/null; then
+            echo "::error::Release must be a draft targeting this build commit."
+            exit 1
+          fi
+          cd app/release
+          files=("DoomVpn-$version-arm64-v8a.apk" "DoomVpn-$version-armeabi-v7a.apk"
+                 "DoomVpn-$version-x86_64.apk" "DoomVpn-$version-windows-x64.zip")
+          sha256sum "${files[@]}" > "SHA256SUMS-$version.txt"
+          gh release upload "$tag" --clobber "${files[@]}" "SHA256SUMS-$version.txt"
+          gh release view "$tag" --json assets > "$RUNNER_TEMP/doom-release-assets.json"
+          python3 - "$RUNNER_TEMP/doom-release-assets.json" "SHA256SUMS-$version.txt" <<'PYVERIFY'
+          import json
+          from pathlib import Path
+          import sys
+
+          release = json.loads(Path(sys.argv[1]).read_text())
+          uploaded = {asset["name"]: asset for asset in release["assets"]}
+          for line in Path(sys.argv[2]).read_text().splitlines():
+              digest, name = line.split()
+              asset = uploaded[name]
+              if asset["size"] != Path(name).stat().st_size or asset["digest"] != f"sha256:{digest}":
+                  raise SystemExit(f"Uploaded asset verification failed: {name}")
+          PYVERIFY
+          gh release edit "$tag" --draft=false --latest
