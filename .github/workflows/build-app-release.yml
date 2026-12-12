@@ -190,9 +190,25 @@ jobs:
             fi
           fi
           python3 scripts/prepare_android_cores.py "${options[@]}"
-      - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3.2.2
-        with:
-          packages: "platform-tools platforms;android-37 build-tools;37.0.0"
+      - name: Select Android SDK 37
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          if [[ ! -f "$sdk/platforms/android-37.0/android.jar" && ! -f "$sdk/platforms/android-37/android.jar" ]] ||
+             [[ ! -x "$sdk/build-tools/37.0.0/apksigner" ]]; then
+            manager="$(find "$sdk/cmdline-tools" -type f -path '*/bin/sdkmanager' | sort -Vr | sed -n '1p')"
+            if [[ -z "$manager" ]]; then
+              echo "::error::Android SDK 37 and sdkmanager are absent from $sdk."
+              exit 1
+            fi
+            if ! "$manager" --sdk_root="$sdk" 'platforms;android-37.0' 'build-tools;37.0.0'; then
+              echo "::error::Could not install Android platform 37.0 or build tools 37.0.0."
+              exit 1
+            fi
+          fi
+          echo "ANDROID_HOME=$sdk" >> "$GITHUB_ENV"
+          flutter config --android-sdk "$sdk"
       - name: Build signed Android APKs
         working-directory: app
         shell: bash
