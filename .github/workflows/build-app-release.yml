@@ -28,14 +28,29 @@ jobs:
           $bin = Join-Path $sdk bin
           $bin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
           & (Join-Path $bin flutter.bat) --version
-      - name: Validate Flutter application
+      - name: Resolve Windows dependencies
         working-directory: app
+        run: flutter pub get --enforce-lockfile
+      - name: Run Flutter tests
+        working-directory: app
+        shell: pwsh
         run: |
-          flutter pub get --enforce-lockfile
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          flutter test
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          flutter build windows --release --no-pub
+          $log = Join-Path $env:RUNNER_TEMP flutter-tests.log
+          flutter test --reporter expanded 2>&1 | Tee-Object -FilePath $log
+          $status = $LASTEXITCODE
+          if ($status -ne 0) {
+            $lines = Get-Content -Path $log |
+              Where-Object { $_ -match '\[E\]|Expected:|Actual:|Exception:|Error:|Failed to load' } |
+              Select-Object -Last 25
+            foreach ($line in $lines) {
+              $escaped = $line.Replace('%', '%25').Replace("`r", '%0D').Replace("`n", '%0A')
+              Write-Output "::error title=Flutter tests::$escaped"
+            }
+            exit $status
+          }
+      - name: Build Windows application
+        working-directory: app
+        run: flutter build windows --release --no-pub
       - name: Package Windows with verified Xray
         env:
           GH_TOKEN: ${{ github.token }}
