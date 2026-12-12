@@ -137,22 +137,34 @@ class AppStrings {
     'Traffic uses Xray. WireGuard nodes and nodes needing skipped certificate checks cannot run on Xray.',
   );
 
-  String get coreTorReady =>
-      pick('Tor detected: traffic goes through the local Tor proxy (port 9050).', 'Tor detected');
+  String get coreTorLocations => pick(
+    'مسیر خروجی را کلاینت Tor انتخاب می‌کند.',
+    'Your Tor client selects the exit circuit.',
+  );
+
+  String get corePsiphonLocations => pick(
+    'سرور خروجی را کلاینت سایفون انتخاب می‌کند.',
+    'Your Psiphon client selects the exit server.',
+  );
+
+  String get coreTorReady => pick(
+    'پروکسی SOCKS5 تور پاسخ می‌دهد.',
+    'The Tor SOCKS5 proxy is responding.',
+  );
 
   String get coreTorMissing => pick(
-    'Run Orbot (Android) or the Tor daemon (Windows); this app does not bundle Tor.',
-    'Tor is not reachable. Run Orbot (Android) or the Tor daemon (Windows); this app does not bundle Tor.',
+    'Orbot یا Tor را در حالت پروکسی اجرا کنید و نشانی SOCKS5 را وارد کنید.',
+    'Start Orbot or Tor in proxy mode and enter its SOCKS5 address.',
   );
 
   String get corePsiphonReady => pick(
-    'A Psiphon proxy is reachable. Your Psiphon client chooses the exit server.',
-    'Psiphon proxy detected',
+    'پروکسی سایفون پاسخ می‌دهد. سرور خروجی را سایفون انتخاب می‌کند.',
+    'The Psiphon proxy is responding. Psiphon chooses the exit server.',
   );
 
   String get corePsiphonMissing => pick(
-    'Start the Psiphon client and its local proxy, or enter its address below.',
-    'Psiphon is not reachable. Start the Psiphon client and its local proxy, or enter its address below.',
+    'سایفون را اجرا کنید و نشانی پروکسی HTTP یا SOCKS5 آن را وارد کنید.',
+    'Start Psiphon and enter its HTTP or SOCKS5 proxy address.',
   );
 
   String get coreCustomHint => pick(
@@ -188,9 +200,10 @@ class AppStrings {
 
   String get usage => pick('مصرف', 'Usage');
   String get latency => pick('تاخیر', 'Latency');
-  String get loss => pick('افت', 'Loss');
+  String get loss => pick('خطای درخواست', 'Request failures');
   String get copySummary => pick('کپی خلاصه اتصال', 'Copy connection summary');
   String get copied => pick('خلاصه اتصال کپی شد', 'Connection summary copied');
+  String get realDelayLabel => pick('تأخیر واقعی HTTPS', 'Real HTTPS delay');
   String get ping => pick('پینگ', 'Ping');
 
   // ------------------------------------------------------------- statistics

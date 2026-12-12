@@ -491,7 +491,7 @@ class _SwitchTile extends StatelessWidget {
 /// Core selector.
 ///
 /// Tor, Psiphon and a custom SOCKS proxy route through a proxy already running
-/// on the device; they are only enabled when something is listening.
+/// on the device. Their address can be configured before the proxy starts.
 class _CoreTile extends StatefulWidget {
   const _CoreTile({required this.controller, required this.strings});
 
@@ -599,12 +599,18 @@ class _CoreTileState extends State<_CoreTile> {
                   child: Text(strings.coreCustom),
                 ),
               ],
-              onChanged: (value) {
-                if (value != null) controller.setCore(value);
-              },
+              onChanged: controller.busy || controller.isTransitioning
+                  ? null
+                  : (value) async {
+                      if (value == null) return;
+                      await controller.setCore(value);
+                      if (!mounted) return;
+                      _host.text = controller.proxyHost;
+                      _port.text = '${controller.proxyPort}';
+                    },
             ),
           ),
-          if (core == CoreKind.psiphon || core == CoreKind.customProxy) ...[
+          if (controller.isLocalProxyCore) ...[
             const SizedBox(height: 8),
             Row(
               children: [

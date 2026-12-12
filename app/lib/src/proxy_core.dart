@@ -1,51 +1,69 @@
 import 'dart:convert';
 import 'dart:io';
 
-/// A proxy supplied by an app/service already running on this device.
-///
-/// Tor (Orbot on Android, Tor daemon on desktop) and Psiphon both expose a local
-/// SOCKS proxy. This app does not bundle their engines: it detects a running
-/// proxy and hands the tunnel's traffic to it, so the user keeps using the real
-/// Tor/Psiphon client and its own configuration.
+enum LocalProxyProtocol { socks, http }
+
+/// A proxy supplied by a service already running on the device.
 class LocalProxyCore {
-  const LocalProxyCore({required this.host, required this.port, this.label = ''});
+  const LocalProxyCore({
+    required this.host,
+    required this.port,
+    this.label = '',
+    this.protocol = LocalProxyProtocol.socks,
+  });
 
   final String host;
   final int port;
   final String label;
+  final LocalProxyProtocol protocol;
 
-  static const tor = LocalProxyCore(
-    host: '127.0.0.1',
-    port: 9050,
-    label: 'Tor',
-  );
-
-  /// Psiphon's desktop/Android tunnel exposes different ports per build; probe
-  /// the common ones in order and let the user override in Settings.
+  static const tor = LocalProxyCore(host: '127.0.0.1', port: 9050, label: 'Tor');
   static const psiphonCandidates = [8080, 1080, 2020];
-
   static const psiphon = LocalProxyCore(
     host: '127.0.0.1',
     port: 8080,
     label: 'Psiphon',
+    protocol: LocalProxyProtocol.http,
   );
 
-  String get authority => '$host:$port';
-  String get findProxy => 'PROXY $authority';
+  String get authority => host.contains(':') ? '[$host]:$port' : '$host:$port';
 
-  /// True when something is listening on the proxy port.
-  Future<bool> isReachable({Duration timeout = const Duration(milliseconds: 800)}) async {
+  /// Requires a SOCKS5 greeting or a successful HTTP CONNECT response.
+  Future<bool> isReachable({
+    Duration timeout = const Duration(milliseconds: 1500),
+  }) async {
     if (host.isEmpty || port <= 0 || port > 65535) return false;
+    Socket? socket;
     try {
-      final socket = await Socket.connect(
-        host,
-        port,
-        timeout: timeout,
-      );
-      socket.destroy();
-      return true;
+      socket = await Socket.connect(host, port, timeout: timeout);
+      final received = <int>[];
+      if (protocol == LocalProxyProtocol.socks) {
+        socket.add(const [5, 1, 0]);
+        return await socket.timeout(timeout).any((chunk) {
+          received.addAll(chunk);
+          if (received.length < 2) return false;
+          if (received[0] != 5 || received[1] != 0) {
+            throw const FormatException('Unsupported SOCKS5 greeting');
+          }
+          return true;
+        }).timeout(timeout);
+      }
+      socket.write('CONNECT cp.cloudflare.com:443 HTTP/1.1\r\n'
+          'Host: cp.cloudflare.com:443\r\n\r\n');
+      return await socket.timeout(timeout).any((chunk) {
+        received.addAll(chunk);
+        final end = received.indexOf(10);
+        if (end < 0 && received.length < 1024) return false;
+        final status = end < 0 ? '' : latin1.decode(received.take(end).toList());
+        if (!RegExp(r'^HTTP/1\.[01] 200(?: |\r|$)').hasMatch(status)) {
+          throw const FormatException('HTTP CONNECT refused');
+        }
+        return true;
+      }).timeout(timeout);
     } catch (_) {
       return false;
+    } finally {
+      socket?.destroy();
     }
   }
 
@@ -54,12 +72,22 @@ class LocalProxyCore {
     String host = '127.0.0.1',
     required int port,
     int mixedPort = 2080,
+    LocalProxyProtocol protocol = LocalProxyProtocol.socks,
+    List<String> excludedPackages = const [],
   }) {
     return jsonEncode({
       'log': {'level': 'warn'},
       'dns': {
-        'servers': [{'tag': 'dns-local', 'type': 'local'}],
-        'final': 'dns-local',
+        'servers': [
+          {'tag': 'dns-local', 'type': 'local'},
+          {
+            'tag': 'dns-remote',
+            'type': 'https',
+            'server': '1.1.1.1',
+            'detour': 'external',
+          },
+        ],
+        'final': 'dns-remote',
       },
       'inbounds': [
         {
@@ -69,6 +97,7 @@ class LocalProxyCore {
           'mtu': 1400,
           'auto_route': true,
           'stack': 'mixed',
+          if (excludedPackages.isNotEmpty) 'exclude_package': excludedPackages,
         },
         {
           'type': 'mixed',
@@ -79,11 +108,11 @@ class LocalProxyCore {
       ],
       'outbounds': [
         {
-          'type': 'socks',
+          'type': protocol.name,
           'tag': 'external',
           'server': host,
           'server_port': port,
-          'version': '5',
+          if (protocol == LocalProxyProtocol.socks) 'version': '5',
         },
         {'type': 'direct', 'tag': 'direct'},
         {'type': 'block', 'tag': 'block'},

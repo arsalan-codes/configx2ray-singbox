@@ -1,8 +1,22 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+val releaseSigningFile = rootProject.file("key.properties")
+val releaseSigning = Properties().apply {
+    if (releaseSigningFile.isFile) {
+        releaseSigningFile.inputStream().use { load(it) }
+    }
+}
+
+fun releaseSigningValue(name: String): String =
+    requireNotNull(releaseSigning.getProperty(name)?.takeIf { it.isNotBlank() }) {
+        "Missing $name in android/key.properties"
+    }
 
 android {
     namespace = "dev.arsalan.arsalan_confs"
@@ -24,11 +38,23 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (releaseSigningFile.isFile) {
+            create("production") {
+                storeFile = rootProject.file(releaseSigningValue("storeFile"))
+                storePassword = releaseSigningValue("storePassword")
+                keyAlias = releaseSigningValue("keyAlias")
+                keyPassword = releaseSigningValue("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // Signed with the debug key so `flutter build apk --release` installs
-            // directly. Replace with a release keystore before publishing.
-            signingConfig = signingConfigs.getByName("debug")
+            // Local builds can use the development key. Preparing a public
+            // update additionally verifies the certificate against the old APK.
+            signingConfig = signingConfigs.findByName("production")
+                ?: signingConfigs.getByName("debug")
         }
     }
 }

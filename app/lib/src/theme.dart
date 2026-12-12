@@ -1,16 +1,15 @@
 import 'package:flutter/material.dart';
 
-/// Palette taken from the reference design: white canvas, mint/cyan accents,
-/// a soft purple-to-blue header gradient and light gray section bands.
+/// Colors shared across navigation, connection status and server quality.
 class AppColors {
   static const mint = Color(0xFF12D6A4);
   static const mintDeep = Color(0xFF0AB98B);
   static const cyan = Color(0xFF16C4E8);
   static const pink = Color(0xFFF06CA8);
   static const ink = Color(0xFF20242B);
-  static const muted = Color(0xFF7B838D);
-  static const faint = Color(0xFFA9B0B8);
-  static const section = Color(0xFFF4F5F7);
+  static const muted = Color(0xFF576676);
+  static const faint = Color(0xFF6C7886);
+  static const section = Color(0xFFEEF3F7);
   static const border = Color(0xFFE9ECEF);
   static const gradientStart = Color(0xFFEEDFF9);
   static const gradientEnd = Color(0xFFD5EDF9);
@@ -30,7 +29,7 @@ ThemeData buildAppTheme() {
         seedColor: AppColors.mint,
         brightness: Brightness.light,
       ).copyWith(
-        primary: AppColors.mint,
+        primary: const Color(0xFF087865),
         onPrimary: Colors.white,
         secondary: AppColors.cyan,
         surface: Colors.white,
@@ -41,7 +40,7 @@ ThemeData buildAppTheme() {
     useMaterial3: true,
     fontFamily: 'Vazirmatn',
     colorScheme: scheme,
-    scaffoldBackgroundColor: Colors.white,
+    scaffoldBackgroundColor: const Color(0xFFF7F9FC),
     splashFactory: InkSparkle.splashFactory,
     appBarTheme: const AppBarTheme(
       backgroundColor: Colors.white,

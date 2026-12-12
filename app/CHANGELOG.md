@@ -1,5 +1,14 @@
 # DOOM VPN client changelog
 
+## 0.6.7 — Connection dashboard, latency sampling and Windows core bundle
+
+- New connection dashboard and adaptive navigation.
+- HTTPS latency is sampled through each outbound, including the active route
+  for external cores. The ranking takes failed requests and jitter into account.
+- The Windows release packager includes a pinned, checksum-verified Xray build.
+- Tor and Psiphon use local proxy services. Each has independent settings and
+  readiness checks.
+
 ## 0.6.6 — Tor, Psiphon and custom local proxies
 
 - Added three more cores alongside sing-box and Xray: Tor, Psiphon and a custom

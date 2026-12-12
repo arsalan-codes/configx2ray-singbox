@@ -74,6 +74,30 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
       ),
     ];
 
+    final wide = MediaQuery.sizeOf(context).width >= 760;
+    final destinations = [
+      NavigationDestination(
+        icon: const Icon(Icons.home_outlined),
+        selectedIcon: const Icon(Icons.home_rounded),
+        label: strings.homeTab,
+      ),
+      NavigationDestination(
+        icon: const Icon(Icons.public_outlined),
+        selectedIcon: const Icon(Icons.public_rounded),
+        label: strings.locationsTab,
+      ),
+      NavigationDestination(
+        icon: const Icon(Icons.insights_outlined),
+        selectedIcon: const Icon(Icons.insights_rounded),
+        label: strings.statsTab,
+      ),
+      NavigationDestination(
+        icon: const Icon(Icons.tune_outlined),
+        selectedIcon: const Icon(Icons.tune_rounded),
+        label: strings.settingsTab,
+      ),
+    ];
+
     return Scaffold(
       appBar: AppBar(
         toolbarHeight: 62,
@@ -84,8 +108,36 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
           const SizedBox(width: 14),
         ],
       ),
-      body: IndexedStack(index: _index, children: pages),
-      bottomNavigationBar: SafeArea(
+      body: Row(
+        children: [
+          if (wide)
+            NavigationRail(
+              selectedIndex: _index,
+              onDestinationSelected: _open,
+              labelType: NavigationRailLabelType.all,
+              destinations: [
+                for (final destination in destinations)
+                  NavigationRailDestination(
+                    icon: destination.icon,
+                    selectedIcon: destination.selectedIcon,
+                    label: Text(destination.label),
+                  ),
+              ],
+            ),
+          if (wide) const VerticalDivider(width: 1),
+          Expanded(
+            key: const ValueKey('pages'),
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 960),
+                child: IndexedStack(index: _index, children: pages),
+              ),
+            ),
+          ),
+        ],
+      ),
+      bottomNavigationBar: wide ? null : SafeArea(
         top: false,
         child: DecoratedBox(
           decoration: const BoxDecoration(
@@ -101,28 +153,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
             labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
             selectedIndex: _index,
             onDestinationSelected: _open,
-            destinations: [
-              NavigationDestination(
-                icon: const Icon(Icons.home_outlined),
-                selectedIcon: const Icon(Icons.home_rounded),
-                label: strings.homeTab,
-              ),
-              NavigationDestination(
-                icon: const Icon(Icons.public_outlined),
-                selectedIcon: const Icon(Icons.public_rounded),
-                label: strings.locationsTab,
-              ),
-              NavigationDestination(
-                icon: const Icon(Icons.insights_outlined),
-                selectedIcon: const Icon(Icons.insights_rounded),
-                label: strings.statsTab,
-              ),
-              NavigationDestination(
-                icon: const Icon(Icons.tune_outlined),
-                selectedIcon: const Icon(Icons.tune_rounded),
-                label: strings.settingsTab,
-              ),
-            ],
+            destinations: destinations,
           ),
         ),
       ),

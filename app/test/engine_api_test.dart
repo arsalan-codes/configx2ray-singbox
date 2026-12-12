@@ -26,6 +26,29 @@ void main() {
       expect(seen.queryParameters['timeout'], '4000');
     });
 
+    test('samples both HTTPS endpoints and preserves failures', () async {
+      final targets = <String?>[];
+      final api = EngineApi(
+        baseUrl: 'http://127.0.0.1:9090',
+        client: MockClient((request) async {
+          targets.add(request.url.queryParameters['url']);
+          return switch (targets.length) {
+            1 => http.Response('{"delay":100}', 200),
+            2 => http.Response('{}', 504),
+            _ => http.Response('{"delay":140}', 200),
+          };
+        }),
+      );
+      addTearDown(api.close);
+
+      final result = await api.sampleLatency('node');
+      expect(targets, [EngineApi.probeUrl, EngineApi.fallbackProbeUrl, EngineApi.probeUrl]);
+      expect(result.medianMs, 120);
+      expect(result.jitterMs, 40);
+      expect(result.attempts, 3);
+      expect(result.successes, 2);
+    });
+
     test('a 404 means the node is not exposed, not that it is fast', () async {
       final api = EngineApi(
         baseUrl: 'http://127.0.0.1:9090',
@@ -126,6 +149,9 @@ void main() {
       final api = EngineApi(
         baseUrl: 'http://127.0.0.1:9090',
         client: MockClient((request) async {
+          if (request.url.port == 9090) {
+            return http.Response('<html>Another local application</html>', 200);
+          }
           if (request.url.port == 9099) {
             return http.Response('{"version":"sing-box 1.14"}', 200);
           }

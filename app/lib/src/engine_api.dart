@@ -19,6 +19,36 @@ class DelayResult {
   final bool unavailable;
 }
 
+/// A short series of end-to-end HTTPS measurements on one outbound.
+class LatencySeries {
+  const LatencySeries(this.samples);
+
+  final List<DelayResult> samples;
+
+  int get attempts => samples.length;
+  int get successes => samples.where((sample) => sample.delayMs != null).length;
+  bool get unavailable => samples.every((sample) => sample.unavailable);
+
+  double? get jitterMs {
+    final values = samples.map((sample) => sample.delayMs).whereType<int>().toList();
+    if (values.length < 2) return null;
+    var change = 0;
+    for (var index = 1; index < values.length; index++) {
+      change += (values[index] - values[index - 1]).abs();
+    }
+    return change / (values.length - 1);
+  }
+
+  int? get medianMs {
+    final values = [
+      for (final sample in samples)
+        if (sample.delayMs case final int value) value,
+    ]..sort();
+    if (values.isEmpty) return null;
+    return (values[(values.length - 1) ~/ 2] + values[values.length ~/ 2] + 1) ~/ 2;
+  }
+}
+
 /// Talks to the running engine's own HTTP controller (the Clash-compatible API
 /// that every sing-box build in this app starts on loopback).
 ///
@@ -93,7 +123,9 @@ class EngineApi {
       final response = await _client
           .get(Uri.parse('$base/version'))
           .timeout(const Duration(milliseconds: 900));
-      return response.statusCode == 200;
+      if (response.statusCode != 200) return false;
+      final body = jsonDecode(response.body);
+      return body is Map && body['version'] is String;
     } catch (_) {
       return false;
     }
@@ -130,6 +162,26 @@ class EngineApi {
       // Malformed body: unknown, not fast.
     }
     return const DelayResult.unknown();
+  }
+
+  /// Rotates targets so an endpoint-specific failure cannot look like a fast
+  /// connection or conceal repeated request failures.
+  Future<LatencySeries> sampleLatency(String tag, {int count = 3}) async {
+    final samples = <DelayResult>[];
+    for (var index = 0; index < count; index++) {
+      final result = await proxyDelay(
+        tag,
+        url: index.isOdd ? fallbackProbeUrl : probeUrl,
+        timeout: const Duration(seconds: 4),
+      );
+      samples.add(result);
+      if (result.unavailable) {
+        if (samples.length == 1) break;
+        samples.removeLast();
+        break;
+      }
+    }
+    return LatencySeries(List.unmodifiable(samples));
   }
 
   /// Latency of every member of [groupTag] in a single engine call.

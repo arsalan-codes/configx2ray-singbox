@@ -35,11 +35,9 @@ class XrayCore {
     final candidates = <String>[];
     final fromEnv = Platform.environment[_envVar];
     if (fromEnv != null && fromEnv.isNotEmpty) candidates.add(fromEnv);
-    candidates.add(p.join(File(Platform.resolvedExecutable).parent.path, 'xray.exe'));
-    candidates.add(
-      p.join(File(Platform.resolvedExecutable).parent.path, 'xray', 'xray.exe'),
-    );
-    candidates.add(p.join(Directory.systemTemp.path, 'xray', 'xray.exe'));
+    final appDir = File(Platform.resolvedExecutable).parent.path;
+    candidates.add(p.join(appDir, 'xray', 'xray.exe'));
+    candidates.add(p.join(appDir, 'xray.exe'));
     for (final candidate in candidates) {
       if (await File(candidate).exists()) return candidate;
     }
@@ -48,7 +46,7 @@ class XrayCore {
 
   bool get isRunning => _process != null;
 
-  /// Starts Xray for [nodeTag] and resolves once the local proxy accepts TCP.
+  /// Starts Xray for [nodeTag] and waits for SOCKS5 negotiation.
   ///
   /// Throws [XrayException] with a readable reason; the caller shows it instead
   /// of claiming the tunnel is up.
@@ -79,15 +77,28 @@ class XrayCore {
 
     final workDir = await _resolveWorkDir();
     final configFile = File(p.join(workDir.path, 'xray-config.json'));
-    await configFile.writeAsString(jsonEncode(config), flush: true);
-
-    final process = await Process.start(
-      binary,
-      ['run', '-c', configFile.path],
-      workingDirectory: workDir.path,
-      runInShell: false,
-    );
+    final Process process;
+    try {
+      await configFile.writeAsString(jsonEncode(config), flush: true);
+      process = await Process.start(
+        binary,
+        ['run', '-c', configFile.path],
+        workingDirectory: workDir.path,
+        environment: {'XRAY_LOCATION_ASSET': File(binary).absolute.parent.path},
+        runInShell: false,
+      );
+    } on IOException {
+      await _removeOwnedWorkDir(workDir);
+      throw const XrayException(
+        'launch_failed',
+        'Xray could not start. Check the executable and its permissions.',
+      );
+    }
     _process = process;
+    unawaited(process.exitCode.then((_) async {
+      if (identical(_process, process)) _process = null;
+      await _removeOwnedWorkDir(workDir);
+    }));
     var log = '';
     process.stderr.listen((chunk) {
       if (log.length < 4000) log += utf8.decode(chunk, allowMalformed: true);
@@ -95,7 +106,7 @@ class XrayCore {
     unawaited(process.stdout.drain<void>());
     final exitCode = await _waitForPortOrExit(process);
     if (exitCode != null) {
-      _process = null;
+      if (identical(_process, process)) _process = null;
       throw XrayException(
         'xray_exited',
         'Xray stopped immediately (${log.trim().isEmpty ? 'exit $exitCode' : log.trim()}).',
@@ -128,19 +139,15 @@ class XrayCore {
     );
     while (DateTime.now().isBefore(deadline)) {
       if (exited) return exitCode ?? -1;
-      try {
-        final socket = await Socket.connect(
-          InternetAddress.loopbackIPv4,
-          socksPort,
-          timeout: const Duration(milliseconds: 300),
-        );
-        socket.destroy();
+      if (!identical(_process, process)) return -1;
+      final proxy = LocalProxyCore(host: '127.0.0.1', port: socksPort);
+      if (await proxy.isReachable(timeout: const Duration(milliseconds: 300)) &&
+          !exited && identical(_process, process)) {
         return null;
-      } catch (_) {
-        await Future<void>.delayed(const Duration(milliseconds: 150));
       }
+      await Future<void>.delayed(const Duration(milliseconds: 150));
     }
-    await stop();
+    if (identical(_process, process)) await stop();
     return -1;
   }
 
@@ -150,14 +157,19 @@ class XrayCore {
       await injected.create(recursive: true);
       return injected;
     }
-    // The config only has to survive until the process starts, so the system
-    // temp directory is enough and needs no plugin.
-    final dir = Directory(p.join(Directory.systemTemp.path, 'doomvpn-xray'));
-    await dir.create(recursive: true);
-    return dir;
+    return Directory.systemTemp.createTemp('doomvpn-xray-');
   }
 
-  String get findProxy => 'PROXY 127.0.0.1:$socksPort';
+  Future<void> _removeOwnedWorkDir(Directory workDir) async {
+    if (_injectedWorkDir != null) return;
+    try {
+      await workDir.delete(recursive: true);
+    } on FileSystemException {
+      // The process may still be releasing file handles on Windows.
+    }
+  }
+
+  String get findProxy => 'PROXY 127.0.0.1:$httpPort';
 
   /// The Xray HTTP inbound, used for probes that speak HTTP proxying.
   int get probePort => httpPort;

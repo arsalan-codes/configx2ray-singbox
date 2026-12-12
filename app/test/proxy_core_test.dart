@@ -38,21 +38,36 @@ void main() {
     expect(mixed['listen_port'], 2081);
   });
 
-  test('reachability detects a listening socket and refuses invalid ports', () async {
+  test('reachability requires SOCKS5 negotiation', () async {
     final server = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
-    addTearDown(() async {
-      await server.close();
+    addTearDown(server.close);
+    var acceptsSocks = true;
+    final subscription = server.listen((socket) {
+      socket.listen((_) async {
+        socket.add(acceptsSocks ? [5, 0] : [5, 255]);
+        await socket.flush();
+        socket.destroy();
+      });
     });
+    addTearDown(subscription.cancel);
 
     final proxy = LocalProxyCore(host: '127.0.0.1', port: server.port);
     expect(await proxy.isReachable(), isTrue);
+    acceptsSocks = false;
+    expect(await proxy.isReachable(), isFalse);
+    expect(await const LocalProxyCore(host: '', port: 0).isReachable(), isFalse);
+  });
 
-    final unused = LocalProxyCore(host: '127.0.0.1', port: 1);
-    expect(await unused.isReachable(), isFalse);
-    expect(
-      await LocalProxyCore(host: '', port: 0).isReachable(),
-      isFalse,
-    );
+  test('HTTP outbounds use CONNECT and tunnel DNS through the proxy', () {
+    final profile = jsonDecode(LocalProxyCore.singboxProfile(
+      port: 8080,
+      protocol: LocalProxyProtocol.http,
+      excludedPackages: ['com.psiphon3'],
+    )) as Map;
+    expect(profile['outbounds'][0]['type'], 'http');
+    expect(profile['outbounds'][0].containsKey('version'), isFalse);
+    expect(profile['dns']['servers'][1]['detour'], 'external');
+    expect(profile['inbounds'][0]['exclude_package'], ['com.psiphon3']);
   });
 
   test('known core presets use the documented ports', () {

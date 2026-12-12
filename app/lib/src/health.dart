@@ -217,6 +217,24 @@ class HealthBook {
 
   ServerHealth? of(String tag) => _servers[tag];
 
+  void recordLatencySeries(
+    String tag,
+    int median,
+    DateTime at, {
+    required int successes,
+    required int failures,
+    required double? jitter,
+  }) {
+    final health = _servers.putIfAbsent(tag, () => ServerHealth(tag: tag));
+    final priorJitter = health.jitterMs;
+    health.recordSuccess(median, at);
+    health.successes += successes - 1;
+    health.failures += failures;
+    if (jitter != null) {
+      health.jitterMs = priorJitter == null ? jitter : priorJitter * 0.7 + jitter * 0.3;
+    }
+  }
+
   bool isQuarantined(String tag, DateTime now) =>
       _servers[tag]?.isQuarantined(now) ?? false;
 

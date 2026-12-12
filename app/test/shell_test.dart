@@ -78,4 +78,29 @@ void main() {
       expect(tester.takeException(), isNull, reason: label);
     }
   });
+  testWidgets('wide layout uses a navigation rail', (tester) async {
+    final controller = VpnController();
+    final locale = LocaleController();
+    addTearDown(controller.dispose);
+    addTearDown(locale.dispose);
+    await locale.setLanguage(AppLanguage.en);
+
+    await pumpShell(
+      tester,
+      controller: controller,
+      locale: locale,
+      size: const Size(1024, 720),
+    );
+    expect(find.byType(NavigationRail), findsOneWidget);
+    expect(find.byType(NavigationBar), findsNothing);
+
+    await tester.tap(find.descendant(
+      of: find.byType(NavigationRail),
+      matching: find.text('Locations'),
+    ));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(tester.widget<NavigationRail>(find.byType(NavigationRail)).selectedIndex, 1);
+    expect(tester.takeException(), isNull);
+  });
+
 }

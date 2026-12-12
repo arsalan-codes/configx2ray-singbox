@@ -43,6 +43,19 @@ class _LocationsTabState extends State<LocationsTab> {
   Widget build(BuildContext context) {
     final controller = widget.controller;
     final strings = widget.strings;
+    if (controller.isLocalProxyCore) {
+      final message = switch (controller.core) {
+        CoreKind.tor => strings.coreTorLocations,
+        CoreKind.psiphon => strings.corePsiphonLocations,
+        _ => strings.coreCustomHint,
+      };
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Text(message, textAlign: TextAlign.center),
+        ),
+      );
+    }
     final countries = _countries(controller, strings);
     final selectedCountry = controller.selectedServer?.countryCode;
 
@@ -147,10 +160,7 @@ class _LocationsTabState extends State<LocationsTab> {
             _CountryTile(
               country: country,
               strings: strings,
-              delay: controller.catalog.countryDelay(
-                country.code,
-                controller.delays,
-              ),
+              delay: _countryDelay(controller, country),
               quality: _qualityFor(controller, country),
               favorite: controller.isFavorite(country.code),
               selected: selectedCountry == country.code,
@@ -176,7 +186,17 @@ class _LocationsTabState extends State<LocationsTab> {
 
   List<ServerCountry> _countries(VpnController controller, AppStrings strings) {
     final query = _query.trim().toLowerCase();
-    final list = controller.catalog.countries.where((country) {
+    final allowed = controller.core == CoreKind.xray
+        ? controller.xrayTags.toSet()
+        : null;
+    final list = controller.catalog.countries.map((country) {
+      if (allowed == null) return country;
+      return ServerCountry(
+        country.code,
+        country.servers.where((server) => allowed.contains(server.tag)).toList(),
+      );
+    }).where((country) {
+      if (country.servers.isEmpty) return false;
       if (_filter == LocationFilter.favorites &&
           !controller.isFavorite(country.code)) {
         return false;
@@ -202,8 +222,8 @@ class _LocationsTabState extends State<LocationsTab> {
           if (sb == null) return -1;
           return sa.compareTo(sb);
         case LocationSort.latency:
-          final da = controller.catalog.countryDelay(a.code, controller.delays);
-          final db = controller.catalog.countryDelay(b.code, controller.delays);
+          final da = _countryDelay(controller, a);
+          final db = _countryDelay(controller, b);
           if (da == 0 && db == 0) return a.code.compareTo(b.code);
           if (da == 0) return 1;
           if (db == 0) return -1;
@@ -216,6 +236,15 @@ class _LocationsTabState extends State<LocationsTab> {
       }
     });
     return list;
+  }
+
+  int _countryDelay(VpnController controller, ServerCountry country) {
+    var best = 0;
+    for (final server in country.servers) {
+      final delay = controller.delayOf(server);
+      if (delay > 0 && (best == 0 || delay < best)) best = delay;
+    }
+    return best;
   }
 
   double? _countryScore(ServerCountry country) {
@@ -319,10 +348,12 @@ class _LocationsTabState extends State<LocationsTab> {
                       quality: controller.healthLabelOf(server),
                       quarantined: controller.isQuarantined(server),
                       mbps: controller.mbpsOf(server),
-                      onTap: () {
-                        controller.selectServer(server);
-                        if (!controller.isConnected) controller.connect();
+                      onTap: () async {
                         Navigator.of(sheetContext).pop();
+                        await controller.selectServer(server);
+                        if (!controller.isConnected && controller.error == null) {
+                          await controller.connect();
+                        }
                       },
                     );
                   },
