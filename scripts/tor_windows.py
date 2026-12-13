@@ -35,5 +35,9 @@ if __name__ == "__main__":
         target = Path(temp, NAME)
         fetch(target)
         contents = dict(files(target))
+        helpers = [name for name in contents if name.lower().endswith("lyrebird.exe")]
+        if not helpers:
+            raise ValueError("Missing Tor transports")
+        print(f"::notice::Windows Tor transport {helpers[0]}")
         if not {"tor/tor.exe", "data/geoip", "data/geoip6"} <= contents.keys():
             raise ValueError("Incomplete Tor archive")

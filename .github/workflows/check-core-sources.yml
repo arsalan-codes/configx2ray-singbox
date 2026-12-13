@@ -13,3 +13,11 @@ jobs:
       - name: Verify the Tor expert bundle
         if: always()
         run: python3 scripts/tor_windows.py
+      - name: Check Tor transports on all three Android ABIs
+        shell: bash
+        run: |
+          set -o pipefail
+          python3 scripts/build_transports.py "$RUNNER_TEMP/pt" 2>&1 | tee "$RUNNER_TEMP/pt.log" || {
+            tail -15 "$RUNNER_TEMP/pt.log" | while read -r line; do echo "::error::$line"; done
+            exit 1
+          }
