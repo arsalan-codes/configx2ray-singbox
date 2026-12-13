@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Package the Flutter client and prepare a verified update feed."""
+
 import argparse
 import tor_windows
 import base64
@@ -24,6 +25,11 @@ XRAY_ARCHIVE = "Xray-windows-64.zip"
 XRAY_SHA256 = "1262522266337b824f07beb8e1375786b437683b3890105469088f8e17e0a69d"
 XRAY_EXE_SHA256 = "1ca7a2cf61ba2c5d20b21a80d405b57933939751081cb289f07bd8ddf7cc3185"
 XRAY_FILES = ("xray.exe", "geoip.dat", "geosite.dat", "LICENSE")
+AETHER_REPO = "CluvexStudio/Aether"
+AETHER_VERSION = "v2.5.0"
+AETHER_ARCHIVE = "aether-windows-x86_64.zip"
+AETHER_SHA256 = "5e1200abf0c4ad0ed26677d4af8622b08aa4adb8005abd9bd28ed1e03102ed0e"
+AETHER_EXE_SHA256 = "c6d9c4d02a753360213726d200104216079729b46751f512c52559c131cd8cd0"
 ANDROID_ABIS = {
     "android_arm64": ("arm64-v8a", 2),
     "android_armv7": ("armeabi-v7a", 1),
@@ -43,8 +49,11 @@ def output(*args):
 
 
 def version():
-    return re.search(r"^version: (\d+\.\d+\.\d+)\+(\d+)$",
-                     (ROOT / "app/pubspec.yaml").read_text(encoding="utf-8"), re.M).groups()
+    return re.search(
+        r"^version: (\d+\.\d+\.\d+)\+(\d+)$",
+        (ROOT / "app/pubspec.yaml").read_text(encoding="utf-8"),
+        re.M,
+    ).groups()
 
 
 def package_windows(build, destination, archive, *, include_psiphon=True):
@@ -53,9 +62,13 @@ def package_windows(build, destination, archive, *, include_psiphon=True):
         if not (build / name).is_file():
             raise ValueError(f"Windows build is missing {name}")
     if (build / "xray").exists() or (build / "xray.exe").exists():
-        raise ValueError("Use a clean Windows build directory before adding bundled Xray.")
+        raise ValueError(
+            "Use a clean Windows build directory before adding bundled Xray."
+        )
     if destination.is_relative_to(build):
-        raise ValueError("The release output directory must be outside the Windows build directory.")
+        raise ValueError(
+            "The release output directory must be outside the Windows build directory."
+        )
     destination.mkdir(parents=True, exist_ok=True)
     target = destination / f"DoomVpn-{app_version}-windows-x64.zip"
     if target.exists():
@@ -64,14 +77,26 @@ def package_windows(build, destination, archive, *, include_psiphon=True):
         temp = Path(temporary)
         if archive is None:
             subprocess.run(
-                ["gh", "release", "download", XRAY_VERSION, "--repo", XRAY_REPO,
-                 "--pattern", XRAY_ARCHIVE, "--dir", str(temp)],
+                [
+                    "gh",
+                    "release",
+                    "download",
+                    XRAY_VERSION,
+                    "--repo",
+                    XRAY_REPO,
+                    "--pattern",
+                    XRAY_ARCHIVE,
+                    "--dir",
+                    str(temp),
+                ],
                 check=True,
             )
             archive = temp / XRAY_ARCHIVE
         with archive.open("rb") as stream:
             if sha256(stream) != XRAY_SHA256:
-                raise ValueError("Xray archive SHA-256 does not match the pinned upstream release.")
+                raise ValueError(
+                    "Xray archive SHA-256 does not match the pinned upstream release."
+                )
         tor = temp / tor_windows.NAME
         tor_windows.fetch(tor)
         staged = temp / "release.zip"
@@ -83,17 +108,30 @@ def package_windows(build, destination, archive, *, include_psiphon=True):
                     bundle.write(file, file.relative_to(build).as_posix())
             for name, content in tor_windows.files(tor):
                 bundle.writestr(f"tor-bundle/{name}", content)
-            bundle.writestr("tor-bundle/SOURCE.txt",
-                            f"Tor Project expert bundle {tor_windows.VERSION}\n"
-                            "https://www.torproject.org/download/tor/\n")
+            bundle.writestr(
+                "tor-bundle/SOURCE.txt",
+                f"Tor Project expert bundle {tor_windows.VERSION}\n"
+                "https://www.torproject.org/download/tor/\n",
+            )
             if include_psiphon:
-                package = download(temp, "Psiphon-Client-Library.zip",
-                                   "Psiphon-Labs/psiphon-tunnel-core", PSIPHON_VERSION, PSIPHON_SHA256)
+                package = download(
+                    temp,
+                    "Psiphon-Client-Library.zip",
+                    "Psiphon-Labs/psiphon-tunnel-core",
+                    PSIPHON_VERSION,
+                    PSIPHON_SHA256,
+                )
                 with ZipFile(package) as client:
-                    bundle.writestr("psiphon/psiphontunnel.dll",
-                                    client.read("Psiphon-Client-Library/windows/amd64/psiphontunnel.dll"))
-                    bundle.writestr("psiphon/SOURCE.txt",
-                                    f"GPL-3.0-or-later https://github.com/Psiphon-Labs/psiphon-tunnel-core/tree/{PSIPHON_VERSION}\n")
+                    bundle.writestr(
+                        "psiphon/psiphontunnel.dll",
+                        client.read(
+                            "Psiphon-Client-Library/windows/amd64/psiphontunnel.dll"
+                        ),
+                    )
+                    bundle.writestr(
+                        "psiphon/SOURCE.txt",
+                        f"GPL-3.0-or-later https://github.com/Psiphon-Labs/psiphon-tunnel-core/tree/{PSIPHON_VERSION}\n",
+                    )
             for name in XRAY_FILES:
                 bundle.writestr(f"xray/{name}", upstream.read(name))
             bundle.writestr(
@@ -102,16 +140,45 @@ def package_windows(build, destination, archive, *, include_psiphon=True):
                 f"Corresponding source: https://github.com/{XRAY_REPO}/tree/{XRAY_VERSION}\n"
                 f"Upstream release: https://github.com/{XRAY_REPO}/releases/tag/{XRAY_VERSION}\n",
             )
+            aether = download(
+                temp, AETHER_ARCHIVE, AETHER_REPO, AETHER_VERSION, AETHER_SHA256
+            )
+            with ZipFile(aether) as upstream:
+                executable = upstream.read("aether.exe")
+                if hashlib.sha256(executable).hexdigest() != AETHER_EXE_SHA256:
+                    raise ValueError(
+                        "Aether archive contains an unexpected aether.exe."
+                    )
+                bundle.writestr("aether/aether.exe", executable)
+                for source, document in {
+                    "LICENSES/aether-LICENSE.txt": "LICENSE.txt",
+                    "LICENSES/THIRD-PARTY-NOTICES.txt": "THIRD-PARTY-NOTICES.txt",
+                }.items():
+                    bundle.writestr(f"aether/{document}", upstream.read(source))
+            bundle.writestr(
+                "aether/SOURCE.txt",
+                f"Aether {AETHER_VERSION} (AGPL-3.0-or-later)\n"
+                f"Corresponding source: https://github.com/{AETHER_REPO}/tree/{AETHER_VERSION}\n"
+                f"Upstream release: https://github.com/{AETHER_REPO}/releases/tag/{AETHER_VERSION}\n",
+            )
         with ZipFile(staged) as package:
-            for name in ("tor/tor.exe", "tor/pluggable_transports/lyrebird.exe", "data/geoip", "data/geoip6"):
+            for name in (
+                "tor/tor.exe",
+                "tor/pluggable_transports/lyrebird.exe",
+                "data/geoip",
+                "data/geoip6",
+            ):
                 if not package.getinfo("tor-bundle/" + name).file_size:
                     raise ValueError(f"Missing Tor file: {name}")
             if sys.platform == "win32":
                 for name in package.namelist():
                     if name.startswith("tor-bundle/tor/"):
                         package.extract(name, temp)
-                subprocess.run([str(temp / "tor-bundle/tor/tor.exe"), "--version"],
-                               check=True, timeout=20)
+                subprocess.run(
+                    [str(temp / "tor-bundle/tor/tor.exe"), "--version"],
+                    check=True,
+                    timeout=20,
+                )
         shutil.move(staged, target)
     print(target)
 
@@ -121,10 +188,14 @@ def verify_apk(path, signer, app_version, allowed_codes, apksigner, aapt):
     # signer labels, which can include SDK ranges instead of signer numbers.
     report = output(apksigner, "verify", "--print-certs-pem", str(path))
     certificates = re.findall(
-        r"-----BEGIN CERTIFICATE-----(.*?)-----END CERTIFICATE-----", report, re.S,
+        r"-----BEGIN CERTIFICATE-----(.*?)-----END CERTIFICATE-----",
+        report,
+        re.S,
     )
     fingerprints = {
-        hashlib.sha256(base64.b64decode("".join(pem.split()), validate=True)).hexdigest()
+        hashlib.sha256(
+            base64.b64decode("".join(pem.split()), validate=True)
+        ).hexdigest()
         for pem in certificates
     }
     if fingerprints != {signer}:
@@ -133,32 +204,48 @@ def verify_apk(path, signer, app_version, allowed_codes, apksigner, aapt):
             f"found {sorted(fingerprints) or 'no certificate'}."
         )
     info = output(aapt, "dump", "badging", str(path))
-    package = next((line for line in info.splitlines() if line.startswith("package:")), "")
+    package = next(
+        (line for line in info.splitlines() if line.startswith("package:")), ""
+    )
     fields = dict(re.findall(r"(\w+)='([^']*)'", package))
-    if (fields.get("name") != PACKAGE or fields.get("versionName") != app_version
-            or fields.get("versionCode") not in allowed_codes):
-        observed = {key: fields.get(key) for key in ("name", "versionName", "versionCode")}
+    if (
+        fields.get("name") != PACKAGE
+        or fields.get("versionName") != app_version
+        or fields.get("versionCode") not in allowed_codes
+    ):
+        observed = {
+            key: fields.get(key) for key in ("name", "versionName", "versionCode")
+        }
         raise ValueError(f"{path.name} has unexpected package metadata: {observed}")
 
 
 def verify_android_cores(path, abi, *, include_psiphon=True):
     with ZipFile(path) as apk:
         names = set(apk.namelist())
-        found_abis = {name.split("/")[1] for name in names
-                      if name.startswith("lib/") and name.endswith(".so")}
+        found_abis = {
+            name.split("/")[1]
+            for name in names
+            if name.startswith("lib/") and name.endswith(".so")
+        }
         if found_abis != {abi}:
-            raise ValueError(f"{path.name} native ABIs are {sorted(found_abis)} rather than {abi}.")
+            raise ValueError(
+                f"{path.name} native ABIs are {sorted(found_abis)} rather than {abi}."
+            )
         required = [
             f"lib/{abi}/libtor.so",
             f"lib/{abi}/libdoom_pt.so",
+            f"lib/{abi}/libdoom_aether.so",
+            "assets/doom-cores/aether/LICENSE.txt",
             "assets/doom-cores/SOURCES.txt",
         ]
         if abi in ("arm64-v8a", "x86_64"):
-            required.extend([
-                f"lib/{abi}/libdoom_xray.so",
-                "assets/doom-cores/xray/geoip.dat",
-                "assets/doom-cores/xray/geosite.dat",
-            ])
+            required.extend(
+                [
+                    f"lib/{abi}/libdoom_xray.so",
+                    "assets/doom-cores/xray/geoip.dat",
+                    "assets/doom-cores/xray/geosite.dat",
+                ]
+            )
         if include_psiphon and abi in ("arm64-v8a", "armeabi-v7a"):
             required.append(f"lib/{abi}/libpsiphontunnel.so")
         if not include_psiphon and (
@@ -171,7 +258,9 @@ def verify_android_cores(path, abi, *, include_psiphon=True):
                 raise ValueError(f"{path.name} is missing a non-empty {name}")
 
 
-def verify_android(assets, signer, apksigner, aapt, *, include_psiphon=True, fresh=False):
+def verify_android(
+    assets, signer, apksigner, aapt, *, include_psiphon=True, fresh=False
+):
     app_version, build_code = version()
     files = {}
     for key, (abi, split_id) in ANDROID_ABIS.items():
@@ -193,7 +282,9 @@ def prepare_feed(assets, signer, apksigner, aapt):
     tag = f"app-v{app_version}"
     release_url = f"https://github.com/{REPO}/releases"
     previous = json.loads((ROOT / "dist/app-update.json").read_text(encoding="utf-8"))
-    if tuple(map(int, app_version.split("."))) <= tuple(map(int, previous["latest"].split("."))):
+    if tuple(map(int, app_version.split("."))) <= tuple(
+        map(int, previous["latest"].split("."))
+    ):
         raise ValueError("The new version must be newer than the live update feed.")
     files = verify_android(assets, signer, apksigner, aapt)
     files["windows"] = assets / f"DoomVpn-{app_version}-windows-x64.zip"
@@ -201,30 +292,50 @@ def prepare_feed(assets, signer, apksigner, aapt):
         if not path.is_file() or path.stat().st_size == 0:
             raise ValueError(f"Missing release artifact: {path}")
     with ZipFile(files["windows"]) as bundle:
-        for name in ("DoomVpn.exe", "flutter_windows.dll", "data/app.so",
-                     *(f"xray/{name}" for name in XRAY_FILES)):
+        for name in (
+            "DoomVpn.exe",
+            "flutter_windows.dll",
+            "data/app.so",
+            "aether/aether.exe",
+            "aether/LICENSE.txt",
+            *(f"xray/{name}" for name in XRAY_FILES),
+        ):
             if bundle.getinfo(name).file_size == 0:
                 raise ValueError(f"Windows bundle contains an empty {name}")
         with bundle.open("xray/xray.exe") as stream:
             if sha256(stream) != XRAY_EXE_SHA256:
-                raise ValueError("Windows bundle contains an unexpected Xray executable.")
+                raise ValueError(
+                    "Windows bundle contains an unexpected Xray executable."
+                )
+        with bundle.open("aether/aether.exe") as stream:
+            if sha256(stream) != AETHER_EXE_SHA256:
+                raise ValueError(
+                    "Windows bundle contains an unexpected Aether executable."
+                )
     platforms = {}
     for key, path in files.items():
         with path.open("rb") as stream:
-            platforms[key] = {"url": f"{release_url}/download/{tag}/{path.name}",
-                              "sha256": sha256(stream), "size": path.stat().st_size}
+            platforms[key] = {
+                "url": f"{release_url}/download/{tag}/{path.name}",
+                "sha256": sha256(stream),
+                "size": path.stat().st_size,
+            }
     candidate = assets / "app-update.json"
     manifest = {
         "schema_version": 1,
         "latest": app_version,
         "minimum_supported": previous["minimum_supported"],
-        "published_at": datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
+        "published_at": datetime.now(timezone.utc)
+        .isoformat(timespec="seconds")
+        .replace("+00:00", "Z"),
         "release_url": f"{release_url}/tag/{tag}",
-        "notes_fa": "انتخاب هسته از خانه، اشتراک‌های جدا، آزمون مسیر خودکار، پل‌های تور و پروتکل‌های سایفون. برای گذار از نسخهٔ قبلی اندروید یک نصب تازه لازم است.",
-        "notes_en": "Home core selection, separate feeds, verified automatic routes, Tor bridges and Psiphon protocols. Android requires one fresh install when migrating to 0.8.0.",
+        "notes_fa": "هستهٔ Aether (WARP) با مسیرهای MASQUE، WireGuard و gool، انتخاب هسته از خانه، اشتراک‌های جدا، آزمون مسیر خودکار، پل‌های تور و پروتکل‌های سایفون. برای گذار از نسخهٔ قبلی اندروید یک نصب تازه لازم است.",
+        "notes_en": "Aether (WARP) core with MASQUE, WireGuard and gool routes, home core selection, separate feeds, verified automatic routes, Tor bridges and Psiphon protocols. Android requires one fresh install when migrating to 0.8.0.",
         "platforms": platforms,
     }
-    candidate.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    candidate.write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
     print(candidate)
 
 
@@ -241,12 +352,16 @@ def verify_published(candidate):
     for key in (*ANDROID_ABIS, "windows"):
         expected = feed["platforms"][key]
         actual = uploaded.get(expected["url"])
-        if (actual is None or actual["state"] != "uploaded"
-                or actual["size"] != expected["size"]
-                or actual["digest"] != f'sha256:{expected["sha256"]}'):
-            raise ValueError(f"The published {key} asset does not match the candidate feed.")
+        if (
+            actual is None
+            or actual["state"] != "uploaded"
+            or actual["size"] != expected["size"]
+            or actual["digest"] != f"sha256:{expected['sha256']}"
+        ):
+            raise ValueError(
+                f"The published {key} asset does not match the candidate feed."
+            )
     print(f"Verified published assets for {tag}")
-
 
 
 def main():
@@ -271,23 +386,42 @@ def main():
     args = parser.parse_args()
     try:
         if args.command == "package-windows":
-            package_windows(args.build.resolve(), args.assets.resolve(), args.xray_archive,
-                            include_psiphon=not args.without_psiphon)
+            package_windows(
+                args.build.resolve(),
+                args.assets.resolve(),
+                args.xray_archive,
+                include_psiphon=not args.without_psiphon,
+            )
         elif args.command == "verify-published":
             verify_published(args.feed)
         else:
             signer = args.android_cert_sha256.replace(":", "").lower()
             if not re.fullmatch(r"[a-f0-9]{64}", signer):
-                raise ValueError("Supply the SHA-256 certificate fingerprint from an installed release.")
+                raise ValueError(
+                    "Supply the SHA-256 certificate fingerprint from an installed release."
+                )
             if args.command == "verify-android":
                 paths = verify_android(
-                    args.assets, signer, args.apksigner, args.aapt,
-                    include_psiphon=not args.without_psiphon, fresh=args.fresh_install,
+                    args.assets,
+                    signer,
+                    args.apksigner,
+                    args.aapt,
+                    include_psiphon=not args.without_psiphon,
+                    fresh=args.fresh_install,
                 )
-                print("Verified Android packages:", ", ".join(path.name for path in paths.values()))
+                print(
+                    "Verified Android packages:",
+                    ", ".join(path.name for path in paths.values()),
+                )
             else:
                 prepare_feed(args.assets, signer, args.apksigner, args.aapt)
-    except (BadZipFile, ValueError, KeyError, OSError, subprocess.SubprocessError) as error:
+    except (
+        BadZipFile,
+        ValueError,
+        KeyError,
+        OSError,
+        subprocess.SubprocessError,
+    ) as error:
         parser.exit(1, f"{error}\n")
 
 

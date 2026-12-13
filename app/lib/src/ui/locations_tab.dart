@@ -54,6 +54,7 @@ class _LocationsTabState extends State<LocationsTab> {
       final message = switch (controller.core) {
         CoreKind.tor => strings.coreTorLocations,
         CoreKind.psiphon => strings.corePsiphonLocations,
+        CoreKind.aether => strings.coreAetherLocations,
         _ => strings.coreCustomHint,
       };
       return Center(

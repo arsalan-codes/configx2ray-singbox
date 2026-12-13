@@ -87,18 +87,23 @@ checks as skipped; the gateway and client are not verified on Windows.
   store counts only joined paths; effective paths per session can be 1 + 4.
 - Join grants are currently issued in-process by the demo; a real grant channel
   belongs to the control service (M3/M4).
-- The legacy Flutter client is unrelated to DoomVpn. Its 0.6.6 release adds Tor,
-  Psiphon and custom local-SOCKS cores beside sing-box and Xray: the app does not
-  bundle those binaries, only detects a running local proxy and hands TUN traffic
-  to it, so the user's own Tor/Psiphon client chooses the exit. Per-node latency is
-  disabled in those modes. 0.6.5 replaced TCP "ping" with a real delay test (a
-  TUN-less engine instance while disconnected on Windows) and made traffic
-  counters truthful (`/connections` from the engine, port discovery, "unknown"
-  instead of zero). 0.6.4 added the verified Xray core; 0.6.3 added measured
-  calibration and per-ABI builds. `flutter analyze` is clean and all 98 app tests
-  plus 39 generator tests pass. Android runtime behaviour is still compile-verified
-  only (no device or emulator here). Previous releases shipped as
-  `app/release/DoomVpn-0.5.0.*` through `DoomVpn-0.6.5.*`.
+- The legacy Flutter client is unrelated to DoomVpn. Its 0.8.0 release adds the
+  bundled Aether (WARP) core beside sing-box, Xray, Tor, Psiphon and custom
+  local-SOCKS routes. Aether runs as a sidecar and exposes SOCKS5 to sing-box;
+  the Windows release carries a pinned `aether/aether.exe`, and Android carries
+  the upstream per-ABI executable inside `nativeLibraryDir`. The Aether core
+  itself was exercised on Windows against the real tunnel (a SOCKS CONNECT
+  succeeds and Cloudflare reports `warp=on`); the app integration passes
+  `flutter analyze` and the unit suite, but the full connect/disconnect flow is
+  not yet exercised on a device. The Android Aether sidecar is compile-verified
+  only (no device or emulator here). The 0.7.0/0.6.x line bundled Tor on
+  Android and detected local Tor/Psiphon proxies on Windows; per-node latency is
+  disabled in local-proxy modes. 0.6.5 replaced TCP "ping" with a real delay
+  test and made traffic counters truthful. 0.6.4 added the verified Xray core;
+  0.6.3 added measured calibration and per-ABI builds. `flutter analyze` is
+  clean (aside from pre-existing style infos) and all app tests pass. Previous
+  releases shipped as `app/release/DoomVpn-0.5.0.*` through
+  `DoomVpn-0.6.6.*` and `app-v0.6.7` on GitHub.
 - The generator now deduplicates identical nodes before publishing
   (`outboundIdentity`). A full pipeline run is needed to put that into the live
   feed; a `--build-only` run must not be used for that because it skips the

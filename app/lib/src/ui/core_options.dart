@@ -7,14 +7,31 @@ import '../i18n/app_strings.dart';
 import '../subscription_repository.dart';
 import '../transports.dart';
 import '../vpn_controller.dart';
+import '../aether_core.dart';
 
 String coreTitle(CoreKind core, AppStrings s) => switch (core) {
   CoreKind.singbox => s.coreSingbox,
   CoreKind.xray => s.coreXray,
+  CoreKind.aether => s.coreAether,
   CoreKind.tor => s.coreTor,
   CoreKind.psiphon => s.corePsiphon,
   CoreKind.customProxy => s.coreCustom,
   CoreKind.chain => s.chainTitle,
+};
+
+String aetherProtocolLabel(AetherProtocol value, AppStrings s) => switch (value) {
+  AetherProtocol.masque => 'MASQUE · HTTP/3',
+  AetherProtocol.wireguard => 'WireGuard',
+  AetherProtocol.gool => s.pick('gool · WARP در WARP', 'gool · WARP-in-WARP'),
+  AetherProtocol.mim => s.pick('MASQUE در MASQUE', 'MASQUE-in-MASQUE'),
+};
+
+String aetherScanLabel(AetherScan value, AppStrings s) => switch (value) {
+  AetherScan.turbo => s.pick('سریع', 'Fast'),
+  AetherScan.balanced => s.pick('متعادل', 'Balanced'),
+  AetherScan.thorough => s.pick('کامل', 'Thorough'),
+  AetherScan.verified => s.pick('تأییدشده', 'Verified'),
+  AetherScan.ironclad => s.pick('فولادی', 'Ironclad'),
 };
 
 Future<void> pickCore(
@@ -53,11 +70,15 @@ Future<void> pickCore(
                     ? Icons.radio_button_checked
                     : Icons.radio_button_off,
               ),
+              subtitle: k == CoreKind.aether && !c.aetherAvailable
+                  ? Text(s.coreAetherMissing)
+                  : k == CoreKind.xray && !c.xrayAvailable
+                  ? Text(s.coreXrayMissing)
+                  : null,
               enabled:
                   !c.busy &&
                   !c.fetching &&
-                  !c.isTransitioning &&
-                  (k != CoreKind.xray || c.xrayAvailable),
+                  !c.isTransitioning,
               onTap: () => Navigator.pop(context, k),
             ),
         ],
@@ -114,6 +135,14 @@ class CoreOptions extends StatelessWidget {
                 : c.protocols.join(', '),
             'psi',
           ),
+        if (c.usesAether)
+          option(
+            Icons.public_rounded,
+            s.aetherSettings,
+            '${aetherProtocolLabel(c.aetherOptions.protocol, s)} · '
+                '${aetherScanLabel(c.aetherOptions.scan, s)}',
+            'aether',
+          ),
       ],
     );
   }
@@ -142,6 +171,10 @@ class _EditorState extends State<_Editor> {
   AppStrings get s => widget.s;
   late String mode = c.bridges.mode;
   late final selected = c.protocols.toSet();
+  late AetherProtocol aetherProtocol = c.aetherOptions.protocol;
+  late AetherScan aetherScan = c.aetherOptions.scan;
+  late bool aetherHttp2 = c.aetherOptions.http2;
+  late bool aetherStrict = c.aetherOptions.strict;
   final name = TextEditingController(), url = TextEditingController();
   late final lines = TextEditingController(text: c.bridges.lines.join('\n'));
   String? error;
@@ -193,10 +226,13 @@ class _EditorState extends State<_Editor> {
   @override
   Widget build(BuildContext context) {
     final tor = widget.section == 'tor', psi = widget.section == 'psi';
+    final aether = widget.section == 'aether';
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          tor
+          aether
+              ? s.aetherSettings
+              : tor
               ? s.pick('پل‌های تور', 'Tor bridges')
               : psi
               ? 'Psiphon'
@@ -319,6 +355,51 @@ class _EditorState extends State<_Editor> {
                           }
                         }),
                       ),
+                  ] else if (aether) ...[
+                    DropdownButtonFormField<AetherProtocol>(
+                      initialValue: aetherProtocol,
+                      decoration: InputDecoration(labelText: s.aetherProtocol),
+                      items: [
+                        for (final value in AetherProtocol.values)
+                          DropdownMenuItem(
+                            value: value,
+                            child: Text(aetherProtocolLabel(value, s)),
+                          ),
+                      ],
+                      onChanged: (value) => setState(
+                        () => aetherProtocol = value ?? aetherProtocol,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    DropdownButtonFormField<AetherScan>(
+                      initialValue: aetherScan,
+                      decoration: InputDecoration(labelText: s.aetherScan),
+                      items: [
+                        for (final value in AetherScan.values)
+                          DropdownMenuItem(
+                            value: value,
+                            child: Text(aetherScanLabel(value, s)),
+                          ),
+                      ],
+                      onChanged: (value) => setState(
+                        () => aetherScan = value ?? aetherScan,
+                      ),
+                    ),
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      value: aetherHttp2,
+                      // WireGuard has no HTTP carrier to move to.
+                      onChanged: aetherProtocol == AetherProtocol.wireguard
+                          ? null
+                          : (value) => setState(() => aetherHttp2 = value),
+                      title: Text(s.aetherHttp2),
+                    ),
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      value: aetherStrict,
+                      onChanged: (value) => setState(() => aetherStrict = value),
+                      title: Text(s.aetherStrict),
+                    ),
                   ] else ...[
                     for (final feed in <Feed?>[null, ...c.feeds])
                       ListTile(
@@ -376,6 +457,18 @@ class _EditorState extends State<_Editor> {
                               );
                             } else if (psi) {
                               run(() => c.saveProtocols(selected));
+                            } else if (aether) {
+                              run(
+                                () => c.saveAetherOptions(
+                                  AetherOptions(
+                                    protocol: aetherProtocol,
+                                    scan: aetherScan,
+                                    http2: aetherHttp2 &&
+                                        aetherProtocol != AetherProtocol.wireguard,
+                                    strict: aetherStrict,
+                                  ),
+                                ),
+                              );
                             } else {
                               if (name.text.trim().isEmpty ||
                                   !url.text.trim().startsWith('https://')) {
@@ -397,7 +490,7 @@ class _EditorState extends State<_Editor> {
                             }
                           },
                     child: Text(
-                      tor || psi
+                      tor || psi || aether
                           ? s.pick('ذخیره', 'Save')
                           : s.pick('بررسی و فعال‌سازی', 'Validate & activate'),
                     ),

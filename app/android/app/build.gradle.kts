@@ -56,6 +56,7 @@ android {
             // Xray is an executable installed in the APK native library directory.
             useLegacyPackaging = true
             keepDebugSymbols += "**/libdoom_xray.so"
+            keepDebugSymbols += "**/libdoom_aether.so"
             keepDebugSymbols += "**/libdoom_pt.so"
         }
     }

@@ -15,6 +15,7 @@ enum AppErrorKind {
   serviceStart,
   serviceUnavailable,
   coreUnavailable,
+  aetherFailed,
   xrayFailed,
   chainIncomplete,
   nodeSelect,

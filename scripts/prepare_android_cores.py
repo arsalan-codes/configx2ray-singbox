@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import shutil
 import subprocess
+import tarfile
 import time
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile
@@ -28,6 +29,21 @@ TOR_VERSION = "0.4.9.18.1"
 TOR_SHA256 = "85083f2e4dcffdda46849b10cda81cbfaf7e484fb0fad3c23b91ee5f7c9ab061"
 PSIPHON_VERSION = "v2.0.44"
 PSIPHON_SHA256 = "8718e629f19184a6d6f57d81399f2755af4be427eb7bd1f6812381a00c3e7abe"
+AETHER_VERSION = "v2.5.0"
+AETHER = {
+    "arm64-v8a": (
+        "aether-android-arm64.tar.gz",
+        "24e5ada7cab528da4c876c6686c3b67f3500a70e4a146139f18a620800c12c5f",
+    ),
+    "armeabi-v7a": (
+        "aether-android-armv7.tar.gz",
+        "15b30531c8357da2181f693cd4d5cc99f17db03b1b8c0f1f3493b41e73ea4581",
+    ),
+    "x86_64": (
+        "aether-android-x86_64.tar.gz",
+        "5e821701ff77fb083f36101e3a7ed8417a38c407e204e5ff4b270c08221652df",
+    ),
+}
 
 
 def verify(path, expected):
@@ -160,6 +176,32 @@ def stage(destination, downloads, config, entries, *, include_psiphon=True):
             )
         shutil.copyfile(verify(tor, TOR_SHA256), staging / "tor-android.aar")
 
+        # Aether is an executable, not a shared library. It is renamed to
+        # lib*.so only so the Android installer extracts it into nativeLibraryDir
+        # with the executable bit set, which is the one app-owned location the
+        # platform still allows a process to exec from.
+        for abi, (archive_name, digest) in AETHER.items():
+            path = download(
+                cache, archive_name, "CluvexStudio/Aether", AETHER_VERSION, digest
+            )
+            with tarfile.open(path) as archive:
+                binary = archive.extractfile("aether")
+                if binary is None:
+                    raise ValueError(f"{archive_name} does not contain aether")
+                write(staging, f"jni/{abi}/libdoom_aether.so", binary.read())
+                if abi == "arm64-v8a":
+                    for source, target in {
+                        "LICENSES/aether-LICENSE.txt": "LICENSE.txt",
+                        "LICENSES/THIRD-PARTY-NOTICES.txt": "THIRD-PARTY-NOTICES.txt",
+                    }.items():
+                        document = archive.extractfile(source)
+                        if document is not None:
+                            write(
+                                staging,
+                                f"assets/doom-cores/aether/{target}",
+                                document.read(),
+                            )
+
         if include_psiphon:
             path = download(
                 cache,
@@ -196,6 +238,7 @@ def stage(destination, downloads, config, entries, *, include_psiphon=True):
             (
                 f"Xray: https://github.com/XTLS/Xray-core/tree/{XRAY_VERSION}\n"
                 f"Tor: https://github.com/guardianproject/tor-android/tree/{TOR_VERSION}\n"
+                f"Aether: https://github.com/CluvexStudio/Aether/tree/{AETHER_VERSION} (AGPL-3.0)\n"
                 + (
                     f"Psiphon: https://github.com/Psiphon-Labs/psiphon-tunnel-core/tree/{PSIPHON_VERSION}\n"
                     if include_psiphon

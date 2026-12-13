@@ -220,6 +220,7 @@ class _Startup extends StatelessWidget {
       ConnectionStep.tor when value! < 80 => s.pick('اتصال به شبکهٔ Tor', 'Joining Tor'),
       ConnectionStep.tor => s.pick('ساخت مسیر Tor', 'Building Tor circuit'),
       ConnectionStep.psiphon => s.pick('برقراری تونل سایفون', 'Connecting to Psiphon'),
+      ConnectionStep.aether => s.pick('یافتن مسیر Aether', 'Discovering an Aether route'),
       ConnectionStep.xray => s.pick('راه‌اندازی Xray · تلاش $attempt', 'Starting Xray · attempt $attempt'),
       ConnectionStep.verifying => s.pick('بررسی مسیر Xray · تلاش $attempt', 'Testing Xray · attempt $attempt'),
       ConnectionStep.tunnel => s.pick('فعال‌سازی VPN', 'Starting VPN'),

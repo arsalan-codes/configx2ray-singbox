@@ -586,6 +586,7 @@ class _CoreTileState extends State<_CoreTile> {
     final core = controller.core;
     final available = switch (core) {
       CoreKind.xray => controller.xrayAvailable,
+      CoreKind.aether => controller.aetherAvailable,
       // A bundled Android Tor/Psiphon is started on demand, so it is not
       // "unavailable" just because no local port is up yet.
       CoreKind.tor => controller.bundledTor || controller.localProxyAvailable,
@@ -596,6 +597,9 @@ class _CoreTileState extends State<_CoreTile> {
     };
     final subtitle = switch (core) {
       CoreKind.chain => strings.pick('زنجیره به‌صورت خودکار ذخیره می‌شود.', 'Chain changes are saved automatically.'),
+      CoreKind.aether => controller.aetherAvailable
+          ? strings.coreAetherReady
+          : strings.coreAetherMissing,
       CoreKind.xray when Platform.isAndroid => controller.xrayAvailable
           ? strings.coreAndroidXray
           : strings.coreAndroidUnsupported,
@@ -632,6 +636,7 @@ class _CoreTileState extends State<_CoreTile> {
               IconButton(
                 onPressed: () async {
                   await controller.refreshXrayAvailability();
+                  await controller.refreshAetherAvailability();
                   await controller.refreshProxyAvailability();
                 },
                 tooltip: strings.coreRefresh,
@@ -657,6 +662,10 @@ class _CoreTileState extends State<_CoreTile> {
                 DropdownMenuItem(
                   value: CoreKind.xray,
                   child: Text(strings.coreXray),
+                ),
+                DropdownMenuItem(
+                  value: CoreKind.aether,
+                  child: Text(strings.coreAether),
                 ),
                 DropdownMenuItem(
                   value: CoreKind.tor,
@@ -694,6 +703,14 @@ class _CoreTileState extends State<_CoreTile> {
                   ? null : _configure,
               icon: const Icon(Icons.data_object_rounded),
               label: Text(strings.pick('تنظیمات سایفون', 'Configure Psiphon')),
+            ),
+          if (controller.usesAether)
+            TextButton.icon(
+              onPressed: controller.canEditChain
+                  ? () => editCore(context, controller, strings, 'aether')
+                  : null,
+              icon: const Icon(Icons.public_rounded),
+              label: Text(strings.aetherSettings),
             ),
           if (controller.isLocalProxyCore && !controller.isChain && !controller.usesBundledProxy) ...[
             const SizedBox(height: 8),

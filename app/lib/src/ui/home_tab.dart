@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../errors.dart';
 import '../i18n/app_strings.dart';
+import '../aether_core.dart';
 import '../models/server_info.dart';
 import '../theme.dart';
 import '../update/update_controller.dart';
@@ -173,6 +174,11 @@ class HomeTab extends StatelessWidget {
                       Icons.signal_cellular_alt_rounded,
                       0xFFB343CD,
                     ),
+                    (
+                      CoreKind.aether,
+                      Icons.public_rounded,
+                      0xFF4CC9F0,
+                    ),
                     (CoreKind.tor, Icons.hub_outlined, 0xFFED74AE),
                     (CoreKind.psiphon, Icons.sensors_rounded, 0xFFF3A65D),
                   ])
@@ -184,6 +190,8 @@ class HomeTab extends StatelessWidget {
                           ? s.pick('هستهٔ انتخابی', 'Selected core')
                           : core == CoreKind.xray && !c.xrayAvailable
                           ? s.pick('در دسترس نیست', 'Unavailable')
+                          : core == CoreKind.aether && !c.aetherAvailable
+                          ? s.pick('در دسترس نیست', 'Unavailable')
                           : s.pick('انتخاب هسته', 'Tap to select'),
                       selected: c.core == core,
                       details: c.core == core && c.isConnected
@@ -192,6 +200,13 @@ class HomeTab extends StatelessWidget {
                           ? c.bridges.mode
                           : core == CoreKind.psiphon && c.protocols.isNotEmpty
                           ? s.digits(c.protocols.length)
+                          : core == CoreKind.aether
+                          ? switch (c.aetherOptions.protocol) {
+                              AetherProtocol.masque => 'MASQUE',
+                              AetherProtocol.wireguard => 'WireGuard',
+                              AetherProtocol.gool => 'gool',
+                              AetherProtocol.mim => 'MiM',
+                            }
                           : core == c.core && c.supportsFeeds
                           ? c.source?.name ?? 'arsalanConfs'
                           : '—',
@@ -202,7 +217,8 @@ class HomeTab extends StatelessWidget {
                         if (c.core == core) {
                           onOpenSettings();
                         } else if (c.isConnected ||
-                            core == CoreKind.xray && !c.xrayAvailable) {
+                            core == CoreKind.xray && !c.xrayAvailable ||
+                            core == CoreKind.aether && !c.aetherAvailable) {
                           pickCore(context, c, s);
                         } else {
                           c.setCore(core);

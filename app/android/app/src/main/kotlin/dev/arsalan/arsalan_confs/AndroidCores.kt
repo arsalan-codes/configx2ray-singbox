@@ -31,6 +31,9 @@ internal class AndroidCores(private val context: Context) {
                     "xrayPath" -> result.success(
                         nativeLibrary("libdoom_xray.so").takeIf { it.canExecute() }?.absolutePath
                     )
+                    "aetherPath" -> result.success(
+                        nativeLibrary("libdoom_aether.so").takeIf { it.canExecute() }?.absolutePath
+                    )
                     "xray" -> Thread {
                         val paths = runCatching { xray() }.getOrNull()
                         handler.post { result.success(paths) }

@@ -16,6 +16,7 @@ import 'transports.dart';
 import 'errors.dart';
 import 'engine_api.dart';
 import 'android_cores.dart';
+import 'aether_core.dart';
 import 'events.dart';
 import 'health.dart';
 import 'models/server_info.dart';
@@ -59,7 +60,7 @@ enum StatsPeriod { today, month, all }
 /// sing-box owns the tunnel and is the default. Xray can run beside it as the
 /// proxy outbound on Windows; it needs an installed `xray.exe` and is reported
 /// unavailable otherwise instead of failing at connect time.
-enum CoreKind { singbox, xray, tor, psiphon, customProxy, chain }
+enum CoreKind { singbox, xray, aether, tor, psiphon, customProxy, chain }
 
 /// Owns the server catalog, the engine lifecycle and all UI-facing state.
 class VpnController extends ChangeNotifier {
@@ -205,6 +206,9 @@ class VpnController extends ChangeNotifier {
 
   CoreKind _core = CoreKind.singbox;
   final XrayCore _xray = XrayCore();
+  final AetherCore _aether = AetherCore();
+  bool _aetherAvailable = false;
+  AetherOptions _aetherOptions = const AetherOptions();
   final WindowsTor _windowsTor = WindowsTor();
   final bool _windowsTorInstalled = WindowsTor.installed;
   bool get bundledTor => Platform.isAndroid || _windowsTorInstalled;
@@ -239,6 +243,7 @@ class VpnController extends ChangeNotifier {
   bool _psiphonSupported = false;
   bool get psiphonSupported => _psiphonSupported;
   bool get usesBundledProxy => isLocalProxyCore && (usesAndroidCore || (usesTor && bundledTor) ||
+      _core == CoreKind.aether ||
       (isChain && _chain.entry == ChainEntry.psiphon) ||
       (Platform.isWindows && _core == CoreKind.psiphon && psiphonAvailable));
   String? _activeXrayTag;
@@ -408,14 +413,32 @@ class VpnController extends ChangeNotifier {
 
   CoreKind get core => _core;
   bool get xrayAvailable => _xrayAvailable && XrayCore.isSupported;
+  bool get aetherAvailable => _aetherAvailable && AetherCore.isSupported;
+  AetherOptions get aetherOptions => _aetherOptions;
+  bool get usesAether => _core == CoreKind.aether;
 
-  /// Tor, Psiphon and custom routes expose a local proxy to sing-box.
+  Future<void> refreshAetherAvailability() async {
+    final previous = _aetherAvailable;
+    _aetherAvailable = await AetherCore.findBinary() != null;
+    if (previous != _aetherAvailable) _notify();
+  }
+
+  Future<void> saveAetherOptions(AetherOptions value) async {
+    if (!canEditChain) return;
+    await _prefs?.setString('aether.options', jsonEncode(value.toJson()));
+    _aetherOptions = value;
+    _notify();
+  }
+
+  /// Tor, Psiphon, Aether and custom routes expose a local proxy to sing-box.
   bool get isLocalProxyCore =>
       isChain || _core == CoreKind.tor ||
       _core == CoreKind.psiphon ||
+      _core == CoreKind.aether ||
       _core == CoreKind.customProxy;
   bool get usesAndroidCore =>
-      Platform.isAndroid && (_core == CoreKind.xray || usesTor || usesPsiphon);
+      Platform.isAndroid &&
+      (_core == CoreKind.xray || _core == CoreKind.aether || usesTor || usesPsiphon);
   bool get psiphonAvailable => _psiphonAvailable;
   bool get localProxyAvailable => _localProxyAvailable;
   String get proxyHost => _prefs?.getString('$_kProxyHost.${_core.name}') ??
@@ -432,6 +455,8 @@ class VpnController extends ChangeNotifier {
         return 'Tor';
       case CoreKind.psiphon:
         return 'Psiphon';
+      case CoreKind.aether:
+        return 'Aether';
       case CoreKind.customProxy:
         return (_activeProxy ?? LocalProxyCore(host: proxyHost, port: proxyPort)).authority;
       default:
@@ -466,6 +491,7 @@ class VpnController extends ChangeNotifier {
   Future<void> _prepareNative(String json) async {
     if (Platform.isWindows) {
       final path = _core == CoreKind.xray ? _xray.executable
+          : _core == CoreKind.aether ? _aether.executable
           : usesTor && _windowsTorInstalled ? WindowsTor.binary
           : usesPsiphon && usesBundledProxy ? Platform.resolvedExecutable : null;
       if (path != null) json = LocalProxyCore.protectHelper(json, path,
@@ -708,6 +734,14 @@ class VpnController extends ChangeNotifier {
     }
     _protocols = List.unmodifiable((prefs.getStringList('psi.protocols') ?? <String>[])
         .where(psiphonProtocols.contains));
+    final savedAether = prefs.getString('aether.options');
+    if (savedAether != null) {
+      try {
+        _aetherOptions = AetherOptions.fromJson(jsonDecode(savedAether));
+      } on FormatException {
+        // A damaged preference falls back to the documented defaults.
+      }
+    }
     _successConnections = prefs.getInt(_kConnections) ?? 0;
     _failedConnections = prefs.getInt(_kFailures) ?? 0;
     _trafficDays = _decodeDays(prefs.getString(_kTrafficDays));
@@ -726,6 +760,11 @@ class VpnController extends ChangeNotifier {
       _xrayAvailable = await XrayCore.findBinary() != null;
       // A stored Xray choice without a binary must not keep the app unusable.
       if (_core == CoreKind.xray && !_xrayAvailable) _core = CoreKind.singbox;
+    }
+    if (AetherCore.isSupported) {
+      _aetherAvailable = await AetherCore.findBinary() != null;
+      // Keep a stored Aether choice visible: the settings card explains that
+      // the bundled executable is missing instead of silently switching cores.
     }
     await _refreshPsiphon();
     _favorites
@@ -946,6 +985,7 @@ class VpnController extends ChangeNotifier {
     await _prefs?.setString(_kCore, value.name);
     _notify();
     await refreshProxyAvailability();
+    if (value == CoreKind.aether) await refreshAetherAvailability();
   }
 
   Future<void> setProxyAddress(String host, int port) async {
@@ -1569,7 +1609,15 @@ class VpnController extends ChangeNotifier {
         _connectWatchdog?.cancel();
         return;
       }
-      final timeout = usesTor ? 175 : usesPsiphon ? 125 : _core == CoreKind.xray ? 75 : 40;
+      final timeout = usesAether
+          ? 210
+          : usesTor
+          ? 175
+          : usesPsiphon
+          ? 125
+          : _core == CoreKind.xray
+          ? 75
+          : 40;
       if (DateTime.now().difference(since) > Duration(seconds: timeout)) {
         _connectWatchdog?.cancel();
         unawaited(_abortStuckConnect());
@@ -2204,6 +2252,13 @@ class VpnController extends ChangeNotifier {
 
   Future<LocalProxyCore?> _startBundledProxy() async {
     try {
+      if (_core == CoreKind.aether) {
+        _stage(ConnectionStep.aether);
+        return await _aether.start(
+          options: _aetherOptions,
+          onExit: () => unawaited(_lostCore()),
+        );
+      }
       if (usesTor) {
         _stage(ConnectionStep.tor);
         if (Platform.isWindows) {
@@ -2218,6 +2273,9 @@ class VpnController extends ChangeNotifier {
         final proxy = await _androidCores.startPsiphon(_protocols);
         return await proxy.isReachable() ? proxy : null;
       }
+    } on AetherException {
+      // Keep the stable reason so the connect screen can explain the failure.
+      rethrow;
     } catch (_) {
       // Configuration and startup details may contain private endpoints.
     }
@@ -2275,6 +2333,7 @@ class VpnController extends ChangeNotifier {
   Future<void> _stopCoreOnce() async {
     try {
       await _xray.stop();
+      await _aether.stop();
       if (Platform.isWindows) await _windowsTor.stop();
       if (Platform.isAndroid || Platform.isWindows) await _androidCores.stop();
     } catch (_) {
@@ -2718,6 +2777,9 @@ class VpnController extends ChangeNotifier {
 
   AppError _mapError(Object error) {
     if (error is SubscriptionException) return error.error;
+    if (error is AetherException) {
+      return AppError(AppErrorKind.aetherFailed, detail: error.code);
+    }
     if (error is PlatformException) return _platformError(error);
     return AppError(AppErrorKind.unexpected, detail: _short(error));
   }

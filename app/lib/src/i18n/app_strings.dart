@@ -122,6 +122,25 @@ class AppStrings {
     'Incomplete route. Check the gateway and servers in chain settings.',
   );
   String get corePsiphon => 'Psiphon';
+  String get coreAether => 'Aether';
+  String get coreAetherReady => pick(
+    'هستهٔ Aether (WARP) همراه برنامه است. مسیر و خروجی را خود Aether پیدا می‌کند.',
+    'The Aether (WARP) core is bundled. Aether discovers the route and exit itself.',
+  );
+  String get coreAetherMissing => pick(
+    'این نسخه فایل اجرایی Aether را همراه ندارد. بستهٔ کامل رسمی را نصب کنید.',
+    'This build does not include the Aether executable. Install the full official package.',
+  );
+  String get coreAetherLocations => pick(
+    'مسیر خروجی را هستهٔ Aether (WARP) انتخاب می‌کند.',
+    'The Aether (WARP) core selects the exit route.',
+  );
+  String get aetherSettings => pick('تنظیمات Aether', 'Aether settings');
+  String get aetherProtocol => pick('پروتکل', 'Protocol');
+  String get aetherScan => pick('جستجوی مسیر', 'Route scan');
+  String get aetherHttp2 => pick('HTTP/2 به‌جای QUIC (وقتی UDP بسته است)', 'HTTP/2 instead of QUIC (when UDP is blocked)');
+  String get aetherStrict => pick('شبکهٔ سخت‌گیر: تکه‌تکه‌سازی + مبهم‌سازی GFW', 'Strict network: fragment + GFW obfuscation');
+  String get aetherSave => pick('ذخیره', 'Save');
   String get coreCustom => pick('پروکسی دلخواه', 'Custom proxy');
   String get coreRefresh => pick('بررسی مجدد هسته', 'Re-check core');
   String get coreApply => pick('اعمال آدرس', 'Apply address');
@@ -587,6 +606,10 @@ class AppStrings {
         'The Windows service is unavailable.',
       ),
       AppErrorKind.chainIncomplete => chainMissing,
+      AppErrorKind.aetherFailed => pick(
+        'هستهٔ Aether نتوانست مسیری باز کند. اتصال شبکه یا تنظیمات Aether را بررسی کنید.',
+        'The Aether core could not open a route. Check the network or Aether settings.',
+      ),
       AppErrorKind.xrayFailed => pick(
         'مسیر Xray به درخواست HTTPS پاسخ نداد. یک سرور سازگار دیگر انتخاب کنید.',
         'Xray did not complete the HTTPS check. Select another compatible server.',
