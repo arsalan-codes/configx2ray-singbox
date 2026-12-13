@@ -3,6 +3,7 @@ import 'dart:ffi';
 import 'dart:io';
 
 import 'package:archive/archive.dart';
+import 'package:arsalan_confs/src/i18n/app_strings.dart';
 import 'package:arsalan_confs/src/update/manifest.dart';
 import 'package:arsalan_confs/src/update/semver.dart';
 import 'package:arsalan_confs/src/update/update_controller.dart';
@@ -279,6 +280,8 @@ void main() {
 
   group('UpdateController', () {
     final fixedNow = DateTime.utc(2026, 12, 12, 9, 30);
+    final current = SemVer.tryParse(AppStrings.appVersion)!;
+    final newer = SemVer(current.major, current.minor, current.patch + 1).base;
 
     UpdateController controllerWith(MockClient client) {
       return UpdateController(
@@ -296,7 +299,7 @@ void main() {
         MockClient((request) async {
           calls++;
           if (calls == 1) return http.Response('nope', 500);
-          return http.Response.bytes(utf8.encode(_feed(latest: '0.7.0')), 200);
+          return http.Response.bytes(utf8.encode(_feed(latest: newer)), 200);
         }),
       );
 
@@ -323,7 +326,7 @@ void main() {
     });
 
     test('a newer feed without a platform asset is reported', () async {
-      final decoded = jsonDecode(_feed(latest: '0.7.0')) as Map<String, dynamic>;
+      final decoded = jsonDecode(_feed(latest: newer)) as Map<String, dynamic>;
       (decoded['platforms'] as Map<String, dynamic>).remove('windows');
       var calls = 0;
       final controller = controllerWith(
