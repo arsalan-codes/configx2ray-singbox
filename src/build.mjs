@@ -276,7 +276,6 @@ export function buildOutbounds(entries, { profileName = "proxy", naming = {}, ov
     }
   }
 
-
   const byIdentity = new Map();
   let duplicates = 0;
   for (const item of parsed) {
@@ -301,7 +300,6 @@ export function buildOutbounds(entries, { profileName = "proxy", naming = {}, ov
     duplicates,
     unreachable,
     realDelayFailed,
-    duplicates,
     tooSlow,
     used: items.map((i) => i.entry),
   };
