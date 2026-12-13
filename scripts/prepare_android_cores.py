@@ -168,11 +168,18 @@ def stage(destination, downloads, config, entries, *, include_psiphon=True):
                 "https://repo.maven.apache.org/maven2/info/guardianproject/tor-android"
             )
             mirror = "https://repo1.maven.org/maven2/info/guardianproject/tor-android"
+            google = (
+                "https://maven-central.storage-download.googleapis.com/maven2"
+                "/info/guardianproject/tor-android"
+            )
             name = f"tor-android-{TOR_VERSION}.aar"
             fetch(
                 f"{repo}/{TOR_VERSION}/{name}",
                 tor,
-                mirrors=(f"{mirror}/{TOR_VERSION}/{name}",),
+                mirrors=(
+                    f"{mirror}/{TOR_VERSION}/{name}",
+                    f"{google}/{TOR_VERSION}/{name}",
+                ),
             )
         shutil.copyfile(verify(tor, TOR_SHA256), staging / "tor-android.aar")
 

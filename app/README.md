@@ -12,7 +12,30 @@ DoomVpn workspace is a separate implementation.
 | Xray | Bundled for Android arm64 and x86_64 and in the Windows release package. Development builds on Windows may use `DOOM_XRAY_BIN`. |
 | Tor | Android starts Tor in a separate process and waits for its first circuit and SOCKS listener. Windows release packages include a checksum-pinned Tor expert bundle. Both show bootstrap progress. |
 | Psiphon | Bundled on Windows x64 and Android ARM64/ARMv7 devices with 4 KiB pages. Public settings and verified server entries are included. Importing custom settings is optional. |
+| Aether | Bundled on Windows x64 and on Android arm64-v8a, armeabi-v7a and x86_64. Runs the pinned Aether (WARP) executable as a local SOCKS5 sidecar; sing-box keeps TUN, DNS and routing. |
 | Custom | Enter the address and port of a SOCKS5 proxy that supports unauthenticated connections. |
+
+### Aether
+
+Aether owns its Cloudflare registration and route discovery, so it chooses the
+exit instead of the subscription. The core runs beside sing-box exactly like
+Tor and Psiphon: the sidecar listens on a free loopback port and sing-box sends
+TUN traffic to it. Per-node latency is disabled in this mode.
+
+**Settings → Proxy core → Aether → Aether settings** offers four transports
+(MASQUE over HTTP/3, WireGuard, gool and MASQUE-in-MASQUE), five scan depths,
+an HTTP/2 fallback for networks that block UDP, and a strict profile that
+fragments the ClientHello and applies GFW obfuscation. The defaults
+(MASQUE, balanced scan) suit most networks.
+
+The client waits up to 180 seconds and only reports a tunnel once a SOCKS5
+CONNECT succeeds through it; a listening port alone is not treated as ready.
+The executable is `aether/aether.exe` in the Windows release package and
+`libdoom_aether.so` inside the APK, which the installer extracts into the
+native library directory with the exec bit set. Set `DOOM_AETHER_BIN` to use a
+development build. Aether is AGPL-3.0-or-later; `scripts/prepare_android_cores.py`
+and `scripts/prepare_app_release.py` stage its licence, third-party notices and
+a source pointer next to the binary.
 
 The Android app's own UID is excluded from the VPN while an internal core is
 active so the core can reach its upstream. Other apps use the VPN. The client's
@@ -47,8 +70,11 @@ Run from the repository root before building the APK:
 python3 scripts/prepare_android_cores.py
 ```
 
-This stages verified Xray, Tor and Psiphon libraries in the ignored
+This stages verified Xray, Tor, Aether and Psiphon libraries in the ignored
 `app/android/generated-cores` directory. Pass `--without-psiphon` to omit Psiphon.
+Aether is downloaded per ABI as the official Android tarball, checked against a
+pinned SHA-256 and stored as `jni/<abi>/libdoom_aether.so`; the executable bit
+survives because the module keeps `useLegacyPackaging = true`.
 
 The public defaults in `app/assets/psiphon/defaults.json` use the generic
 channel and sponsor IDs and the public RSA verification key from
@@ -124,7 +150,8 @@ fixtures without an external VPN.
 
 Build from the commit containing the release version in `pubspec.yaml`.
 On Windows, run `flutter build windows --release` from `app/`. From the
-repository root, package that output with the verified Xray distribution:
+repository root, package that output with the verified Xray and Aether
+distributions:
 
 ```sh
 python scripts/prepare_app_release.py package-windows --build app/build/windows/x64/runner/Release --assets app/release
