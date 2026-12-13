@@ -34,7 +34,11 @@ void main() {
       {...last, 'tag': 'external', 'detour': 'chain-0'},
     ]);
     expect(config['route']['final'], 'external');
-    expect(config['route']['rules'], contains({'network': 'udp', 'action': 'reject'}));
+    expect(config['route']['rules'], [
+      {'action': 'sniff'},
+      {'protocol': 'dns', 'action': 'hijack-dns'},
+      {'network': 'udp', 'action': 'reject'},
+    ]);
     expect(config['dns']['servers'].last['detour'], 'external');
     expect(jsonEncode(config), isNot(contains('"direct"')));
     final reversed = jsonDecode(feed.build(ProxyChain(ids: ids.reversed)));
