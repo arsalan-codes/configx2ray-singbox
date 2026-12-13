@@ -99,8 +99,9 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
     final stopping = controller.phase == VpnPhase.disconnecting;
     final connecting = controller.phase == VpnPhase.connecting || controller.isReconnecting;
     final on = controller.isConnected || connecting;
-    final needsConfig = controller.core == CoreKind.psiphon &&
-        controller.usesAndroidCore && !controller.psiphonAvailable;
+    final needsConfig = (controller.isChain && !controller.chainReady) ||
+        (controller.core == CoreKind.psiphon && controller.usesAndroidCore &&
+            !controller.psiphonAvailable);
     final action = on ? strings.disconnect : needsConfig ? strings.settingsTab : strings.connect;
     return ColoredBox(
       color: const Color(0xFFE2EAF1),

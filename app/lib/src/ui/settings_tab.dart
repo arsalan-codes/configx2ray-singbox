@@ -11,6 +11,7 @@ import '../i18n/locale_controller.dart';
 import '../theme.dart';
 import '../update/update_controller.dart';
 import '../vpn_controller.dart';
+import 'chain_panel.dart';
 import 'update_card.dart';
 
 /// Settings: connection behaviour, language, data and diagnostics.
@@ -588,6 +589,7 @@ class _CoreTileState extends State<_CoreTile> {
       _ => true,
     };
     final subtitle = switch (core) {
+      CoreKind.chain => strings.pick('زنجیره به‌صورت خودکار ذخیره می‌شود.', 'Chain changes are saved automatically.'),
       CoreKind.xray when Platform.isAndroid => controller.xrayAvailable
           ? strings.coreAndroidXray
           : strings.coreAndroidUnsupported,
@@ -660,6 +662,10 @@ class _CoreTileState extends State<_CoreTile> {
                   child: Text(strings.corePsiphon),
                 ),
                 DropdownMenuItem(
+                  value: CoreKind.chain,
+                  child: Text(strings.chainTitle),
+                ),
+                DropdownMenuItem(
                   value: CoreKind.customProxy,
                   child: Text(strings.coreCustom),
                 ),
@@ -675,14 +681,16 @@ class _CoreTileState extends State<_CoreTile> {
                     },
             ),
           ),
-          if (core == CoreKind.psiphon && controller.psiphonSupported)
+          if (controller.isChain)
+            ChainPanel(controller: controller, strings: strings),
+          if (controller.usesPsiphon && controller.psiphonSupported)
             TextButton.icon(
               onPressed: controller.busy || controller.isConnected || controller.isTransitioning
                   ? null : _configure,
               icon: const Icon(Icons.data_object_rounded),
               label: Text(strings.pick('تنظیمات سایفون', 'Configure Psiphon')),
             ),
-          if (controller.isLocalProxyCore && !controller.usesBundledProxy) ...[
+          if (controller.isLocalProxyCore && !controller.isChain && !controller.usesBundledProxy) ...[
             const SizedBox(height: 8),
             Row(
               children: [

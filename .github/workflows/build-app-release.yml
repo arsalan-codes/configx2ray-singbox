@@ -163,7 +163,8 @@ jobs:
               "".join(f"{key}={property_value(value)}\n" for key, value in values.items()),
               encoding="utf-8",
           )
-          if include_psiphon and os.environ.get("PSIPHON_CONFIG_B64"):
+          # Fresh-install releases use the in-app importer exclusively.
+          if include_psiphon and os.environ["FRESH_INSTALL"] != "true" and os.environ.get("PSIPHON_CONFIG_B64"):
               (private / "psiphon.json").write_bytes(
                   base64.b64decode(os.environ["PSIPHON_CONFIG_B64"], validate=True)
               )

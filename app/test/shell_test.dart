@@ -2,6 +2,8 @@ import 'package:arsalan_confs/src/i18n/language.dart';
 import 'package:arsalan_confs/src/i18n/locale_controller.dart';
 import 'package:arsalan_confs/src/ui/shell.dart';
 import 'package:arsalan_confs/src/theme.dart';
+import 'package:arsalan_confs/src/proxy_chain.dart';
+import 'package:arsalan_confs/src/models/server_info.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:arsalan_confs/src/update/update_controller.dart';
 import 'package:arsalan_confs/src/vpn_controller.dart';
@@ -12,6 +14,15 @@ import 'package:provider/provider.dart';
 class _OfflineController extends VpnController {
   @override
   Future<void> refreshProxyAvailability() async {}
+}
+
+class _ChainController extends _OfflineController {
+  static const profile = '{"outbounds":['
+      '{"tag":"US-01","type":"socks","server":"127.0.0.1","server_port":10001},'
+      '{"tag":"DE-01","type":"socks","server":"127.0.0.1","server_port":10002}]}';
+
+  @override
+  final chainCatalog = ChainCatalog.parse(profile, ServerCatalog.parse(profile));
 }
 
 /// Renders every tab at a narrow phone size and fails on layout overflows.
@@ -46,6 +57,29 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 300));
   }
+
+  testWidgets('edit a Tor chain on a narrow RTL phone', (tester) async {
+    final controller = _ChainController();
+    final locale = LocaleController();
+    addTearDown(controller.dispose);
+    addTearDown(locale.dispose);
+    await controller.setCore(CoreKind.chain);
+    final ids = controller.chainCatalog.nodes.keys.toList();
+    await controller.saveChain(ProxyChain(entry: ChainEntry.tor, ids: ids));
+    await pumpShell(tester, controller: controller, locale: locale);
+    await tester.tap(find.text('لوکیشن‌ها').last);
+    await tester.pump(const Duration(milliseconds: 350));
+    final up = find.byTooltip('انتقال به بالا').hitTestable();
+    expect(up, findsOneWidget);
+    await tester.tap(up);
+    await tester.pump();
+    expect(controller.chain.ids, ids.reversed.toList());
+    await tester.tap(find.byTooltip('حذف مرحله').hitTestable().first);
+    await tester.pump();
+    expect(controller.chain.ids, [ids.first]);
+    expect(controller.chain.entry, ChainEntry.tor);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('all tabs render in Persian RTL without overflow', (
     tester,

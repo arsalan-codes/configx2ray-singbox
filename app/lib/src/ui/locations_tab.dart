@@ -6,6 +6,7 @@ import '../models/server_info.dart';
 import '../theme.dart';
 import '../vpn_controller.dart';
 import 'health_badge.dart';
+import 'chain_panel.dart';
 import 'widgets.dart';
 
 enum LocationFilter { all, favorites }
@@ -43,6 +44,12 @@ class _LocationsTabState extends State<LocationsTab> {
   Widget build(BuildContext context) {
     final controller = widget.controller;
     final strings = widget.strings;
+    if (controller.isChain) {
+      return ListView(
+        padding: const EdgeInsets.all(16),
+        children: [ChainPanel(controller: controller, strings: strings)],
+      );
+    }
     if (controller.isLocalProxyCore) {
       final message = switch (controller.core) {
         CoreKind.tor => strings.coreTorLocations,

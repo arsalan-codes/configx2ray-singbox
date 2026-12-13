@@ -13,7 +13,7 @@ class AppStrings {
 
   // --------------------------------------------------------------- branding
 
-  static const appVersion = '0.6.8';
+  static const appVersion = '0.6.9';
 
   String get appName => 'DOOM VPN';
   String get tagline => pick('VPN سریع و امن', 'Fast, secure VPN');
@@ -115,6 +115,12 @@ class AppStrings {
   String get coreSingbox => 'sing-box';
   String get coreXray => 'Xray';
   String get coreTor => 'Tor';
+  String get chainTitle => pick('اتصال زنجیره‌ای', 'Proxy chain');
+  String get chainEdit => pick('تنظیم زنجیره', 'Edit chain');
+  String get chainMissing => pick(
+    'مسیر کامل نیست. هسته و سرورهای زنجیره را در تنظیمات بررسی کنید.',
+    'Incomplete route. Check the gateway and servers in chain settings.',
+  );
   String get corePsiphon => 'Psiphon';
   String get coreCustom => pick('پروکسی دلخواه', 'Custom proxy');
   String get coreRefresh => pick('بررسی مجدد هسته', 'Re-check core');
@@ -580,6 +586,7 @@ class AppStrings {
         'سرویس ویندوز در دسترس نیست.',
         'The Windows service is unavailable.',
       ),
+      AppErrorKind.chainIncomplete => chainMissing,
       AppErrorKind.coreUnavailable => pick(
         'هسته انتخاب‌شده در دسترس نیست یا نمی‌تواند این سرور را اجرا کند.',
         'The selected core is unavailable or cannot run this server.',

@@ -312,6 +312,9 @@ class ServerCatalog {
   /// Stable identity of a node: the full connection definition, with the tag
   /// removed. Two entries that differ only in their label are the same server;
   /// a different transport path or credential stays a separate node.
+  static String fingerprint(Map node) =>
+      sha256.convert(utf8.encode(_identityOf(node))).toString();
+
   static String _identityOf(Map node) {
     final copy = <String, Object?>{};
     for (final entry in node.entries) {

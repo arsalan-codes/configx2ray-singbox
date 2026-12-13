@@ -75,6 +75,28 @@ class LocalProxyCore {
     LocalProxyProtocol protocol = LocalProxyProtocol.socks,
     List<String> excludedPackages = const [],
   }) {
+    return routedProfile(
+      mixedPort: mixedPort,
+      excludedPackages: excludedPackages,
+      outbounds: [
+        {
+          'type': protocol.name,
+          'tag': 'external',
+          'server': host,
+          'server_port': port,
+          if (protocol == LocalProxyProtocol.socks) 'version': '5',
+        },
+        {'type': 'direct', 'tag': 'direct'},
+      ],
+    );
+  }
+
+  static String routedProfile({
+    required List<Map<String, dynamic>> outbounds,
+    int mixedPort = 2080,
+    List<String> excludedPackages = const [],
+    bool chain = false,
+  }) {
     return jsonEncode({
       'log': {'level': 'warn'},
       'dns': {
@@ -106,22 +128,15 @@ class LocalProxyCore {
           'listen_port': mixedPort,
         },
       ],
-      'outbounds': [
-        {
-          'type': protocol.name,
-          'tag': 'external',
-          'server': host,
-          'server_port': port,
-          if (protocol == LocalProxyProtocol.socks) 'version': '5',
-        },
-        {'type': 'direct', 'tag': 'direct'},
-        {'type': 'block', 'tag': 'block'},
-      ],
+      'outbounds': outbounds,
       'route': {
         'rules': [
           {'action': 'sniff'},
           {'protocol': 'dns', 'action': 'hijack-dns'},
-          {'ip_is_private': true, 'outbound': 'direct'},
+          if (chain)
+            {'network': 'udp', 'action': 'reject'}
+          else
+            {'ip_is_private': true, 'outbound': 'direct'},
         ],
         'final': 'external',
         'auto_detect_interface': true,

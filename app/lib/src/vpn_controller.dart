@@ -20,6 +20,7 @@ import 'health.dart';
 import 'models/server_info.dart';
 import 'profile_tuning.dart';
 import 'proxy_core.dart';
+import 'proxy_chain.dart';
 import 'reconnect.dart';
 import 'subscription_repository.dart';
 import 'throughput_probe.dart';
@@ -40,6 +41,7 @@ const _kAutoReconnect = 'pref_auto_reconnect';
 const _kAutoSwitch = 'pref_auto_switch';
 const _kFavorites = 'favorite_countries';
 const _kCore = 'pref_core';
+const _kChain = 'proxy_chain_v1';
 const _kNativeRouting = 'native_core_routing_backup';
 const _kProxyHost = 'pref_proxy_host';
 const _kProxyPort = 'pref_proxy_port';
@@ -55,7 +57,7 @@ enum StatsPeriod { today, month, all }
 /// sing-box owns the tunnel and is the default. Xray can run beside it as the
 /// proxy outbound on Windows; it needs an installed `xray.exe` and is reported
 /// unavailable otherwise instead of failing at connect time.
-enum CoreKind { singbox, xray, tor, psiphon, customProxy }
+enum CoreKind { singbox, xray, tor, psiphon, customProxy, chain }
 
 /// Owns the server catalog, the engine lifecycle and all UI-facing state.
 class VpnController extends ChangeNotifier {
@@ -136,6 +138,7 @@ class VpnController extends ChangeNotifier {
   bool _psiphonSupported = false;
   bool get psiphonSupported => _psiphonSupported;
   bool get usesBundledProxy => isLocalProxyCore && (usesAndroidCore ||
+      (isChain && _chain.entry == ChainEntry.psiphon) ||
       (Platform.isWindows && _core == CoreKind.psiphon && psiphonAvailable));
   String? _activeXrayTag;
   bool _xrayAvailable = false;
@@ -264,16 +267,47 @@ class VpnController extends ChangeNotifier {
   int get measuredServers => _measuredServers;
   int get measureTotal => _measureTotal;
 
+  ProxyChain _chain = ProxyChain();
+  ChainCatalog _chainCatalog = ChainCatalog.empty;
+  String? _runningPath;
+  ProxyChain get chain => _chain;
+  ChainCatalog get chainCatalog => _chainCatalog;
+  bool get isChain => _core == CoreKind.chain;
+  bool get usesTor => _core == CoreKind.tor || (isChain && _chain.entry == ChainEntry.tor);
+  bool get usesPsiphon => _core == CoreKind.psiphon ||
+      (isChain && _chain.entry == ChainEntry.psiphon);
+  bool get chainReady => _chainCatalog.accepts(_chain) &&
+      (_chain.entry != ChainEntry.psiphon || psiphonAvailable);
+  bool get canEditChain => !_busy && !_fetching && !isConnected &&
+      !isTransitioning && !isReconnecting && !_probingReal && !_measuringAll;
+
+  String get chainPath => (isConnected ? _runningPath : null) ?? [
+    if (_chain.entry == ChainEntry.tor) 'Tor',
+    if (_chain.entry == ChainEntry.psiphon) 'Psiphon',
+    for (final id in _chain.ids) _chainCatalog.nodes[id]?.server.tag ?? '?',
+  ].join(' → ');
+
+  Future<void> saveChain(ProxyChain value) async {
+    if (!isChain || !canEditChain) return;
+    if (value.ids.toSet().length != value.ids.length) return;
+    _chain = value;
+    _error = null;
+    _lastHealthCheckMs = null;
+    _lastVerifiedAt = null;
+    _notify();
+    await _prefs?.setString(_kChain, value.encode());
+  }
+
   CoreKind get core => _core;
   bool get xrayAvailable => _xrayAvailable && XrayCore.isSupported;
 
   /// Tor, Psiphon and custom routes expose a local proxy to sing-box.
   bool get isLocalProxyCore =>
-      _core == CoreKind.tor ||
+      isChain || _core == CoreKind.tor ||
       _core == CoreKind.psiphon ||
       _core == CoreKind.customProxy;
   bool get usesAndroidCore =>
-      Platform.isAndroid && (_core == CoreKind.xray || _core == CoreKind.tor || _core == CoreKind.psiphon);
+      Platform.isAndroid && (_core == CoreKind.xray || usesTor || usesPsiphon);
   bool get psiphonAvailable => _psiphonAvailable;
   bool get localProxyAvailable => _localProxyAvailable;
   String get proxyHost => _prefs?.getString('$_kProxyHost.${_core.name}') ??
@@ -535,7 +569,7 @@ class VpnController extends ChangeNotifier {
   Future<void> load() async {
     if (Platform.isAndroid) {
       androidCoresChannel.setMethodCallHandler((call) async {
-        if (call.method != 'torStopped' || _core != CoreKind.tor || _manualDisconnect) return;
+        if (call.method != 'torStopped' || !usesTor || _manualDisconnect) return;
         await disconnect();
         _error = const AppError(AppErrorKind.coreUnavailable);
         _notify();
@@ -543,6 +577,7 @@ class VpnController extends ChangeNotifier {
     }
     _prefs = await SharedPreferences.getInstance();
     final prefs = _prefs!;
+    _chain = ProxyChain.decode(prefs.getString(_kChain));
     final tag = prefs.getString(_kServer);
     _selectedServerTag = (tag == null || tag.isEmpty) ? null : tag;
     _successConnections = prefs.getInt(_kConnections) ?? 0;
@@ -585,6 +620,7 @@ class VpnController extends ChangeNotifier {
       _profileJson = '';
     }
     _catalog = ServerCatalog.parse(_profileJson);
+    _chainCatalog = ChainCatalog.parse(_profileJson, _catalog);
     _catalogGeneration++;
     _pruneDelays();
     _health.prune(_catalog.servers.map((server) => server.tag).toSet());
@@ -752,6 +788,8 @@ class VpnController extends ChangeNotifier {
     await _coreStop;
     _error = null;
     _core = value;
+    _runningPath = null;
+    _lastVerifiedAt = null;
     _activeXrayTag = null;
     _activeProxy = null;
     _localProxyAvailable = false;
@@ -762,7 +800,7 @@ class VpnController extends ChangeNotifier {
   }
 
   Future<void> setProxyAddress(String host, int port) async {
-    if (!isLocalProxyCore || _busy || isTransitioning) return;
+    if (!isLocalProxyCore || isChain || _busy || isTransitioning) return;
     if (host.trim().isEmpty || port <= 0 || port > 65535) return;
     if (isConnected) await disconnect();
     final core = _core;
@@ -789,7 +827,7 @@ class VpnController extends ChangeNotifier {
   }
 
   Future<void> refreshProxyAvailability() async {
-    if (!isLocalProxyCore) return;
+    if (!isLocalProxyCore || isChain) return;
     if (usesBundledProxy) {
       if (_core == CoreKind.psiphon) await _refreshPsiphon();
       return;
@@ -867,7 +905,7 @@ class VpnController extends ChangeNotifier {
 
   /// Checks reachability over the active outbound, or directly when offline.
   Future<void> checkConnection() async {
-    if (_verifying) return;
+    if (_verifying || (isChain && !isConnected)) return;
     _verifying = true;
     _verifyError = null;
     _notify();
@@ -1103,13 +1141,23 @@ class VpnController extends ChangeNotifier {
     final core = _core;
     if (server == null && !isLocalProxyCore) return;
     final intent = _connectIntent;
-    if (await _api.resolveBaseUrl() == null) return;
+    void clearUnverifiedChain() {
+      if (isChain && core == _core && isConnected && intent == _connectIntent) {
+        _lastHealthCheckMs = null;
+        _notify();
+      }
+    }
+    if (await _api.resolveBaseUrl() == null) {
+      clearUnverifiedChain();
+      return;
+    }
     final series = await _api.sampleLatency(
       core == CoreKind.singbox ? server!.tag : 'external',
       count: 2,
     );
     if (!isConnected || intent != _connectIntent || core != _core ||
         server?.tag != activeServer?.tag || series.unavailable) {
+      if (series.unavailable) clearUnverifiedChain();
       return;
     }
 
@@ -1791,7 +1839,7 @@ class VpnController extends ChangeNotifier {
     try {
       await _coreStop;
       if (intent != _connectIntent) return;
-      if (!isLocalProxyCore && (_profileJson.isEmpty || _catalog.isEmpty)) {
+      if ((!isLocalProxyCore || isChain) && (_profileJson.isEmpty || _catalog.isEmpty)) {
         // Share a refresh already in flight instead of returning empty-handed
         // and reporting a bogus "no profile" error on first launch.
         await refresh();
@@ -1802,7 +1850,34 @@ class VpnController extends ChangeNotifier {
           return;
         }
       }
-      if (_core == CoreKind.xray) {
+      if (isChain) {
+        final plan = _chain;
+        final catalog = _chainCatalog;
+        if (!chainReady) {
+          _error = const AppError(AppErrorKind.chainIncomplete);
+          _registerFailure();
+          return;
+        }
+        LocalProxyCore? gateway;
+        if (plan.entry != ChainEntry.servers) {
+          gateway = await _chainGateway();
+          if (intent != _connectIntent) return;
+          if (gateway == null) {
+            _error = const AppError(AppErrorKind.coreUnavailable);
+            _registerFailure();
+            return;
+          }
+        }
+        if (!identical(catalog, _chainCatalog)) {
+          _error = const AppError(AppErrorKind.chainIncomplete);
+          _registerFailure();
+          return;
+        }
+        final json = catalog.build(plan, gateway: gateway);
+        _runningPath = chainPath;
+        _throughput = ThroughputProbe(findProxy: ProfileEndpoints.fallback.findProxy);
+        await _repository.prepareForEngine(json, 'arsalanConfs');
+      } else if (_core == CoreKind.xray) {
         final tag = await _startXrayForCurrentSelection();
         if (intent != _connectIntent) return;
         if (tag == null) {
@@ -1890,6 +1965,7 @@ class VpnController extends ChangeNotifier {
     if (kind == null || _manualDisconnect || !_autoReconnect) return;
     const permanent = {
       AppErrorKind.invalidUrl,
+      AppErrorKind.chainIncomplete,
       AppErrorKind.noProfile,
       AppErrorKind.unsupportedFormat,
       AppErrorKind.vpnPermission,
@@ -1992,9 +2068,27 @@ class VpnController extends ChangeNotifier {
     }
   }
 
+  Future<LocalProxyCore?> _chainGateway() async {
+    if (usesBundledProxy) return _startBundledProxy();
+    if (!Platform.isWindows || !usesTor) return null;
+    // Windows Tor runs outside the client. Never substitute a different
+    // service if a user-selected listener stops answering.
+    final selected = _prefs?.getInt('$_kProxyPort.tor');
+    final savedHost = _prefs?.getString('$_kProxyHost.tor');
+    final host = savedHost == null || savedHost.toLowerCase() == 'localhost'
+        ? '127.0.0.1' : savedHost;
+    if (InternetAddress.tryParse(host)?.isLoopback != true) return null;
+    for (final port in selected == null ? [9050, 9150] : [selected]) {
+      if (port == 2080 || port == 9090) continue;
+      final proxy = LocalProxyCore(host: host, port: port, label: 'Tor');
+      if (await proxy.isReachable()) return proxy;
+    }
+    return null;
+  }
+
   Future<LocalProxyCore?> _startBundledProxy() async {
     try {
-      if (_core == CoreKind.tor) return await _androidCores.startTor();
+      if (usesTor) return await _androidCores.startTor();
       if (await _androidCores.psiphonAvailable()) {
         return await _androidCores.startPsiphon();
       }
@@ -2102,7 +2196,9 @@ class VpnController extends ChangeNotifier {
       final bundle = await _repository.loadRemote();
       await _apply(bundle);
       _refreshFailure = null;
-      if (isConnected) {
+      // A chain is pinned for the whole session. Refresh only the catalog
+      // used on the next connect, never replace a live chain by the raw feed.
+      if (isConnected && !isChain) {
         // Keep the active core's side of the setup when the catalog updates.
         final proxy = isLocalProxyCore ? _activeProxy : null;
         if (proxy != null) {
@@ -2159,6 +2255,7 @@ class VpnController extends ChangeNotifier {
     _sweepCursor = 0;
     _profileJson = bundle.json;
     _catalog = next;
+    _chainCatalog = ChainCatalog.parse(_profileJson, _catalog);
     _catalogGeneration++;
     _updatedAt = bundle.updatedAt;
     if (_core == CoreKind.singbox) {

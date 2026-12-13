@@ -60,7 +60,7 @@ class HomeTab extends StatelessWidget {
               message: strings.errorMessage(error),
               onDismiss: controller.clearError,
               onRetry: switch (error.kind) {
-                AppErrorKind.coreUnavailable => onOpenSettings,
+                AppErrorKind.coreUnavailable || AppErrorKind.chainIncomplete => onOpenSettings,
                 AppErrorKind.connection ||
                 AppErrorKind.serviceStart ||
                 AppErrorKind.vpnPermission =>
@@ -68,6 +68,15 @@ class HomeTab extends StatelessWidget {
                 _ => controller.fetching ? null : controller.refresh,
               },
               retryLabel: strings.retry,
+            ),
+          ),
+        if (controller.isChain)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+            child: OutlinedButton.icon(
+              onPressed: onOpenSettings,
+              icon: const Icon(Icons.link_rounded),
+              label: Text(strings.chainEdit),
             ),
           ),
         if (!controller.isLocalProxyCore) ...[
@@ -195,15 +204,22 @@ class _HeroCard extends StatelessWidget {
     final core = switch (controller.core) {
       CoreKind.singbox => strings.coreSingbox,
       CoreKind.xray => strings.coreXray,
+      CoreKind.chain => strings.chainTitle,
       _ => controller.localProxyLabel,
     };
-    final location = local
+    final location = controller.isChain
+        ? (controller.chainReady || connected ? '\u2066${controller.chainPath}\u2069' : strings.chainEdit)
+        : local
         ? core
         : server == null
         ? strings.fastestAutomatic
         : '${server.flag}  ${countryName(server.countryCode, strings.language)}'
           ' · ${strings.server(server.number)}';
     final state = switch (controller.phase) {
+      VpnPhase.connected when controller.isChain && controller.lastHealthCheckMs == null =>
+        controller.hasHealthSamples
+            ? strings.pick('مسیر پاسخ نمی‌دهد', 'Chain not responding')
+            : strings.pick('در حال بررسی مسیر', 'Checking chain'),
       VpnPhase.connected => strings.secureConnection,
       VpnPhase.connecting => strings.statusConnectingShort,
       VpnPhase.disconnecting => strings.disconnecting,

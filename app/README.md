@@ -19,6 +19,26 @@ active so the core can reach its upstream. Other apps use the VPN. The client's
 HTTPS diagnostics explicitly use the active outbound. Android VPN lockdown or
 an existing per-app allowlist can prevent these modes from starting.
 
+### Proxy chains
+
+While disconnected, select **Settings → Proxy core → Proxy chain**.
+Choose **Servers only** and add at least two different subscription servers,
+or select **Tor** or **Psiphon** and add one or more servers. The list runs
+from entry to exit. Use the up arrow to change the order. The same editor
+appears in Locations. The destination sees the last server's exit IP.
+
+Tor uses the bundled Android service or a Windows loopback SOCKS5 listener
+(default ports 9050 and 9150). Psiphon requires the bundled library and
+an imported configuration as described below. Only one of these services
+can serve as the first hop. Only TCP-capable leaf proxies are offered.
+Non-DNS UDP traffic is rejected. DNS requests use HTTPS via the final hop,
+with the system resolver available for bootstrap. There is no direct
+fallback in the chain profile.
+
+A refresh keeps the current session intact. The saved order uses configuration
+fingerprints so renamed nodes remain selected. Replace removed or changed
+nodes before reconnecting.
+
 ### Preparing the Android cores
 
 Run from the repository root before building the APK:
