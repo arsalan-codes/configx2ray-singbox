@@ -1,0 +1,15 @@
+name: Verify public core sources
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+      - name: Verify the Psiphon list signature
+        run: python3 scripts/verify_psiphon.py
+      - name: Verify the Tor expert bundle
+        if: always()
+        run: python3 scripts/tor_windows.py
