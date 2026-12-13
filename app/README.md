@@ -10,8 +10,8 @@ DoomVpn workspace is a separate implementation.
 | --- | --- |
 | sing-box | Bundled on Android and Windows |
 | Xray | Bundled for Android arm64 and x86_64 and in the Windows release package. Development builds on Windows may use `DOOM_XRAY_BIN`. |
-| Tor | Android starts the bundled Tor service and waits for its first circuit. On Windows, start a separate local Tor proxy. |
-| Psiphon | Android can start the pinned Client Library when the build includes authorized Psiphon provisioning. The upstream library supports arm64 and armv7 on 4 KiB page devices. On Windows, start a separate local Psiphon proxy. |
+| Tor | Android starts Tor in a separate process and waits for its first circuit and SOCKS listener. On Windows, start a separate local Tor proxy. |
+| Psiphon | Bundled on Windows x64 and Android ARM64/ARMv7 devices with 4 KiB pages. Import a distribution configuration in Settings. Windows can also use an external proxy when no configuration has been imported. |
 | Custom | Enter the address and port of a SOCKS5 proxy that supports unauthenticated connections. |
 
 The Android app's own UID is excluded from the VPN while an internal core is
@@ -27,11 +27,23 @@ Run from the repository root before building the APK:
 python3 scripts/prepare_android_cores.py
 ```
 
-This stages verified Xray binaries and the Tor Android library in the ignored
-`app/android/generated-cores` directory. To build an APK with a working
-Psiphon distribution, use a fresh staging directory and supply the
-operator-authorized Psiphon configuration plus embedded entries if the
-configuration does not have a signed remote list:
+This stages verified Xray, Tor and Psiphon libraries in the ignored
+`app/android/generated-cores` directory. Pass `--without-psiphon` to omit Psiphon.
+
+While disconnected, select **Settings → Proxy core → Psiphon → Configure
+Psiphon**. Paste JSON from the authorized distributor and save. Required
+fields are `PropagationChannelId`, `SponsorId`, `RemoteServerListURLs` (an
+array of objects with a base64-encoded HTTPS `URL` and optional
+`OnlyAfterAttempts`), and `RemoteServerListSignaturePublicKey`. Windows
+requires an operator-supplied numeric string `ClientVersion` above 44.
+The importer discards unrelated settings, including local paths and listener
+overrides. Saving checks the format. A successful tunnel still requires a
+valid distribution and a reachable signed list. Clear the import to revert
+to the bundled settings, if present.
+
+To preconfigure Android, use a fresh staging directory and supply the
+operator-authorized configuration plus embedded entries if the
+configuration does not have a signed remote list.
 
 ```sh
 python3 scripts/prepare_android_cores.py --psiphon-config /secure/config.json --psiphon-entries /secure/server-entries.txt
@@ -47,7 +59,7 @@ does not invent credentials or server entries.
 Per-node delay in sing-box uses HTTPS requests through each node. A sweep
 reports their median and records request failures and latency variation for
 ranking. Throughput checks provide a separate signal for automatic selection.
-The home dashboard measures the active route when using Xray, Tor, Psiphon or a
+The dashboard uses the same 390 × 844 logical pixel frame on phone and desktop and shrinks on smaller screens. The home dashboard measures the active route when using Xray, Tor, Psiphon or a
 custom proxy. The Locations list applies to subscription nodes. Tor and
 Psiphon choose their own exit.
 

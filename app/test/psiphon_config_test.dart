@@ -11,6 +11,11 @@ void main() {
     'ListenInterface': 'any',
     'DataRootDirectory': '/tmp',
   };
+  test('Windows requires an operator-provided compatible client version', () {
+    expect(() => parsePsiphonConfig(jsonEncode(config), windows: true), throwsFormatException);
+    final source = jsonEncode({...config, 'ClientVersion': '45'});
+    expect(jsonDecode(parsePsiphonConfig(source, windows: true))['ClientVersion'], '45');
+  });
   test('import strips local paths and network overrides', () {
     final parsed = jsonDecode(parsePsiphonConfig(jsonEncode(config))) as Map;
     expect(parsed.containsKey('ListenInterface'), isFalse);

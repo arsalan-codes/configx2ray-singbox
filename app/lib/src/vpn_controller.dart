@@ -267,7 +267,7 @@ class VpnController extends ChangeNotifier {
   CoreKind get core => _core;
   bool get xrayAvailable => _xrayAvailable && XrayCore.isSupported;
 
-  /// Tor/Psiphon/custom rely on a proxy that is already running on this device.
+  /// Tor, Psiphon and custom routes expose a local proxy to sing-box.
   bool get isLocalProxyCore =>
       _core == CoreKind.tor ||
       _core == CoreKind.psiphon ||
@@ -378,14 +378,20 @@ class VpnController extends ChangeNotifier {
   /// test and move no data, so "never measured" must not outrank "measured and
   /// working".
   double? scoreOf(ServerInfo server) {
+    final now = DateTime.now();
+    final health = _health.of(server.tag);
+    final success = health?.lastSuccessAt;
+    if (health != null && !health.hasFreshThroughput(now) &&
+        (success == null || now.difference(success) > const Duration(minutes: 30)) &&
+        delayOf(server) == 0) return null;
     final base = _health.scoreOf(
       server.tag,
-      DateTime.now(),
+      now,
       fallbackDelay: delayOf(server),
     );
     if (base == null) return null;
     if (mbpsOf(server) != null) return base;
-    return base + (_throughputSampleCount > 0 ? 400 : 0);
+    return base + (_health.hasThroughput(now) ? 400 : 0);
   }
 
   bool isQuarantined(ServerInfo server) =>
@@ -488,6 +494,8 @@ class VpnController extends ChangeNotifier {
     final server = activeServer;
     return server == null ? 0 : delayOf(server);
   }
+
+  bool get hasHealthSamples => _healthChecks > 0;
 
   double get lossPercent {
     if (_healthChecks == 0) return 0;
@@ -1141,15 +1149,6 @@ class VpnController extends ChangeNotifier {
     await _considerAutoSwitch(server);
   }
 
-  /// Number of nodes that carry a throughput sample this session.
-  int get _throughputSampleCount {
-    var count = 0;
-    for (final server in _catalog.servers) {
-      if (mbpsOf(server) != null) count++;
-    }
-    return count;
-  }
-
   /// Tries a few candidate nodes with a real download and keeps the first one
   /// that is actually usable.
   ///
@@ -1557,7 +1556,7 @@ class VpnController extends ChangeNotifier {
 
   Future<void> _sweepDelaysOnce() async {
     await _measureNodes(throughTunnel: true);
-    if (_throughputSampleCount < 1) {
+    if (!_health.hasThroughput(DateTime.now())) {
       await _calibrate();
     } else {
       await _verifyActiveThroughput();
@@ -1583,7 +1582,7 @@ class VpnController extends ChangeNotifier {
       return;
     }
 
-    final all = _catalog.servers;
+    final all = [..._catalog.servers]..sort((a, b) => a.feedRank.compareTo(b.feedRank));
     if (all.isEmpty) return;
     // A full pass over a feed where most nodes are blocked costs minutes of
     // radio time and battery. Sweep a bounded window, rotated every round, and
@@ -1645,7 +1644,7 @@ class VpnController extends ChangeNotifier {
   void _recordDelay(String tag, LatencySeries series, DateTime at) {
     final median = series.medianMs;
     final delays = Map<String, int>.of(_delays);
-    if (median == null) {
+    if (median == null || series.successes * 2 <= series.attempts) {
       delays.remove(tag);
       _health.recordFailure(tag, at);
     } else {
@@ -2157,6 +2156,7 @@ class VpnController extends ChangeNotifier {
           .where((s) => s.identityHash == pinned.identityHash)
           .firstOrNull?.tag;
     }
+    _sweepCursor = 0;
     _profileJson = bundle.json;
     _catalog = next;
     _catalogGeneration++;
@@ -2453,7 +2453,7 @@ class VpnController extends ChangeNotifier {
 
   void _failWith(AppError error) {
     _error = error;
-    final server = _selectedServerTag == null
+    final server = isLocalProxyCore || _selectedServerTag == null
         ? null
         : _catalog.byTag(_selectedServerTag!);
     if (server != null) {

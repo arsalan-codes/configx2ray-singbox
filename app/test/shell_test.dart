@@ -1,11 +1,18 @@
 import 'package:arsalan_confs/src/i18n/language.dart';
 import 'package:arsalan_confs/src/i18n/locale_controller.dart';
 import 'package:arsalan_confs/src/ui/shell.dart';
+import 'package:arsalan_confs/src/theme.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:arsalan_confs/src/update/update_controller.dart';
 import 'package:arsalan_confs/src/vpn_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
+
+class _OfflineController extends VpnController {
+  @override
+  Future<void> refreshProxyAvailability() async {}
+}
 
 /// Renders every tab at a narrow phone size and fails on layout overflows.
 void main() {
@@ -28,7 +35,13 @@ void main() {
           ChangeNotifierProvider<LocaleController>.value(value: locale),
           ChangeNotifierProvider<UpdateController>.value(value: updater),
         ],
-        child: MaterialApp(locale: locale.locale, home: const MainShell()),
+        child: MaterialApp(
+          theme: buildAppTheme(),
+          locale: locale.locale,
+          supportedLocales: const [Locale('fa'), Locale('en')],
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          home: const MainShell(),
+        ),
       ),
     );
     await tester.pump(const Duration(milliseconds: 300));
@@ -78,6 +91,26 @@ void main() {
       expect(tester.takeException(), isNull, reason: label);
     }
   });
+  testWidgets('selecting Tor and returning home does not require a subscription', (tester) async {
+    final controller = _OfflineController();
+    final locale = LocaleController();
+    addTearDown(controller.dispose);
+    addTearDown(locale.dispose);
+    await locale.setLanguage(AppLanguage.en);
+    await pumpShell(tester, controller: controller, locale: locale);
+    await tester.tap(find.text('Settings').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(DropdownButton<CoreKind>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tor').last);
+    await tester.pumpAndSettle();
+    expect(controller.core, CoreKind.tor);
+    await tester.tap(find.text('Home').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Tor'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('desktop and phone share a frame, switch and bottom tabs', (tester) async {
     final controller = VpnController();
     final locale = LocaleController();

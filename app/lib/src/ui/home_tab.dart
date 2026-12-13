@@ -127,7 +127,7 @@ class HomeTab extends StatelessWidget {
           child: Column(
             children: [
               Text(
-                strings.footerNote,
+                controller.isConnected ? strings.footerNote : strings.tapToConnect,
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                   fontSize: 10.5,
@@ -347,6 +347,23 @@ class _MonitorState extends State<_Monitor> {
         builder: (_, revision, child) => Stack(alignment: Alignment.center, children: [
           TrafficChart(usage: c.usageSamples, latency: c.latencySamples, loss: c.lossSamples,
             metric: metric, connected: c.isConnected, height: 110),
+          if (c.isConnected)
+            PositionedDirectional(
+              top: 0, start: 12,
+              child: DecoratedBox(
+                decoration: BoxDecoration(color: Colors.white.withValues(alpha: .92),
+                    borderRadius: BorderRadius.circular(6)),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                  child: Text(switch (metric) {
+                    GraphMetric.usage => c.trafficKnown
+                        ? s.rate(c.downlinkRate + c.uplinkRate) : '—',
+                    GraphMetric.latency => s.delay(c.activeDelay),
+                    GraphMetric.loss => c.hasHealthSamples ? '${s.decimal(c.lossPercent)}%' : '—',
+                  }, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
+                ),
+              ),
+            ),
           if (!c.isConnected)
             Padding(padding: const EdgeInsets.symmetric(horizontal: 18),
               child: Text(s.pick('نمودار پس از اتصال فعال می‌شود', 'Connect to view live activity'),

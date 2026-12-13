@@ -109,7 +109,7 @@ class AndroidCores {
       if (await target.exists()) await target.delete();
       return;
     }
-    final validated = parsePsiphonConfig(configuration);
+    final validated = parsePsiphonConfig(configuration, windows: Platform.isWindows);
     final staging = File('${target.path}.tmp');
     await staging.writeAsString(validated, flush: true);
     await staging.rename(target.path);
@@ -120,7 +120,7 @@ class AndroidCores {
     if (files == null) return null;
     final saved = _override(files);
     if (await saved.exists()) {
-      return {...files, 'config': parsePsiphonConfig(await saved.readAsString()), 'entries': ''};
+      return {...files, 'config': parsePsiphonConfig(await saved.readAsString(), windows: Platform.isWindows), 'entries': ''};
     }
     return files['config']!.isEmpty ? null : files;
   }
@@ -139,7 +139,7 @@ class AndroidCores {
     final generation = _generation;
     final files = await _configuredFiles();
     if (files == null || generation != _generation) {
-      throw StateError('This APK has no active Psiphon provisioning.');
+      throw StateError('No active Psiphon configuration.');
     }
     final start = Isolate.run(() => _startPsiphon(files));
     _startingPsiphon = start;

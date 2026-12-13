@@ -132,6 +132,21 @@ void main() {
     expect(restored.throughputOf('DE-01', t0), isNull);
   });
 
+  test('expired throughput is ignored by both the score and catalog index', () {
+    final book = HealthBook();
+    book.recordSuccess('US-01', 80, t0);
+    expect(book.hasThroughput(t0), isFalse);
+    book.recordThroughput('US-01', 0.1, t0);
+    expect(book.hasThroughput(t0), isTrue);
+    final later = t0.add(const Duration(hours: 1));
+    expect(book.hasThroughput(later), isFalse);
+    expect(book.scoreOf('US-01', later), 80);
+    book.recordThroughput('US-01', 10, later);
+    expect(book.throughputOf('US-01', later), 10);
+    book.prune({});
+    expect(book.hasThroughput(later), isFalse);
+  });
+
   test('stability labels bucket the 0..1 score', () {
     expect(labelFor(null), HealthLabel.unknown);
     expect(labelFor(0.95), HealthLabel.excellent);

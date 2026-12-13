@@ -543,6 +543,9 @@ class _CoreTileState extends State<_CoreTile> {
                   'تنظیمات JSON را از توزیع‌کنندهٔ مورد اعتماد بگیرید. شناسه‌های کانال و حامی، نشانی فهرست سرورها و کلید عمومی امضا لازم است. اطلاعات روی همین دستگاه ذخیره می‌شود.',
                   'Paste trusted distribution JSON with channel and sponsor IDs, signed server list URLs and the public key. Saved on this device.',
                 )),
+                if (Platform.isWindows)
+                  Text(s.pick('نسخهٔ کلاینت ویندوز (ClientVersion) باید بالاتر از ۴۴ باشد.',
+                      'The distribution must specify a Windows ClientVersion above 44.')),
                 const SizedBox(height: 12),
                 TextField(
                   minLines: 3, maxLines: 7, textDirection: TextDirection.ltr,

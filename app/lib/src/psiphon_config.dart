@@ -2,7 +2,7 @@ import 'dart:convert';
 
 /// Import only distribution settings. The app owns paths, ports, logging and
 /// routing, including when a pasted operator file contains other options.
-String parsePsiphonConfig(String input) {
+String parsePsiphonConfig(String input, {bool windows = false}) {
   if (input.length > 512 * 1024) throw const FormatException();
   final source = jsonDecode(input);
   if (source is! Map<String, dynamic>) throw const FormatException();
@@ -33,7 +33,14 @@ String parsePsiphonConfig(String input) {
   }
   final publicKey = field('RemoteServerListSignaturePublicKey');
   if (base64Decode(publicKey).isEmpty) throw const FormatException();
+  final version = source['ClientVersion'];
+  if (version != null || windows) {
+    if (version is! String || (int.tryParse(version) ?? -1) < (windows ? 45 : 0)) {
+      throw const FormatException();
+    }
+  }
   return jsonEncode({
+    if (version != null) 'ClientVersion': version,
     'PropagationChannelId': field('PropagationChannelId'),
     'SponsorId': field('SponsorId'),
     'RemoteServerListURLs': servers,

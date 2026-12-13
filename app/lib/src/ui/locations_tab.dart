@@ -58,10 +58,44 @@ class _LocationsTabState extends State<LocationsTab> {
     }
     final countries = _countries(controller, strings);
     final selectedCountry = controller.selectedServer?.countryCode;
+    final servers = controller.availableServers.toList();
+    final ready = servers.where((s) =>
+        !controller.isQuarantined(s) && controller.delayOf(s) > 0).length;
+    final canMeasure = controller.hasServers && !controller.probingDelays &&
+        !controller.busy && !controller.fetching &&
+        (controller.isConnected || (controller.isWindows && controller.core == CoreKind.singbox));
 
     return ListView(
       padding: const EdgeInsets.only(bottom: 24),
       children: [
+        Material(
+          color: Colors.white,
+          child: Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(18, 8, 8, 8),
+            child: Row(children: [
+              Expanded(child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(strings.serversCount(servers.length),
+                    style: Theme.of(context).textTheme.titleMedium),
+                  Text(controller.probingDelays ? strings.latencyMeasuring :
+                    controller.fetching ? strings.refreshing :
+                    strings.pick('${strings.digits(ready)} سرور با تأخیر معتبر', '$ready with recent latency'),
+                    style: Theme.of(context).textTheme.bodySmall),
+                ],
+              )),
+              IconButton(icon: const Icon(Icons.speed_rounded),
+                tooltip: strings.retestLatency,
+                onPressed: canMeasure ? controller.refreshLatency : null),
+              IconButton(icon: const Icon(Icons.sync_rounded),
+                tooltip: strings.refreshServers,
+                onPressed: controller.busy || controller.fetching || controller.probingDelays
+                    ? null : controller.refresh),
+            ]),
+          ),
+        ),
+        if (controller.fetching || controller.probingDelays)
+          const LinearProgressIndicator(minHeight: 2),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
           child: TextField(
@@ -217,11 +251,13 @@ class _LocationsTabState extends State<LocationsTab> {
         c.code: c.servers.where((s) => !controller.isQuarantined(s))
           .fold<int>(1 << 30, (rank, s) => s.feedRank < rank ? s.feedRank : rank),
     };
+    final scores = {if (_sort == LocationSort.smart)
+      for (final country in list) country.code: _countryScore(country)};
     list.sort((a, b) {
       switch (_sort) {
         case LocationSort.smart:
-          final sa = _countryScore(a);
-          final sb = _countryScore(b);
+          final sa = scores[a.code];
+          final sb = scores[b.code];
           if (sa == null && sb == null) return feedRanks[a.code]!.compareTo(feedRanks[b.code]!);
           if (sa == null) return 1;
           if (sb == null) return -1;
@@ -400,7 +436,7 @@ class _FilterChip extends StatelessWidget {
           duration: const Duration(milliseconds: 160),
           padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
           decoration: BoxDecoration(
-            color: active ? AppColors.ink : AppColors.section,
+            color: active ? AppColors.mintDeep : Colors.white,
             borderRadius: BorderRadius.circular(999),
           ),
           child: Text(

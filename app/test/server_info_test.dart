@@ -33,6 +33,18 @@ const _profile = {
 };
 
 void main() {
+  test('live rate labels format real byte counts in both languages', () {
+    expect(const AppStrings(AppLanguage.en).rate(1024), '1.0 KB/s');
+    expect(const AppStrings(AppLanguage.fa).rate(1536), '۱٫۵ KB/ث');
+  });
+
+  test('feed rank survives country grouping and identity survives renaming', () {
+    final catalog = ServerCatalog.parse(jsonEncode(_profile));
+    expect(catalog.byTag('US-07')!.feedRank, lessThan(catalog.byTag('JP-03')!.feedRank));
+    final changed = ServerCatalog.parse(jsonEncode(_profile).replaceAll('US-07', 'US-09'));
+    expect(changed.byTag('US-09')!.identityHash, catalog.byTag('US-07')!.identityHash);
+  });
+
   test('catalog exposes only location servers, never config groups', () {
     final catalog = ServerCatalog.parse(jsonEncode(_profile));
 

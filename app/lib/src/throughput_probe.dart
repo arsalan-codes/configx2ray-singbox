@@ -38,7 +38,7 @@ typedef ThroughputDownloader =
 class ThroughputProbe {
   ThroughputProbe({ThroughputDownloader? downloader, String? findProxy})
     : _findProxy = findProxy ?? ProfileEndpoints.fallback.findProxy,
-      _download = downloader ?? _defaultDownloader(findProxy);
+      _download = downloader ?? _defaultDownloader(findProxy ?? ProfileEndpoints.fallback.findProxy);
 
   final String _findProxy;
   final ThroughputDownloader _download;
@@ -48,70 +48,52 @@ class ThroughputProbe {
   static Uri targetUri(int bytes) =>
       Uri.parse('https://speed.cloudflare.com/__down?bytes=$bytes');
 
-  static ThroughputDownloader _defaultDownloader(String? findProxy) {
+  static ThroughputDownloader _defaultDownloader(String findProxy) {
     return ({required target, required maxBytes, required budget}) async {
-      final client = HttpClient();
-      try {
-        client
-          ..connectionTimeout = const Duration(seconds: 4)
-          ..idleTimeout = const Duration(seconds: 8)
-          ..autoUncompress = false;
-        if (findProxy != null) {
-          client.findProxy = (_) => findProxy;
-        }
-        final watch = Stopwatch();
-        final warmup = targetUri(1024);
-        try {
-          final warmRequest = await client
-              .getUrl(warmup)
-              .timeout(const Duration(seconds: 6));
-          warmRequest.headers.set(HttpHeaders.cacheControlHeader, 'no-cache');
-          final warmResponse = await warmRequest.close().timeout(
-            const Duration(seconds: 8),
-          );
-          await warmResponse.drain<void>().timeout(const Duration(seconds: 8));
-          if (warmResponse.statusCode != 200) {
-            return const ThroughputSample.failed();
-          }
-        } catch (_) {
-          // A broken tunnel fails the warm-up: that is a failed node, and the
-          // measurement must not be reported as a slow-but-working one.
-          return const ThroughputSample.failed();
-        }
+      final client = HttpClient()
+        ..connectionTimeout = const Duration(seconds: 4)
+        ..idleTimeout = const Duration(seconds: 8)
+        ..autoUncompress = false
+        ..findProxy = (_) => findProxy;
 
-        final request = await client
-            .getUrl(target)
-            .timeout(const Duration(seconds: 8));
+      Future<bool> read(Uri url, int size) async {
+        final request = await client.getUrl(url);
+        request.followRedirects = false;
         request.headers
           ..set(HttpHeaders.cacheControlHeader, 'no-cache')
-          ..set(HttpHeaders.acceptHeader, '*/*');
-        final response = await request.close().timeout(
-          const Duration(seconds: 10),
-        );
-        if (response.statusCode != 200) {
+          ..set(HttpHeaders.acceptEncodingHeader, 'identity');
+        final response = await request.close();
+        final type = response.headers.contentType?.mimeType;
+        if (response.statusCode != 200 || type == 'text/html' ||
+            type == 'application/json' ||
+            (response.contentLength >= 0 && response.contentLength != size)) {
+          return false;
+        }
+        var count = 0;
+        await for (final chunk in response) {
+          count += chunk.length;
+          if (count > size) return false;
+        }
+        return count == size;
+      }
+
+      try {
+        if (!await read(targetUri(1024), 1024).timeout(const Duration(seconds: 8))) {
           return const ThroughputSample.failed();
         }
-        var bytes = 0;
-        final deadline = DateTime.now().add(budget);
-        watch.start();
-        try {
-          await for (final chunk in response.timeout(
-            budget + const Duration(seconds: 2),
-          )) {
-            bytes += chunk.length;
-            if (bytes >= maxBytes) break;
-            if (DateTime.now().isAfter(deadline)) break;
-          }
-        } catch (_) {
-          // Timeouts and resets are judged from the bytes already received.
+        final watch = Stopwatch()..start();
+        if (!await read(target, maxBytes).timeout(budget)) {
+          return const ThroughputSample.failed();
         }
         watch.stop();
-        final elapsed = watch.elapsed;
-        if (bytes < 4096 || elapsed.inMilliseconds < 40) {
-          return ThroughputSample(bytes: bytes, failed: bytes < 4096);
-        }
-        final mbps = computeMbps(bytes, elapsed);
-        return ThroughputSample(mbps: mbps, bytes: bytes);
+        return ThroughputSample(
+          mbps: computeMbps(maxBytes, watch.elapsed),
+          bytes: maxBytes,
+        );
+      } on IOException {
+        return const ThroughputSample.failed();
+      } on TimeoutException {
+        return const ThroughputSample.failed();
       } finally {
         client.close(force: true);
       }

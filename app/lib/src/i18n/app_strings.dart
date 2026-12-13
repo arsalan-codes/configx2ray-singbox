@@ -36,7 +36,7 @@ class AppStrings {
   String get automatic => pick('انتخاب خودکار', 'Automatic');
   String get manualChoice => pick('انتخاب دستی', 'Manual');
   String get automaticSubtitle =>
-      pick('سریع‌ترین سرور بر اساس تاخیر', 'Lowest-latency server');
+      pick('انتخاب با توجه به سرعت، تأخیر و پایداری', 'Ranked by speed, delay and stability');
   String get primary => pick('اصلی', 'Primary');
   String get recommended => pick('پیشنهادی', 'Recommended');
   String get searchServers =>
@@ -307,8 +307,8 @@ class AppStrings {
   String get automaticBadge => pick('خودکار', 'Auto');
   String get smartTitle => pick('اتصال هوشمند', 'Smart connect');
   String get smartBody => pick(
-    'سروری با کمترین تاخیر به‌صورت خودکار انتخاب می‌شود. می‌توانید لوکیشن را دستی انتخاب کنید.',
-    'The lowest-latency server is picked automatically. You can pin a location manually.',
+    'برنامه سرعت دانلود، تأخیر و پایداری سرورها را می‌سنجد. برای ثابت ماندن مسیر، سرور را دستی انتخاب کنید.',
+    'Automatic mode weighs download speed, latency and stability. Choose a server manually to pin it.',
   );
   String get bestLocations => pick('بهترین لوکیشن‌ها', 'Best locations');
   String get seeAll => pick('همه', 'See all');
@@ -637,7 +637,7 @@ class AppStrings {
   }
 
   String rate(int bytesPerSecond) {
-    final value = '$bytes/${isFa ? 'ث' : 's'}';
+    final value = '${bytes(bytesPerSecond)}/${isFa ? 'ث' : 's'}';
     return value;
   }
 

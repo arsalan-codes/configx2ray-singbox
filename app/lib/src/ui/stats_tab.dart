@@ -64,12 +64,9 @@ class _StatsTabState extends State<StatsTab> {
         Container(
           padding: const EdgeInsets.fromLTRB(18, 16, 18, 12),
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              begin: AlignmentDirectional.topStart,
-              end: AlignmentDirectional.bottomEnd,
-              colors: [AppColors.softCyan, AppColors.softPurple],
-            ),
-            borderRadius: BorderRadius.circular(24),
+            color: Colors.white,
+            border: Border.all(color: AppColors.border),
+            borderRadius: BorderRadius.circular(18),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -258,7 +255,7 @@ class _PeriodChip extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: active ? AppColors.ink : AppColors.section,
+            color: active ? AppColors.mintDeep : Colors.white,
             borderRadius: BorderRadius.circular(999),
           ),
           child: Text(

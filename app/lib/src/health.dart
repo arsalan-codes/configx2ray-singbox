@@ -150,7 +150,7 @@ class ServerHealth {
   /// partial failure for ranking, without immediately quarantining the node.
   void recordThroughput(double value, DateTime now) {
     if (value <= 0) return;
-    final previous = mbps;
+    final previous = hasFreshThroughput(now) ? mbps : null;
     mbps = previous == null ? value : previous * 0.6 + value * 0.4;
     mbpsAt = now;
   }
@@ -218,6 +218,27 @@ class HealthBook {
 
   final Map<String, ServerHealth> _servers;
 
+  // Sorting calls scoreOf many times. Cache the newest timestamp instead of
+  // rescanning the entire catalog for each comparison.
+  DateTime? _latestSample;
+  bool _indexed = false;
+
+  bool hasThroughput(DateTime now) {
+    if (!_indexed) {
+      _latestSample = null;
+      for (final health in _servers.values) {
+        final time = health.mbpsAt;
+        if (time != null && health.mbps != null &&
+            (_latestSample == null || time.isAfter(_latestSample!))) {
+          _latestSample = time;
+        }
+      }
+      _indexed = true;
+    }
+    return _latestSample != null &&
+        now.difference(_latestSample!) <= const Duration(minutes: 30);
+  }
+
   ServerHealth? of(String tag) => _servers[tag];
 
   void recordLatencySeries(
@@ -264,6 +285,7 @@ class HealthBook {
   }
 
   void recordThroughput(String tag, double mbps, DateTime now) {
+    _indexed = false;
     _servers
         .putIfAbsent(tag, () => ServerHealth(tag: tag))
         .recordThroughput(mbps, now);
@@ -277,6 +299,7 @@ class HealthBook {
 
   /// Clears throughput samples, e.g. after a network change invalidated them.
   void clearThroughput() {
+    _indexed = false;
     for (final health in _servers.values) {
       health.clearThroughput();
     }
@@ -284,6 +307,7 @@ class HealthBook {
 
   /// Drops entries for servers that no longer exist in the subscription.
   void prune(Set<String> validTags) {
+    _indexed = false;
     _servers.removeWhere((tag, _) => !validTags.contains(tag));
   }
 
