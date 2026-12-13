@@ -11,9 +11,9 @@ MODULE = "gitlab.torproject.org/tpo/anti-censorship/pluggable-transports/lyrebir
 VERSION = "v0.0.0-20261201155143-0332f937b740"
 SHA256 = "664a185e2cf66a1d82dc9ab6a77bad02055764ddecd8563b91ffaa19e9ab12e5"
 TARGETS = {
-    "arm64-v8a": ("arm64", "aarch64"),
-    "armeabi-v7a": ("arm", "armv7a"),
-    "x86_64": ("amd64", "x86_64"),
+    "arm64-v8a": ("arm64", "aarch64-linux-android"),
+    "armeabi-v7a": ("arm", "armv7a-linux-androideabi"),
+    "x86_64": ("amd64", "x86_64-linux-android"),
 }
 
 
