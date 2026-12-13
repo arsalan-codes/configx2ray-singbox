@@ -31,68 +31,57 @@ async function waitForInbound(port, timeoutMs) {
   return false;
 }
 
-/**
- * Download a bounded slice of a public file through one local inbound and
- * return the measured throughput in Mbit/s. A node can answer TCP and even
- * a 204 delay test while its real throughput is unusable, which is exactly the
- * "connected but crawling" case.
- *
- * A tiny warm-up request opens the tunnel first, so the measurement is the
- * body transfer speed rather than TLS handshake time. A node with a broken
- * tunnel fails the warm-up and is reported as null.
- */
+/** Two bounded transfers on a warm tunnel. Include response latency and exclude
+ * cleanup time. A truncated 200 or an HTML landing page isn't a speed test. */
+export async function downloadSample(url, bytes, request, now = () => performance.now()) {
+  const target = new URL(url);
+  target.searchParams.set("bytes", String(bytes));
+  const start = now();
+  const response = await request(target);
+  const type = response.headers.get("content-type") ?? "";
+  if (response.status !== 200 || !response.body || /text\/html|application\/json/i.test(type)) {
+    await response.body?.cancel();
+    return null;
+  }
+  let read = 0;
+  for await (const chunk of response.body) {
+    read += chunk.length;
+    if (read >= bytes) break;
+  }
+  if (read !== bytes) return null;
+  return { bytes, elapsedMs: Math.max(1, now() - start) };
+}
+
 async function measureThroughput(port, options) {
   const { url, timeoutMs, targetBytes, minBytes } = options;
   const dispatcher = new ProxyAgent({ uri: `http://127.0.0.1:${port}`, connectTimeout: 6000 });
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
-  let bytes = 0;
-  let startedAt = null;
-
+  const request = (target) => fetch(target, {
+    dispatcher,
+    signal: controller.signal,
+    redirect: "error",
+    headers: { "cache-control": "no-cache", "accept-encoding": "identity" },
+  });
+  const failure = { mbps: null, bytes: 0 };
   try {
-    // Warm-up: same origin and same keep-alive tunnel as the measured request.
-    const warmUrl = new URL(url);
-    warmUrl.searchParams.set("bytes", "1024");
-    const warm = await fetch(warmUrl, {
-      dispatcher,
-      signal: controller.signal,
-      headers: { "cache-control": "no-cache" },
-    });
-    await warm.arrayBuffer();
-    if (!warm.ok) return { mbps: null, bytes: 0 };
-
-    const response = await fetch(url, {
-      dispatcher,
-      signal: controller.signal,
-      headers: { "cache-control": "no-cache", accept: "*/*" },
-    });
-    if (!response.ok || !response.body) return { mbps: null, bytes: 0 };
-
-    startedAt = performance.now();
-    for await (const chunk of response.body) {
-      bytes += chunk.length;
-      if (bytes >= targetBytes) break;
-      if (performance.now() - startedAt > timeoutMs) break;
+    if (!await downloadSample(url, 1024, request)) return failure;
+    const first = Math.floor(targetBytes / 2);
+    const sizes = first >= minBytes ? [first, targetBytes - first] : [targetBytes];
+    let elapsedMs = 0;
+    for (const size of sizes) {
+      const sample = await downloadSample(url, size, request);
+      if (!sample) return failure;
+      elapsedMs += sample.elapsedMs;
     }
+    return { mbps: targetBytes * 8 / elapsedMs / 1000, bytes: targetBytes };
   } catch {
-    // aborted or broken tunnel: judged below from the bytes we did get
+    return failure;
   } finally {
     clearTimeout(timer);
-    try {
-      controller.abort();
-    } catch {
-      // already aborted
-    }
-    try {
-      await dispatcher.close();
-    } catch {
-      // best effort
-    }
+    controller.abort();
+    await dispatcher.destroy().catch(() => {});
   }
-
-  if (startedAt === null || bytes < minBytes) return { mbps: null, bytes };
-  const seconds = Math.max(0.05, (performance.now() - startedAt) / 1000);
-  return { mbps: (bytes * 8) / seconds / 1e6, bytes };
 }
 
 async function runPool(items, limit, worker) {

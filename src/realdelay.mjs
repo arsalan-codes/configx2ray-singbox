@@ -50,6 +50,31 @@ async function measure(port, tag, url, timeoutMs) {
   }
 }
 
+// Keep cold and warm samples. A single fast handshake must never qualify a
+// tunnel that fails most requests. Missing Clash endpoints are not timeouts.
+export function summarizeDelays(samples) {
+  const attempted = samples.filter((ms) => ms !== undefined);
+  if (!attempted.length) return undefined;
+  const values = attempted.filter((ms) => Number.isFinite(ms) && ms > 0).sort((a, b) => a - b);
+  const hits = values.length;
+  const attempts = attempted.length;
+  const ms = hits > attempts / 2
+    ? Math.round((values[(hits - 1) >> 1] + values[hits >> 1]) / 2) : null;
+  const jitterMs = hits > 1 ? values[hits - 1] - values[0] : 0;
+  return { ms, attempts, hits, jitterMs };
+}
+
+export async function sampleDelay(urls, read) {
+  const samples = [];
+  for (const url of urls) {
+    const ms = await read(url);
+    if (ms === undefined) return undefined;
+    samples.push(ms);
+    if (samples.filter((v) => v === null).length >= Math.ceil(urls.length / 2)) break;
+  }
+  return summarizeDelays(samples);
+}
+
 async function runPool(items, limit, worker) {
   const results = new Map();
   let cursor = 0;
@@ -111,7 +136,8 @@ export async function realDelayTest(entries, options) {
   });
   child.stdout.on("data", () => {});
 
-  let results = new Map();
+  const results = new Map();
+  const samples = new Map();
   try {
     const ready = await waitForApi(apiPort, startupTimeoutMs);
     if (!ready) {
@@ -119,14 +145,20 @@ export async function realDelayTest(entries, options) {
       return { results, startedAt, tested: 0 };
     }
     log.info(`real-delay: testing ${parsed.length} node(s) against ${url} (timeout ${timeoutMs}ms, concurrency ${concurrency})`);
+    const count = Math.max(1, Math.min(5, Math.floor(options.samples || 3)));
+    const urls = Array.from({ length: count }, (_, i) =>
+      i % 2 ? options.secondaryUrl || url : url);
     const measured = await runPool(
       parsed.map((item) => item.tag),
       concurrency,
-      (tag) => measure(apiPort, tag, url, timeoutMs)
+      (tag) => sampleDelay(urls, (target) => measure(apiPort, tag, target, timeoutMs))
     );
     for (const item of parsed) {
       const value = measured.get(item.tag);
-      if (value !== undefined) results.set(item.entry.key, value);
+      if (value !== undefined) {
+        results.set(item.entry.key, value.ms);
+        samples.set(item.entry.key, value);
+      }
     }
     const notExposed = [...measured.values()].filter((value) => value === undefined).length;
     if (notExposed) log.info(`real-delay: ${notExposed} node(s) are not exposed by the Clash API (left unverified)`);
@@ -146,11 +178,11 @@ export async function realDelayTest(entries, options) {
 
   const passed = [...results.values()].filter((value) => typeof value === "number").length;
   log.info(`real-delay: ${passed}/${results.size} node(s) returned a real response`);
-  return { results, startedAt, tested: results.size };
+  return { results, samples, startedAt, tested: results.size };
 }
 
 /** Write results into entries; refuse to trust a run where almost nothing passed. */
-export function applyRealDelay(entries, { results, startedAt }, { minPassRate = 0.1 } = {}) {
+export function applyRealDelay(entries, { results, samples, startedAt }, { minPassRate = 0.1 } = {}) {
   if (!results.size) return { applied: false, passed: 0, failed: 0, reason: "no measurable node" };
 
   const passed = [...results.values()].filter((value) => typeof value === "number").length;
@@ -165,7 +197,19 @@ export function applyRealDelay(entries, { results, startedAt }, { minPassRate = 
   let applied = 0;
   for (const entry of entries) {
     if (!results.has(entry.key)) continue;
-    entry.realDelay = { ms: results.get(entry.key), at: startedAt };
+    const sample = samples?.get(entry.key);
+    const previous = entry.realDelay;
+    const age = Date.parse(startedAt) - Date.parse(previous?.at);
+    const current = results.get(entry.key);
+    if (sample) {
+      const rate = sample.hits / sample.attempts;
+      // The current sweep dominates. Long outages do not poison a recovered node.
+      const prior = age >= 0 && age < 24 * 3600000 ? previous.reliability : undefined;
+      const reliability = Number.isFinite(prior) ? 0.65 * rate + 0.35 * prior : rate;
+      entry.realDelay = { ...sample, ms: current, at: startedAt, reliability: +reliability.toFixed(3) };
+    } else {
+      entry.realDelay = { ms: current, at: startedAt };
+    }
     applied++;
   }
   return { applied: true, passed, failed: results.size - passed, reason: "", entries: applied };

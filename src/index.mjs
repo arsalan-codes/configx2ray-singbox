@@ -254,6 +254,7 @@ async function main() {
             const candidates = store.entries.filter((entry) => entry.alive !== false);
             const chunkSize = config.realDelay.chunkSize ?? 60;
             const results = new Map();
+            const samples = new Map();
             const startedAt = new Date().toISOString();
             for (let index = 0; index < candidates.length; index += chunkSize) {
               const chunk = candidates.slice(index, index + chunkSize);
@@ -264,8 +265,9 @@ async function main() {
                 apiPort: (config.realDelay.apiPort ?? 19090) + index / chunkSize,
               });
               for (const [key, value] of measured.results) results.set(key, value);
+              for (const [key, value] of measured.samples ?? []) samples.set(key, value);
             }
-            const applied = applyRealDelay(store.entries, { results, startedAt }, config.realDelay);
+            const applied = applyRealDelay(store.entries, { results, samples, startedAt }, config.realDelay);
             if (applied.applied) {
               log.info(`real-delay: ${applied.passed} passed, ${applied.failed} failed (failures dropped from the profile)`);
             }
@@ -282,7 +284,8 @@ async function main() {
             const candidates = store.entries.filter((entry) => {
               if (entry.alive === false || freshRealDelay(entry) === null) return false;
               const speed = freshSpeed(entry);
-              return speed === undefined || speed === null;
+              return speed == null || speed < config.speed.minMbps ||
+                (entry.realDelay?.reliability < 0.85 && Date.now() - Date.parse(entry.speed.at) > 3600000);
             });
             if (!candidates.length) {
               log.info("speed: every usable node already has a fresh measurement");

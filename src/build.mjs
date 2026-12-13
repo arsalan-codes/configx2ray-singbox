@@ -11,7 +11,8 @@ export const REAL_DELAY_TTL_MS = 6 * 60 * 60 * 1000;
 export function freshRealDelay(entry) {
   const value = entry?.realDelay;
   if (!value || !value.at) return undefined;
-  if (Date.now() - Date.parse(value.at) > REAL_DELAY_TTL_MS) return undefined;
+  const age = Date.now() - Date.parse(value.at);
+  if (!Number.isFinite(age) || age < -60000 || age > REAL_DELAY_TTL_MS) return undefined;
   return value.ms;
 }
 
@@ -19,7 +20,8 @@ export function freshRealDelay(entry) {
 export function freshSpeed(entry) {
   const value = entry?.speed;
   if (!value || !value.at) return undefined;
-  if (Date.now() - Date.parse(value.at) > REAL_DELAY_TTL_MS) return undefined;
+  const age = Date.now() - Date.parse(value.at);
+  if (!Number.isFinite(age) || age < -60000 || age > REAL_DELAY_TTL_MS) return undefined;
   return value.mbps;
 }
 
@@ -56,6 +58,29 @@ function pad(value, width) {
   return String(value).padStart(width, "0");
 }
 
+// Estimated wait for a 256 KiB transfer with a penalty for retries and
+// delay variation. Measurements are evidence tiers, not synthetic ping values.
+export function qualityOf(entry) {
+  const delay = freshRealDelay(entry);
+  const speed = freshSpeed(entry);
+  const timed = Number.isFinite(delay) && delay > 0;
+  const transferred = Number.isFinite(speed) && speed > 0;
+  const tier = timed && transferred ? 0 : transferred ? 1 : timed ? 2 : 3;
+  const reliability = timed ? entry.realDelay.reliability ?? 1 : 0;
+  const jitter = timed ? entry.realDelay.jitterMs ?? 0 : 0;
+  const transfer = transferred ? 2097.152 / speed : 0;
+  const cost = (timed ? delay : 0) + Math.min(jitter, 3000) * 0.5 +
+    Math.min(transfer, 10000) + 1800 * (1 - reliability);
+  return { tier, cost };
+}
+
+function compareQuality(a, b) {
+  const left = qualityOf(a.entry);
+  const right = qualityOf(b.entry);
+  return left.tier - right.tier || left.cost - right.cost ||
+    String(a.entry.key).localeCompare(String(b.entry.key));
+}
+
 function orderParsed(parsed, order) {
   const copy = [...parsed];
   const delayOf = (item) =>
@@ -65,7 +90,9 @@ function orderParsed(parsed, order) {
     return typeof value === "number" ? value : -1;
   };
 
-  if (order === "speed") {
+  if (order === "quality") {
+    copy.sort(compareQuality);
+  } else if (order === "speed") {
     // Fastest countries first, then the fastest node inside each country.
     const best = new Map();
     for (const item of copy) {
@@ -249,10 +276,10 @@ export function buildOutbounds(entries, { profileName = "proxy", naming = {}, ov
     }
   }
 
-  const named = nameItems(parsed, { naming, overrides, profileName });
+
   const byIdentity = new Map();
   let duplicates = 0;
-  for (const item of named) {
+  for (const item of parsed) {
     const identity = outboundIdentity(item.outbound);
     const current = byIdentity.get(identity);
     if (!current) {
@@ -260,9 +287,11 @@ export function buildOutbounds(entries, { profileName = "proxy", naming = {}, ov
       continue;
     }
     duplicates++;
-    if (preferCopy(item, current)) byIdentity.set(identity, item);
+    const better = naming.order === "quality"
+      ? compareQuality(item, current) < 0 : preferCopy(item, current);
+    if (better) byIdentity.set(identity, item);
   }
-  const items = [...byIdentity.values()];
+  const items = nameItems([...byIdentity.values()], { naming, overrides, profileName });
 
   return {
     items,
@@ -272,8 +301,9 @@ export function buildOutbounds(entries, { profileName = "proxy", naming = {}, ov
     duplicates,
     unreachable,
     realDelayFailed,
+    duplicates,
     tooSlow,
-    used: parsed.map((i) => i.entry),
+    used: items.map((i) => i.entry),
   };
 }
 
@@ -537,13 +567,17 @@ export function writeOutputs(config, entries) {
 
   // `auto` is the default group: everything that is not a sanctioned/domestic exit.
   // Unknown-country nodes stay in `auto` (speed) but not in `gemini` (correctness).
-  const autoTags = items.filter(allowed).map((item) => item.outbound.tag);
+  const verified = items.filter((item) => allowed(item) && qualityOf(item.entry).tier < 3);
+  const pool = naming.order === "quality" && verified.length ? verified : items.filter(allowed);
+  const autoTags = pool.map((item) => item.outbound.tag);
   const geminiTags = items
     .filter((item) => item.country && allowed(item))
     .map((item) => item.outbound.tag);
   const fastFloor = config.speed?.fastMbps ?? 3;
-  const fastTags = items
-    .filter((item) => allowed(item) && typeof freshSpeed(item.entry) === "number" && freshSpeed(item.entry) >= fastFloor)
+  const fastTags = pool
+    .filter((item) => typeof freshSpeed(item.entry) === "number" && freshSpeed(item.entry) >= fastFloor)
+    .filter((item) => naming.order !== "quality" || freshRealDelay(item.entry) === undefined ||
+        ((item.entry.realDelay.reliability ?? 1) >= 0.8 && (item.entry.realDelay.jitterMs ?? 0) <= 500))
     .map((item) => item.outbound.tag);
 
   const singbox = buildSingboxConfig(outbounds, {
@@ -582,10 +616,14 @@ export function writeOutputs(config, entries) {
     skippedReasons: countBy(skipped.map((item) => ({ reason: item.reason })), "reason"),
     unreachable,
     realDelayFailed,
+    duplicates,
     tooSlow,
     probedAlive: entries.filter((entry) => entry.alive === true).length,
     probedDead: entries.filter((entry) => entry.alive === false).length,
     realDelayPassed: entries.filter((entry) => typeof freshRealDelay(entry) === "number").length,
+    verifiedTunnels: verified.length,
+    medianJitterMs: median(items.filter((i) => Number.isFinite(freshRealDelay(i.entry)))
+      .map((i) => i.entry.realDelay.jitterMs).filter(Number.isFinite)),
     realDelayFailedTotal: entries.filter((entry) => freshRealDelay(entry) === null).length,
     speedMeasured: items.filter((item) => typeof freshSpeed(item.entry) === "number").length,
     speedMedianMbps: median(items.map((item) => freshSpeed(item.entry)).filter((value) => typeof value === "number")),
