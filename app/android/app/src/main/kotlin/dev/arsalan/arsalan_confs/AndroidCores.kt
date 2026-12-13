@@ -35,7 +35,8 @@ internal class AndroidCores(private val context: Context) {
                         val paths = runCatching { xray() }.getOrNull()
                         handler.post { result.success(paths) }
                     }.start()
-                    "startTor" -> startTor(result)
+                    "startTor" -> startTor(result, call.argument<String>("mode") ?: "direct",
+                        call.argument<List<String>>("lines") ?: emptyList())
                     "stopTor" -> {
                         stopTor()
                         result.success(null)
@@ -95,11 +96,27 @@ internal class AndroidCores(private val context: Context) {
         )
     }
 
-    private fun startTor(result: MethodChannel.Result) {
+    private fun startTor(result: MethodChannel.Result, mode: String, lines: List<String>) {
         if (torConnection != null) {
             result.error("core_busy", "Tor is already running.", null)
             return
         }
+        require(mode in setOf("direct", "vanilla", "obfs2", "obfs3", "obfs4", "snowflake",
+            "webtunnel", "meek_lite", "scramblesuit"))
+        require((mode == "direct") == lines.isEmpty() && lines.size <= 32)
+        val options = buildString {
+            if (lines.isNotEmpty()) appendLine("UseBridges 1")
+            if (mode != "direct" && mode != "vanilla") {
+                val helper = nativeLibrary("libdoom_pt.so")
+                require(helper.canExecute())
+                appendLine("ClientTransportPlugin $mode exec ${helper.absolutePath}")
+            }
+            lines.forEach { line ->
+                require(line.all { it in ' '..'~' && it != '\\' && it != '#' })
+                appendLine("Bridge $line")
+            }
+        }
+        File(context.noBackupFilesDir, "tor-bridges.conf").writeText(options)
         torResult = result
         val connection = object : ServiceConnection {
             private fun fail() {

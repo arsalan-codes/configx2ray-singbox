@@ -201,7 +201,18 @@ class UpdateController extends ChangeNotifier {
     _phase = UpdatePhase.error;
   }
 
+  bool _installing = false;
   Future<void> downloadAndInstall() async {
+    if (_installing || _phase == UpdatePhase.checking) return;
+    _installing = true;
+    try {
+      await _runInstall();
+    } finally {
+      _installing = false;
+    }
+  }
+
+  Future<void> _runInstall() async {
     if (!updateAvailable && _phase != UpdatePhase.available) return;
     final release = _release;
     final manifest = _manifest;
@@ -304,6 +315,9 @@ class UpdateController extends ChangeNotifier {
   }
 
   Future<void> _installAndroid(File apk) async {
+    if (!await AndroidInstaller.compatible(apk.path)) {
+      throw const UpdateException('incompatible', 'Check the package, version and signing certificate.');
+    }
     final allowed = await AndroidInstaller.canInstall();
     if (!allowed) {
       await AndroidInstaller.openInstallSettings();

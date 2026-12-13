@@ -13,7 +13,7 @@ class AppStrings {
 
   // --------------------------------------------------------------- branding
 
-  static const appVersion = '0.7.0';
+  static const appVersion = '0.8.0';
 
   String get appName => 'DOOM VPN';
   String get tagline => pick('VPN سریع و امن', 'Fast, secure VPN');

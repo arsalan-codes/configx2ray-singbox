@@ -103,7 +103,7 @@ def package_windows(build, destination, archive, *, include_psiphon=True):
                 f"Upstream release: https://github.com/{XRAY_REPO}/releases/tag/{XRAY_VERSION}\n",
             )
         with ZipFile(staged) as package:
-            for name in ("tor/tor.exe", "data/geoip", "data/geoip6"):
+            for name in ("tor/tor.exe", "tor/pluggable_transports/lyrebird.exe", "data/geoip", "data/geoip6"):
                 if not package.getinfo("tor-bundle/" + name).file_size:
                     raise ValueError(f"Missing Tor file: {name}")
             if sys.platform == "win32":
@@ -150,6 +150,7 @@ def verify_android_cores(path, abi, *, include_psiphon=True):
             raise ValueError(f"{path.name} native ABIs are {sorted(found_abis)} rather than {abi}.")
         required = [
             f"lib/{abi}/libtor.so",
+            f"lib/{abi}/libdoom_pt.so",
             "assets/doom-cores/SOURCES.txt",
         ]
         if abi in ("arm64-v8a", "x86_64"):

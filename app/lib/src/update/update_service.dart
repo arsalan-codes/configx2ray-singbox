@@ -42,8 +42,7 @@ class UpdateService {
   static const defaultManifestUrl = String.fromEnvironment(
     'UPDATE_MANIFEST_URL',
     defaultValue:
-        'https://raw.githubusercontent.com/arsalan-codes/configx2ray-singbox/'
-        'main/dist/app-update.json',
+        'https://github.com/arsalan-codes/configx2ray-singbox/releases/latest/download/app-update.json',
   );
 
   final http.Client _client;
@@ -52,7 +51,16 @@ class UpdateService {
   Future<UpdateManifest> fetchManifest({
     Duration timeout = const Duration(seconds: 15),
   }) async {
-    final uri = Uri.tryParse(manifestUrl);
+    try {
+      return await _fetch(manifestUrl, timeout);
+    } on UpdateException {
+      if (manifestUrl != 'https://github.com/arsalan-codes/configx2ray-singbox/releases/latest/download/app-update.json') rethrow;
+      return _fetch('https://raw.githubusercontent.com/arsalan-codes/configx2ray-singbox/main/dist/app-update.json', timeout);
+    }
+  }
+
+  Future<UpdateManifest> _fetch(String location, Duration timeout) async {
+    final uri = Uri.tryParse(location);
     if (uri == null || uri.scheme != 'https') {
       throw const UpdateException('invalid_url', 'The update feed must use HTTPS.');
     }
@@ -94,6 +102,12 @@ class UpdateService {
   }) async {
     await directory.create(recursive: true);
     final target = File('${directory.path}${Platform.pathSeparator}$fileName');
+    cancelToken.throwIfCancelled();
+    if (await verifyFile(target, release)) {
+      cancelToken.throwIfCancelled();
+      onProgress?.call(release.size, release.size);
+      return target;
+    }
     if (await target.exists()) {
       try {
         await target.delete();
@@ -121,10 +135,10 @@ class UpdateService {
     );
     final output = target.openWrite();
     try {
-      await for (final chunk in response.stream) {
+      await for (final chunk in response.stream.timeout(const Duration(seconds: 30))) {
         cancelToken.throwIfCancelled();
         received += chunk.length;
-        if (received > release.size + 1024) {
+        if (received > release.size) {
           throw const UpdateException('size_mismatch', 'The download is larger than declared.');
         }
         output.add(chunk);

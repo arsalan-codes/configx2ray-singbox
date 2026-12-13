@@ -6,10 +6,27 @@ import 'package:flutter_sing_box/flutter_sing_box.dart';
 import 'package:http/http.dart' as http;
 import 'package:path/path.dart' as p;
 
+import 'package:crypto/crypto.dart';
+import 'proxy_core.dart';
 import 'errors.dart';
 import 'profile_tuning.dart';
 
-/// Subscription used by the app; the user never sees or edits this value.
+class Feed {
+  const Feed(this.name, this.url, this.core);
+  final String name, url, core;
+  String get id => sha256.convert(utf8.encode('$core|$url')).toString();
+  Map<String, String> toJson() => {'name': name, 'url': url, 'core': core};
+  static List<Feed> restore(String? value) {
+    try {
+      return [for (final row in jsonDecode(value ?? '[]') as List)
+        Feed(row['name'], row['url'], row['core'])];
+    } catch (_) {
+      return [];
+    }
+  }
+}
+
+
 const defaultSubscriptionUrl =
     'https://raw.githubusercontent.com/arsalan-codes/configx2ray-singbox/main/dist/arsalanConfs.json';
 
@@ -43,34 +60,90 @@ class SubscriptionRepository {
 
   static const _cacheProfileId = 1;
 
-  Future<ProfileBundle> loadRemote() async {
-    final uri = Uri.tryParse(_url.trim());
-    if (uri == null || !(uri.isScheme('http') || uri.isScheme('https'))) {
+  Future<ProfileBundle> loadRemote({Feed? source}) async {
+    final uri = Uri.tryParse((source?.url ?? _url).trim());
+    if (uri == null || uri.host.isEmpty || uri.userInfo.isNotEmpty || !(uri.isScheme('http') || uri.isScheme('https'))) {
       throw const SubscriptionException(AppError(AppErrorKind.invalidUrl));
     }
-    final http.Response response;
     try {
-      response = await _client
-          .get(uri, headers: const {'Accept': '*/*'})
-          .timeout(const Duration(seconds: 30));
-    } on Exception {
+      final response = await _client.send(http.Request('GET', uri)).timeout(const Duration(seconds: 20));
+      if (response.statusCode < 200 || response.statusCode >= 300) {
+        await response.stream.listen(null).cancel();
+        throw SubscriptionException(AppError(AppErrorKind.httpStatus, statusCode: response.statusCode));
+      }
+      final bytes = <int>[];
+      await for (final chunk in response.stream.timeout(const Duration(seconds: 15))) {
+        if (bytes.length + chunk.length > 12 * 1024 * 1024) {
+          throw const SubscriptionException(AppError(AppErrorKind.unsupportedFormat));
+        }
+        bytes.addAll(chunk);
+      }
+      final body = utf8.decode(bytes, allowMalformed: true);
+      if (source != null) return _custom(body, source.name);
+      return _parse(body);
+    } on SubscriptionException {
+      rethrow;
+    } catch (_) {
       throw const SubscriptionException(AppError(AppErrorKind.network));
     }
-    if (response.statusCode < 200 || response.statusCode >= 300) {
-      throw SubscriptionException(
-        AppError(AppErrorKind.httpStatus, statusCode: response.statusCode),
-      );
+  }
+
+  static Future<Map<String, dynamic>> _convert(String text) async {
+    final data = RegExp(r'^[a-zA-Z0-9+.-]+://').hasMatch(text)
+        ? base64Encode(utf8.encode(text)) : text;
+    return (await SingBoxConfigProvider.provide(data)).toJson();
+  }
+
+  // A third-party subscription supplies nodes only. Never accept its
+  // controller, routing rules, file paths, listeners or executable plugins.
+  static Future<ProfileBundle> _custom(String body, String name) async {
+    try {
+      final text = body.trim();
+      final data = text.startsWith('{') ? jsonDecode(text) as Map : await _convert(text);
+      const types = {'vmess', 'vless', 'trojan', 'shadowsocks', 'socks', 'http',
+        'hysteria', 'hysteria2', 'tuic', 'anytls', 'shadowtls', 'naive', 'ssh'};
+      final nodes = <Map<String, dynamic>>[];
+      final tags = <String>{'direct', 'external', 'GLOBAL'};
+      for (final node in (data['outbounds'] as List).whereType<Map<String, dynamic>>()) {
+        if (!types.contains(node['type']) || node['server'] is! String ||
+            (node['server'] as String).trim().isEmpty || node['server_port'] is! int ||
+            node['server_port'] < 1 || node['server_port'] > 65535 ||
+            RegExp(r'"(?:[^"]*_path|plugin|detour|bind_interface|routing_mark|domain_resolver)"\s*:').hasMatch(jsonEncode(node))) continue;
+        final base = node['tag']?.toString().trim();
+        var tag = base == null || base.isEmpty ? 'Node ${nodes.length+1}' : base;
+        var index = 1;
+        while (!tags.add(tag)) { tag = '$base #${++index}'; }
+        nodes.add({...node, 'tag': tag});
+      }
+      if (nodes.isEmpty) throw const FormatException();
+      final config = LocalProxyCore.routedProfile(outbounds: [
+        {'type':'selector', 'tag':'external', 'default':nodes.first['tag'],
+          'outbounds':[for (final node in nodes) node['tag']]},
+        ...nodes,
+        {'type':'direct', 'tag':'direct'},
+      ]);
+      return ProfileBundle(json: config, name: name, nodes: nodes.length, updatedAt: DateTime.now());
+    } catch (_) {
+      throw const SubscriptionException(AppError(AppErrorKind.unsupportedFormat));
     }
-    return _parse(
-      utf8.decode(response.bodyBytes, allowMalformed: true),
-      uri: uri,
-    );
+  }
+
+  Future<String> _path(Feed? source) async {
+    if (source == null) return CoreStorage().getProfilePath(_cacheProfileId);
+    final dir = await CoreStorage().getStorageDirectory();
+    await dir.create(recursive: true);
+    return p.join(dir.path, 'feed-${source.id}.json');
+  }
+
+  Future<void> deleteCache(Feed source) async {
+    final file = File(await _path(source));
+    if (await file.exists()) await file.delete();
   }
 
   /// Reads the cached profile written by the last successful import.
-  Future<String?> readCachedProfile() async {
+  Future<String?> readCachedProfile({Feed? source}) async {
     try {
-      final path = await CoreStorage().getProfilePath(_cacheProfileId);
+      final path = await _path(source);
       final file = File(path);
       if (!await file.exists()) return null;
       final text = await file.readAsString();
@@ -80,8 +153,8 @@ class SubscriptionRepository {
     }
   }
 
-  Future<void> writeCachedProfile(String json) async {
-    final path = await CoreStorage().getProfilePath(_cacheProfileId);
+  Future<void> writeCachedProfile(String json, {Feed? source}) async {
+    final path = await _path(source);
     await File(path).writeAsString(json, flush: true);
   }
 
@@ -101,7 +174,7 @@ class SubscriptionRepository {
     core.setSelectedProfileName(profileName);
   }
 
-  Future<ProfileBundle> _parse(String body, {required Uri uri}) async {
+  Future<ProfileBundle> _parse(String body) async {
     final trimmed = body.trim();
     if (trimmed.isEmpty) {
       throw const SubscriptionException(AppError(AppErrorKind.emptyResponse));
@@ -121,12 +194,12 @@ class SubscriptionRepository {
     }
 
     try {
-      final result = await ProfileService().fetchAndParse(link: uri);
+      final result = await _convert(trimmed);
       return ProfileBundle(
         json: const JsonEncoder.withIndent('  ')
-            .convert(result.singBox.toJson()),
+            .convert(result),
         name: 'arsalanConfs',
-        nodes: result.outboundsCount,
+        nodes: _countNodes(result),
         updatedAt: DateTime.now(),
       );
     } catch (_) {

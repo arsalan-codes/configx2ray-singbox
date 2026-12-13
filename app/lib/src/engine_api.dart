@@ -27,6 +27,12 @@ class LatencySeries {
 
   final List<DelayResult> samples;
 
+  // Never score a lone response or an unavailable controller as healthy.
+  double? get confirmedScore {
+    if (successes < 2 || successes * 2 <= attempts) return null;
+    return medianMs!.toDouble() + (jitterMs ?? 0) * .5 + 500 * (attempts - successes);
+  }
+
   int get attempts => samples.length;
   int get successes => samples.where((sample) => sample.delayMs != null).length;
   bool get unavailable => samples.every((sample) => sample.unavailable);

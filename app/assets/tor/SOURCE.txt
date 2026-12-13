@@ -1,0 +1,1 @@
+Public bridge descriptors from Orbot (Guardian Project), https://github.com/guardianproject/Orbot/blob/dac05c7ec9f8ac93be12f675e0f4966b42059dc7/app/src/main/assets/builtin-bridges.json . Availability varies over time.

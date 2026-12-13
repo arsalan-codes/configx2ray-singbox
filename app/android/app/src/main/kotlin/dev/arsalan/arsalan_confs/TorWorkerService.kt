@@ -61,7 +61,9 @@ class TorWorkerService : TorService() {
     }
 
     override fun onCreate() {
-        getTorrc(this).writeText("SocksPort auto\nHTTPTunnelPort 0\n")
+        val options = java.io.File(noBackupFilesDir, "tor-bridges.conf")
+        getTorrc(this).writeText("SocksPort auto\nHTTPTunnelPort 0\n" +
+            if (options.isFile) options.readText() else "")
         LocalBroadcastManager.getInstance(this).registerReceiver(status, IntentFilter(ACTION_STATUS).apply {
             addAction(ACTION_ERROR)
         })

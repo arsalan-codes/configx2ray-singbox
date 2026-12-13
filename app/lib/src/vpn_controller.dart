@@ -12,6 +12,7 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'probe_policy.dart';
+import 'transports.dart';
 import 'errors.dart';
 import 'engine_api.dart';
 import 'android_cores.dart';
@@ -131,6 +132,77 @@ class VpnController extends ChangeNotifier {
   int _measuredServers = 0;
   int _measureTotal = 0;
 
+  TorBridges _bridges = const TorBridges.direct();
+  TorBridges get bridges => _bridges;
+  List<String> _protocols = const [];
+  List<String> get protocols => _protocols;
+
+  Future<void> saveBridges(TorBridges value) async {
+    if (!canEditChain) return;
+    await _prefs?.setStringList('tor.routes', [value.mode, ...value.lines]);
+    _bridges = value;
+    _notify();
+  }
+
+  Future<void> saveProtocols(Iterable<String> values) async {
+    if (!canEditChain) return;
+    final selected = psiphonProtocols.where(values.contains).toList();
+    await _prefs?.setStringList('psi.protocols', selected);
+    _protocols = List.unmodifiable(selected);
+    _notify();
+  }
+
+  List<Feed> _feeds = [];
+  Feed? _source;
+  Feed? get source => _source;
+  bool get supportsFeeds => !isLocalProxyCore || isChain;
+  List<Feed> get feeds => _feeds.where((f) => f.core == core.name).toList();
+  String get _activeKey => 'activeFeed.${core.name}';
+  String _scoped(String key) => _source == null ? key : '$key.${_source!.id}';
+  Feed? get _savedFeed => feeds.where((f) => f.id == _prefs?.getString(_activeKey)).firstOrNull;
+
+  Future<void> chooseFeed(Feed? feed) async {
+    if (!canEditChain || !supportsFeeds || (feed != null && feed.core != core.name)) return;
+    _fetching = true;
+    _error = null;
+    _notify();
+    try {
+      final bundle = await _repository.loadRemote(source: feed);
+      _validateFeed(bundle);
+      await _repository.writeCachedProfile(bundle.json, source: feed);
+      if (feed != null) {
+        _feeds = [..._feeds.where((f) => f.id != feed.id), feed];
+        await _prefs?.setString('subscriptions', jsonEncode(_feeds));
+      }
+      await _prefs?.setString(_activeKey, feed?.id ?? '');
+      await _loadSource(feed);
+    } catch (e) {
+      _error = _mapError(e);
+    } finally {
+      _fetching = false;
+      _notify();
+    }
+  }
+
+  void _validateFeed(ProfileBundle bundle) {
+    final catalog = ServerCatalog.parse(bundle.json);
+    if (catalog.isEmpty || (core == CoreKind.xray && XrayConfig.supportedTags(bundle.json).isEmpty) ||
+        (isChain && ChainCatalog.parse(bundle.json, catalog).nodes.isEmpty)) {
+      throw const SubscriptionException(AppError(AppErrorKind.unsupportedFormat));
+    }
+  }
+
+  Future<void> removeFeed(Feed feed) async {
+    if (!canEditChain || _source?.id == feed.id) return;
+    _feeds.removeWhere((f) => f.id == feed.id);
+    await _prefs?.setString('subscriptions', jsonEncode(_feeds));
+    for (final key in [_kServer, _kChain, _kUpdated, _kDelays, _kDelaysAt, _kHealth]) {
+      await _prefs?.remove('$key.${feed.id}');
+    }
+    await _repository.deleteCache(feed);
+    _notify();
+  }
+
   CoreKind _core = CoreKind.singbox;
   final XrayCore _xray = XrayCore();
   final WindowsTor _windowsTor = WindowsTor();
@@ -207,6 +279,15 @@ class VpnController extends ChangeNotifier {
 
   final TrafficMeter _meter = TrafficMeter();
   final List<int> _usageSamples = [];
+  final _downSamples = <int>[], _upSamples = <int>[];
+  List<int> get downSamples => List.unmodifiable(_downSamples);
+  List<int> get upSamples => List.unmodifiable(_upSamples);
+  int get weekBytes {
+    final now = DateTime.now();
+    return pendingTraffic + List.generate(7, (i) =>
+      _trafficDays[_dayKey(DateTime(now.year, now.month, now.day - i))] ?? 0)
+      .fold<int>(0, (a, b) => a + b);
+  }
   final List<int> _latencySamples = [];
   final List<double> _lossSamples = [];
   static const _maxSamples = 28;
@@ -322,7 +403,7 @@ class VpnController extends ChangeNotifier {
     _lastHealthCheckMs = null;
     _lastVerifiedAt = null;
     _notify();
-    await _prefs?.setString(_kChain, value.encode());
+    await _prefs?.setString(_scoped(_kChain), value.encode());
   }
 
   CoreKind get core => _core;
@@ -387,7 +468,8 @@ class VpnController extends ChangeNotifier {
       final path = _core == CoreKind.xray ? _xray.executable
           : usesTor && _windowsTorInstalled ? WindowsTor.binary
           : usesPsiphon && usesBundledProxy ? Platform.resolvedExecutable : null;
-      if (path != null) json = LocalProxyCore.protectHelper(json, path);
+      if (path != null) json = LocalProxyCore.protectHelper(json, path,
+          transport: usesTor && _bridges.needsHelper ? WindowsTor.helper : null);
     }
     await _repository.prepareForEngine(json, 'arsalanConfs');
   }
@@ -509,6 +591,9 @@ class VpnController extends ChangeNotifier {
       }
       return selectedServer ?? recommendedServer;
     }
+    if (isConnected && isAutomatic && _verifiedTag != null) {
+      return _catalog.byTag(_verifiedTag!);
+    }
     var tag = _rootGroup?.selected;
     final visited = <String>{};
     while (tag != null && visited.add(tag)) {
@@ -612,17 +697,20 @@ class VpnController extends ChangeNotifier {
     }
     _prefs = await SharedPreferences.getInstance();
     final prefs = _prefs!;
-    _chain = ProxyChain.decode(prefs.getString(_kChain));
-    final tag = prefs.getString(_kServer);
-    _selectedServerTag = (tag == null || tag.isEmpty) ? null : tag;
+    _feeds = Feed.restore(prefs.getString('subscriptions'));
+    final routes = prefs.getStringList('tor.routes');
+    if (routes != null && routes.isNotEmpty) {
+      try {
+        _bridges = TorBridges.parse(routes.first, routes.skip(1).join('\n'));
+      } on FormatException {
+        _error = const AppError(AppErrorKind.unsupportedFormat);
+      }
+    }
+    _protocols = List.unmodifiable((prefs.getStringList('psi.protocols') ?? <String>[])
+        .where(psiphonProtocols.contains));
     _successConnections = prefs.getInt(_kConnections) ?? 0;
     _failedConnections = prefs.getInt(_kFailures) ?? 0;
     _trafficDays = _decodeDays(prefs.getString(_kTrafficDays));
-    _delays = _decodeDelays(prefs.getString(_kDelays));
-    final delaysAt = prefs.getInt(_kDelaysAt);
-    if (delaysAt != null) {
-      _delaysAt = DateTime.fromMillisecondsSinceEpoch(delaysAt);
-    }
     _autoConnect = prefs.getBool(_kAutoConnect) ?? false;
     _autoReconnect = prefs.getBool(_kAutoReconnect) ?? true;
     _autoSwitch = prefs.getBool(_kAutoSwitch) ?? true;
@@ -643,39 +731,7 @@ class VpnController extends ChangeNotifier {
     _favorites
       ..clear()
       ..addAll(prefs.getStringList(_kFavorites) ?? const <String>[]);
-    _health = HealthBook.decode(prefs.getString(_kHealth));
-    final updated = prefs.getInt(_kUpdated);
-    if (updated != null) {
-      _updatedAt = DateTime.fromMillisecondsSinceEpoch(updated);
-    }
-
-    try {
-      _profileJson = await _repository.readCachedProfile() ?? '';
-    } catch (_) {
-      _profileJson = '';
-    }
-    _catalog = ServerCatalog.parse(_profileJson);
-    _chainCatalog = ChainCatalog.parse(_profileJson, _catalog);
-    _catalogGeneration++;
-    _pruneDelays();
-    _health.prune(_catalog.servers.map((server) => server.tag).toSet());
-    if (_profileJson.isNotEmpty) {
-      // A cached profile may use a different local proxy port than the default.
-      _throughput = ThroughputProbe(
-        findProxy: ProfileEndpoints.fromProfile(_profileJson).findProxy,
-      );
-    }
-    if (_selectedServerTag != null &&
-        _catalog.byTag(_selectedServerTag!) == null) {
-      // An upgrade may find the stored tag collapsed into an alias; keep the
-      // user's choice by resolving it to the node that now represents it.
-      final resolved = _catalog.resolve(_selectedServerTag!);
-      _selectedServerTag = resolved?.tag;
-      if (resolved == null && _prefs != null) {
-        await _prefs!.remove(_kServer);
-      }
-    }
-
+    await _loadSource(_savedFeed);
     _listen();
     _startConnectivityMonitor();
     if (Platform.isWindows) {
@@ -811,17 +867,76 @@ class VpnController extends ChangeNotifier {
     _notify();
   }
 
+  Future<void> _loadSource(Feed? feed) async {
+    final prefs = _prefs!;
+    _source = feed;
+    _updatedAt = null;
+    _delaysAt = null;
+    _sweepCursor = 0;
+    _healthSaveTimer?.cancel();
+    _healthDirty = false;
+    _chain = ProxyChain.decode(prefs.getString(_scoped(_kChain)));
+    final tag = prefs.getString(_scoped(_kServer));
+    _selectedServerTag = (tag == null || tag.isEmpty) ? null : tag;
+    _delays = _decodeDelays(prefs.getString(_scoped(_kDelays)));
+    final delaysAt = prefs.getInt(_scoped(_kDelaysAt));
+    if (delaysAt != null) {
+      _delaysAt = DateTime.fromMillisecondsSinceEpoch(delaysAt);
+    }
+    _health = HealthBook.decode(prefs.getString(_scoped(_kHealth)));
+    final updated = prefs.getInt(_scoped(_kUpdated));
+    if (updated != null) {
+      _updatedAt = DateTime.fromMillisecondsSinceEpoch(updated);
+    }
+
+    try {
+      _profileJson = await _repository.readCachedProfile(source: feed) ?? '';
+    } catch (_) {
+      _profileJson = '';
+    }
+    _catalog = ServerCatalog.parse(_profileJson);
+    _chainCatalog = ChainCatalog.parse(_profileJson, _catalog);
+    _catalogGeneration++;
+    _pruneDelays();
+    _health.prune(_catalog.servers.map((server) => server.tag).toSet());
+    if (_profileJson.isNotEmpty) {
+      // A cached profile may use a different local proxy port than the default.
+      _throughput = ThroughputProbe(
+        findProxy: ProfileEndpoints.fromProfile(_profileJson).findProxy,
+      );
+    }
+    if (_selectedServerTag != null &&
+        _catalog.byTag(_selectedServerTag!) == null) {
+      // An upgrade may find the stored tag collapsed into an alias; keep the
+      // user's choice by resolving it to the node that now represents it.
+      final resolved = _catalog.resolve(_selectedServerTag!);
+      _selectedServerTag = resolved?.tag;
+      if (resolved == null && _prefs != null) {
+        await _prefs!.remove(_scoped(_kServer));
+      }
+    }
+
+  }
+
   /// Keep the core selectable while its external program is starting.
   Future<void> setCore(CoreKind value) async {
-    if (value == _core || _busy || isTransitioning || _probingReal) return;
+    if (value == _core || _fetching || _busy || isTransitioning || _probingReal) return;
     if (value == CoreKind.xray && !xrayAvailable) return;
     if (isConnected || isReconnecting) await disconnect();
     await _coreStop;
     _error = null;
     _core = value;
+    if (_prefs != null && _savedFeed?.id != _source?.id) {
+      _fetching = true;
+      try {
+        await _loadSource(_savedFeed);
+      } finally {
+        _fetching = false;
+      }
+    }
     if (value == CoreKind.xray && _selectedServerTag != null && !xrayTags.contains(_selectedServerTag)) {
       _selectedServerTag = null;
-      await _prefs?.remove(_kServer);
+      await _prefs?.remove(_scoped(_kServer));
     }
     _runningPath = null;
     _lastVerifiedAt = null;
@@ -998,6 +1113,8 @@ class VpnController extends ChangeNotifier {
           _flushedBytes = 0;
           _traffic = null;
           _usageSamples.clear();
+          _downSamples.clear();
+          _upSamples.clear();
           _latencySamples.clear();
           _lossSamples.clear();
         }
@@ -1028,11 +1145,16 @@ class VpnController extends ChangeNotifier {
             _successConnections++;
             unawaited(_saveStats());
           }
-          if (!isLocalProxyCore && _selectedServerTag != null) {
+          if (!wasConnected && core == CoreKind.singbox && isAutomatic) {
+            unawaited(chooseWorking());
+          } else if (!isLocalProxyCore && _selectedServerTag != null) {
             unawaited(_applySelectionAfterStart());
           }
           if (_locationsVisible) unawaited(_previewLocations());
         } else if (state is ProxyStopped) {
+          _verifiedTag = null;
+          _choiceEpoch++;
+          _choosing = false;
           final failedStart = _startingSince != null && !_manualDisconnect;
           if (failedStart) {
             _error = const AppError(AppErrorKind.connection);
@@ -1070,6 +1192,8 @@ class VpnController extends ChangeNotifier {
           _downlinkRate = 0;
           _uplinkRate = 0;
           _usageSamples.clear();
+          _downSamples.clear();
+          _upSamples.clear();
           _latencySamples.clear();
           _lossSamples.clear();
         }
@@ -1163,6 +1287,7 @@ class VpnController extends ChangeNotifier {
   }
 
   Future<void> _checkActiveHealthOnce() async {
+    if (_choosing) return;
     final server = activeServer;
     final core = _core;
     if (server == null && !isLocalProxyCore && core != CoreKind.singbox) return;
@@ -1210,8 +1335,8 @@ class VpnController extends ChangeNotifier {
         (server == null || _bestAlternative(server) == null) && _activeZeroDelays == 0 &&
         (_lastRecovery == null || now.difference(_lastRecovery!) >= const Duration(minutes: 5))) {
       _lastRecovery = now;
-      await _sweepDelays(recovery: true);
-      if (server == null) _activeZeroDelays++;
+      await chooseWorking(exclude: server?.tag);
+      return;
     }
     if (server == null || core != CoreKind.singbox) {
       _notify();
@@ -1258,7 +1383,7 @@ class VpnController extends ChangeNotifier {
       }
     }
     _lastAutoPickAt = now;
-    await _selectNode(best.tag, reason: 'auto');
+    await chooseWorking();
   }
 
   /// Switches to the best healthy server without leaving automatic mode.
@@ -1283,21 +1408,101 @@ class VpnController extends ChangeNotifier {
       return;
     }
 
-    final best = _bestAlternative(failed);
-    if (best == null) {
-      _log(
-        ConnectionEventKind.healthDrop,
-        tag: failed.tag,
-        detail: 'no alternative',
-      );
-      return;
-    }
-
     _lastSwitchAt = now;
     _switchWindowCount++;
-    _log(ConnectionEventKind.autoSwitch, tag: best.tag);
+    await chooseWorking(exclude: failed.tag);
+  }
+
+  int _choiceEpoch = 0;
+  bool _choosing = false;
+  bool get choosing => _choosing;
+  String? _verifiedTag;
+  bool get routeConfirmed => _verifiedTag != null;
+
+  Future<bool> _confirmRoute(String tag, bool Function() active) async {
+    final proxy = ProfileEndpoints.fromProfile(_profileJson).findProxy;
+    for (final url in [EngineApi.probeUrl, EngineApi.fallbackProbeUrl]) {
+      if (!active() || await _api.currentSelection(_catalog.rootTag) != tag) return false;
+      final client = HttpClient()..findProxy = (_) => proxy;
+      try {
+        final request = await client.getUrl(Uri.parse(url)).timeout(const Duration(seconds: 4));
+        request.followRedirects = false;
+        final response = await request.close().timeout(const Duration(seconds: 4));
+        if (response.statusCode == 204 && active()) return true;
+      } catch (_) {
+        // One blocked test domain should not disqualify an exit.
+      } finally {
+        client.close(force: true);
+      }
+    }
+    return false;
+  }
+
+  Future<void> chooseWorking({String? exclude}) async {
+    if (_choosing || !isConnected || !isAutomatic || _core != CoreKind.singbox ||
+        _catalog.isEmpty || !_foreground || _measuringAll) return;
+    final epoch = ++_choiceEpoch;
+    final intent = _connectIntent;
+    final generation = _catalogGeneration;
+    bool active() => epoch == _choiceEpoch && intent == _connectIntent &&
+        generation == _catalogGeneration && !_manualDisconnect && _foreground &&
+        isConnected && isAutomatic && _core == CoreKind.singbox;
+    _choosing = true;
+    _verifiedTag = null;
+    _lastSweepAt = DateTime.now();
     _notify();
-    await _selectNode(best.tag, reason: 'auto-switch');
+    try {
+      final metered = !['wifi', 'ethernet'].contains(networkType);
+      final ranked = [..._catalog.servers]..sort((a,b) {
+        final comparison = (scoreOf(a) ?? double.infinity).compareTo(scoreOf(b) ?? double.infinity);
+        return comparison != 0 ? comparison : a.feedRank.compareTo(b.feedRank);
+      });
+      if (exclude != null && ranked.length > 1) ranked.removeWhere((s) => s.tag == exclude);
+      final limit = math.min(ranked.length, metered ? 6 : 12);
+      final width = metered ? 2 : 3;
+      for (var i = 0; i < 4 && active(); i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 350));
+        if (await _api.resolveBaseUrl(force: i > 0) != null) break;
+      }
+      for (var offset = 0; offset < limit && active(); offset += width) {
+        final scores = <String, double>{};
+        await Future.wait(ranked.skip(offset).take(width).map((server) async {
+          final series = await _api.adaptiveDelay(server.tag, active: active);
+          if (!active() || series.unavailable) return;
+          _recordDelay(server.tag, series, DateTime.now());
+          final score = series.confirmedScore;
+          if (score != null) scores[server.tag] = score + .15 * (scoreOf(server) ?? score);
+        }));
+        final ordered = scores.keys.toList()..sort((a,b) => scores[a]!.compareTo(scores[b]!));
+        for (final tag in ordered) {
+          if (!active()) return;
+          if (!await _api.select(_catalog.rootTag, tag)) continue;
+          if (!active()) return;
+          if (await _confirmRoute(tag, active) && active()) {
+            _verifiedTag = tag;
+            _activeZeroDelays = 0;
+            _lastHealthCheckMs = _delays[tag];
+            _error = null;
+            _log(ConnectionEventKind.autoSwitch, tag: tag);
+            return;
+          }
+          if (active()) {
+            _health.recordFailure(tag, DateTime.now());
+            _delays = {..._delays}..remove(tag);
+          }
+        }
+      }
+      if (active()) _error = const AppError(AppErrorKind.nodeSelect);
+    } catch (_) {
+      if (active()) _error = const AppError(AppErrorKind.nodeSelect);
+    } finally {
+      if (epoch == _choiceEpoch) {
+        _choosing = false;
+        _saveHealthSoon();
+        unawaited(_saveDelays(force: true));
+        _notify();
+      }
+    }
   }
 
   /// Selects a node through the engine's controller, falling back to the
@@ -1412,7 +1617,7 @@ class VpnController extends ChangeNotifier {
 
   Future<void> _saveHealth() async {
     try {
-      await _prefs?.setString(_kHealth, _health.encode());
+      await _prefs?.setString(_scoped(_kHealth), _health.encode());
     } catch (_) {
       // Health is advisory; failure to persist must not affect the tunnel.
     }
@@ -1504,7 +1709,7 @@ class VpnController extends ChangeNotifier {
   }
 
   Future<void> _sweepDelays({bool force = false, bool recovery = false}) async {
-    if (_core != CoreKind.singbox || !isConnected || _catalog.isEmpty ||
+    if (_choosing || _core != CoreKind.singbox || !isConnected || _catalog.isEmpty ||
         !_foreground || _measuringAll || _sweepFuture != null || _networkType == 'none') return;
     if (!force && !recovery && !_previewAllowed) return;
     _lastSweepAt = DateTime.now();
@@ -1630,10 +1835,10 @@ class VpnController extends ChangeNotifier {
     }
     _lastDelaysSave = now;
     try {
-      await prefs.setString(_kDelays, jsonEncode(_delays));
+      await prefs.setString(_scoped(_kDelays), jsonEncode(_delays));
       final at = _delaysAt;
       if (at != null) {
-        await prefs.setInt(_kDelaysAt, at.millisecondsSinceEpoch);
+        await prefs.setInt(_scoped(_kDelaysAt), at.millisecondsSinceEpoch);
       }
     } catch (_) {
       // Persistence is optional; the in-memory samples still render.
@@ -2003,15 +2208,15 @@ class VpnController extends ChangeNotifier {
       if (usesTor) {
         _stage(ConnectionStep.tor);
         if (Platform.isWindows) {
-          return await _windowsTor.start(_torProgress, () => unawaited(_lostCore()));
+          return await _windowsTor.start(_torProgress, () => unawaited(_lostCore()), bridges: _bridges);
         }
-        final proxy = await _androidCores.startTor();
+        final proxy = await _androidCores.startTor(_bridges);
         if (await proxy.isReachable()) return proxy;
         return null;
       }
       _stage(ConnectionStep.psiphon);
       if (await _androidCores.psiphonAvailable()) {
-        final proxy = await _androidCores.startPsiphon();
+        final proxy = await _androidCores.startPsiphon(_protocols);
         return await proxy.isReachable() ? proxy : null;
       }
     } catch (_) {
@@ -2116,7 +2321,8 @@ class VpnController extends ChangeNotifier {
     if (!silent) _error = null;
     _notify();
     try {
-      final bundle = await _repository.loadRemote();
+      final bundle = await _repository.loadRemote(source: _source);
+      if (_source != null) _validateFeed(bundle);
       await _apply(bundle);
       _refreshFailure = null;
       // A chain is pinned for the whole session. Refresh only the catalog
@@ -2133,6 +2339,12 @@ class VpnController extends ChangeNotifier {
         }
         try {
           await _engine.serviceReload();
+          if (core == CoreKind.singbox) {
+            _choiceEpoch++;
+            _choosing = false;
+            _verifiedTag = null;
+            unawaited(_switchNow());
+          }
         } catch (_) {
           if (!silent) _error = const AppError(AppErrorKind.reload);
         }
@@ -2188,16 +2400,16 @@ class VpnController extends ChangeNotifier {
     if (_selectedServerTag != null &&
         _catalog.byTag(_selectedServerTag!) == null) {
       _selectedServerTag = null;
-      await _prefs?.remove(_kServer);
+      await _prefs?.remove(_scoped(_kServer));
     }
     try {
       if (pinned != null && pinned.tag != _selectedServerTag) {
-        await _prefs?.setString(_kServer, _selectedServerTag ?? '');
+        await _prefs?.setString(_scoped(_kServer), _selectedServerTag ?? '');
       }
       await _saveHealth();
       await _saveDelays(force: true);
-      await _repository.writeCachedProfile(bundle.json);
-      await _prefs?.setInt(_kUpdated, bundle.updatedAt.millisecondsSinceEpoch);
+      await _repository.writeCachedProfile(bundle.json, source: _source);
+      await _prefs?.setInt(_scoped(_kUpdated), bundle.updatedAt.millisecondsSinceEpoch);
     } catch (_) {
       // A failed cache write must not hide a successfully parsed catalog.
     }
@@ -2214,11 +2426,14 @@ class VpnController extends ChangeNotifier {
     }
     final tag = server?.tag;
     if (tag == _selectedServerTag) return;
+    _choiceEpoch++;
+    _verifiedTag = null;
+    _choosing = false;
     _selectedServerTag = tag;
     if (tag == null) {
-      await _prefs?.remove(_kServer);
+      await _prefs?.remove(_scoped(_kServer));
     } else {
-      await _prefs?.setString(_kServer, tag);
+      await _prefs?.setString(_scoped(_kServer), tag);
     }
     _notify();
     if (isConnected) {
@@ -2243,7 +2458,11 @@ class VpnController extends ChangeNotifier {
       }
       return;
     }
-    final target = _selectedServerTag ?? _catalog.defaultGroupTag;
+    if (isAutomatic) {
+      await chooseWorking();
+      return;
+    }
+    final target = _selectedServerTag!;
     if (target.isEmpty) return;
     final ok = await _selectNode(target, reason: _selectedServerTag == null ? 'auto' : 'manual');
     if (ok && _foreground) _scheduleHealthCheck(const Duration(seconds: 3));
@@ -2289,7 +2508,7 @@ class VpnController extends ChangeNotifier {
   /// every later ranking and switch decision.
   Future<void> measureAllServers() async {
     if (isLocalProxyCore) return;
-    if (_measuringAll || _sweepFuture != null || !isConnected || _catalog.isEmpty) return;
+    if (_choosing || _measuringAll || _sweepFuture != null || !isConnected || _catalog.isEmpty) return;
     _measuringAll = true;
     _measuredServers = 0;
     final now = DateTime.now();
@@ -2398,10 +2617,14 @@ class VpnController extends ChangeNotifier {
   /// status event, so the chart has a stable time axis and the same reading
   /// cannot be counted twice.
   void _sampleGraph() {
+    _downSamples.add(_downlinkRate);
+    _upSamples.add(_uplinkRate);
     _usageSamples.add(_downlinkRate + _uplinkRate);
     _latencySamples.add(activeDelay);
     _lossSamples.add(lossPercent);
     while (_usageSamples.length > _maxSamples) {
+      _downSamples.removeAt(0);
+      _upSamples.removeAt(0);
       _usageSamples.removeAt(0);
       _latencySamples.removeAt(0);
       _lossSamples.removeAt(0);
@@ -2605,6 +2828,7 @@ class VpnController extends ChangeNotifier {
 
   @override
   void dispose() {
+    _choiceEpoch++;
     if (Platform.isAndroid) androidCoresChannel.setMethodCallHandler(null);
     _connectIntent++;
     _manualDisconnect = true;

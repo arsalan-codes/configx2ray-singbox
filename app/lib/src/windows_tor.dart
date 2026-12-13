@@ -6,6 +6,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import 'proxy_core.dart';
+import 'transports.dart';
 
 /// Only publish a listener after Tor itself reports a completed circuit.
 class WindowsTor {
@@ -14,6 +15,7 @@ class WindowsTor {
   static String get _root => p.join(p.dirname(Platform.resolvedExecutable), 'tor-bundle');
   static String get binary => p.join(_root, 'tor', 'tor.exe');
 
+  static String get helper => p.join(_root, 'tor', 'pluggable_transports', 'lyrebird.exe');
   static bool get installed => Platform.isWindows && File(binary).existsSync();
 
   static int? progress(String line) {
@@ -23,12 +25,14 @@ class WindowsTor {
     return value <= 100 ? value : null;
   }
 
-  Future<LocalProxyCore> start(void Function(int) onProgress, void Function() onExit) async {
+  Future<LocalProxyCore> start(void Function(int) onProgress, void Function() onExit, {TorBridges bridges = const TorBridges.direct()}) async {
     final generation = ++_generation;
     final directory = await getApplicationSupportDirectory();
     final data = await Directory(p.join(directory.path, 'tor')).create(recursive: true);
     final config = File(p.join(data.path, 'torrc'));
-    await config.writeAsString('SocksPort auto\nLog notice stdout\n');
+    if (bridges.needsHelper && !File(helper).existsSync()) throw StateError('Lyrebird missing');
+    final options = bridges.torrc('./tor/pluggable_transports/lyrebird.exe');
+    await config.writeAsString('SocksPort auto\nLog notice stdout\n$options');
     if (generation != _generation) throw StateError('Tor cancelled');
     final process = await Process.start(binary, [
       '-f', config.path, '--DataDirectory', data.path,

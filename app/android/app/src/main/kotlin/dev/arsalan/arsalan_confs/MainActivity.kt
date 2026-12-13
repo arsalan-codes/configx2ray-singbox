@@ -20,6 +20,13 @@ class MainActivity : FlutterActivity() {
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, channelName)
             .setMethodCallHandler { call, result ->
                 when (call.method) {
+                    "compatible" -> {
+                        val path = call.argument<String>("path")
+                        Thread {
+                            val valid = path != null && compatible(File(path))
+                            runOnUiThread { result.success(valid) }
+                        }.start()
+                    }
                     "canInstall" -> result.success(canRequestPackageInstalls())
                     "installApk" -> {
                         val path = call.argument<String>("path")
@@ -41,6 +48,17 @@ class MainActivity : FlutterActivity() {
 
     private fun canRequestPackageInstalls(): Boolean =
         packageManager.canRequestPackageInstalls()
+
+    @Suppress("DEPRECATION")
+    private fun compatible(file: File): Boolean = runCatching {
+        require(file.isFile && file.canonicalFile.toPath().startsWith(cacheDir.canonicalFile.toPath()))
+        val flags = android.content.pm.PackageManager.GET_SIGNATURES
+        val current = packageManager.getPackageInfo(packageName, flags)
+        val candidate = requireNotNull(packageManager.getPackageArchiveInfo(file.absolutePath, flags))
+        val installed = requireNotNull(current.signatures).toSet()
+        candidate.packageName == packageName && candidate.versionCode > current.versionCode &&
+            installed.isNotEmpty() && installed == requireNotNull(candidate.signatures).toSet()
+    }.getOrDefault(false)
 
     private fun installApk(path: String): Boolean {
         return try {

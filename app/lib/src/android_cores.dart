@@ -10,6 +10,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import 'proxy_core.dart';
+import 'transports.dart';
 import 'psiphon_config.dart';
 
 const androidCoresChannel = MethodChannel('doomvpn/cores');
@@ -141,20 +142,29 @@ class AndroidCores {
 
   Future<bool> psiphonAvailable() async => await _configuredFiles() != null;
 
-  Future<LocalProxyCore> startTor() async {
-    final port = await androidCoresChannel.invokeMethod<int>('startTor');
+  Future<LocalProxyCore> startTor(TorBridges bridges) async {
+    final port = await androidCoresChannel.invokeMethod<int>('startTor', {
+      'mode': bridges.mode, 'lines': bridges.lines,
+    });
     if (port == null || port < 1 || port > 65535) {
       throw StateError('Tor did not provide a SOCKS listener.');
     }
     return LocalProxyCore(host: '127.0.0.1', port: port, label: 'Tor');
   }
 
-  Future<LocalProxyCore> startPsiphon() async {
+  Future<LocalProxyCore> startPsiphon(List<String> protocols) async {
     final generation = _generation;
     final files = await _configuredFiles(withEntries: true);
     if (files == null || generation != _generation) {
       throw StateError('No active Psiphon configuration.');
     }
+    final config = jsonDecode(files['config']!) as Map<String, dynamic>;
+    config.remove('LimitTunnelProtocols');
+    if (protocols.isNotEmpty) {
+      if (!protocols.every(psiphonProtocols.contains)) throw const FormatException();
+      config['LimitTunnelProtocols'] = protocols;
+    }
+    files['config'] = jsonEncode(config);
     final start = Isolate.run(() => _startPsiphon(files));
     _startingPsiphon = start;
     _psiphonLibrary = files['library'];

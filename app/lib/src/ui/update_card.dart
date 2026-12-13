@@ -143,6 +143,7 @@ class UpdateCard extends StatelessWidget {
 
   static String _errorText(String? code, AppStrings strings) {
     return switch (code) {
+      'incompatible' => strings.pick('نسخه یا امضای بسته با برنامهٔ نصب‌شده سازگار نیست.', 'The package version or signing certificate is incompatible.'),
       'install_permission' => strings.installPermission,
       'not_writable' => strings.notWritable,
       'missing_asset' => strings.updateUnavailableForDevice,

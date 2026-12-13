@@ -70,11 +70,11 @@ class LocalProxyCore {
   /// A Windows helper is a separate process. Its upstream connections
   /// would re-enter TUN and recurse into its own SOCKS listener. Only
   /// packets from this exact executable on TUN may use the bootstrap route.
-  static String protectHelper(String profile, String executable) {
+  static String protectHelper(String profile, String executable, {String? transport}) {
     final decoded = jsonDecode(profile) as Map<String, dynamic>;
     (decoded['outbounds'] as List).add({'type': 'direct', 'tag': 'helper-uplink'});
     (decoded['route']['rules'] as List).insert(0, {
-      'inbound': 'tun-in', 'process_path': executable, 'outbound': 'helper-uplink',
+      'inbound': 'tun-in', 'process_path': transport == null ? executable : [executable, transport], 'outbound': 'helper-uplink',
     });
     return jsonEncode(decoded);
   }

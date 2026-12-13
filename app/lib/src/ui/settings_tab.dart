@@ -12,6 +12,7 @@ import '../theme.dart';
 import '../update/update_controller.dart';
 import '../vpn_controller.dart';
 import 'chain_panel.dart';
+import 'core_options.dart';
 import 'update_card.dart';
 
 /// Settings: connection behaviour, language, data and diagnostics.
@@ -38,6 +39,7 @@ class SettingsTab extends StatelessWidget {
           title: strings.connectionSection,
           children: [
             _CoreTile(controller: controller, strings: strings),
+            CoreOptions(controller, strings),
             const Divider(),
             _SwitchTile(
               icon: Icons.power_settings_new_rounded,

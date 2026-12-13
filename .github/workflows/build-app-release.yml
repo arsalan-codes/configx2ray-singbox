@@ -11,10 +11,6 @@ on:
         description: Bundle Psiphon for Android and Windows with optional Android provisioning
         type: boolean
         default: true
-      publish_release:
-        description: Publish a matching GitHub draft after both packages pass
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -218,6 +214,8 @@ jobs:
             fi
           fi
           python3 scripts/prepare_android_cores.py "${options[@]}"
+      - name: Build pinned Tor transports
+        run: python3 scripts/build_transports.py app/android/generated-cores
       - name: Select Android SDK 37
         shell: bash
         run: |
@@ -308,61 +306,11 @@ jobs:
             done < <(tail -n 8 "$log")
             exit 1
           fi
+      - name: Request offline release signatures
+        run: python3 scripts/apk_signing.py request app/release
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: doomvpn-android-release
           path: app/release/DoomVpn-*.apk
           if-no-files-found: error
           compression-level: 0
-
-  publish:
-    if: inputs.publish_release && inputs.fresh_install
-    needs: [windows, android]
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
-      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
-        with:
-          pattern: doomvpn-*-release
-          path: app/release
-          merge-multiple: true
-      - name: Attach and publish verified fresh-install packages
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          version="$(sed -nE 's/^version: ([0-9.]+)\+.*/\1/p' app/pubspec.yaml)"
-          test -n "$version"
-          tag="app-v$version"
-          if ! gh release view "$tag" --json isDraft,targetCommitish |
-            jq -e --arg sha "$GITHUB_SHA" '.isDraft and .targetCommitish == $sha' >/dev/null; then
-            echo "::error::Release must be a draft targeting this build commit."
-            exit 1
-          fi
-          cd app/release
-          files=("DoomVpn-$version-arm64-v8a.apk" "DoomVpn-$version-armeabi-v7a.apk"
-                 "DoomVpn-$version-x86_64.apk" "DoomVpn-$version-windows-x64.zip")
-          sha256sum "${files[@]}" > "SHA256SUMS-$version.txt"
-          gh release upload "$tag" --clobber "${files[@]}" "SHA256SUMS-$version.txt"
-          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases" |
-            jq -e --arg tag "$tag" --arg sha "$GITHUB_SHA" \
-              'add | map(select(.tag_name == $tag and .draft and .target_commitish == $sha)) | first' \
-              > "$RUNNER_TEMP/doom-release-assets.json"
-          python3 - "$RUNNER_TEMP/doom-release-assets.json" "SHA256SUMS-$version.txt" <<'PYVERIFY'
-          import json
-          from pathlib import Path
-          import sys
-
-          release = json.loads(Path(sys.argv[1]).read_text())
-          uploaded = {asset["name"]: asset for asset in release["assets"]}
-          for line in Path(sys.argv[2]).read_text().splitlines():
-              digest, name = line.split()
-              asset = uploaded[name]
-              if asset["size"] != Path(name).stat().st_size or asset["digest"] != f"sha256:{digest}":
-                  raise SystemExit(f"Uploaded asset verification failed: {name}")
-          PYVERIFY
-          gh release edit "$tag" --draft=false --latest

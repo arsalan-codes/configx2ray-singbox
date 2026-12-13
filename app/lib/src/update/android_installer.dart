@@ -6,6 +6,14 @@ import 'package:flutter/services.dart';
 class AndroidInstaller {
   static const MethodChannel _channel = MethodChannel('doomvpn/updater');
 
+  static Future<bool> compatible(String path) async {
+    try {
+      return await _channel.invokeMethod<bool>('compatible', {'path': path}) ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
   static Future<bool> canInstall() async {
     try {
       return await _channel.invokeMethod<bool>('canInstall') ?? false;
