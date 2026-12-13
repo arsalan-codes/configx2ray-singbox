@@ -921,7 +921,6 @@ class VpnController extends ChangeNotifier {
   /// Keep the core selectable while its external program is starting.
   Future<void> setCore(CoreKind value) async {
     if (value == _core || _fetching || _busy || isTransitioning || _probingReal) return;
-    if (value == CoreKind.xray && !xrayAvailable) return;
     if (isConnected || isReconnecting) await disconnect();
     await _coreStop;
     _error = null;

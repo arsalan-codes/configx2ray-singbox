@@ -586,8 +586,12 @@ class _CoreTileState extends State<_CoreTile> {
     final core = controller.core;
     final available = switch (core) {
       CoreKind.xray => controller.xrayAvailable,
-      CoreKind.tor || CoreKind.psiphon || CoreKind.customProxy =>
-        controller.localProxyAvailable,
+      // A bundled Android Tor/Psiphon is started on demand, so it is not
+      // "unavailable" just because no local port is up yet.
+      CoreKind.tor => controller.bundledTor || controller.localProxyAvailable,
+      CoreKind.psiphon =>
+        controller.psiphonAvailable || controller.localProxyAvailable,
+      CoreKind.customProxy => controller.localProxyAvailable,
       _ => true,
     };
     final subtitle = switch (core) {
@@ -652,7 +656,6 @@ class _CoreTileState extends State<_CoreTile> {
                 ),
                 DropdownMenuItem(
                   value: CoreKind.xray,
-                  enabled: controller.xrayAvailable,
                   child: Text(strings.coreXray),
                 ),
                 DropdownMenuItem(
@@ -734,9 +737,11 @@ class _CoreTileState extends State<_CoreTile> {
           const SizedBox(height: 6),
           Text(
             subtitle,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 10.5,
-              color: AppColors.muted,
+              // A missing backend is a warning, not neutral text: the user has
+              // to see why a connect attempt would fail.
+              color: available ? AppColors.muted : AppColors.danger,
               height: 1.5,
             ),
           ),
