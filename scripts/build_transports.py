@@ -38,7 +38,7 @@ def build(destination):
             output = destination / "jni" / abi / "libdoom_pt.so"
             output.parent.mkdir(parents=True, exist_ok=True)
             subprocess.run(["go", "build", "-mod=readonly", "-trimpath", "-buildvcs=false",
-                            "-buildmode=pie", "-ldflags=-s -w -extldflags=-Wl,-z,max-page-size=16384",
+                            "-buildmode=pie", "-ldflags=-s -w -checklinkname=0 -extldflags=-Wl,-z,max-page-size=16384",
                             "-o", str(output.absolute()), "./cmd/lyrebird"],
                            cwd=root, env=dict(env, GOOS="android", GOARCH=arch, CGO_ENABLED="1",
                                               GOARM="7", CC=str(tools / f"{target}26-clang")), check=True)
