@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Stage pinned Android core binaries and optional Psiphon provisioning."""
+
 import argparse
 import hashlib
 import json
 from pathlib import Path
 import shutil
 import subprocess
+import time
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
@@ -13,8 +15,14 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "app/android/generated-cores"
 XRAY_VERSION = "v26.11.9"
 XRAY = {
-    "arm64-v8a": ("Xray-android-arm64-v8a.zip", "edcefc25b9b3195b11e18624c8269a969d6aabc39c6298a9a5ab29de15d46f3b"),
-    "x86_64": ("Xray-android-amd64.zip", "48c266cdb9660dade968814e2f91d84e6aff534b7c3762ca3e385fb8aa475bd8"),
+    "arm64-v8a": (
+        "Xray-android-arm64-v8a.zip",
+        "edcefc25b9b3195b11e18624c8269a969d6aabc39c6298a9a5ab29de15d46f3b",
+    ),
+    "x86_64": (
+        "Xray-android-amd64.zip",
+        "48c266cdb9660dade968814e2f91d84e6aff534b7c3762ca3e385fb8aa475bd8",
+    ),
 }
 TOR_VERSION = "0.4.9.18.1"
 TOR_SHA256 = "85083f2e4dcffdda46849b10cda81cbfaf7e484fb0fad3c23b91ee5f7c9ab061"
@@ -33,9 +41,60 @@ def verify(path, expected):
 def download(directory, name, repo, tag, digest):
     path = directory / name
     if not path.exists():
-        subprocess.run(["gh", "release", "download", tag, "--repo", repo,
-                        "--pattern", name, "--dir", str(directory)], check=True)
+        subprocess.run(
+            [
+                "gh",
+                "release",
+                "download",
+                tag,
+                "--repo",
+                repo,
+                "--pattern",
+                name,
+                "--dir",
+                str(directory),
+            ],
+            check=True,
+        )
     return verify(path, digest)
+
+
+def fetch(url, destination, *, attempts=6, mirrors=()):
+    """Downloads with retries, a User-Agent and mirror fallback.
+
+    Maven Central answers 429 to bursts without a User-Agent, which failed a
+    release build; a transient rate limit must not break packaging.
+    """
+    urls = [url, *mirrors]
+    last = None
+    for attempt in range(1, attempts + 1):
+        for current in urls:
+            try:
+                subprocess.run(
+                    [
+                        "curl",
+                        "--fail",
+                        "--location",
+                        "--silent",
+                        "--show-error",
+                        "--retry",
+                        "2",
+                        "--retry-delay",
+                        "2",
+                        "--user-agent",
+                        "doomvpn-release/1.0",
+                        current,
+                        "--output",
+                        str(destination),
+                    ],
+                    check=True,
+                )
+                if destination.is_file() and destination.stat().st_size > 0:
+                    return destination
+            except subprocess.CalledProcessError as error:
+                last = error
+        time.sleep(min(5 * attempt, 30))
+    raise SystemExit(f"Could not download {url}: {last}")
 
 
 def write(root, filename, data):
@@ -58,11 +117,16 @@ def stage(destination, downloads, config, entries, *, include_psiphon=True):
         if not isinstance(provision, dict) or not all(
             provision.get(key) for key in ("PropagationChannelId", "SponsorId")
         ):
-            raise ValueError("Psiphon provisioning needs operator-supplied channel and sponsor IDs.")
+            raise ValueError(
+                "Psiphon provisioning needs operator-supplied channel and sponsor IDs."
+            )
         if not entries and not (
-            provision.get("RemoteServerListURLs") and provision.get("RemoteServerListSignaturePublicKey")
+            provision.get("RemoteServerListURLs")
+            and provision.get("RemoteServerListSignaturePublicKey")
         ):
-            raise ValueError("Provide server entries or a signed remote server list in the Psiphon config.")
+            raise ValueError(
+                "Provide server entries or a signed remote server list in the Psiphon config."
+            )
         if entries and not entries.read_bytes().strip():
             raise ValueError("Psiphon server entries file is empty.")
 
@@ -77,34 +141,68 @@ def stage(destination, downloads, config, entries, *, include_psiphon=True):
                 write(staging, f"jni/{abi}/libdoom_xray.so", archive.read("xray"))
                 if abi == "arm64-v8a":
                     for name in ("geoip.dat", "geosite.dat", "LICENSE"):
-                        write(staging, f"assets/doom-cores/xray/{name}", archive.read(name))
+                        write(
+                            staging,
+                            f"assets/doom-cores/xray/{name}",
+                            archive.read(name),
+                        )
         tor = cache / "tor-android.aar"
         if not tor.exists():
-            repo = "https://repo.maven.apache.org/maven2/info/guardianproject/tor-android"
-            subprocess.run(["curl", "--fail", "--location", "--silent", "--show-error",
-                            f"{repo}/{TOR_VERSION}/tor-android-{TOR_VERSION}.aar",
-                            "--output", str(tor)], check=True)
+            repo = (
+                "https://repo.maven.apache.org/maven2/info/guardianproject/tor-android"
+            )
+            mirror = "https://repo1.maven.org/maven2/info/guardianproject/tor-android"
+            name = f"tor-android-{TOR_VERSION}.aar"
+            fetch(
+                f"{repo}/{TOR_VERSION}/{name}",
+                tor,
+                mirrors=(f"{mirror}/{TOR_VERSION}/{name}",),
+            )
         shutil.copyfile(verify(tor, TOR_SHA256), staging / "tor-android.aar")
 
         if include_psiphon:
-            path = download(cache, "Psiphon-Client-Library.zip",
-                            "Psiphon-Labs/psiphon-tunnel-core", PSIPHON_VERSION, PSIPHON_SHA256)
+            path = download(
+                cache,
+                "Psiphon-Client-Library.zip",
+                "Psiphon-Labs/psiphon-tunnel-core",
+                PSIPHON_VERSION,
+                PSIPHON_SHA256,
+            )
             with ZipFile(path) as archive:
-                for abi, source in {"arm64-v8a": "arm64", "armeabi-v7a": "arm7"}.items():
-                    name = f"Psiphon-Client-Library/android/{source}/libpsiphontunnel.so"
+                for abi, source in {
+                    "arm64-v8a": "arm64",
+                    "armeabi-v7a": "arm7",
+                }.items():
+                    name = (
+                        f"Psiphon-Client-Library/android/{source}/libpsiphontunnel.so"
+                    )
                     write(staging, f"jni/{abi}/libpsiphontunnel.so", archive.read(name))
         if provision is not None:
-            write(staging, "assets/doom-cores/psiphon/config.json",
-                  json.dumps(provision).encode())
+            write(
+                staging,
+                "assets/doom-cores/psiphon/config.json",
+                json.dumps(provision).encode(),
+            )
             if entries:
-                write(staging, "assets/doom-cores/psiphon/entries.txt", entries.read_bytes())
+                write(
+                    staging,
+                    "assets/doom-cores/psiphon/entries.txt",
+                    entries.read_bytes(),
+                )
 
-        write(staging, "assets/doom-cores/SOURCES.txt", (
-            f"Xray: https://github.com/XTLS/Xray-core/tree/{XRAY_VERSION}\n"
-            f"Tor: https://github.com/guardianproject/tor-android/tree/{TOR_VERSION}\n"
-            + (f"Psiphon: https://github.com/Psiphon-Labs/psiphon-tunnel-core/tree/{PSIPHON_VERSION}\n"
-               if include_psiphon else "")
-        ).encode())
+        write(
+            staging,
+            "assets/doom-cores/SOURCES.txt",
+            (
+                f"Xray: https://github.com/XTLS/Xray-core/tree/{XRAY_VERSION}\n"
+                f"Tor: https://github.com/guardianproject/tor-android/tree/{TOR_VERSION}\n"
+                + (
+                    f"Psiphon: https://github.com/Psiphon-Labs/psiphon-tunnel-core/tree/{PSIPHON_VERSION}\n"
+                    if include_psiphon
+                    else ""
+                )
+            ).encode(),
+        )
         staging.rename(destination)
 
 
@@ -117,8 +215,13 @@ def main():
     parser.add_argument("--psiphon-entries", type=Path)
     args = parser.parse_args()
     try:
-        stage(args.out, args.download_dir, args.psiphon_config, args.psiphon_entries,
-              include_psiphon=not args.without_psiphon)
+        stage(
+            args.out,
+            args.download_dir,
+            args.psiphon_config,
+            args.psiphon_entries,
+            include_psiphon=not args.without_psiphon,
+        )
     except (ValueError, KeyError, OSError, subprocess.SubprocessError) as error:
         parser.exit(1, f"{error}\n")
 
