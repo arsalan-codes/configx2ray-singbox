@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T04:19:45.184Z",
+  "generatedAt": "2026-12-13T11:44:50.191Z",
   "channel": "https://t.me/ConfigX2ray",
   "channels": [
     "ConfigX2ray",
@@ -8,59 +8,63 @@
   "profileName": "arsalanConfs",
   "naming": {
     "scheme": "country-index",
-    "order": "speed",
+    "order": "quality",
     "customNames": 0
   },
-  "totalOutbounds": 79,
+  "totalOutbounds": 82,
   "totalEndpoints": 60,
   "byProtocol": {
-    "shadowsocks": 11,
-    "vmess": 3,
+    "shadowsocks": 15,
+    "vmess": 2,
     "vless": 5,
     "wireguard": 60
   },
   "byCountry": {
-    "CA": 33,
-    "US": 35,
-    "NL": 3,
-    "DE": 4,
+    "CA": 28,
+    "US": 41,
+    "DE": 5,
     "IT": 2,
-    "ES": 1,
-    "JP": 1
+    "SC": 1,
+    "NL": 2,
+    "CH": 2,
+    "ES": 1
   },
   "bySource": {
-    "unattributed": 2,
-    "freewireguard": 57,
-    "ConfigX2ray": 20
+    "freewireguard": 58,
+    "ConfigX2ray": 16,
+    "unattributed": 8
   },
-  "geminiGroup": 79,
-  "fastGroup": 78,
+  "geminiGroup": 82,
+  "fastGroup": 71,
   "fastFloorMbps": 3,
-  "autoGroup": 79,
-  "skipped": 19,
+  "autoGroup": 82,
+  "skipped": 26,
   "skippedReasons": {
-    "unsupported transport: xhttp": 17,
+    "unsupported transport: xhttp": 24,
     "vless post-quantum encryption is not supported by sing-box": 2
   },
-  "unreachable": 30,
-  "realDelayFailed": 87,
-  "tooSlow": 19,
-  "probedAlive": 116,
-  "probedDead": 30,
-  "realDelayPassed": 121,
-  "realDelayFailedTotal": 87,
-  "speedMeasured": 79,
-  "speedMedianMbps": 83.89,
+  "unreachable": 46,
+  "realDelayFailed": 108,
+  "duplicates": 22,
+  "tooSlow": 25,
+  "probedAlive": 144,
+  "probedDead": 46,
+  "realDelayPassed": 129,
+  "verifiedTunnels": 82,
+  "medianJitterMs": 48,
+  "realDelayFailedTotal": 108,
+  "speedMeasured": 82,
+  "speedMedianMbps": 14.79,
   "oldestEntry": "2026-12-10T12:01:23.900Z",
-  "newestEntry": "2026-12-13T04:17:37.525Z",
+  "newestEntry": "2026-12-13T11:41:23.183Z",
   "files": {
     "singbox": "arsalanConfs.json",
     "subscription": "arsalanConfs.txt",
     "links": "links.txt"
   },
   "urls": {
-    "singbox": "https://raw.githubusercontent.com/arsalan-codes/configx2ray-singbox/main/dist/arsalanConfs.json",
-    "subscription": "https://raw.githubusercontent.com/arsalan-codes/configx2ray-singbox/main/dist/arsalanConfs.txt",
-    "links": "https://raw.githubusercontent.com/arsalan-codes/configx2ray-singbox/main/dist/links.txt"
+    "singbox": "https://raw.githubusercontent.com/arsalan-codes/configx2ray-singbox/doom-0.6.8/dist/arsalanConfs.json",
+    "subscription": "https://raw.githubusercontent.com/arsalan-codes/configx2ray-singbox/doom-0.6.8/dist/arsalanConfs.txt",
+    "links": "https://raw.githubusercontent.com/arsalan-codes/configx2ray-singbox/doom-0.6.8/dist/links.txt"
   }
 }
