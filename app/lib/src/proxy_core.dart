@@ -67,17 +67,31 @@ class LocalProxyCore {
     }
   }
 
+  /// A Windows helper is a separate process. Its upstream connections
+  /// would re-enter TUN and recurse into its own SOCKS listener. Only
+  /// packets from this exact executable on TUN may use the bootstrap route.
+  static String protectHelper(String profile, String executable) {
+    final decoded = jsonDecode(profile) as Map<String, dynamic>;
+    (decoded['outbounds'] as List).add({'type': 'direct', 'tag': 'helper-uplink'});
+    (decoded['route']['rules'] as List).insert(0, {
+      'inbound': 'tun-in', 'process_path': executable, 'outbound': 'helper-uplink',
+    });
+    return jsonEncode(decoded);
+  }
+
   /// Profile that keeps TUN/DNS/controller and sends traffic to this proxy.
   static String singboxProfile({
     String host = '127.0.0.1',
     required int port,
     int mixedPort = 2080,
     LocalProxyProtocol protocol = LocalProxyProtocol.socks,
+    bool tcpOnly = false,
     List<String> excludedPackages = const [],
   }) {
     return routedProfile(
       mixedPort: mixedPort,
       excludedPackages: excludedPackages,
+      tcpOnly: tcpOnly,
       outbounds: [
         {
           'type': protocol.name,
@@ -96,6 +110,7 @@ class LocalProxyCore {
     int mixedPort = 2080,
     List<String> excludedPackages = const [],
     bool chain = false,
+    bool tcpOnly = false,
   }) {
     return jsonEncode({
       'log': {'level': 'warn'},
@@ -133,9 +148,9 @@ class LocalProxyCore {
         'rules': [
           {'action': 'sniff'},
           {'protocol': 'dns', 'action': 'hijack-dns'},
-          if (chain)
-            {'network': 'udp', 'action': 'reject'}
-          else
+          if (chain || tcpOnly)
+            {'network': 'udp', 'action': 'reject'},
+          if (!chain)
             {'ip_is_private': true, 'outbound': 'direct'},
         ],
         'final': 'external',

@@ -61,6 +61,7 @@ class HomeTab extends StatelessWidget {
               onDismiss: controller.clearError,
               onRetry: switch (error.kind) {
                 AppErrorKind.coreUnavailable || AppErrorKind.chainIncomplete => onOpenSettings,
+                AppErrorKind.xrayFailed => onOpenLocations,
                 AppErrorKind.connection ||
                 AppErrorKind.serviceStart ||
                 AppErrorKind.vpnPermission =>
@@ -216,10 +217,10 @@ class _HeroCard extends StatelessWidget {
         : '${server.flag}  ${countryName(server.countryCode, strings.language)}'
           ' · ${strings.server(server.number)}';
     final state = switch (controller.phase) {
-      VpnPhase.connected when controller.isChain && controller.lastHealthCheckMs == null =>
+      VpnPhase.connected when controller.core != CoreKind.singbox && controller.lastHealthCheckMs == null =>
         controller.hasHealthSamples
-            ? strings.pick('مسیر پاسخ نمی‌دهد', 'Chain not responding')
-            : strings.pick('در حال بررسی مسیر', 'Checking chain'),
+            ? strings.pick('مسیر پاسخ نمی‌دهد', 'Route not responding')
+            : strings.pick('در حال بررسی مسیر', 'Checking route'),
       VpnPhase.connected => strings.secureConnection,
       VpnPhase.connecting => strings.statusConnectingShort,
       VpnPhase.disconnecting => strings.disconnecting,

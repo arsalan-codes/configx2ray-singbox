@@ -29,6 +29,10 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+      - name: Stage signature-verified public Psiphon entries
+        if: inputs.include_psiphon
+        shell: bash
+        run: python scripts/verify_psiphon.py --stage
       - name: Install pinned Flutter SDK
         shell: pwsh
         run: |
@@ -64,13 +68,24 @@ jobs:
       - name: Build Windows application
         working-directory: app
         run: flutter build windows --release --no-pub
-      - name: Package Windows with verified Xray
+      - name: Package Windows with verified Tor and Xray
         env:
           GH_TOKEN: ${{ github.token }}
         run: >-
           python scripts/prepare_app_release.py package-windows
           --build app/build/windows/x64/runner/Release --assets app/release
           ${{ !inputs.include_psiphon && '--without-psiphon' || '' }}
+      - name: Test packaged Windows Tor and Xray
+        working-directory: app
+        shell: pwsh
+        run: |
+          $zip = (Get-ChildItem release/DoomVpn-*-windows-x64.zip).FullName
+          $out = Join-Path $env:RUNNER_TEMP core-check
+          Expand-Archive -Path $zip -DestinationPath $out
+          dart tool/check_windows_cores.dart $out 2>&1 | ForEach-Object {
+            Write-Output "::notice title=Windows core check::$_"
+          }
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: doomvpn-windows-release
@@ -163,7 +178,7 @@ jobs:
               "".join(f"{key}={property_value(value)}\n" for key, value in values.items()),
               encoding="utf-8",
           )
-          # Fresh-install releases use the in-app importer exclusively.
+          # Fresh-install releases use the verified public configuration.
           if include_psiphon and os.environ["FRESH_INSTALL"] != "true" and os.environ.get("PSIPHON_CONFIG_B64"):
               (private / "psiphon.json").write_bytes(
                   base64.b64decode(os.environ["PSIPHON_CONFIG_B64"], validate=True)
@@ -172,6 +187,10 @@ jobs:
               if entries:
                   (private / "entries.txt").write_bytes(base64.b64decode(entries, validate=True))
           PY
+      - name: Stage signature-verified public Psiphon entries
+        if: inputs.include_psiphon
+        shell: bash
+        run: python scripts/verify_psiphon.py --stage
       - name: Install pinned Flutter SDK
         shell: bash
         run: |

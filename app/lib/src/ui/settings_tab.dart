@@ -541,8 +541,8 @@ class _CoreTileState extends State<_CoreTile> {
             content: SingleChildScrollView(
               child: Column(mainAxisSize: MainAxisSize.min, children: [
                 Text(s.pick(
-                  'تنظیمات JSON را از توزیع‌کنندهٔ مورد اعتماد بگیرید. شناسه‌های کانال و حامی، نشانی فهرست سرورها و کلید عمومی امضا لازم است. اطلاعات روی همین دستگاه ذخیره می‌شود.',
-                  'Paste trusted distribution JSON with channel and sponsor IDs, signed server list URLs and the public key. Saved on this device.',
+                  'سایفون با تنظیمات پیش‌فرض آماده است. در صورت نیاز، فایل JSON توزیع‌کنندهٔ مورد اعتماد را جایگزین کنید.',
+                  'Psiphon is preconfigured. Optionally paste a trusted distribution JSON to override the defaults.',
                 )),
                 if (Platform.isWindows)
                   Text(s.pick('نسخهٔ کلاینت ویندوز (ClientVersion) باید بالاتر از ۴۴ باشد.',
@@ -559,7 +559,7 @@ class _CoreTileState extends State<_CoreTile> {
             actions: [
               if (widget.controller.psiphonAvailable)
                 TextButton(onPressed: saving ? null : () => save(null),
-                  child: Text(s.pick('حذف تنظیمات واردشده', 'Clear import'))),
+                  child: Text(s.pick('بازگشت به پیش‌فرض', 'Restore defaults'))),
               TextButton(onPressed: saving ? null : () => Navigator.pop(dialog), child: Text(s.cancel)),
               FilledButton(onPressed: saving ? null : () => save(input),
                 child: Text(s.pick('ذخیره', 'Save'))),
@@ -596,7 +596,7 @@ class _CoreTileState extends State<_CoreTile> {
       CoreKind.xray => controller.xrayAvailable
           ? strings.coreXrayReady
           : strings.coreXrayMissing,
-      CoreKind.tor when Platform.isAndroid => strings.coreAndroidTor,
+      CoreKind.tor when controller.bundledTor => strings.coreAndroidTor,
       CoreKind.tor => available ? strings.coreTorReady : strings.coreTorMissing,
       CoreKind.psiphon when controller.psiphonAvailable => strings.coreAndroidPsiphon,
       CoreKind.psiphon when Platform.isAndroid => controller.psiphonSupported

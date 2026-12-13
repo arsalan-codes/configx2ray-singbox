@@ -13,7 +13,7 @@ class AppStrings {
 
   // --------------------------------------------------------------- branding
 
-  static const appVersion = '0.6.9';
+  static const appVersion = '0.7.0';
 
   String get appName => 'DOOM VPN';
   String get tagline => pick('VPN سریع و امن', 'Fast, secure VPN');
@@ -587,6 +587,10 @@ class AppStrings {
         'The Windows service is unavailable.',
       ),
       AppErrorKind.chainIncomplete => chainMissing,
+      AppErrorKind.xrayFailed => pick(
+        'مسیر Xray به درخواست HTTPS پاسخ نداد. یک سرور سازگار دیگر انتخاب کنید.',
+        'Xray did not complete the HTTPS check. Select another compatible server.',
+      ),
       AppErrorKind.coreUnavailable => pick(
         'هسته انتخاب‌شده در دسترس نیست یا نمی‌تواند این سرور را اجرا کند.',
         'The selected core is unavailable or cannot run this server.',

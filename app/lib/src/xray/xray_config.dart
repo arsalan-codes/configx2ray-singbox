@@ -253,23 +253,25 @@ class XrayConfig {
           stream['wsSettings'] = {
             'path': transport['path']?.toString() ?? '/',
             'headers': _headers(transport['headers']),
+            if (transport['headers'] is Map && transport['headers']['Host'] is String)
+              'host': transport['headers']['Host'],
           };
         case 'grpc':
           stream['grpcSettings'] = {
             'serviceName': transport['service_name']?.toString() ?? '',
             if (transport['multi_mode'] == true) 'multiMode': true,
           };
-        case 'http':
-          final hosts = transport['host'];
-          stream['httpSettings'] = {
+        case 'httpupgrade':
+          stream['httpupgradeSettings'] = {
             'path': transport['path']?.toString() ?? '/',
-            if (hosts is List)
-              'host': [for (final host in hosts.whereType<String>()) host],
+            if (transport['host'] is String) 'host': transport['host'],
+            'headers': _headers(transport['headers']),
           };
-        case 'quic':
-          return null;
-        default:
+        case 'tcp':
           break;
+        default:
+          // Legacy HTTP/2 and QUIC transports were removed from this Xray.
+          return null;
       }
     }
 
@@ -287,8 +289,7 @@ class XrayConfig {
           'serverName': serverName,
           'publicKey': reality['public_key']?.toString() ?? '',
           'shortId': reality['short_id']?.toString() ?? '',
-          if (fingerprint != null && fingerprint.isNotEmpty)
-            'fingerprint': fingerprint,
+          'fingerprint': fingerprint == null || fingerprint.isEmpty ? 'chrome' : fingerprint,
         };
       } else {
         stream['security'] = 'tls';

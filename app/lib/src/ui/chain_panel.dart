@@ -128,7 +128,7 @@ class ChainPanel extends StatelessWidget {
           },
         ),
         if (c.fetching) const LinearProgressIndicator(),
-        if (plan.entry == ChainEntry.tor && c.isWindows)
+        if (plan.entry == ChainEntry.tor && c.isWindows && !c.bundledTor)
           Text(s.pick('ابتدا پروکسی محلی Tor را در ویندوز اجرا کنید.',
               'Start your local Tor SOCKS proxy on Windows first.')),
         if (needsPsiphon)

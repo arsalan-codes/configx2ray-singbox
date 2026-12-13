@@ -4,12 +4,13 @@ import hashlib
 import json
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import urllib.request
 import zlib
 
 ROOT = Path(__file__).resolve().parents[1]
-CONFIG = ROOT / "app/assets/psiphon.json"
+CONFIG = ROOT / "app/assets/psiphon/defaults.json"
 
 
 def verify_list(config):
@@ -37,9 +38,11 @@ def verify_list(config):
             subprocess.run(["openssl", "dgst", "-sha256", "-keyform", "DER", "-verify",
                             str(public), "-signature", str(signature)], input=payload, check=True)
         print(f"Verified {len(payload.splitlines())} signed entries")
-        return
+        return payload
     raise RuntimeError("Could not retrieve a public Psiphon list")
 
 
 if __name__ == "__main__":
-    verify_list(json.loads(CONFIG.read_text()))
+    entries = verify_list(json.loads(CONFIG.read_text()))
+    if "--stage" in sys.argv:
+        CONFIG.with_name("entries.txt").write_bytes(entries)

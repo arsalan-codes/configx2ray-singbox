@@ -10,8 +10,8 @@ DoomVpn workspace is a separate implementation.
 | --- | --- |
 | sing-box | Bundled on Android and Windows |
 | Xray | Bundled for Android arm64 and x86_64 and in the Windows release package. Development builds on Windows may use `DOOM_XRAY_BIN`. |
-| Tor | Android starts Tor in a separate process and waits for its first circuit and SOCKS listener. On Windows, start a separate local Tor proxy. |
-| Psiphon | Bundled on Windows x64 and Android ARM64/ARMv7 devices with 4 KiB pages. Import a distribution configuration in Settings. Windows can also use an external proxy when no configuration has been imported. |
+| Tor | Android starts Tor in a separate process and waits for its first circuit and SOCKS listener. Windows release packages include a checksum-pinned Tor expert bundle. Both show bootstrap progress. |
+| Psiphon | Bundled on Windows x64 and Android ARM64/ARMv7 devices with 4 KiB pages. Public settings and verified server entries are included. Importing custom settings is optional. |
 | Custom | Enter the address and port of a SOCKS5 proxy that supports unauthenticated connections. |
 
 The Android app's own UID is excluded from the VPN while an internal core is
@@ -27,9 +27,9 @@ or select **Tor** or **Psiphon** and add one or more servers. The list runs
 from entry to exit. Use the up arrow to change the order. The same editor
 appears in Locations. The destination sees the last server's exit IP.
 
-Tor uses the bundled Android service or a Windows loopback SOCKS5 listener
-(default ports 9050 and 9150). Psiphon requires the bundled library and
-an imported configuration as described below. Only one of these services
+Tor uses the bundled service. Development builds without the Windows Tor bundle
+can use a local Tor listener on port 9050 or 9150. Psiphon uses the default
+configuration unless you provide an override. Only one of these services
 can serve as the first hop. Only TCP-capable leaf proxies are offered.
 Non-DNS UDP traffic is rejected. DNS requests use HTTPS via the final hop,
 with the system resolver available for bootstrap. There is no direct
@@ -50,7 +50,16 @@ python3 scripts/prepare_android_cores.py
 This stages verified Xray, Tor and Psiphon libraries in the ignored
 `app/android/generated-cores` directory. Pass `--without-psiphon` to omit Psiphon.
 
-While disconnected, select **Settings → Proxy core → Psiphon → Configure
+The public defaults in `app/assets/psiphon/defaults.json` use the generic
+channel and sponsor IDs and the public RSA verification key from
+[Hiddify's Psiphon outbound](https://github.com/hiddify/hiddify-sing-box/blob/0089fa47a0f9ef4607a2070db851876cb6703999/protocol/psiphon/outbound.go).
+The numeric client version encodes 0.7.0 as 700. Release builds run
+`python scripts/verify_psiphon.py --stage` before Flutter packaging. The
+script checks the public key digest and the RSA/SHA-256 list signature
+before staging the entries. The core can refresh the signed list. Custom
+configurations do not share the public entry store.
+
+To override the defaults while disconnected, select **Settings → Proxy core → Psiphon → Configure
 Psiphon**. Paste JSON from the authorized distributor and save. Required
 fields are `PropagationChannelId`, `SponsorId`, `RemoteServerListURLs` (an
 array of objects with a base64-encoded HTTPS `URL` and optional
@@ -59,7 +68,7 @@ requires an operator-supplied numeric string `ClientVersion` above 44.
 The importer discards unrelated settings, including local paths and listener
 overrides. Saving checks the format. A successful tunnel still requires a
 valid distribution and a reachable signed list. Clear the import to revert
-to the bundled settings, if present.
+to the bundled settings.
 
 To preconfigure Android, use a fresh staging directory and supply the
 operator-authorized configuration plus embedded entries if the
@@ -76,9 +85,18 @@ does not invent credentials or server entries.
 
 ## Measurement
 
+The app replaces sing-box URL-test timers with selectors, preserving group
+membership and feed order. Opening Locations on Wi-Fi or Ethernet checks
+at most four stale nodes once per 20 minutes. There is no periodic catalog
+scan. A manual check rotates through at most 12 nodes. Two 204 probes
+are sufficient when they agree. A split or noisy result gets a third
+sample. Probes pause in the background. A stable active route is checked
+every five minutes on Wi-Fi or Ethernet and ten minutes on other connections.
+A failed automatic route may trigger a bounded recovery check.
+
 Per-node delay in sing-box uses HTTPS requests through each node. A sweep
 reports their median and records request failures and latency variation for
-ranking. Throughput checks provide a separate signal for automatic selection.
+ranking. Only user-requested throughput checks download test payloads. These checks provide a separate signal for automatic selection.
 The dashboard uses the same 390 × 844 logical pixel frame on phone and desktop and shrinks on smaller screens. The home dashboard measures the active route when using Xray, Tor, Psiphon or a
 custom proxy. The Locations list applies to subscription nodes. Tor and
 Psiphon choose their own exit.

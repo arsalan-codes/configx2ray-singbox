@@ -18,11 +18,51 @@ class XrayCore {
   XrayCore({this.socksPort = 10808, this.httpPort = 10809, Directory? workDir})
     : _injectedWorkDir = workDir;
 
-  final int socksPort;
-  final int httpPort;
+  int socksPort;
+  int httpPort;
+  int _generation = 0;
+  void Function()? onUnexpectedExit;
+
+  /// Keep the chosen pair across in-session server changes. A different
+  /// process may already be using the conventional 10808/10809 ports.
+  Future<void> allocatePorts() async {
+    final first = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+    try {
+      final second = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+      socksPort = first.port;
+      httpPort = second.port;
+      await second.close();
+    } finally {
+      await first.close();
+    }
+  }
+
+  /// A listener alone says nothing about reachability of the selected exit.
+  Future<bool> verifyExit(Iterable<String> targets) async {
+    final process = _process;
+    for (final url in targets) {
+      if (process == null || process != _process) return false;
+      final client = HttpClient()..findProxy = (_) => findProxy;
+      try {
+        Future<bool> test() async {
+          final request = await client.getUrl(Uri.parse(url));
+          request.followRedirects = false;
+          final result = await request.close();
+          return result.statusCode == 204 && process == _process;
+        }
+        if (await test().timeout(const Duration(seconds: 5))) return true;
+      } catch (_) {
+        // Retry on a second independent HTTPS endpoint.
+      } finally {
+        client.close(force: true);
+      }
+    }
+    return false;
+  }
   final Directory? _injectedWorkDir;
 
   Process? _process;
+  String? executable;
 
   static bool get isSupported => Platform.isWindows || Platform.isAndroid;
 
@@ -60,7 +100,10 @@ class XrayCore {
     required String profileJson,
     required String nodeTag,
   }) async {
+    final previous = _generation;
     await stop();
+    if (_generation != previous + 1) throw const XrayException('cancelled', 'Cancelled');
+    final generation = _generation;
     final android = Platform.isAndroid
         ? await androidCoresChannel.invokeMapMethod<String, String>('xray')
         : null;
@@ -73,6 +116,7 @@ class XrayCore {
         'Xray is unavailable for this installation or device architecture.',
       );
     }
+    executable = File(binary).absolute.path;
     final config = XrayConfig.build(
       profileJson,
       nodeTag: nodeTag,
@@ -108,10 +152,20 @@ class XrayCore {
         'Xray could not start. Check the executable and its permissions.',
       );
     }
+    if (generation != _generation) {
+      process.kill();
+      await process.exitCode;
+      await _removeOwnedWorkDir(workDir);
+      throw const XrayException('cancelled', 'Cancelled');
+    }
+    var ready = false;
     _process = process;
     unawaited(
       process.exitCode.then((_) async {
-        if (identical(_process, process)) _process = null;
+        if (identical(_process, process)) {
+          _process = null;
+          if (ready) onUnexpectedExit?.call();
+        }
         await _removeOwnedWorkDir(workDir);
       }),
     );
@@ -121,7 +175,8 @@ class XrayCore {
     });
     unawaited(process.stdout.drain<void>());
     final exitCode = await _waitForPortOrExit(process);
-    if (exitCode != null) {
+    ready = exitCode == null && _process == process;
+    if (!ready) {
       if (identical(_process, process)) _process = null;
       throw XrayException(
         'xray_exited',
@@ -131,6 +186,7 @@ class XrayCore {
   }
 
   Future<void> stop() async {
+    _generation++;
     final process = _process;
     _process = null;
     if (process == null) return;

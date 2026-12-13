@@ -31,7 +31,10 @@ internal class AndroidCores(private val context: Context) {
                     "xrayPath" -> result.success(
                         nativeLibrary("libdoom_xray.so").takeIf { it.canExecute() }?.absolutePath
                     )
-                    "xray" -> result.success(xray())
+                    "xray" -> Thread {
+                        val paths = runCatching { xray() }.getOrNull()
+                        handler.post { result.success(paths) }
+                    }.start()
                     "startTor" -> startTor(result)
                     "stopTor" -> {
                         stopTor()
@@ -110,6 +113,10 @@ internal class AndroidCores(private val context: Context) {
                 if (torConnection !== this) return
                 val reply = Messenger(Handler(Looper.getMainLooper()) { message ->
                     if (torConnection === this) {
+                        if (message.what == 2) {
+                            if (torResult != null) events.invokeMethod("torProgress", message.arg1)
+                            return@Handler true
+                        }
                         val port = message.arg1
                         if (port !in 1..65535) {
                             fail()
@@ -135,7 +142,7 @@ internal class AndroidCores(private val context: Context) {
         torConnection = connection
         try {
             if (context.bindService(Intent(context, TorWorkerService::class.java), connection, Context.BIND_AUTO_CREATE)) {
-                handler.postDelayed(torDeadline, 55_000)
+                handler.postDelayed(torDeadline, 150_000)
             } else {
                 stopTor("Could not bind the Tor service.")
             }

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Package the Flutter client and prepare a verified update feed."""
 import argparse
+import tor_windows
 import base64
 import hashlib
 import json
@@ -8,6 +9,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 import re
 import shutil
+import sys
 import subprocess
 from tempfile import TemporaryDirectory
 from prepare_android_cores import PSIPHON_SHA256, PSIPHON_VERSION, download
@@ -70,6 +72,8 @@ def package_windows(build, destination, archive, *, include_psiphon=True):
         with archive.open("rb") as stream:
             if sha256(stream) != XRAY_SHA256:
                 raise ValueError("Xray archive SHA-256 does not match the pinned upstream release.")
+        tor = temp / tor_windows.NAME
+        tor_windows.fetch(tor)
         staged = temp / "release.zip"
         with ZipFile(archive) as upstream, ZipFile(staged, "w", ZIP_DEFLATED) as bundle:
             for file in sorted(build.rglob("*")):
@@ -77,6 +81,11 @@ def package_windows(build, destination, archive, *, include_psiphon=True):
                     raise ValueError(f"Unexpected symlink in Windows build: {file}")
                 if file.is_file():
                     bundle.write(file, file.relative_to(build).as_posix())
+            for name, content in tor_windows.files(tor):
+                bundle.writestr(f"tor-bundle/{name}", content)
+            bundle.writestr("tor-bundle/SOURCE.txt",
+                            f"Tor Project expert bundle {tor_windows.VERSION}\n"
+                            "https://www.torproject.org/download/tor/\n")
             if include_psiphon:
                 package = download(temp, "Psiphon-Client-Library.zip",
                                    "Psiphon-Labs/psiphon-tunnel-core", PSIPHON_VERSION, PSIPHON_SHA256)
@@ -93,6 +102,16 @@ def package_windows(build, destination, archive, *, include_psiphon=True):
                 f"Corresponding source: https://github.com/{XRAY_REPO}/tree/{XRAY_VERSION}\n"
                 f"Upstream release: https://github.com/{XRAY_REPO}/releases/tag/{XRAY_VERSION}\n",
             )
+        with ZipFile(staged) as package:
+            for name in ("tor/tor.exe", "data/geoip", "data/geoip6"):
+                if not package.getinfo("tor-bundle/" + name).file_size:
+                    raise ValueError(f"Missing Tor file: {name}")
+            if sys.platform == "win32":
+                for name in package.namelist():
+                    if name.startswith("tor-bundle/tor/"):
+                        package.extract(name, temp)
+                subprocess.run([str(temp / "tor-bundle/tor/tor.exe"), "--version"],
+                               check=True, timeout=20)
         shutil.move(staged, target)
     print(target)
 

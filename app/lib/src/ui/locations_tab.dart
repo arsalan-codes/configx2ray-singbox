@@ -103,6 +103,14 @@ class _LocationsTabState extends State<LocationsTab> {
         ),
         if (controller.fetching || controller.probingDelays)
           const LinearProgressIndicator(minHeight: 2),
+        if (controller.core == CoreKind.singbox)
+          Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(18, 8, 18, 4),
+            child: Text(strings.pick(
+              'تست سبک روی وای‌فای و شبکهٔ سیمی · برای سنجش دستی تا ۱۲ سرور، سرعت‌سنج را بزنید.',
+              'Light checks on Wi-Fi and Ethernet. Tap the speedometer to test up to 12 servers.',
+            ), style: Theme.of(context).textTheme.bodySmall),
+          ),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
           child: TextField(

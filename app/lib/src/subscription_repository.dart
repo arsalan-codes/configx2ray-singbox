@@ -96,7 +96,7 @@ class SubscriptionRepository {
     final dir = await core.getStorageDirectory();
     await dir.create(recursive: true);
     final target = File(p.join(dir.path, 'using_config.json'));
-    await target.writeAsString(ProfileTuning.apply(json), flush: true);
+    await target.writeAsString(ProfileTuning.clientProfile(json), flush: true);
     core.setUsingConfig(dir.path);
     core.setSelectedProfileName(profileName);
   }

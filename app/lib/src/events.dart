@@ -1,3 +1,5 @@
+enum ConnectionStep { preparing, tor, psiphon, xray, verifying, tunnel }
+
 /// High-level phase shown by the UI. Derived from engine state, reconnect timers
 /// and errors so the interface never flickers between contradictory labels.
 enum VpnPhase {

@@ -1,3 +1,4 @@
+import 'package:arsalan_confs/src/events.dart';
 import 'package:arsalan_confs/src/i18n/language.dart';
 import 'package:arsalan_confs/src/i18n/locale_controller.dart';
 import 'package:arsalan_confs/src/ui/shell.dart';
@@ -14,6 +15,18 @@ import 'package:provider/provider.dart';
 class _OfflineController extends VpnController {
   @override
   Future<void> refreshProxyAvailability() async {}
+}
+
+class _BootstrappingTor extends _OfflineController {
+  @override
+  VpnPhase get phase => VpnPhase.connecting;
+  @override
+  ConnectionStep get connectionStep => ConnectionStep.tor;
+  @override
+  int get torProgress => 62;
+  bool cancelled = false;
+  @override
+  Future<void> disconnect() async { cancelled = true; }
 }
 
 class _ChainController extends _OfflineController {
@@ -57,6 +70,24 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 300));
   }
+
+  testWidgets('Tor progress and cancellation remain visible on Settings', (tester) async {
+    final controller = _BootstrappingTor();
+    final locale = LocaleController();
+    addTearDown(controller.dispose);
+    addTearDown(locale.dispose);
+    await locale.setLanguage(AppLanguage.en);
+    await controller.setCore(CoreKind.tor);
+    await pumpShell(tester, controller: controller, locale: locale);
+    await tester.tap(find.text('Settings').last);
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(find.text('62%'), findsOneWidget);
+    expect(find.text('Joining Tor'), findsOneWidget);
+    await tester.tap(find.text('Cancel').hitTestable().first);
+    await tester.pump();
+    expect(controller.cancelled, isTrue);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('edit a Tor chain on a narrow RTL phone', (tester) async {
     final controller = _ChainController();

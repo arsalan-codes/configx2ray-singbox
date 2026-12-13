@@ -1,0 +1,88 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+
+import 'proxy_core.dart';
+
+/// Only publish a listener after Tor itself reports a completed circuit.
+class WindowsTor {
+  Process? _process;
+  int _generation = 0;
+  static String get _root => p.join(p.dirname(Platform.resolvedExecutable), 'tor-bundle');
+  static String get binary => p.join(_root, 'tor', 'tor.exe');
+
+  static bool get installed => Platform.isWindows && File(binary).existsSync();
+
+  static int? progress(String line) {
+    final match = RegExp(r'Bootstrapped (\d{1,3})%').firstMatch(line);
+    if (match == null) return null;
+    final value = int.parse(match[1]!);
+    return value <= 100 ? value : null;
+  }
+
+  Future<LocalProxyCore> start(void Function(int) onProgress, void Function() onExit) async {
+    final generation = ++_generation;
+    final directory = await getApplicationSupportDirectory();
+    final data = await Directory(p.join(directory.path, 'tor')).create(recursive: true);
+    final config = File(p.join(data.path, 'torrc'));
+    await config.writeAsString('SocksPort auto\nLog notice stdout\n');
+    if (generation != _generation) throw StateError('Tor cancelled');
+    final process = await Process.start(binary, [
+      '-f', config.path, '--DataDirectory', data.path,
+      '--GeoIPFile', p.join(_root, 'data', 'geoip'),
+      '--GeoIPv6File', p.join(_root, 'data', 'geoip6'),
+      '--__OwningControllerProcess', pid.toString(),
+    ], workingDirectory: _root);
+    if (generation != _generation) {
+      process.kill();
+      throw StateError('Tor cancelled');
+    }
+    _process = process;
+    final ready = Completer<int>();
+    var running = false;
+    var port = 0;
+    var percent = 0;
+    process.stdout.transform(const Utf8Decoder(allowMalformed: true))
+        .transform(const LineSplitter()).listen((line) {
+      if (ready.isCompleted || generation != _generation) return;
+      final listener = RegExp(r'Opened Socks listener .*127\.0\.0\.1:(\d+)').firstMatch(line);
+      if (listener != null) port = int.parse(listener[1]!);
+      final value = progress(line);
+      if (value != null && value > percent) {
+        percent = value;
+        onProgress(value);
+      }
+      if (percent == 100 && port > 0) ready.complete(port);
+    });
+    unawaited(process.stderr.drain<void>());
+    unawaited(process.exitCode.then((_) {
+      if (!ready.isCompleted) ready.completeError(StateError('Tor stopped'));
+      if (identical(_process, process)) {
+        _process = null;
+        if (running) onExit();
+      }
+    }));
+    final proxy = LocalProxyCore(
+      host: '127.0.0.1', label: 'Tor',
+      port: await ready.future.timeout(const Duration(seconds: 150)),
+    );
+    if (!await proxy.isReachable() || generation != _generation || _process != process) {
+      throw StateError('Tor listener unavailable');
+    }
+    running = true;
+    return proxy;
+  }
+
+  Future<void> stop() async {
+    _generation++;
+    final process = _process;
+    _process = null;
+    if (process != null) {
+      process.kill();
+      await process.exitCode.timeout(const Duration(seconds: 4), onTimeout: () => -1);
+    }
+  }
+}

@@ -11,7 +11,7 @@ import 'package:http/http.dart' as http;
 import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'calibration.dart';
+import 'probe_policy.dart';
 import 'errors.dart';
 import 'engine_api.dart';
 import 'android_cores.dart';
@@ -27,6 +27,7 @@ import 'throughput_probe.dart';
 import 'traffic_meter.dart';
 import 'xray/xray_config.dart';
 import 'xray/xray_core.dart';
+import 'windows_tor.dart';
 
 const _kServer = 'selected_server';
 const _kUpdated = 'servers_updated_at';
@@ -132,12 +133,40 @@ class VpnController extends ChangeNotifier {
 
   CoreKind _core = CoreKind.singbox;
   final XrayCore _xray = XrayCore();
+  final WindowsTor _windowsTor = WindowsTor();
+  final bool _windowsTorInstalled = WindowsTor.installed;
+  bool get bundledTor => Platform.isAndroid || _windowsTorInstalled;
+  ConnectionStep _step = ConnectionStep.preparing;
+  ConnectionStep get connectionStep => _step;
+  int? _bootstrap;
+  int? get torProgress => _bootstrap;
+  int _xrayAttempt = 0;
+  int get xrayAttempt => _xrayAttempt;
+
+  void _stage(ConnectionStep step) {
+    _step = step;
+    _notify();
+  }
+
+  void _torProgress(int value) {
+    if (!usesTor || _startingSince == null || _step != ConnectionStep.tor ||
+        value < 0 || value > 100 || value == _bootstrap) return;
+    _bootstrap = value;
+    _notify();
+  }
+
+  Future<void> _lostCore() async {
+    if (_manualDisconnect || (!isConnected && _startingSince == null)) return;
+    await disconnect();
+    _error = const AppError(AppErrorKind.coreUnavailable);
+    _notify();
+  }
   final AndroidCores _androidCores = AndroidCores();
   Future<void>? _coreStop;
   bool _psiphonAvailable = false;
   bool _psiphonSupported = false;
   bool get psiphonSupported => _psiphonSupported;
-  bool get usesBundledProxy => isLocalProxyCore && (usesAndroidCore ||
+  bool get usesBundledProxy => isLocalProxyCore && (usesAndroidCore || (usesTor && bundledTor) ||
       (isChain && _chain.entry == ChainEntry.psiphon) ||
       (Platform.isWindows && _core == CoreKind.psiphon && psiphonAvailable));
   String? _activeXrayTag;
@@ -164,15 +193,13 @@ class VpnController extends ChangeNotifier {
   bool _measurementSession = false;
   int _catalogGeneration = 0;
   DateTime? _lastDelaysSave;
-  Timer? _probeTimer;
-  Timer? _sweepTimer;
+  bool _locationsVisible = false;
+  int _probeEpoch = 0;
   Future<void>? _sweepFuture;
   DateTime? _lastSweepAt;
-  DateTime? _lastThroughputAt;
+  DateTime? _lastRecovery;
   DateTime? _lastAutoPickAt;
-  DateTime? _lastCalibrateAt;
   int _sweepCursor = 0;
-  int _throughputFailures = 0;
   double? _activeMbps;
 
   int _downlinkRate = 0;
@@ -209,7 +236,7 @@ class VpnController extends ChangeNotifier {
   AppError? get error => _error;
   bool get isConnected => !_measurementSession && _proxyState is ProxyStarted;
   bool get isTransitioning =>
-      _proxyState is ProxyStarting || _proxyState is ProxyStopping;
+      _startingSince != null || _proxyState is ProxyStarting || _proxyState is ProxyStopping;
   bool get canConnect =>
       !_busy && !_fetching && !isTransitioning && !_probingReal;
   bool get hasServers => !_catalog.isEmpty;
@@ -355,17 +382,21 @@ class VpnController extends ChangeNotifier {
     return null;
   }
 
+  Future<void> _prepareNative(String json) async {
+    if (Platform.isWindows) {
+      final path = _core == CoreKind.xray ? _xray.executable
+          : usesTor && _windowsTorInstalled ? WindowsTor.binary
+          : usesPsiphon && usesBundledProxy ? Platform.resolvedExecutable : null;
+      if (path != null) json = LocalProxyCore.protectHelper(json, path);
+    }
+    await _repository.prepareForEngine(json, 'arsalanConfs');
+  }
+
   String _localProfile(LocalProxyCore proxy) => LocalProxyCore.singboxProfile(
     host: proxy.host,
     port: proxy.port,
     protocol: proxy.protocol,
-    excludedPackages: [
-      if (Platform.isAndroid && _core == CoreKind.tor) 'org.torproject.android',
-      if (Platform.isAndroid && _core == CoreKind.psiphon) ...[
-        'com.psiphon3',
-        'com.psiphon3.subscription',
-      ],
-    ],
+    tcpOnly: usesTor || usesPsiphon,
   );
 
   /// Node tags Xray can run from the current profile.
@@ -567,12 +598,16 @@ class VpnController extends ChangeNotifier {
   // ------------------------------------------------------------- lifecycle
 
   Future<void> load() async {
+    _xray.onUnexpectedExit = () {
+      if (_core == CoreKind.xray) unawaited(_lostCore());
+    };
     if (Platform.isAndroid) {
       androidCoresChannel.setMethodCallHandler((call) async {
-        if (call.method != 'torStopped' || !usesTor || _manualDisconnect) return;
-        await disconnect();
-        _error = const AppError(AppErrorKind.coreUnavailable);
-        _notify();
+        if (call.method == 'torProgress' && call.arguments is int) {
+          _torProgress(call.arguments as int);
+        } else if (call.method == 'torStopped' && usesTor) {
+          await _lostCore();
+        }
       });
     }
     _prefs = await SharedPreferences.getInstance();
@@ -672,11 +707,6 @@ class VpnController extends ChangeNotifier {
     }
 
     if (isLocalProxyCore) unawaited(refreshProxyAvailability());
-    _probeTimer ??= Timer.periodic(const Duration(minutes: 5), (_) {
-      if (!isConnected) unawaited(measureAllDelays());
-    });
-    unawaited(measureAllDelays());
-
     if (_autoConnect) {
       _autoConnectTriggered = true;
       Future<void>.delayed(const Duration(milliseconds: 1200), () {
@@ -728,6 +758,9 @@ class VpnController extends ChangeNotifier {
   void _onConnectivityChanged(List<ConnectivityResult> results) {
     final previous = _networkType;
     _applyNetworkType(results);
+    if (previous == _networkType) return;
+    _probeEpoch++;
+    _networkDebounce?.cancel();
     if (_networkType == 'none') {
       _cancelReconnect();
       _notify();
@@ -742,9 +775,7 @@ class VpnController extends ChangeNotifier {
         // that no longer exists; latency is still a usable ordering hint.
         _health.clearThroughput();
         _activeMbps = null;
-        _throughputFailures = 0;
-        unawaited(_sweepDelays(force: true));
-        unawaited(_checkActiveHealth());
+        if (_foreground) _scheduleHealthCheck(const Duration(seconds: 3));
         return;
       }
       if (previous != _networkType && !_manualDisconnect) {
@@ -788,6 +819,10 @@ class VpnController extends ChangeNotifier {
     await _coreStop;
     _error = null;
     _core = value;
+    if (value == CoreKind.xray && _selectedServerTag != null && !xrayTags.contains(_selectedServerTag)) {
+      _selectedServerTag = null;
+      await _prefs?.remove(_kServer);
+    }
     _runningPath = null;
     _lastVerifiedAt = null;
     _activeXrayTag = null;
@@ -951,6 +986,10 @@ class VpnController extends ChangeNotifier {
     _subscriptions.add(
       _engine.proxyStateStream.listen((state) {
         final wasConnected = isConnected;
+        if (state is ProxyStopped && _startingSince != null &&
+            _step != ConnectionStep.tunnel && !wasConnected && !_manualDisconnect) {
+          return; // A late idle event cannot cancel a bootstrapping native core.
+        }
         _proxyState = state;
         if (state is ProxyStarting &&
             !wasConnected &&
@@ -980,10 +1019,10 @@ class VpnController extends ChangeNotifier {
           _lastHealthCheckMs = null;
           _healthChecks = 0;
           _healthFailures = 0;
+          _lastHealthCheckAt = null;
           _startHealthTimer();
           _connectedSince ??= DateTime.now();
-          _startTicker();
-          _startSweepTimer();
+          if (_foreground) _startTicker();
           if (!_countedConnection) {
             _countedConnection = true;
             _successConnections++;
@@ -992,21 +1031,17 @@ class VpnController extends ChangeNotifier {
           if (!isLocalProxyCore && _selectedServerTag != null) {
             unawaited(_applySelectionAfterStart());
           }
-          // Measure the nodes that actually exist, then let automatic mode find
-          // one that really downloads instead of trusting a stale group order.
-          unawaited(
-            Future<void>.delayed(const Duration(seconds: 2), () {
-              if (isConnected) unawaited(measureAllDelays(force: true));
-            }),
-          );
+          if (_locationsVisible) unawaited(_previewLocations());
         } else if (state is ProxyStopped) {
-          _stopSweepTimer();
+          final failedStart = _startingSince != null && !_manualDisconnect;
+          if (failedStart) {
+            _error = const AppError(AppErrorKind.connection);
+            unawaited(_stopCore());
+          }
           _stopHealthTimer();
           _startingSince = null;
           _connectWatchdog?.cancel();
           _activeZeroDelays = 0;
-          _lastSweepAt = null;
-          _throughputFailures = 0;
           _activeMbps = null;
           unawaited(_saveHealth());
           _log(
@@ -1026,7 +1061,6 @@ class VpnController extends ChangeNotifier {
           }
           _countedConnection = false;
           if (unexpected) unawaited(_stopCore());
-          unawaited(measureAllDelays());
           if (unexpected && _autoReconnect) {
             _scheduleReconnect();
           }
@@ -1070,7 +1104,7 @@ class VpnController extends ChangeNotifier {
             _uplinkRate = status.uplink > 0 ? status.uplink : _meter.uplinkRate;
           }
           _maybeFlush();
-          notifyListeners();
+          if (_foreground) _trafficRevision.value++;
         }),
       );
     } catch (_) {
@@ -1080,34 +1114,26 @@ class VpnController extends ChangeNotifier {
 
   // ---------------------------------------------------------- health probes
 
-  /// Health polling backs off while everything is healthy.
-  ///
-  /// A fixed 30 s timer kept the radio awake for the whole session. The active
-  /// node only needs a fast check right after connecting, then progressively
-  /// slower checks; any failure, network change or resume resets it.
-  Duration get _healthInterval =>
-      const [Duration(seconds: 20), Duration(seconds: 45), Duration(seconds: 90)][
-        _healthCheckLevel.clamp(0, 2)
-      ];
+  Duration get _healthInterval => ProbePolicy.healthInterval(_healthCheckLevel,
+      metered: _networkType != 'wifi' && _networkType != 'ethernet');
 
   int _healthCheckLevel = 0;
 
   void _startHealthTimer() {
     _healthTimer?.cancel();
     _healthCheckLevel = 0;
-    _scheduleHealthCheck(const Duration(seconds: 10));
+    if (_foreground) _scheduleHealthCheck(const Duration(seconds: 3));
   }
 
   void _scheduleHealthCheck(Duration delay) {
     _healthTimer?.cancel();
+    final intent = _connectIntent;
     _healthTimer = Timer(delay, () async {
-      if (!isConnected) return;
+      if (!isConnected || !_foreground || intent != _connectIntent) return;
       await _checkActiveHealth();
-      if (!isConnected) return;
-      // A backgrounded app still detects a dead tunnel, just far less often.
-      _scheduleHealthCheck(
-        _foreground ? _healthInterval : const Duration(minutes: 3),
-      );
+      if (isConnected && _foreground && intent == _connectIntent) {
+        _scheduleHealthCheck(_healthInterval);
+      }
     });
   }
 
@@ -1124,7 +1150,7 @@ class VpnController extends ChangeNotifier {
   /// Probes the active connection through the engine's own controller so a
   /// measurement reflects the proxy path, not the CDN edge in front of it.
   Future<void> _checkActiveHealth() async {
-    if (!isConnected || _measuringAll || _networkType == 'none') return;
+    if (!_foreground || !isConnected || _measuringAll || _networkType == 'none') return;
     final running = _healthCheckFuture;
     if (running != null) return;
     final future = _checkActiveHealthOnce();
@@ -1139,10 +1165,10 @@ class VpnController extends ChangeNotifier {
   Future<void> _checkActiveHealthOnce() async {
     final server = activeServer;
     final core = _core;
-    if (server == null && !isLocalProxyCore) return;
+    if (server == null && !isLocalProxyCore && core != CoreKind.singbox) return;
     final intent = _connectIntent;
     void clearUnverifiedChain() {
-      if (isChain && core == _core && isConnected && intent == _connectIntent) {
+      if (core != CoreKind.singbox && core == _core && isConnected && intent == _connectIntent) {
         _lastHealthCheckMs = null;
         _notify();
       }
@@ -1151,9 +1177,10 @@ class VpnController extends ChangeNotifier {
       clearUnverifiedChain();
       return;
     }
-    final series = await _api.sampleLatency(
-      core == CoreKind.singbox ? server!.tag : 'external',
-      count: 2,
+    final series = await _api.adaptiveDelay(
+      core == CoreKind.singbox ? (server?.tag ?? _catalog.rootTag) : 'external',
+      active: () => _foreground && intent == _connectIntent && isConnected && core == _core,
+      healthOnly: true,
     );
     if (!isConnected || intent != _connectIntent || core != _core ||
         server?.tag != activeServer?.tag || series.unavailable) {
@@ -1165,7 +1192,7 @@ class VpnController extends ChangeNotifier {
     _lastHealthCheckAt = now;
     _healthChecks += series.attempts;
     _healthFailures += series.attempts - series.successes;
-    final median = series.medianMs;
+    final median = series.successes * 2 > series.attempts ? series.medianMs : null;
     _lastHealthCheckMs = median;
     if (median != null) {
       if (server != null) {
@@ -1177,6 +1204,14 @@ class VpnController extends ChangeNotifier {
       _bumpHealthLevel();
       _notify();
       return;
+    }
+    _healthCheckLevel = 0;
+    if (core == CoreKind.singbox && isAutomatic && _autoSwitch &&
+        (server == null || _bestAlternative(server) == null) && _activeZeroDelays == 0 &&
+        (_lastRecovery == null || now.difference(_lastRecovery!) >= const Duration(minutes: 5))) {
+      _lastRecovery = now;
+      await _sweepDelays(recovery: true);
+      if (server == null) _activeZeroDelays++;
     }
     if (server == null || core != CoreKind.singbox) {
       _notify();
@@ -1196,132 +1231,6 @@ class VpnController extends ChangeNotifier {
     _notify();
     await _considerAutoSwitch(server);
   }
-
-  /// Tries a few candidate nodes with a real download and keeps the first one
-  /// that is actually usable.
-  ///
-  /// This is the practical answer to a feed where the ping test passes for a
-  /// handful of nodes and real traffic works for an overlapping but different
-  /// handful: order candidates, measure, stop as soon as one is good.
-  Future<void> _calibrate({bool force = false}) async {
-    if (isLocalProxyCore) return;
-    if (_core == CoreKind.xray) return;
-    if (!isConnected || !isAutomatic) return;
-    final now = DateTime.now();
-    if (!force &&
-        _lastCalibrateAt != null &&
-        now.difference(_lastCalibrateAt!) < const Duration(minutes: 10)) {
-      return;
-    }
-    _lastCalibrateAt = now;
-
-    final mobile = _networkType == 'mobile';
-    final quarantined = <String>{
-      for (final server in _catalog.servers)
-        if (_health.isQuarantined(server.tag, now)) server.tag,
-    };
-    final candidates = calibrationOrder(
-      servers: _catalog.servers,
-      delays: _delays,
-      quarantined: quarantined,
-      activeTag: activeServer?.tag,
-      limit: mobile ? 3 : 4,
-    );
-    if (candidates.isEmpty) return;
-
-    for (final tag in candidates) {
-      if (!isConnected || !isAutomatic) return;
-      if (!await _selectNode(tag, reason: 'auto')) continue;
-      final sample = await _throughput.measure(
-        maxBytes: mobile ? 256 * 1024 : 512 * 1024,
-      );
-      if (!isConnected) return;
-      final at = DateTime.now();
-      if (sample.failed || !sample.usable) {
-        _health.recordFailure(tag, at);
-        _saveHealthSoon();
-        continue;
-      }
-      _health.recordThroughput(tag, sample.mbps!, at);
-      _activeMbps = sample.mbps;
-      _throughputFailures = 0;
-      _lastThroughputAt = at;
-      _saveHealthSoon();
-      _notify();
-      if ((sample.mbps ?? 0) >= _goodEnoughMbps) return;
-    }
-    // Nothing was good enough; keep whatever is selected and let the regular
-    // health loop try again later.
-  }
-
-  /// A node above this is kept instead of continuing to probe candidates.
-  static const _goodEnoughMbps = 2.0;
-
-  /// Measures throughput on the active node and reacts to a collapsing tunnel.
-  ///
-  /// A node can pass the latency check and still deliver almost nothing; that
-  /// is the "connected but video will not load" report. Two bad samples in a
-  /// row mark the node unhealthy and hand over to the switch logic.
-  Future<void> _verifyActiveThroughput({bool force = false}) async {
-    if (!isConnected) return;
-    // Downloading hundreds of kilobytes in the background would waste the
-    // user's data; the first sample after returning to the app is enough.
-    if (!_foreground && !force) return;
-    final server = activeServer;
-    if (server == null) return;
-    final mobile = _networkType == 'mobile';
-    final interval = mobile
-        ? const Duration(minutes: 20)
-        : const Duration(minutes: 8);
-    final now = DateTime.now();
-    if (!force &&
-        _lastThroughputAt != null &&
-        now.difference(_lastThroughputAt!) < interval) {
-      return;
-    }
-    _lastThroughputAt = now;
-
-    final sample = await _throughput.measure(
-      maxBytes: mobile ? 256 * 1024 : 512 * 1024,
-    );
-    if (!isConnected || activeServer?.tag != server.tag) return;
-
-    final at = DateTime.now();
-    if (sample.failed || !sample.usable) {
-      _throughputFailures++;
-      _activeMbps = null;
-      if (_throughputFailures >= 2) {
-        _throughputFailures = 0;
-        _health.recordFailure(server.tag, at);
-        _log(
-          ConnectionEventKind.healthDrop,
-          tag: server.tag,
-          detail: 'throughput',
-        );
-        _saveHealthSoon();
-        _notify();
-        await _considerAutoSwitch(server);
-      }
-      return;
-    }
-
-    _throughputFailures = 0;
-    _activeMbps = sample.mbps;
-    _health.recordThroughput(server.tag, sample.mbps!, at);
-    _saveHealthSoon();
-    _notify();
-    if ((sample.mbps ?? 0) < _unusableMbps) {
-      _log(
-        ConnectionEventKind.healthDrop,
-        tag: server.tag,
-        detail: 'slow',
-      );
-      await _considerAutoSwitch(server);
-    }
-  }
-
-  /// Below this a node is not usable for pages or video, whatever its ping.
-  static const _unusableMbps = 0.5;
 
   /// Chooses the best measured node while staying in automatic mode.
   Future<void> _maybeAutoPick({bool force = false}) async {
@@ -1456,7 +1365,7 @@ class VpnController extends ChangeNotifier {
         _connectWatchdog?.cancel();
         return;
       }
-      final timeout = usesBundledProxy ? 80 : 40;
+      final timeout = usesTor ? 175 : usesPsiphon ? 125 : _core == CoreKind.xray ? 75 : 40;
       if (DateTime.now().difference(since) > Duration(seconds: timeout)) {
         _connectWatchdog?.cancel();
         unawaited(_abortStuckConnect());
@@ -1476,6 +1385,7 @@ class VpnController extends ChangeNotifier {
     }
     await _stopCore();
     _aborting = false;
+    _busy = false;
     _error = const AppError(
       AppErrorKind.connection,
       detail: 'connect timed out',
@@ -1540,7 +1450,11 @@ class VpnController extends ChangeNotifier {
       return;
     }
     if (_catalog.isEmpty) return;
-    if (!force && (!_foreground || _networkType == 'mobile')) return;
+    if (!_foreground || _networkType == 'none' || _measuringAll) return;
+    if (!force) {
+      await _previewLocations();
+      return;
+    }
     if (isConnected) {
       await _sweepDelays(force: force);
       return;
@@ -1574,69 +1488,61 @@ class VpnController extends ChangeNotifier {
     }
   }
 
-  /// Fills the list with real measurements while a tunnel is up.
-  Future<void> _sweepDelays({bool force = false}) async {
-    if (isLocalProxyCore) return;
-    // Under Xray the engine exposes one proxy (the Xray link), so per-node
-    // latency cannot be measured through the controller.
-    if (_core == CoreKind.xray) return;
-    if (!isConnected || _catalog.isEmpty || _measuringAll) return;
-    if (!_foreground && !force) return;
-    final running = _sweepFuture;
-    if (running != null) {
-      await running;
-      return;
-    }
-    final now = DateTime.now();
-    if (!force &&
-        _lastSweepAt != null &&
-        now.difference(_lastSweepAt!) < const Duration(minutes: 4)) {
-      return;
-    }
-    final future = _sweepDelaysOnce();
+  void setLocationsVisible(bool value) {
+    if (_locationsVisible == value) return;
+    _locationsVisible = value;
+    if (value) unawaited(_previewLocations());
+  }
+
+  bool get _previewAllowed => ProbePolicy.previewAllowed(
+    network: _networkType, foreground: _foreground, visible: _locationsVisible,
+    now: DateTime.now(), last: _lastSweepAt,
+  );
+
+  Future<void> _previewLocations() async {
+    if (isConnected && _previewAllowed) await _sweepDelays();
+  }
+
+  Future<void> _sweepDelays({bool force = false, bool recovery = false}) async {
+    if (_core != CoreKind.singbox || !isConnected || _catalog.isEmpty ||
+        !_foreground || _measuringAll || _sweepFuture != null || _networkType == 'none') return;
+    if (!force && !recovery && !_previewAllowed) return;
+    _lastSweepAt = DateTime.now();
+    final intent = _connectIntent;
+    final future = _measureNodes(throughTunnel: true, manual: force, recovery: recovery);
     _sweepFuture = future;
     try {
       await future;
+      if (recovery && intent == _connectIntent && _foreground) {
+        await _maybeAutoPick(force: true);
+      }
     } finally {
       if (identical(_sweepFuture, future)) _sweepFuture = null;
     }
   }
 
-  Future<void> _sweepDelaysOnce() async {
-    await _measureNodes(throughTunnel: true);
-    if (!_health.hasThroughput(DateTime.now())) {
-      await _calibrate();
-    } else {
-      await _verifyActiveThroughput();
-      await _maybeAutoPick();
-    }
-  }
-
-  /// The shared worker: bounded window, rotating cursor, early stop.
-  Future<void> _measureNodes({required bool throughTunnel}) async {
+  Future<void> _measureNodes({required bool throughTunnel,
+      bool manual = true, bool recovery = false}) async {
     _probing = true;
     _notify();
     try {
-      await _measureNodesInner(throughTunnel: throughTunnel);
+      await _measureNodesInner(throughTunnel: throughTunnel, manual: manual, recovery: recovery);
     } finally {
       _probing = false;
       _notify();
     }
   }
 
-  Future<void> _measureNodesInner({required bool throughTunnel}) async {
-    if (await _api.resolveBaseUrl(force: true) == null) {
-      if (throughTunnel) await _runUrlTest(groupTag: _catalog.defaultGroupTag);
-      return;
-    }
-
+  Future<void> _measureNodesInner({required bool throughTunnel,
+      required bool manual, required bool recovery}) async {
+    final epoch = _probeEpoch;
+    final intent = _connectIntent;
+    if (await _api.resolveBaseUrl() == null) return;
     final all = [..._catalog.servers]..sort((a, b) => a.feedRank.compareTo(b.feedRank));
     if (all.isEmpty) return;
-    // A full pass over a feed where most nodes are blocked costs minutes of
-    // radio time and battery. Sweep a bounded window, rotated every round, and
-    // stop early once enough nodes answered to give automatic mode a choice.
-    const window = 24;
-    const enough = 8;
+    final window = manual ? ProbePolicy.manualLimit
+        : recovery ? ProbePolicy.recoveryLimit : ProbePolicy.previewLimit;
+    final activeTag = activeServer?.tag;
     final generation = _catalogGeneration;
     final start = _sweepCursor % all.length;
     final candidates = <(ServerInfo, int)>[];
@@ -1644,6 +1550,9 @@ class VpnController extends ChangeNotifier {
     for (var offset = 0; offset < all.length && candidates.length < window; offset++) {
       final server = all[(start + offset) % all.length];
       if (_health.isQuarantined(server.tag, now)) continue;
+      if (!manual && server.tag == activeTag) continue;
+      final last = _health.of(server.tag)?.lastSuccessAt;
+      if (!manual && !recovery && last != null && now.difference(last) < ProbePolicy.freshness) continue;
       candidates.add((server, offset));
     }
     if (candidates.isEmpty) return;
@@ -1651,8 +1560,8 @@ class VpnController extends ChangeNotifier {
 
     final measured = <String, LatencySeries>{};
     var cursor = 0;
-    final intent = _connectIntent;
     bool stillRunning() =>
+        _foreground && epoch == _probeEpoch && (manual || recovery || _locationsVisible) &&
         intent == _connectIntent && _core == CoreKind.singbox &&
         generation == _catalogGeneration &&
         (throughTunnel ? isConnected : _probingReal);
@@ -1660,16 +1569,16 @@ class VpnController extends ChangeNotifier {
     Future<void> worker() async {
       while (cursor < candidates.length) {
         if (!stillRunning()) return;
-        if (reliable >= enough) return;
+        if (!manual && reliable >= (recovery ? 1 : 2)) return;
         final (server, _) = candidates[cursor++];
-        final series = await _api.sampleLatency(server.tag);
+        final series = await _api.adaptiveDelay(server.tag, active: stillRunning);
         if (series.successes >= 2) reliable++;
         if (!series.unavailable) measured[server.tag] = series;
       }
     }
 
     await Future.wait(
-      List.generate(math.min(6, candidates.length), (_) => worker()),
+      List.generate(math.min(_networkType == 'wifi' || _networkType == 'ethernet' ? 2 : 1, candidates.length), (_) => worker()),
     );
     if (!stillRunning() || cursor == 0) return;
     if (measured.values.every((series) => series.successes == 0) &&
@@ -1708,31 +1617,6 @@ class VpnController extends ChangeNotifier {
     }
     _delays = Map.unmodifiable(delays);
     _delaysAt = at;
-  }
-
-  Future<void> _runUrlTest({String? groupTag}) async {
-    if (!isConnected) return;
-    final tag = groupTag ?? _catalog.defaultGroupTag;
-    try {
-      await _engine.urlTest(groupTag: tag);
-    } catch (_) {
-      // Latency is best-effort; a failed test must never surface as an error.
-    }
-  }
-
-  void _startSweepTimer() {
-    _sweepTimer ??= Timer.periodic(
-      const Duration(minutes: 4),
-      (_) {
-        if (!isConnected) return;
-        unawaited(_sweepDelays());
-      },
-    );
-  }
-
-  void _stopSweepTimer() {
-    _sweepTimer?.cancel();
-    _sweepTimer = null;
   }
 
   Future<void> _saveDelays({bool force = false}) async {
@@ -1826,8 +1710,11 @@ class VpnController extends ChangeNotifier {
   }
 
   Future<void> connect() async {
-    if (_busy || _probingReal) return;
+    if (_busy || _probingReal || isConnected || _startingSince != null) return;
     final intent = ++_connectIntent;
+    _bootstrap = null;
+    _step = ConnectionStep.preparing;
+    _xrayAttempt = 0;
     _manualDisconnect = false;
     _cancelReconnect();
     _startingSince = DateTime.now();
@@ -1876,7 +1763,7 @@ class VpnController extends ChangeNotifier {
         final json = catalog.build(plan, gateway: gateway);
         _runningPath = chainPath;
         _throughput = ThroughputProbe(findProxy: ProfileEndpoints.fallback.findProxy);
-        await _repository.prepareForEngine(json, 'arsalanConfs');
+        await _prepareNative(json);
       } else if (_core == CoreKind.xray) {
         final tag = await _startXrayForCurrentSelection();
         if (intent != _connectIntent) return;
@@ -1898,7 +1785,7 @@ class VpnController extends ChangeNotifier {
         }
         _activeProxy = proxy;
         _throughput = ThroughputProbe(findProxy: ProfileEndpoints.fallback.findProxy);
-        await _repository.prepareForEngine(_localProfile(proxy), 'arsalanConfs');
+        await _prepareNative(_localProfile(proxy));
       } else {
         _throughput = ThroughputProbe(
           findProxy: ProfileEndpoints.fromProfile(_profileJson).findProxy,
@@ -1907,6 +1794,7 @@ class VpnController extends ChangeNotifier {
       }
       if (intent != _connectIntent) return;
 
+      _stage(ConnectionStep.tunnel);
       if (Platform.isWindows) {
         await _ensureWindowsService();
       } else if (Platform.isAndroid) {
@@ -1934,18 +1822,15 @@ class VpnController extends ChangeNotifier {
         }
         return;
       }
-      if (!isLocalProxyCore && _selectedServerTag != null) {
-        unawaited(_applySelectionAfterStart());
-      }
     } on PlatformException catch (e) {
-      _failWith(_platformError(e));
+      if (intent == _connectIntent) _failWith(_platformError(e));
     } catch (e) {
-      _failWith(_mapError(e));
+      if (intent == _connectIntent) _failWith(_mapError(e));
     } finally {
       final failed =
           _error != null && intent == _connectIntent && !isConnected;
-      _busy = false;
-      if (!isConnected && !isTransitioning) {
+      if (intent == _connectIntent) _busy = false;
+      if (failed) {
         _startingSince = null;
         _connectWatchdog?.cancel();
       }
@@ -1966,6 +1851,8 @@ class VpnController extends ChangeNotifier {
     const permanent = {
       AppErrorKind.invalidUrl,
       AppErrorKind.chainIncomplete,
+      AppErrorKind.xrayFailed,
+      AppErrorKind.coreUnavailable,
       AppErrorKind.noProfile,
       AppErrorKind.unsupportedFormat,
       AppErrorKind.vpnPermission,
@@ -1986,13 +1873,41 @@ class VpnController extends ChangeNotifier {
       _error = const AppError(AppErrorKind.coreUnavailable);
       return null;
     }
-    final preferred =
-        _selectedServerTag ?? recommendedServer?.tag ?? supported.first;
-    final tag = supported.contains(preferred) ? preferred : supported.first;
-    try {
-      await _xray.start(profileJson: _profileJson, nodeTag: tag);
-    } on XrayException catch (error) {
-      _error = AppError(AppErrorKind.coreUnavailable, detail: error.message);
+    final intent = _connectIntent;
+    final selected = _selectedServerTag;
+    final recommended = recommendedServer?.tag;
+    final options = <String>{
+      if (selected != null && supported.contains(selected)) selected
+      else ...[
+        if (recommended != null && supported.contains(recommended)) recommended,
+        ...supported,
+      ],
+    };
+    String? tag;
+    await _xray.allocatePorts();
+    for (final candidate in options.take(3)) {
+      if (intent != _connectIntent) return null;
+      _xrayAttempt++;
+      _stage(ConnectionStep.xray);
+      try {
+        await _xray.start(profileJson: _profileJson, nodeTag: candidate);
+        if (intent != _connectIntent) return null;
+        _stage(ConnectionStep.verifying);
+        final online = await _xray.verifyExit([EngineApi.probeUrl, EngineApi.fallbackProbeUrl]);
+        if (intent != _connectIntent) return null;
+        if (online) {
+          tag = candidate;
+          break;
+        }
+      } on XrayException {
+        if (intent != _connectIntent) return null;
+      }
+      await _xray.stop();
+      _health.recordFailure(candidate, DateTime.now());
+      _saveHealthSoon();
+    }
+    if (tag == null || intent != _connectIntent) {
+      if (intent == _connectIntent) _error = const AppError(AppErrorKind.xrayFailed);
       return null;
     }
     _activeXrayTag = tag;
@@ -2000,10 +1915,7 @@ class VpnController extends ChangeNotifier {
     _throughput = ThroughputProbe(
       findProxy: 'PROXY 127.0.0.1:${_xray.probePort}',
     );
-    await _repository.prepareForEngine(
-      XrayCore.singboxProfile(socksPort: _xray.socksPort),
-      'arsalanConfs',
-    );
+    await _prepareNative(XrayCore.singboxProfile(socksPort: _xray.socksPort));
     return tag;
   }
 
@@ -2088,9 +2000,19 @@ class VpnController extends ChangeNotifier {
 
   Future<LocalProxyCore?> _startBundledProxy() async {
     try {
-      if (usesTor) return await _androidCores.startTor();
+      if (usesTor) {
+        _stage(ConnectionStep.tor);
+        if (Platform.isWindows) {
+          return await _windowsTor.start(_torProgress, () => unawaited(_lostCore()));
+        }
+        final proxy = await _androidCores.startTor();
+        if (await proxy.isReachable()) return proxy;
+        return null;
+      }
+      _stage(ConnectionStep.psiphon);
       if (await _androidCores.psiphonAvailable()) {
-        return await _androidCores.startPsiphon();
+        final proxy = await _androidCores.startPsiphon();
+        return await proxy.isReachable() ? proxy : null;
       }
     } catch (_) {
       // Configuration and startup details may contain private endpoints.
@@ -2149,6 +2071,7 @@ class VpnController extends ChangeNotifier {
   Future<void> _stopCoreOnce() async {
     try {
       await _xray.stop();
+      if (Platform.isWindows) await _windowsTor.stop();
       if (Platform.isAndroid || Platform.isWindows) await _androidCores.stop();
     } catch (_) {
       // Still restore per-app settings after a native shutdown failure.
@@ -2202,15 +2125,9 @@ class VpnController extends ChangeNotifier {
         // Keep the active core's side of the setup when the catalog updates.
         final proxy = isLocalProxyCore ? _activeProxy : null;
         if (proxy != null) {
-          await _repository.prepareForEngine(
-            _localProfile(proxy),
-            'arsalanConfs',
-          );
+          await _prepareNative(_localProfile(proxy));
         } else if (_core == CoreKind.xray) {
-          await _repository.prepareForEngine(
-            XrayCore.singboxProfile(socksPort: _xray.socksPort),
-            'arsalanConfs',
-          );
+          await _prepareNative(XrayCore.singboxProfile(socksPort: _xray.socksPort));
         } else {
           await _repository.prepareForEngine(_profileJson, 'arsalanConfs');
         }
@@ -2284,7 +2201,6 @@ class VpnController extends ChangeNotifier {
     } catch (_) {
       // A failed cache write must not hide a successfully parsed catalog.
     }
-    if (!_catalog.isEmpty) unawaited(measureAllDelays());
   }
 
   /// Selects a server, or auto mode when [server] is null.
@@ -2330,7 +2246,7 @@ class VpnController extends ChangeNotifier {
     final target = _selectedServerTag ?? _catalog.defaultGroupTag;
     if (target.isEmpty) return;
     final ok = await _selectNode(target, reason: _selectedServerTag == null ? 'auto' : 'manual');
-    if (ok) await _verifyActiveThroughput(force: true);
+    if (ok && _foreground) _scheduleHealthCheck(const Duration(seconds: 3));
   }
 
   /// Restarts Xray for [tag] while the tunnel stays up.
@@ -2350,11 +2266,13 @@ class VpnController extends ChangeNotifier {
     } on XrayException catch (error) {
       _error = AppError(AppErrorKind.coreUnavailable, detail: error.message);
       _log(ConnectionEventKind.failure, tag: target, detail: 'xray');
+      if (!_measuringAll && !_xray.isRunning) await disconnect();
       _notify();
       return false;
     }
     _activeXrayTag = target;
     _lastHealthCheckMs = null;
+    if (_foreground && !_measuringAll) _scheduleHealthCheck(const Duration(seconds: 2));
     _log(
       reason == 'manual' ? ConnectionEventKind.switchServer : ConnectionEventKind.autoSwitch,
       tag: target,
@@ -2393,7 +2311,7 @@ class VpnController extends ChangeNotifier {
     _notify();
     try {
       for (final server in targets) {
-        if (!sameConnection()) break;
+        if (!sameConnection() || !_foreground) break;
         if (core == CoreKind.xray) {
           // Xray can only run one node at a time: switch, measure, then the
           // final pass leaves the best node selected.
@@ -2407,16 +2325,16 @@ class VpnController extends ChangeNotifier {
           _notify();
           continue;
         }
-        if (!sameConnection()) break;
+        if (!sameConnection() || !_foreground) break;
         final series = await _api.sampleLatency(
           core == CoreKind.xray ? 'external' : server.tag,
         );
-        if (!sameConnection()) break;
+        if (!sameConnection() || !_foreground) break;
         if (!series.unavailable) {
           _recordDelay(server.tag, series, DateTime.now());
         }
         final sample = await _throughput.measure(maxBytes: 256 * 1024);
-        if (!sameConnection()) break;
+        if (!sameConnection() || !_foreground) break;
         final at = DateTime.now();
         if (sample.failed || !sample.usable) {
           _health.recordFailure(server.tag, at);
@@ -2429,7 +2347,6 @@ class VpnController extends ChangeNotifier {
       }
     } finally {
       _measuringAll = false;
-      _lastThroughputAt = DateTime.now();
       unawaited(_saveHealth());
       unawaited(_saveDelays(force: true));
       if (sameConnection()) {
@@ -2439,7 +2356,11 @@ class VpnController extends ChangeNotifier {
             await _restartXray(target, reason: 'measure');
           }
         } else {
-          await _maybeAutoPick(force: true);
+          if (isAutomatic) {
+            await _maybeAutoPick(force: true);
+          } else {
+            await _selectNode(_selectedServerTag!, reason: 'manual');
+          }
         }
       }
       _notify();
@@ -2450,9 +2371,16 @@ class VpnController extends ChangeNotifier {
   void setForeground(bool value) {
     if (_foreground == value) return;
     _foreground = value;
-    if (value && isConnected) {
-      unawaited(_verifyActiveThroughput());
-      unawaited(_sweepDelays());
+    _probeEpoch++;
+    if (!value) {
+      _healthTimer?.cancel();
+      _stopTicker();
+    } else if (isConnected) {
+      _startTicker();
+      final last = _lastHealthCheckAt;
+      final elapsed = last == null ? _healthInterval : DateTime.now().difference(last);
+      _scheduleHealthCheck(elapsed >= _healthInterval
+          ? const Duration(seconds: 3) : _healthInterval - elapsed);
     }
   }
 
@@ -2678,10 +2606,10 @@ class VpnController extends ChangeNotifier {
   @override
   void dispose() {
     if (Platform.isAndroid) androidCoresChannel.setMethodCallHandler(null);
+    _connectIntent++;
+    _manualDisconnect = true;
+    _foreground = false;
     _stopTicker();
-    _probeTimer?.cancel();
-    _probeTimer = null;
-    _stopSweepTimer();
     _stopHealthTimer();
     _connectWatchdog?.cancel();
     _networkDebounce?.cancel();

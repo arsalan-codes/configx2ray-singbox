@@ -4,7 +4,7 @@ import 'dart:isolate';
 import 'dart:io';
 
 import 'package:ffi/ffi.dart';
-import 'package:flutter/services.dart' show MethodChannel;
+import 'package:flutter/services.dart' show MethodChannel, rootBundle;
 
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -53,7 +53,7 @@ int _startPsiphon(Map<String, String> files) {
       ..dataDirectory = files['data']!.toNativeUtf8(allocator: arena)
       ..platform = (Platform.isWindows ? 'Windows' : 'Android').toNativeUtf8(allocator: arena)
       ..networkId = 'UNKNOWN'.toNativeUtf8(allocator: arena)
-      ..timeoutSeconds = (arena<Int32>()..value = 55);
+      ..timeoutSeconds = (arena<Int32>()..value = 100);
     final response = start(
       jsonEncode(config).toNativeUtf8(allocator: arena),
       files['entries']!.toNativeUtf8(allocator: arena),
@@ -115,14 +115,28 @@ class AndroidCores {
     await staging.rename(target.path);
   }
 
-  Future<Map<String, String>?> _configuredFiles() async {
+  Future<Map<String, String>?> _configuredFiles({bool withEntries = false}) async {
     final files = await _files();
     if (files == null) return null;
     final saved = _override(files);
     if (await saved.exists()) {
       return {...files, 'config': parsePsiphonConfig(await saved.readAsString(), windows: Platform.isWindows), 'entries': ''};
     }
-    return files['config']!.isEmpty ? null : files;
+    if (files['config']!.isNotEmpty) return files;
+    final config = await rootBundle.loadString('assets/psiphon/defaults.json');
+    var entries = '';
+    if (withEntries) {
+      // Local development can still use the signed remote list alone.
+      try {
+        entries = await rootBundle.loadString('assets/psiphon/entries.txt', cache: false);
+      } catch (_) {}
+    }
+    final folder = Directory(p.join(files['data']!, 'public'));
+    if (withEntries) await folder.create(recursive: true);
+    return {
+      ...files, 'data': folder.path, 'entries': entries,
+      'config': parsePsiphonConfig(config, windows: Platform.isWindows),
+    };
   }
 
   Future<bool> psiphonAvailable() async => await _configuredFiles() != null;
@@ -137,7 +151,7 @@ class AndroidCores {
 
   Future<LocalProxyCore> startPsiphon() async {
     final generation = _generation;
-    final files = await _configuredFiles();
+    final files = await _configuredFiles(withEntries: true);
     if (files == null || generation != _generation) {
       throw StateError('No active Psiphon configuration.');
     }

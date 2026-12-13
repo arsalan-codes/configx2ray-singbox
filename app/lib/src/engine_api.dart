@@ -5,6 +5,8 @@ import 'dart:io';
 import 'package:flutter_sing_box/flutter_sing_box.dart';
 import 'package:http/http.dart' as http;
 
+import 'probe_policy.dart';
+
 /// Result of one delayed-request measurement.
 ///
 /// [delayMs] is null when the engine did not answer (node down, timeout, or the
@@ -162,6 +164,28 @@ class EngineApi {
       // Malformed body: unknown, not fast.
     }
     return const DelayResult.unknown();
+  }
+
+  /// Use an independent endpoint to confirm a miss. A tie-breaker is
+  /// warranted only for a split result or widely divergent timings.
+  Future<LatencySeries> adaptiveDelay(String tag, {
+    required bool Function() active, bool healthOnly = false,
+  }) async {
+    final results = <DelayResult>[];
+    for (var i = 0; i < 3 && active(); i++) {
+      final result = await proxyDelay(tag,
+          url: i == 1 ? fallbackProbeUrl : probeUrl,
+          timeout: const Duration(seconds: 5));
+      if (result.unavailable) {
+        if (results.isEmpty) results.add(result);
+        break;
+      }
+      results.add(result);
+      if (i == 0 && healthOnly && result.delayMs != null) break;
+      if (i == 1 && (ProbePolicy.consistent(results.first.delayMs, result.delayMs) ||
+          results.every((sample) => sample.delayMs == null))) break;
+    }
+    return LatencySeries(List.unmodifiable(results));
   }
 
   /// Rotates targets so an endpoint-specific failure cannot look like a fast

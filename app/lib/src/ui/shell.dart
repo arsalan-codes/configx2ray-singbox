@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../events.dart';
 import '../i18n/locale_controller.dart';
+import '../i18n/app_strings.dart';
 import '../theme.dart';
 import '../update/update_controller.dart';
 import '../vpn_controller.dart';
@@ -45,6 +46,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
 
   void _open(int index) {
     if (_index == index) return;
+    context.read<VpnController>().setLocationsVisible(index == 1);
     setState(() => _index = index);
   }
 
@@ -158,7 +160,23 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
               body: SafeArea(
                 top: false,
                 bottom: false,
-                child: IndexedStack(index: _index, children: pages),
+                child: Column(children: [
+                  if (controller.phase == VpnPhase.connecting)
+                    _Startup(controller: controller, strings: strings),
+                  if (controller.error != null && _index != 0 && !on)
+                    Material(
+                      color: AppColors.danger.withValues(alpha: .09),
+                      child: Row(children: [
+                        const SizedBox(width: 14),
+                        Expanded(child: Text(strings.errorMessage(controller.error!),
+                            maxLines: 3, overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(color: AppColors.danger, fontSize: 12))),
+                        IconButton(onPressed: controller.clearError,
+                            tooltip: strings.close, icon: const Icon(Icons.close_rounded)),
+                      ]),
+                    ),
+                  Expanded(child: IndexedStack(index: _index, children: pages)),
+                ]),
               ),
               bottomNavigationBar: DecoratedBox(
                 decoration: const BoxDecoration(
@@ -179,6 +197,47 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Show progress on the screen where the user actually flipped the switch.
+class _Startup extends StatelessWidget {
+  const _Startup({required this.controller, required this.strings});
+  final VpnController controller;
+  final AppStrings strings;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = strings;
+    final step = controller.connectionStep;
+    final value = step == ConnectionStep.tor ? controller.torProgress : null;
+    final attempt = s.digits(controller.xrayAttempt);
+    final text = switch (step) {
+      ConnectionStep.preparing => s.pick('آماده‌سازی اتصال', 'Preparing connection'),
+      ConnectionStep.tor when value == null => s.pick('راه‌اندازی Tor', 'Starting Tor'),
+      ConnectionStep.tor when value! < 80 => s.pick('اتصال به شبکهٔ Tor', 'Joining Tor'),
+      ConnectionStep.tor => s.pick('ساخت مسیر Tor', 'Building Tor circuit'),
+      ConnectionStep.psiphon => s.pick('برقراری تونل سایفون', 'Connecting to Psiphon'),
+      ConnectionStep.xray => s.pick('راه‌اندازی Xray · تلاش $attempt', 'Starting Xray · attempt $attempt'),
+      ConnectionStep.verifying => s.pick('بررسی مسیر Xray · تلاش $attempt', 'Testing Xray · attempt $attempt'),
+      ConnectionStep.tunnel => s.pick('فعال‌سازی VPN', 'Starting VPN'),
+    };
+    return Material(
+      color: AppColors.softMint,
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Row(children: [
+          const SizedBox(width: 12),
+          const Icon(Icons.route_rounded, color: AppColors.mintDeep, size: 19),
+          const SizedBox(width: 8),
+          Expanded(child: Text(text, style: const TextStyle(fontSize: 13,
+              fontWeight: FontWeight.w600, color: AppColors.ink))),
+          if (value != null) Text('${s.digits(value)}%', textDirection: TextDirection.ltr),
+          TextButton(onPressed: controller.disconnect, child: Text(s.cancel)),
+        ]),
+        LinearProgressIndicator(value: value == null ? null : value / 100,
+            minHeight: 3, semanticsLabel: text),
+      ]),
     );
   }
 }

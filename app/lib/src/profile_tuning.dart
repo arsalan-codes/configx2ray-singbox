@@ -106,7 +106,24 @@ class ProfileTuning {
     }
   }
 
-  static String apply(String json) {    if (json.trim().isEmpty) return json;
+  /// In the app, the controller owns the probe schedule. Retain every group
+  /// and its feed order without an additional timer per sing-box urltest.
+  static String clientProfile(String json) {
+    final profile = jsonDecode(apply(json)) as Map<String, dynamic>;
+    for (final group in _outboundsOf(profile)) {
+      if (group['type'] != 'urltest' || group['outbounds'] is! List ||
+          (group['outbounds'] as List).isEmpty) continue;
+      group.removeWhere((key, _) => !const {
+        'tag', 'outbounds', 'interrupt_exist_connections',
+      }.contains(key));
+      group['type'] = 'selector';
+      group['default'] = group['outbounds'].first;
+    }
+    return jsonEncode(profile);
+  }
+
+  static String apply(String json) {
+    if (json.trim().isEmpty) return json;
     try {
       final decoded = jsonDecode(json);
       if (decoded is! Map<String, dynamic>) return json;
