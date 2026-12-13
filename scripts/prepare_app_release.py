@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Package the Flutter client and prepare a verified update feed."""
 import argparse
+import base64
 import hashlib
 import json
 from datetime import datetime, timezone
@@ -88,12 +89,21 @@ def package_windows(build, destination, archive):
 
 
 def verify_apk(path, signer, app_version, allowed_codes, apksigner, aapt):
+    # Compare the certificate bytes independently of apksigner's human-readable
+    # signer labels, which can include SDK ranges instead of signer numbers.
+    report = output(apksigner, "verify", "--print-certs-pem", str(path))
     certificates = re.findall(
-        r"(?m)^Signer #\d+ certificate SHA-256 digest: ([0-9a-fA-F]{64})[ \t]*$",
-        output(apksigner, "verify", "--print-certs", str(path)),
+        r"-----BEGIN CERTIFICATE-----(.*?)-----END CERTIFICATE-----", report, re.S,
     )
-    if [value.lower() for value in certificates] != [signer]:
-        raise ValueError(f"{path.name} signing certificate differs from the expected release certificate.")
+    fingerprints = {
+        hashlib.sha256(base64.b64decode("".join(pem.split()), validate=True)).hexdigest()
+        for pem in certificates
+    }
+    if fingerprints != {signer}:
+        raise ValueError(
+            f"{path.name} signing certificate SHA-256: expected {signer}, "
+            f"found {sorted(fingerprints) or 'no certificate'}."
+        )
     info = output(aapt, "dump", "badging", str(path))
     package = next((line for line in info.splitlines() if line.startswith("package:")), "")
     fields = dict(re.findall(r"(\w+)='([^']*)'", package))

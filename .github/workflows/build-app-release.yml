@@ -134,12 +134,14 @@ jobs:
               ], check=True)
           else:
               keystore.write_bytes(base64.b64decode(os.environ["KEYSTORE_B64"], validate=True))
-          cert = subprocess.check_output([
+          certificate = private / "certificate.der"
+          subprocess.run([
               "keytool", "-exportcert", "-keystore", str(keystore),
               "-alias", os.environ["KEY_ALIAS"], "-storepass:env", "KEYSTORE_PASSWORD",
-          ])
+              "-file", str(certificate),
+          ], check=True)
           import hashlib
-          fingerprint = hashlib.sha256(cert).hexdigest()
+          fingerprint = hashlib.sha256(certificate.read_bytes()).hexdigest()
           if not fresh:
               expected = os.environ["RELEASE_CERT"].replace(":", "").lower()
               if not re.fullmatch(r"[a-f0-9]{64}", expected) or fingerprint != expected:
