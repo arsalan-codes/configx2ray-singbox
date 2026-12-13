@@ -132,7 +132,11 @@ class VpnController extends ChangeNotifier {
   final XrayCore _xray = XrayCore();
   final AndroidCores _androidCores = AndroidCores();
   Future<void>? _coreStop;
-  bool _androidPsiphonAvailable = false;
+  bool _psiphonAvailable = false;
+  bool _psiphonSupported = false;
+  bool get psiphonSupported => _psiphonSupported;
+  bool get usesBundledProxy => isLocalProxyCore && (usesAndroidCore ||
+      (Platform.isWindows && _core == CoreKind.psiphon && psiphonAvailable));
   String? _activeXrayTag;
   bool _xrayAvailable = false;
   String _proxyHost = '127.0.0.1';
@@ -270,7 +274,7 @@ class VpnController extends ChangeNotifier {
       _core == CoreKind.customProxy;
   bool get usesAndroidCore =>
       Platform.isAndroid && (_core == CoreKind.xray || _core == CoreKind.tor || _core == CoreKind.psiphon);
-  bool get androidPsiphonAvailable => _androidPsiphonAvailable;
+  bool get psiphonAvailable => _psiphonAvailable;
   bool get localProxyAvailable => _localProxyAvailable;
   String get proxyHost => _prefs?.getString('$_kProxyHost.${_core.name}') ??
       (_core == CoreKind.customProxy ? _proxyHost : '127.0.0.1');
@@ -377,7 +381,7 @@ class VpnController extends ChangeNotifier {
     final base = _health.scoreOf(
       server.tag,
       DateTime.now(),
-      fallbackDelay: _delays[server.tag] ?? 0,
+      fallbackDelay: delayOf(server),
     );
     if (base == null) return null;
     if (mbpsOf(server) != null) return base;
@@ -521,6 +525,14 @@ class VpnController extends ChangeNotifier {
   // ------------------------------------------------------------- lifecycle
 
   Future<void> load() async {
+    if (Platform.isAndroid) {
+      androidCoresChannel.setMethodCallHandler((call) async {
+        if (call.method != 'torStopped' || _core != CoreKind.tor || _manualDisconnect) return;
+        await disconnect();
+        _error = const AppError(AppErrorKind.coreUnavailable);
+        _notify();
+      });
+    }
     _prefs = await SharedPreferences.getInstance();
     final prefs = _prefs!;
     final tag = prefs.getString(_kServer);
@@ -549,6 +561,7 @@ class VpnController extends ChangeNotifier {
       // A stored Xray choice without a binary must not keep the app unusable.
       if (_core == CoreKind.xray && !_xrayAvailable) _core = CoreKind.singbox;
     }
+    await _refreshPsiphon();
     _favorites
       ..clear()
       ..addAll(prefs.getStringList(_kFavorites) ?? const <String>[]);
@@ -613,7 +626,7 @@ class VpnController extends ChangeNotifier {
     if (_catalog.isEmpty || stale) {
       unawaited(refresh(silent: true));
     }
-    if (Platform.isAndroid) unawaited(_refreshAndroidPsiphon());
+
     if (isLocalProxyCore) unawaited(refreshProxyAvailability());
     _probeTimer ??= Timer.periodic(const Duration(minutes: 5), (_) {
       if (!isConnected) unawaited(measureAllDelays());
@@ -727,7 +740,9 @@ class VpnController extends ChangeNotifier {
   Future<void> setCore(CoreKind value) async {
     if (value == _core || _busy || isTransitioning || _probingReal) return;
     if (value == CoreKind.xray && !xrayAvailable) return;
-    if (isConnected) await disconnect();
+    if (isConnected || isReconnecting) await disconnect();
+    await _coreStop;
+    _error = null;
     _core = value;
     _activeXrayTag = null;
     _activeProxy = null;
@@ -749,21 +764,26 @@ class VpnController extends ChangeNotifier {
     _notify();
   }
 
-  Future<void> _refreshAndroidPsiphon() async {
+  Future<void> configurePsiphon(String? input) async {
+    if (_busy || isConnected || isTransitioning) throw StateError('Disconnect first');
+    await _androidCores.configurePsiphon(input);
+    await _refreshPsiphon();
+  }
+
+  Future<void> _refreshPsiphon() async {
     try {
-      _androidPsiphonAvailable = await _androidCores.psiphonAvailable();
-    } on PlatformException {
-      _androidPsiphonAvailable = false;
-    } on MissingPluginException {
-      _androidPsiphonAvailable = false;
+      _psiphonSupported = await _androidCores.psiphonSupported();
+      _psiphonAvailable = _psiphonSupported && await _androidCores.psiphonAvailable();
+    } catch (_) {
+      _psiphonAvailable = false;
     }
     _notify();
   }
 
   Future<void> refreshProxyAvailability() async {
     if (!isLocalProxyCore) return;
-    if (usesAndroidCore) {
-      if (_core == CoreKind.psiphon) await _refreshAndroidPsiphon();
+    if (usesBundledProxy) {
+      if (_core == CoreKind.psiphon) await _refreshPsiphon();
       return;
     }
     final core = _core;
@@ -923,7 +943,7 @@ class VpnController extends ChangeNotifier {
             _successConnections++;
             unawaited(_saveStats());
           }
-          if (_selectedServerTag != null) {
+          if (!isLocalProxyCore && _selectedServerTag != null) {
             unawaited(_applySelectionAfterStart());
           }
           // Measure the nodes that actually exist, then let automatic mode find
@@ -1389,7 +1409,7 @@ class VpnController extends ChangeNotifier {
         _connectWatchdog?.cancel();
         return;
       }
-      final timeout = usesAndroidCore && _core != CoreKind.xray ? 80 : 40;
+      final timeout = usesBundledProxy ? 80 : 40;
       if (DateTime.now().difference(since) > Duration(seconds: timeout)) {
         _connectWatchdog?.cancel();
         unawaited(_abortStuckConnect());
@@ -1792,8 +1812,8 @@ class VpnController extends ChangeNotifier {
           return;
         }
       } else if (isLocalProxyCore) {
-        final proxy = usesAndroidCore
-            ? await _startAndroidProxy()
+        final proxy = usesBundledProxy
+            ? await _startBundledProxy()
             : await _resolveLocalProxy();
         if (intent != _connectIntent) return;
         _localProxyAvailable = proxy != null;
@@ -1840,7 +1860,7 @@ class VpnController extends ChangeNotifier {
         }
         return;
       }
-      if (_selectedServerTag != null) {
+      if (!isLocalProxyCore && _selectedServerTag != null) {
         unawaited(_applySelectionAfterStart());
       }
     } on PlatformException catch (e) {
@@ -1973,7 +1993,7 @@ class VpnController extends ChangeNotifier {
     }
   }
 
-  Future<LocalProxyCore?> _startAndroidProxy() async {
+  Future<LocalProxyCore?> _startBundledProxy() async {
     try {
       if (_core == CoreKind.tor) return await _androidCores.startTor();
       if (await _androidCores.psiphonAvailable()) {
@@ -2036,7 +2056,7 @@ class VpnController extends ChangeNotifier {
   Future<void> _stopCoreOnce() async {
     try {
       await _xray.stop();
-      if (Platform.isAndroid) await _androidCores.stop();
+      if (Platform.isAndroid || Platform.isWindows) await _androidCores.stop();
     } catch (_) {
       // Still restore per-app settings after a native shutdown failure.
     }
@@ -2123,6 +2143,20 @@ class VpnController extends ChangeNotifier {
       // A blank or broken reply must not wipe a working server list.
       throw const SubscriptionException(AppError(AppErrorKind.unsupportedFormat));
     }
+    // Country-index tags can move to another server when feed ranks change.
+    final previous = _catalog;
+    final pinned = selectedServer;
+    final unchanged = {
+      for (final s in next.servers)
+        if (previous.byTag(s.tag)?.identityHash == s.identityHash) s.tag,
+    };
+    _delays = Map.unmodifiable({for (final e in _delays.entries) if (unchanged.contains(e.key)) e.key: e.value});
+    _health.prune(unchanged);
+    if (pinned != null) {
+      _selectedServerTag = next.servers
+          .where((s) => s.identityHash == pinned.identityHash)
+          .firstOrNull?.tag;
+    }
     _profileJson = bundle.json;
     _catalog = next;
     _catalogGeneration++;
@@ -2143,6 +2177,11 @@ class VpnController extends ChangeNotifier {
       await _prefs?.remove(_kServer);
     }
     try {
+      if (pinned != null && pinned.tag != _selectedServerTag) {
+        await _prefs?.setString(_kServer, _selectedServerTag ?? '');
+      }
+      await _saveHealth();
+      await _saveDelays(force: true);
       await _repository.writeCachedProfile(bundle.json);
       await _prefs?.setInt(_kUpdated, bundle.updatedAt.millisecondsSinceEpoch);
     } catch (_) {
@@ -2541,6 +2580,7 @@ class VpnController extends ChangeNotifier {
 
   @override
   void dispose() {
+    if (Platform.isAndroid) androidCoresChannel.setMethodCallHandler(null);
     _stopTicker();
     _probeTimer?.cancel();
     _probeTimer = null;

@@ -10,6 +10,7 @@ import re
 import shutil
 import subprocess
 from tempfile import TemporaryDirectory
+from prepare_android_cores import PSIPHON_SHA256, PSIPHON_VERSION, download
 from zipfile import BadZipFile, ZIP_DEFLATED, ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -44,7 +45,7 @@ def version():
                      (ROOT / "app/pubspec.yaml").read_text(encoding="utf-8"), re.M).groups()
 
 
-def package_windows(build, destination, archive):
+def package_windows(build, destination, archive, *, include_psiphon=True):
     app_version, _ = version()
     for name in ("DoomVpn.exe", "flutter_windows.dll", "data/app.so"):
         if not (build / name).is_file():
@@ -76,6 +77,14 @@ def package_windows(build, destination, archive):
                     raise ValueError(f"Unexpected symlink in Windows build: {file}")
                 if file.is_file():
                     bundle.write(file, file.relative_to(build).as_posix())
+            if include_psiphon:
+                package = download(temp, "Psiphon-Client-Library.zip",
+                                   "Psiphon-Labs/psiphon-tunnel-core", PSIPHON_VERSION, PSIPHON_SHA256)
+                with ZipFile(package) as client:
+                    bundle.writestr("psiphon/psiphontunnel.dll",
+                                    client.read("Psiphon-Client-Library/windows/amd64/psiphontunnel.dll"))
+                    bundle.writestr("psiphon/SOURCE.txt",
+                                    f"GPL-3.0-or-later https://github.com/Psiphon-Labs/psiphon-tunnel-core/tree/{PSIPHON_VERSION}\n")
             for name in XRAY_FILES:
                 bundle.writestr(f"xray/{name}", upstream.read(name))
             bundle.writestr(
@@ -131,10 +140,7 @@ def verify_android_cores(path, abi, *, include_psiphon=True):
                 "assets/doom-cores/xray/geosite.dat",
             ])
         if include_psiphon and abi in ("arm64-v8a", "armeabi-v7a"):
-            required.extend([
-                f"lib/{abi}/libpsiphontunnel.so",
-                "assets/doom-cores/psiphon/config.json",
-            ])
+            required.append(f"lib/{abi}/libpsiphontunnel.so")
         if not include_psiphon and (
             f"lib/{abi}/libpsiphontunnel.so" in apk.namelist()
             or "assets/doom-cores/psiphon/config.json" in apk.namelist()
@@ -195,7 +201,7 @@ def prepare_feed(assets, signer, apksigner, aapt):
         "published_at": datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
         "release_url": f"{release_url}/tag/{tag}",
         "notes_fa": "سنجش تأخیر HTTPS و هسته‌های داخلی Xray، تور و سایفون در دستگاه‌های سازگار.",
-        "notes_en": "Sampled HTTPS latency and Android packages with Xray, Tor and provisioned Psiphon on supported devices.",
+        "notes_en": "Sampled HTTPS latency and Android packages with Xray, Tor and Psiphon on supported devices.",
         "platforms": platforms,
     }
     candidate.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -227,6 +233,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     windows = commands.add_parser("package-windows")
+    windows.add_argument("--without-psiphon", action="store_true")
     windows.add_argument("--build", type=Path, required=True)
     windows.add_argument("--assets", type=Path, required=True)
     windows.add_argument("--xray-archive", type=Path)
@@ -244,7 +251,8 @@ def main():
     args = parser.parse_args()
     try:
         if args.command == "package-windows":
-            package_windows(args.build.resolve(), args.assets.resolve(), args.xray_archive)
+            package_windows(args.build.resolve(), args.assets.resolve(), args.xray_archive,
+                            include_psiphon=not args.without_psiphon)
         elif args.command == "verify-published":
             verify_published(args.feed)
         else:

@@ -8,7 +8,7 @@ on:
         type: boolean
         default: true
       include_psiphon:
-        description: Bundle provisioned Psiphon in the Android packages
+        description: Bundle Psiphon for Android and Windows with optional Android provisioning
         type: boolean
         default: true
       publish_release:
@@ -70,6 +70,7 @@ jobs:
         run: >-
           python scripts/prepare_app_release.py package-windows
           --build app/build/windows/x64/runner/Release --assets app/release
+          ${{ !inputs.include_psiphon && '--without-psiphon' || '' }}
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: doomvpn-windows-release
@@ -108,7 +109,7 @@ jobs:
 
           fresh = os.environ.get("FRESH_INSTALL") == "true"
           include_psiphon = os.environ.get("INCLUDE_PSIPHON") == "true"
-          required = ["PSIPHON_CONFIG_B64"] if include_psiphon else []
+          required = []
           if not fresh:
               required += [
                   "KEYSTORE_B64", "KEYSTORE_PASSWORD", "KEY_ALIAS",
@@ -162,7 +163,7 @@ jobs:
               "".join(f"{key}={property_value(value)}\n" for key, value in values.items()),
               encoding="utf-8",
           )
-          if include_psiphon:
+          if include_psiphon and os.environ.get("PSIPHON_CONFIG_B64"):
               (private / "psiphon.json").write_bytes(
                   base64.b64decode(os.environ["PSIPHON_CONFIG_B64"], validate=True)
               )
@@ -181,13 +182,16 @@ jobs:
           "$sdk/bin/flutter" --version
       - name: Prepare verified Android cores
         env:
+          INCLUDE_PSIPHON: ${{ inputs.include_psiphon }}
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
           provision="$RUNNER_TEMP/doom-release"
           options=()
-          if [[ -f "$provision/psiphon.json" ]]; then
+          if [[ "$INCLUDE_PSIPHON" != true ]]; then
+            options+=(--without-psiphon)
+          elif [[ -f "$provision/psiphon.json" ]]; then
             options+=(--psiphon-config "$provision/psiphon.json")
             if [[ -f "$provision/entries.txt" ]]; then
               options+=(--psiphon-entries "$provision/entries.txt")

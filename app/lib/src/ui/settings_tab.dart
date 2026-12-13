@@ -36,6 +36,8 @@ class SettingsTab extends StatelessWidget {
         _Group(
           title: strings.connectionSection,
           children: [
+            _CoreTile(controller: controller, strings: strings),
+            const Divider(),
             _SwitchTile(
               icon: Icons.power_settings_new_rounded,
               title: strings.autoConnect,
@@ -55,7 +57,6 @@ class SettingsTab extends StatelessWidget {
               title: strings.networkLabel,
               value: strings.networkName(controller.networkType),
             ),
-            _CoreTile(controller: controller, strings: strings),
           ],
         ),
         const SizedBox(height: 14),
@@ -510,6 +511,61 @@ class _CoreTileState extends State<_CoreTile> {
     text: '${widget.controller.proxyPort}',
   );
 
+  Future<void> _configure() async {
+    final s = widget.strings;
+    var input = '';
+    var saving = false;
+    String? error;
+    await showDialog<void>(
+      context: context,
+      builder: (dialog) => StatefulBuilder(
+        builder: (context, update) {
+          Future<void> save(String? value) async {
+            if (saving) return;
+            update(() => saving = true);
+            try {
+              await widget.controller.configurePsiphon(value);
+              if (dialog.mounted) Navigator.pop(dialog);
+            } catch (_) {
+              if (!dialog.mounted) return;
+              update(() {
+                saving = false;
+                error = s.pick('تنظیمات ذخیره نشد. محتوای JSON و وضعیت اتصال را بررسی کنید.',
+                    'Could not save. Check the JSON and disconnect first.');
+              });
+            }
+          }
+          return AlertDialog(
+            title: Text(s.corePsiphon),
+            content: SingleChildScrollView(
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                Text(s.pick(
+                  'تنظیمات JSON را از توزیع‌کنندهٔ مورد اعتماد بگیرید. شناسه‌های کانال و حامی، نشانی فهرست سرورها و کلید عمومی امضا لازم است. اطلاعات روی همین دستگاه ذخیره می‌شود.',
+                  'Paste trusted distribution JSON with channel and sponsor IDs, signed server list URLs and the public key. Saved on this device.',
+                )),
+                const SizedBox(height: 12),
+                TextField(
+                  minLines: 3, maxLines: 7, textDirection: TextDirection.ltr,
+                  enableSuggestions: false, autocorrect: false,
+                  decoration: InputDecoration(labelText: 'JSON', errorText: error, errorMaxLines: 4),
+                  onChanged: (value) => input = value,
+                ),
+              ]),
+            ),
+            actions: [
+              if (widget.controller.psiphonAvailable)
+                TextButton(onPressed: saving ? null : () => save(null),
+                  child: Text(s.pick('حذف تنظیمات واردشده', 'Clear import'))),
+              TextButton(onPressed: saving ? null : () => Navigator.pop(dialog), child: Text(s.cancel)),
+              FilledButton(onPressed: saving ? null : () => save(input),
+                child: Text(s.pick('ذخیره', 'Save'))),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
   @override
   void dispose() {
     _host.dispose();
@@ -537,9 +593,11 @@ class _CoreTileState extends State<_CoreTile> {
           : strings.coreXrayMissing,
       CoreKind.tor when Platform.isAndroid => strings.coreAndroidTor,
       CoreKind.tor => available ? strings.coreTorReady : strings.coreTorMissing,
-      CoreKind.psiphon when Platform.isAndroid => controller.androidPsiphonAvailable
-          ? strings.coreAndroidPsiphon
-          : strings.coreAndroidPsiphonMissing,
+      CoreKind.psiphon when controller.psiphonAvailable => strings.coreAndroidPsiphon,
+      CoreKind.psiphon when Platform.isAndroid => controller.psiphonSupported
+          ? strings.coreAndroidPsiphonMissing
+          : strings.pick('این نسخهٔ سایفون روی دستگاه شما پشتیبانی نمی‌شود.',
+              'This Psiphon build is unsupported on your device.'),
       CoreKind.psiphon => available ? strings.corePsiphonReady : strings.corePsiphonMissing,
       CoreKind.customProxy => strings.coreCustomHint,
       _ => strings.coreSingboxHint,
@@ -578,7 +636,8 @@ class _CoreTileState extends State<_CoreTile> {
             child: DropdownButton<CoreKind>(
               value: core,
               isExpanded: true,
-              isDense: true,
+              isDense: false,
+              borderRadius: BorderRadius.circular(16),
               items: [
                 DropdownMenuItem(
                   value: CoreKind.singbox,
@@ -593,13 +652,10 @@ class _CoreTileState extends State<_CoreTile> {
                   value: CoreKind.tor,
                   child: Text(strings.coreTor),
                 ),
-                if (!Platform.isAndroid ||
-                    controller.androidPsiphonAvailable ||
-                    core == CoreKind.psiphon)
-                  DropdownMenuItem(
-                    value: CoreKind.psiphon,
-                    child: Text(strings.corePsiphon),
-                  ),
+                DropdownMenuItem(
+                  value: CoreKind.psiphon,
+                  child: Text(strings.corePsiphon),
+                ),
                 DropdownMenuItem(
                   value: CoreKind.customProxy,
                   child: Text(strings.coreCustom),
@@ -616,7 +672,14 @@ class _CoreTileState extends State<_CoreTile> {
                     },
             ),
           ),
-          if (controller.isLocalProxyCore && !controller.usesAndroidCore) ...[
+          if (core == CoreKind.psiphon && controller.psiphonSupported)
+            TextButton.icon(
+              onPressed: controller.busy || controller.isConnected || controller.isTransitioning
+                  ? null : _configure,
+              icon: const Icon(Icons.data_object_rounded),
+              label: Text(strings.pick('تنظیمات سایفون', 'Configure Psiphon')),
+            ),
+          if (controller.isLocalProxyCore && !controller.usesBundledProxy) ...[
             const SizedBox(height: 8),
             Row(
               children: [

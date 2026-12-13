@@ -8,6 +8,7 @@ import '../theme.dart';
 import '../update/update_controller.dart';
 import '../vpn_controller.dart';
 import 'health_badge.dart';
+import 'chart.dart';
 import 'update_card.dart';
 import 'widgets.dart';
 
@@ -36,14 +37,11 @@ class HomeTab extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.only(bottom: 24),
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-          child: _HeroCard(
-            controller: controller,
-            strings: strings,
-            onOpenLocations: onOpenLocations,
-            onOpenSettings: onOpenSettings,
-          ),
+        _HeroCard(
+          controller: controller,
+          strings: strings,
+          onOpenLocations: onOpenLocations,
+          onOpenSettings: onOpenSettings,
         ),
         if (controller.isReconnecting)
           _ReconnectBanner(controller: controller, strings: strings),
@@ -151,7 +149,7 @@ class HomeTab extends StatelessWidget {
                     textDirection: TextDirection.ltr,
                     style: const TextStyle(
                       fontSize: 10,
-                      color: Color(0xFFC5CBD2),
+                      color: AppColors.muted,
                     ),
                   ),
                 ),
@@ -164,12 +162,12 @@ class HomeTab extends StatelessWidget {
   }
 
   static List<ServerInfo> _rankedServers(VpnController controller) {
-    final servers = controller.availableServers.toList();
+    final servers = controller.availableServers.where((s) => !controller.isQuarantined(s)).toList();
     servers.sort((a, b) {
       final scoreA = controller.scoreOf(a) ?? double.infinity;
       final scoreB = controller.scoreOf(b) ?? double.infinity;
       final order = scoreA.compareTo(scoreB);
-      return order == 0 ? a.tag.compareTo(b.tag) : order;
+      return order == 0 ? a.feedRank.compareTo(b.feedRank) : order;
     });
     return servers;
   }
@@ -214,120 +212,166 @@ class _HeroCard extends StatelessWidget {
     };
     final latency = connected ? controller.activeDelay : 0;
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(26),
-        gradient: const LinearGradient(
-          begin: AlignmentDirectional.topStart,
-          end: AlignmentDirectional.bottomEnd,
-          colors: [Color(0xFF13243A), Color(0xFF103D40)],
+    return Column(
+      children: [
+        SectionBand(
+          title: state,
+          subtitle: location,
+          onTap: local ? onOpenSettings : onOpenLocations,
+          showChevron: true,
+          child: connected ? Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: FittedBox(fit: BoxFit.scaleDown,
+              child: _SessionLine(controller: controller, strings: strings)),
+          ) : null,
         ),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              alignment: WrapAlignment.spaceBetween,
-              children: [
-                TextButton.icon(
-                  onPressed: onOpenSettings,
-                  style: TextButton.styleFrom(foregroundColor: Colors.white),
-                  icon: const Icon(Icons.memory_rounded, size: 18),
-                  label: Text(core),
-                ),
-                _NetworkChip(
+        ColoredBox(
+          color: Colors.white,
+          child: Column(children: [
+            if (connecting || controller.isReconnecting || controller.fetching)
+              const LinearProgressIndicator(minHeight: 2),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 20, 12, 16),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Expanded(child: _RouteNode(
+                  icon: switch (controller.networkType) {
+                    'mobile' => Icons.signal_cellular_alt_rounded,
+                    'ethernet' => Icons.lan_outlined,
+                    'wifi' => Icons.wifi_rounded,
+                    'none' => Icons.wifi_off_rounded,
+                    _ => Icons.devices_rounded,
+                  },
                   label: strings.networkName(controller.networkType),
-                  active: controller.networkType != 'none',
-                ),
-              ],
+                  caption: strings.networkLabel,
+                  color: const Color(0xFF217CAD),
+                  onTap: onOpenSettings,
+                )),
+                _RouteLink(active: connected),
+                Expanded(child: _RouteNode(
+                  icon: connected ? Icons.verified_user_rounded : Icons.shield_outlined,
+                  label: core,
+                  caption: strings.coreLabel,
+                  color: AppColors.mintDeep,
+                  onTap: onOpenSettings,
+                )),
+                _RouteLink(active: connected),
+                Expanded(child: _RouteNode(
+                  icon: Icons.public_rounded,
+                  label: latency > 0 ? strings.delay(latency) : '—',
+                  caption: strings.latency,
+                  color: const Color(0xFF795CBF),
+                  onTap: local ? onOpenSettings : onOpenLocations,
+                )),
+              ]),
             ),
-            const SizedBox(height: 12),
-            Text(
-              state,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 24,
-                height: 1.25,
-                fontWeight: FontWeight.w800,
+            if (connected && server != null && !local)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Center(child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  HealthBadge(label: controller.healthLabelOf(server), strings: strings),
+                ])),
               ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              connected ? strings.protectedBody : strings.unprotectedBody,
-              style: const TextStyle(color: Color(0xFFBDD3DC), fontSize: 12),
-            ),
-            const SizedBox(height: 20),
-            _LiveSpeeds(controller: controller, strings: strings),
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 12,
-              runSpacing: 6,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                if (connected && server != null && !local)
-                  HealthBadge(
-                    label: controller.healthLabelOf(server),
-                    strings: strings,
-                  ),
-                Text(
-                  '${strings.realDelayLabel} · '
-                  '${strings.delay(latency)}',
-                  style: const TextStyle(color: Colors.white, fontSize: 12),
-                ),
-              ],
-            ),
-            const SizedBox(height: 14),
-            OutlinedButton.icon(
-              onPressed: local ? onOpenSettings : onOpenLocations,
-              style: OutlinedButton.styleFrom(
-                foregroundColor: Colors.white,
-                side: const BorderSide(color: Color(0xFF72909D)),
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-              ),
-              icon: Icon(local ? Icons.tune_rounded : Icons.public_rounded, size: 18),
-              label: Text(location, textAlign: TextAlign.center),
-            ),
-            const SizedBox(height: 10),
-            FilledButton.icon(
-              onPressed: controller.canConnect || connecting
-                  ? (connected || connecting
-                        ? controller.disconnect
-                        : controller.connect)
-                  : null,
-              style: FilledButton.styleFrom(
-                backgroundColor: AppColors.mint,
-                foregroundColor: AppColors.ink,
-                disabledBackgroundColor: const Color(0xFF37535D),
-                disabledForegroundColor: Colors.white70,
-                minimumSize: const Size.fromHeight(52),
-              ),
-              icon: controller.isTransitioning
-                  ? const SizedBox.square(
-                      dimension: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : Icon(connected ? Icons.link_off : Icons.power_settings_new),
-              label: Text(connected || connecting ? strings.disconnect : strings.connect),
-            ),
-            if (connected) ...[
-              const SizedBox(height: 10),
-              ColoredBox(
-                color: const Color(0xFFE6F7F1),
-                child: Padding(
-                  padding: const EdgeInsets.all(6),
-                  child: _SessionLine(controller: controller, strings: strings),
-                ),
-              ),
-            ],
-          ],
+            const Divider(),
+            _Monitor(controller: controller, strings: strings),
+          ]),
         ),
-      ),
+      ],
     );
+  }
+}
+
+class _RouteLink extends StatelessWidget {
+  const _RouteLink({required this.active});
+  final bool active;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 25),
+    child: Row(children: List.generate(4, (_) => AnimatedContainer(
+      duration: const Duration(milliseconds: 250),
+      margin: const EdgeInsets.symmetric(horizontal: 1.5),
+      width: 4, height: 4,
+      decoration: BoxDecoration(shape: BoxShape.circle,
+        color: active ? AppColors.mint : const Color(0xFFCDD7E2)),
+    ))),
+  );
+}
+
+class _RouteNode extends StatelessWidget {
+  const _RouteNode({required this.icon, required this.label, required this.caption,
+    required this.color, required this.onTap});
+  final IconData icon;
+  final String label;
+  final String caption;
+  final Color color;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+    onTap: onTap, borderRadius: BorderRadius.circular(14),
+    child: Column(children: [
+      Container(
+        width: 54, height: 54,
+        decoration: BoxDecoration(shape: BoxShape.circle,
+          color: color.withValues(alpha: .09),
+          border: Border.all(color: color.withValues(alpha: .23), width: 1.5)),
+        child: Icon(icon, size: 26, color: color),
+      ),
+      const SizedBox(height: 8),
+      Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
+        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+      Text(caption, maxLines: 1, overflow: TextOverflow.ellipsis,
+        style: const TextStyle(fontSize: 11, color: AppColors.muted)),
+    ]),
+  );
+}
+
+class _Monitor extends StatefulWidget {
+  const _Monitor({required this.controller, required this.strings});
+  final VpnController controller;
+  final AppStrings strings;
+  @override
+  State<_Monitor> createState() => _MonitorState();
+}
+
+class _MonitorState extends State<_Monitor> {
+  GraphMetric metric = GraphMetric.usage;
+  @override
+  Widget build(BuildContext context) {
+    final c = widget.controller;
+    final s = widget.strings;
+    return Column(children: [
+      _LiveSpeeds(controller: c, strings: s),
+      ValueListenableBuilder<int>(
+        valueListenable: c.graphRevision,
+        builder: (_, revision, child) => Stack(alignment: Alignment.center, children: [
+          TrafficChart(usage: c.usageSamples, latency: c.latencySamples, loss: c.lossSamples,
+            metric: metric, connected: c.isConnected, height: 110),
+          if (!c.isConnected)
+            Padding(padding: const EdgeInsets.symmetric(horizontal: 18),
+              child: Text(s.pick('نمودار پس از اتصال فعال می‌شود', 'Connect to view live activity'),
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 12, color: AppColors.muted))),
+        ]),
+      ),
+      Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 10),
+        child: Row(children: [
+          for (final m in GraphMetric.values) ...[
+            if (m != GraphMetric.usage) const TabDivider(),
+            Expanded(child: GraphTab(
+              active: metric == m,
+              label: switch (m) {
+                GraphMetric.usage => s.usage,
+                GraphMetric.latency => s.latency,
+                GraphMetric.loss => s.loss,
+              },
+              onTap: () => setState(() => metric = m),
+            )),
+          ],
+        ]),
+      ),
+    ]);
   }
 }
 
@@ -396,10 +440,9 @@ class _SpeedValue extends StatelessWidget {
           children: [
             Icon(icon, size: 14, color: AppColors.mintDeep),
             const SizedBox(width: 4),
-            Text(
-              label,
-              style: const TextStyle(fontSize: 11, color: AppColors.muted),
-            ),
+            Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 11, color: AppColors.muted))),
+
           ],
         ),
         const SizedBox(height: 2),
@@ -449,39 +492,6 @@ class _SessionLine extends StatelessWidget {
           ],
         );
       },
-    );
-  }
-}
-
-class _NetworkChip extends StatelessWidget {
-  const _NetworkChip({required this.label, required this.active});
-
-  final String label;
-  final bool active;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.72),
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            active ? Icons.wifi_rounded : Icons.wifi_off_rounded,
-            size: 13,
-            color: active ? AppColors.mintDeep : AppColors.faint,
-          ),
-          const SizedBox(width: 5),
-          Text(
-            label,
-            style: const TextStyle(fontSize: 11, color: AppColors.muted),
-          ),
-        ],
-      ),
     );
   }
 }

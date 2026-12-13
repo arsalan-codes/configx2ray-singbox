@@ -1,11 +1,16 @@
 import 'dart:convert';
 import 'dart:ffi';
 import 'dart:isolate';
+import 'dart:io';
 
 import 'package:ffi/ffi.dart';
 import 'package:flutter/services.dart' show MethodChannel;
 
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+
 import 'proxy_core.dart';
+import 'psiphon_config.dart';
 
 const androidCoresChannel = MethodChannel('doomvpn/cores');
 
@@ -46,7 +51,8 @@ int _startPsiphon(Map<String, String> files) {
     options.ref
       ..size = sizeOf<_PsiphonParameters>()
       ..dataDirectory = files['data']!.toNativeUtf8(allocator: arena)
-      ..platform = 'Android'.toNativeUtf8(allocator: arena)
+      ..platform = (Platform.isWindows ? 'Windows' : 'Android').toNativeUtf8(allocator: arena)
+      ..networkId = 'UNKNOWN'.toNativeUtf8(allocator: arena)
       ..timeoutSeconds = (arena<Int32>()..value = 55);
     final response = start(
       jsonEncode(config).toNativeUtf8(allocator: arena),
@@ -72,8 +78,54 @@ class AndroidCores {
   String? _psiphonLibrary;
   int _generation = 0;
 
-  Future<bool> psiphonAvailable() async =>
-      await androidCoresChannel.invokeMethod<bool>('psiphonAvailable') ?? false;
+  String get _dll => p.join(
+    p.dirname(Platform.resolvedExecutable), 'psiphon', 'psiphontunnel.dll',
+  );
+
+  Future<bool> psiphonSupported() async {
+    if (Platform.isWindows) return File(_dll).exists();
+    return Platform.isAndroid &&
+        (await androidCoresChannel.invokeMethod<bool>('psiphonSupported') ?? false);
+  }
+
+  Future<Map<String, String>?> _files() async {
+    if (!await psiphonSupported()) return null;
+    if (Platform.isWindows) {
+      final support = await getApplicationSupportDirectory();
+      final data = await Directory(p.join(support.path, 'psiphon')).create(recursive: true);
+      return {'library': _dll, 'config': '', 'entries': '', 'data': data.path};
+    }
+    return androidCoresChannel.invokeMapMethod<String, String>('psiphon');
+  }
+
+  File _override(Map<String, String> files) =>
+      File(p.join(files['data']!, 'distribution.json'));
+
+  Future<void> configurePsiphon(String? configuration) async {
+    final files = await _files();
+    if (files == null) throw StateError('Unsupported Psiphon library');
+    final target = _override(files);
+    if (configuration == null) {
+      if (await target.exists()) await target.delete();
+      return;
+    }
+    final validated = parsePsiphonConfig(configuration);
+    final staging = File('${target.path}.tmp');
+    await staging.writeAsString(validated, flush: true);
+    await staging.rename(target.path);
+  }
+
+  Future<Map<String, String>?> _configuredFiles() async {
+    final files = await _files();
+    if (files == null) return null;
+    final saved = _override(files);
+    if (await saved.exists()) {
+      return {...files, 'config': parsePsiphonConfig(await saved.readAsString()), 'entries': ''};
+    }
+    return files['config']!.isEmpty ? null : files;
+  }
+
+  Future<bool> psiphonAvailable() async => await _configuredFiles() != null;
 
   Future<LocalProxyCore> startTor() async {
     final port = await androidCoresChannel.invokeMethod<int>('startTor');
@@ -85,9 +137,7 @@ class AndroidCores {
 
   Future<LocalProxyCore> startPsiphon() async {
     final generation = _generation;
-    final files = await androidCoresChannel.invokeMapMethod<String, String>(
-      'psiphon',
-    );
+    final files = await _configuredFiles();
     if (files == null || generation != _generation) {
       throw StateError('This APK has no active Psiphon provisioning.');
     }
@@ -110,7 +160,7 @@ class AndroidCores {
     final libraryPath = _psiphonLibrary;
     _psiphonLibrary = null;
     try {
-      await androidCoresChannel.invokeMethod<void>('stopTor');
+      if (Platform.isAndroid) await androidCoresChannel.invokeMethod<void>('stopTor');
     } finally {
       if (libraryPath != null) {
         // The upstream C API owns the result buffer until Stop. Wait for

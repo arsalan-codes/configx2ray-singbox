@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../events.dart';
-import '../i18n/app_strings.dart';
 import '../i18n/locale_controller.dart';
 import '../theme.dart';
 import '../update/update_controller.dart';
@@ -74,7 +73,6 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
       ),
     ];
 
-    final wide = MediaQuery.sizeOf(context).width >= 760;
     final destinations = [
       NavigationDestination(
         icon: const Icon(Icons.home_outlined),
@@ -98,154 +96,84 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
       ),
     ];
 
-    return Scaffold(
-      appBar: AppBar(
-        toolbarHeight: 62,
-        titleSpacing: 20,
-        title: const BrandWordmark(height: 24),
-        actions: [
-          StatusPill(controller: controller, strings: strings),
-          const SizedBox(width: 14),
-        ],
-      ),
-      body: Row(
-        children: [
-          if (wide)
-            NavigationRail(
-              selectedIndex: _index,
-              onDestinationSelected: _open,
-              labelType: NavigationRailLabelType.all,
-              destinations: [
-                for (final destination in destinations)
-                  NavigationRailDestination(
-                    icon: destination.icon,
-                    selectedIcon: destination.selectedIcon,
-                    label: Text(destination.label),
+    final stopping = controller.phase == VpnPhase.disconnecting;
+    final connecting = controller.phase == VpnPhase.connecting || controller.isReconnecting;
+    final on = controller.isConnected || connecting;
+    final needsConfig = controller.core == CoreKind.psiphon &&
+        controller.usesAndroidCore && !controller.psiphonAvailable;
+    final action = on ? strings.disconnect : needsConfig ? strings.settingsTab : strings.connect;
+    return ColoredBox(
+      color: const Color(0xFFE2EAF1),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 390, maxHeight: 844),
+          child: Material(
+            key: const ValueKey('client-frame'),
+            elevation: 8,
+            shadowColor: const Color(0x33233245),
+            clipBehavior: Clip.antiAlias,
+            child: Scaffold(
+              appBar: AppBar(
+                toolbarHeight: 60,
+                centerTitle: true,
+                leading: IconButton(
+                  tooltip: strings.settingsTab,
+                  onPressed: () => _open(_index == 3 ? 0 : 3),
+                  icon: Icon(_index == 3 ? Icons.close_rounded : Icons.settings_outlined),
+                ),
+                title: const BrandWordmark(height: 23),
+                actions: [
+                  Tooltip(
+                    message: action,
+                    child: Switch(
+                      key: const ValueKey('vpn-switch'),
+                      value: on,
+                      activeThumbColor: Colors.white,
+                      activeTrackColor: AppColors.mintDeep,
+                      inactiveTrackColor: const Color(0xFFCCD5DF),
+                      inactiveThumbColor: Colors.white,
+                      trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
+                      thumbIcon: WidgetStatePropertyAll(Icon(
+                        stopping || connecting ? Icons.more_horiz : Icons.power_settings_new_rounded,
+                        color: on ? AppColors.mintDeep : AppColors.muted,
+                        size: 17,
+                      )),
+                      onChanged: stopping || (!controller.canConnect && !connecting)
+                          ? null
+                          : (enable) {
+                              if (!enable) {
+                                controller.disconnect();
+                              } else if (needsConfig) {
+                                _open(3);
+                              } else {
+                                controller.connect();
+                              }
+                            },
+                    ),
                   ),
-              ],
-            ),
-          if (wide) const VerticalDivider(width: 1),
-          Expanded(
-            key: const ValueKey('pages'),
-            child: Align(
-              alignment: Alignment.topCenter,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 960),
+                  const SizedBox(width: 8),
+                ],
+              ),
+              body: SafeArea(
+                top: false,
+                bottom: false,
                 child: IndexedStack(index: _index, children: pages),
               ),
-            ),
-          ),
-        ],
-      ),
-      bottomNavigationBar: wide ? null : SafeArea(
-        top: false,
-        child: DecoratedBox(
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            border: Border(top: BorderSide(color: AppColors.border)),
-          ),
-          child: NavigationBar(
-            height: 66,
-            elevation: 0,
-            backgroundColor: Colors.white,
-            surfaceTintColor: Colors.transparent,
-            indicatorColor: AppColors.softMint,
-            labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-            selectedIndex: _index,
-            onDestinationSelected: _open,
-            destinations: destinations,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Compact connection state chip; tapping toggles the tunnel.
-class StatusPill extends StatelessWidget {
-  const StatusPill({
-    super.key,
-    required this.controller,
-    required this.strings,
-  });
-
-  final VpnController controller;
-  final AppStrings strings;
-
-  @override
-  Widget build(BuildContext context) {
-    final connected = controller.isConnected;
-    final phase = controller.phase;
-    final connecting = phase == VpnPhase.connecting;
-    final transitioning =
-        connecting ||
-        phase == VpnPhase.disconnecting ||
-        phase == VpnPhase.reconnecting;
-    final action = connected || connecting ? strings.disconnect : strings.connect;
-    final label = switch (phase) {
-      VpnPhase.reconnecting => strings.reconnecting,
-      VpnPhase.connecting => strings.statusConnectingShort,
-      VpnPhase.disconnecting => strings.disconnecting,
-      VpnPhase.connected => strings.protectedNow,
-      _ => strings.statusOff,
-    };
-    final color = connected ? AppColors.mintDeep : AppColors.muted;
-
-    return Semantics(
-      button: true,
-      label: label,
-      child: Tooltip(
-        message: action,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(999),
-          onTap: controller.canConnect || connecting
-              ? (connected || connecting
-                    ? controller.disconnect
-                    : controller.connect)
-              : null,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-            decoration: BoxDecoration(
-              color: connected ? AppColors.softMint : AppColors.section,
-              borderRadius: BorderRadius.circular(999),
-              border: Border.all(
-                color: connected
-                    ? AppColors.mint.withValues(alpha: 0.45)
-                    : AppColors.border,
-              ),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (transitioning)
-                  SizedBox(
-                    width: 10,
-                    height: 10,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 1.6,
-                      color: color,
-                    ),
-                  )
-                else
-                  Container(
-                    width: 8,
-                    height: 8,
-                    decoration: BoxDecoration(
-                      color: connected ? AppColors.mintDeep : AppColors.faint,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                const SizedBox(width: 7),
-                Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w700,
-                    color: connected ? AppColors.mintDeep : AppColors.muted,
-                  ),
+              bottomNavigationBar: DecoratedBox(
+                decoration: const BoxDecoration(
+                  border: Border(top: BorderSide(color: AppColors.border)),
                 ),
-              ],
+                child: NavigationBar(
+                  height: 66,
+                  elevation: 0,
+                  backgroundColor: Colors.white,
+                  surfaceTintColor: Colors.transparent,
+                  indicatorColor: AppColors.softMint,
+                  selectedIndex: _index,
+                  onDestinationSelected: _open,
+                  destinations: destinations,
+                ),
+              ),
             ),
           ),
         ),

@@ -57,7 +57,10 @@ class ServerHealth {
         latencyMs ?? (fallbackDelay > 0 ? fallbackDelay.toDouble() : 1200);
     final jitter = jitterMs ?? 0;
     final penalty = consecutiveFailures * 300.0 + failuresWithin(now) * 60.0;
-    return base + jitter * 0.5 + penalty + transferPenaltyMs();
+    final attempts = successes + failures;
+    final reliabilityPenalty = 600 * failures / (attempts + 4);
+    final transfer = hasFreshThroughput(now) ? transferPenaltyMs() : 0.0;
+    return base + jitter * 0.7 + penalty + reliabilityPenalty + transfer;
   }
 
   /// Time to move ~512 KiB at the measured rate, capped so one bad sample

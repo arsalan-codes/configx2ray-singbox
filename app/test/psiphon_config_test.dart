@@ -1,0 +1,27 @@
+import 'dart:convert';
+import 'package:arsalan_confs/src/psiphon_config.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  final config = {
+    'PropagationChannelId': 'example',
+    'SponsorId': 'example',
+    'RemoteServerListURLs': [{'URL': base64Encode(utf8.encode('https://example.org/list'))}],
+    'RemoteServerListSignaturePublicKey': base64Encode([1, 2, 3]),
+    'ListenInterface': 'any',
+    'DataRootDirectory': '/tmp',
+  };
+  test('import strips local paths and network overrides', () {
+    final parsed = jsonDecode(parsePsiphonConfig(jsonEncode(config))) as Map;
+    expect(parsed.containsKey('ListenInterface'), isFalse);
+    expect(parsed.containsKey('DataRootDirectory'), isFalse);
+    expect(parsed['SponsorId'], 'example');
+  });
+  test('import rejects missing distribution and invalid lists', () {
+    for (final value in ['{}', 'null', 'broken', jsonEncode({...config,
+      'RemoteServerListURLs': [{'URL': base64Encode(utf8.encode('http://example.org/list'))}],
+    })]) {
+      expect(() => parsePsiphonConfig(value), throwsFormatException);
+    }
+  });
+}

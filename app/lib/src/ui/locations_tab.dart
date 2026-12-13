@@ -212,12 +212,17 @@ class _LocationsTabState extends State<LocationsTab> {
       return name.contains(query) || code.contains(query) || numberMatch;
     }).toList();
 
+    final feedRanks = <String, int>{
+      for (final c in list)
+        c.code: c.servers.where((s) => !controller.isQuarantined(s))
+          .fold<int>(1 << 30, (rank, s) => s.feedRank < rank ? s.feedRank : rank),
+    };
     list.sort((a, b) {
       switch (_sort) {
         case LocationSort.smart:
           final sa = _countryScore(a);
           final sb = _countryScore(b);
-          if (sa == null && sb == null) return a.code.compareTo(b.code);
+          if (sa == null && sb == null) return feedRanks[a.code]!.compareTo(feedRanks[b.code]!);
           if (sa == null) return 1;
           if (sb == null) return -1;
           return sa.compareTo(sb);
@@ -271,7 +276,12 @@ class _LocationsTabState extends State<LocationsTab> {
     final ordered = [...country.servers]..sort((a, b) {
       final sa = controller.scoreOf(a);
       final sb = controller.scoreOf(b);
-      if (sa == null && sb == null) return a.number.compareTo(b.number);
+      if (sa == null && sb == null) {
+        if (controller.isQuarantined(a) != controller.isQuarantined(b)) {
+          return controller.isQuarantined(a) ? 1 : -1;
+        }
+        return a.feedRank.compareTo(b.feedRank);
+      }
       if (sa == null) return 1;
       if (sb == null) return -1;
       final byScore = sa.compareTo(sb);

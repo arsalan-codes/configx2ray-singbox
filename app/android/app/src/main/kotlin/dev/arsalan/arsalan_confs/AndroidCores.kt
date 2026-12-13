@@ -1,19 +1,17 @@
 package dev.arsalan.arsalan_confs
 
-import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.content.IntentFilter
 import android.content.ServiceConnection
+import android.os.Message
+import android.os.Messenger
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.system.Os
 import android.system.OsConstants
-import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import io.flutter.plugin.common.MethodChannel
-import org.torproject.jni.TorService
 import java.io.File
 import java.io.FileNotFoundException
 
@@ -21,25 +19,11 @@ internal class AndroidCores(private val context: Context) {
     private val handler = Handler(Looper.getMainLooper())
     private var torResult: MethodChannel.Result? = null
     private var torConnection: ServiceConnection? = null
-    private var torService: TorService? = null
-    private var circuitReady = false
-
-    private val statuses = LocalBroadcastManager.getInstance(context)
-    private val torStatus = object : BroadcastReceiver() {
-        override fun onReceive(context: Context, intent: Intent) {
-            when {
-                intent.action == TorService.ACTION_ERROR -> stopTor("Tor could not start.")
-                intent.getStringExtra(TorService.EXTRA_STATUS) == TorService.STATUS_ON -> {
-                    circuitReady = true
-                    completeTorStart()
-                }
-            }
-        }
-    }
-
+    private lateinit var events: MethodChannel
     private val torDeadline = Runnable { stopTor("Tor bootstrap timed out.") }
 
     fun install(channel: MethodChannel) {
+        events = channel
         channel.setMethodCallHandler { call, result ->
             try {
                 when (call.method) {
@@ -53,7 +37,7 @@ internal class AndroidCores(private val context: Context) {
                         stopTor()
                         result.success(null)
                     }
-                    "psiphonAvailable" -> result.success(psiphonAvailable())
+                    "psiphonSupported" -> result.success(psiphonSupported())
                     "psiphon" -> result.success(psiphon())
                     else -> result.notImplemented()
                 }
@@ -82,20 +66,19 @@ internal class AndroidCores(private val context: Context) {
         return mapOf("executable" to binary.absolutePath, "assets" to assets.absolutePath)
     }
 
-    private fun psiphonAvailable(): Boolean {
+    private fun psiphonSupported(): Boolean {
         // The pinned upstream library uses 4 KiB ELF segment alignment.
         if (Os.sysconf(OsConstants._SC_PAGESIZE) != 4096L) return false
-        if (!nativeLibrary("libpsiphontunnel.so").isFile) return false
-        return try {
-            context.assets.open("doom-cores/psiphon/config.json").use { true }
-        } catch (_: FileNotFoundException) {
-            false
-        }
+        return nativeLibrary("libpsiphontunnel.so").isFile
     }
 
     private fun psiphon(): Map<String, String>? {
-        if (!psiphonAvailable()) return null
-        val config = context.assets.open("doom-cores/psiphon/config.json").bufferedReader().use { it.readText() }
+        if (!psiphonSupported()) return null
+        val config = try {
+            context.assets.open("doom-cores/psiphon/config.json").bufferedReader().use { it.readText() }
+        } catch (_: FileNotFoundException) {
+            ""
+        }
         val entries = try {
             context.assets.open("doom-cores/psiphon/entries.txt").bufferedReader().use { it.readText() }
         } catch (_: FileNotFoundException) {
@@ -105,7 +88,7 @@ internal class AndroidCores(private val context: Context) {
             "library" to nativeLibrary("libpsiphontunnel.so").absolutePath,
             "config" to config,
             "entries" to entries,
-            "data" to context.getDir("psiphon", Context.MODE_PRIVATE).absolutePath,
+            "data" to File(context.noBackupFilesDir, "psiphon").apply { mkdirs() }.absolutePath,
         )
     }
 
@@ -114,30 +97,44 @@ internal class AndroidCores(private val context: Context) {
             result.error("core_busy", "Tor is already running.", null)
             return
         }
-        TorService.getTorrc(context).writeText("SocksPort auto\nHTTPTunnelPort 0\n")
         torResult = result
-        circuitReady = false
-        statuses.registerReceiver(torStatus, IntentFilter(TorService.ACTION_STATUS).apply {
-            addAction(TorService.ACTION_ERROR)
-        })
         val connection = object : ServiceConnection {
+            private fun fail() {
+                if (torConnection !== this) return
+                val wasRunning = torResult == null
+                stopTor("Tor worker stopped.")
+                if (wasRunning) events.invokeMethod("torStopped", null)
+            }
+
             override fun onServiceConnected(name: ComponentName, binder: IBinder) {
                 if (torConnection !== this) return
-                torService = (binder as TorService.LocalBinder).service
-                completeTorStart()
+                val reply = Messenger(Handler(Looper.getMainLooper()) { message ->
+                    if (torConnection === this) {
+                        val port = message.arg1
+                        if (port !in 1..65535) {
+                            fail()
+                        } else {
+                            handler.removeCallbacks(torDeadline)
+                            val pending = torResult
+                            torResult = null
+                            pending?.success(port)
+                        }
+                    }
+                    true
+                })
+                runCatching {
+                    val request = Message.obtain(null, 1).apply { replyTo = reply }
+                    Messenger(binder).send(request)
+                }.onFailure { fail() }
             }
 
-            override fun onServiceDisconnected(name: ComponentName) {
-                if (torConnection === this) stopTor("Tor stopped.")
-            }
-
-            override fun onBindingDied(name: ComponentName) {
-                if (torConnection === this) stopTor("Tor binding ended.")
-            }
+            override fun onServiceDisconnected(name: ComponentName) = fail()
+            override fun onBindingDied(name: ComponentName) = fail()
+            override fun onNullBinding(name: ComponentName) = fail()
         }
         torConnection = connection
         try {
-            if (context.bindService(Intent(context, TorService::class.java), connection, Context.BIND_AUTO_CREATE)) {
+            if (context.bindService(Intent(context, TorWorkerService::class.java), connection, Context.BIND_AUTO_CREATE)) {
                 handler.postDelayed(torDeadline, 55_000)
             } else {
                 stopTor("Could not bind the Tor service.")
@@ -147,28 +144,12 @@ internal class AndroidCores(private val context: Context) {
         }
     }
 
-    private fun completeTorStart() {
-        val result = torResult ?: return
-        if (!circuitReady) return
-        val port = torService?.socksPort ?: 0
-        if (port !in 1..65535) {
-            handler.postDelayed({ if (torResult === result) completeTorStart() }, 100)
-            return
-        }
-        handler.removeCallbacks(torDeadline)
-        torResult = null
-        result.success(port)
-    }
-
     fun stopTor(reason: String = "Tor startup cancelled.") {
         handler.removeCallbacks(torDeadline)
         torResult?.error("core_unavailable", reason, null)
         torResult = null
         val connection = torConnection ?: return
         torConnection = null
-        torService = null
-        circuitReady = false
-        statuses.unregisterReceiver(torStatus)
         runCatching { context.unbindService(connection) }
     }
 }

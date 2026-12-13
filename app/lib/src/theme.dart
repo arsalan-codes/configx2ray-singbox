@@ -3,13 +3,13 @@ import 'package:flutter/material.dart';
 /// Colors shared across navigation, connection status and server quality.
 class AppColors {
   static const mint = Color(0xFF12D6A4);
-  static const mintDeep = Color(0xFF0AB98B);
+  static const mintDeep = Color(0xFF007D68);
   static const cyan = Color(0xFF16C4E8);
   static const pink = Color(0xFFF06CA8);
-  static const ink = Color(0xFF20242B);
+  static const ink = Color(0xFF142E43);
   static const muted = Color(0xFF576676);
   static const faint = Color(0xFF6C7886);
-  static const section = Color(0xFFEEF3F7);
+  static const section = Color(0xFFF0F5F9);
   static const border = Color(0xFFE9ECEF);
   static const gradientStart = Color(0xFFEEDFF9);
   static const gradientEnd = Color(0xFFD5EDF9);
@@ -38,9 +38,17 @@ ThemeData buildAppTheme() {
 
   return ThemeData(
     useMaterial3: true,
+    visualDensity: VisualDensity.standard,
+    materialTapTargetSize: MaterialTapTargetSize.padded,
+    navigationBarTheme: const NavigationBarThemeData(
+      labelTextStyle: WidgetStatePropertyAll(TextStyle(
+        fontFamily: 'Vazirmatn', fontSize: 11, fontWeight: FontWeight.w600,
+        color: AppColors.ink,
+      )),
+    ),
     fontFamily: 'Vazirmatn',
     colorScheme: scheme,
-    scaffoldBackgroundColor: const Color(0xFFF7F9FC),
+    scaffoldBackgroundColor: const Color(0xFFF3F6F9),
     splashFactory: InkSparkle.splashFactory,
     appBarTheme: const AppBarTheme(
       backgroundColor: Colors.white,
@@ -76,6 +84,7 @@ ThemeData buildAppTheme() {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
     ),
     bottomSheetTheme: const BottomSheetThemeData(
+      constraints: BoxConstraints(maxWidth: 390, maxHeight: 740),
       backgroundColor: Colors.white,
       surfaceTintColor: Colors.transparent,
       showDragHandle: true,

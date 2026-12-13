@@ -34,6 +34,11 @@ class MainActivity : FlutterActivity() {
             }
     }
 
+    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        cores.stopTor()
+        super.cleanUpFlutterEngine(flutterEngine)
+    }
+
     private fun canRequestPackageInstalls(): Boolean =
         packageManager.canRequestPackageInstalls()
 

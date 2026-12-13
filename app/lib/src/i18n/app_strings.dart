@@ -13,7 +13,7 @@ class AppStrings {
 
   // --------------------------------------------------------------- branding
 
-  static const appVersion = '0.6.6';
+  static const appVersion = '0.6.8';
 
   String get appName => 'DOOM VPN';
   String get tagline => pick('VPN سریع و امن', 'Fast, secure VPN');
@@ -143,13 +143,13 @@ class AppStrings {
   );
 
   String get coreAndroidPsiphon => pick(
-    'سایفون با تنظیمات همراه این APK اجرا می‌شود.',
-    'Psiphon runs with the configuration packaged in this APK.',
+    'تنظیمات سایفون آماده است. برای اتصال کلید بالای صفحه را بزنید.',
+    'Psiphon is configured. Use the switch above to connect.',
   );
 
   String get coreAndroidPsiphonMissing => pick(
-    'این APK کتابخانه یا تنظیمات اتصال سایفون برای دستگاه شما را ندارد.',
-    'This APK lacks the Psiphon library or connection configuration for this device.',
+    'برای اتصال، تنظیمات توزیع سایفون را وارد کنید.',
+    'Import a Psiphon distribution configuration to connect.',
   );
 
   String get coreXrayReady => pick(

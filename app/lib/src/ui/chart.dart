@@ -135,104 +135,52 @@ class _TrafficPainter extends CustomPainter {
       canvas.drawLine(Offset(0, y), Offset(width, y), grid);
     }
 
-    final count = math.max(usage.length, 1);
-    final slot = width / count;
-    final barWidth = math.min(3.2, slot * 0.26);
-
-    final latencyCount = math.min(latency.length, count);
-    final lossCount = math.min(loss.length, count);
-
-    for (var index = 0; index < count; index++) {
-      final center = slot * index + slot / 2;
-      if (index < latencyCount) {
-        final value = latency[index].clamp(0, 900);
-        final ratio = value / 900;
-        final barHeight = connected ? 4 + ratio * height * 0.5 : 2.0;
-        final paint = Paint()
-          ..color = AppColors.cyan.withValues(
-            alpha: metric == GraphMetric.latency ? 0.95 : 0.3,
-          );
-        _bar(canvas, center - barWidth - 1, height, barHeight, barWidth, paint);
-      }
-      if (index < lossCount) {
-        final value = loss[index].clamp(0, 100);
-        final ratio = value / 100;
-        final barHeight = connected ? 3 + ratio * height * 0.32 : 1.5;
-        final paint = Paint()
-          ..color = AppColors.pink.withValues(
-            alpha: metric == GraphMetric.loss ? 0.95 : 0.3,
-          );
-        _bar(canvas, center + 1, height, barHeight, barWidth, paint);
-      }
-    }
-
-    final linePaint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.2
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round
-      ..color = AppColors.mint.withValues(
-        alpha: metric == GraphMetric.usage ? 0.98 : 0.3,
-      );
-
-    if (usage.isEmpty) {
-      final muted = Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2
-        ..color = AppColors.mint.withValues(alpha: 0.25);
-      canvas.drawLine(
-        Offset(0, height * 0.46),
-        Offset(width, height * 0.46),
-        muted,
-      );
-      return;
-    }
-
-    var maxUsage = 1;
-    for (final sample in usage) {
-      if (sample > maxUsage) maxUsage = sample;
-    }
+    final List<num> series = switch (metric) {
+      GraphMetric.usage => usage,
+      GraphMetric.latency => latency,
+      GraphMetric.loss => loss,
+    };
+    if (!connected || series.isEmpty) return;
+    final color = switch (metric) {
+      GraphMetric.usage => AppColors.mintDeep,
+      GraphMetric.latency => const Color(0xFF167DB6),
+      GraphMetric.loss => const Color(0xFFCD477B),
+    };
+    final peak = metric == GraphMetric.loss ? 100.0 :
+        math.max(1.0, series.reduce((a, b) => a > b ? a : b).toDouble());
+    final step = width / math.max(series.length - 1, 1);
     final path = Path();
-    double? previousY;
-    for (var index = 0; index < usage.length; index++) {
-      final x = slot * index + slot / 2;
-      final ratio = (usage[index] / maxUsage).clamp(0.0, 1.0);
-      final y = height * 0.64 - ratio * height * 0.44;
-      if (index == 0) {
+    var last = Offset.zero;
+    for (var i = 0; i < series.length; i++) {
+      final ratio = (series[i] / peak).clamp(0.0, 1.0);
+      final x = series.length == 1 ? width : i * step;
+      final y = (height - 8) - ratio * (height - 20);
+      if (i == 0) {
         path.moveTo(x, y);
       } else {
-        path.lineTo(x, previousY ?? y);
         path.lineTo(x, y);
       }
-      previousY = y;
+      last = Offset(x, y);
     }
-    canvas.drawPath(path, linePaint);
-  }
-
-  void _bar(
-    Canvas canvas,
-    double x,
-    double baseline,
-    double barHeight,
-    double barWidth,
-    Paint paint,
-  ) {
-    final rect = RRect.fromRectAndRadius(
-      Rect.fromLTWH(x, baseline - barHeight, barWidth, barHeight),
-      const Radius.circular(2),
-    );
-    canvas.drawRRect(rect, paint);
+    final fill = Path.from(path)
+      ..lineTo(width, height)
+      ..lineTo(series.length == 1 ? width : 0, height)
+      ..close();
+    canvas.drawPath(fill, Paint()..shader = LinearGradient(
+      begin: Alignment.topCenter,
+      end: Alignment.bottomCenter,
+      colors: [color.withValues(alpha: .28), color.withValues(alpha: .03)],
+    ).createShader(Offset.zero & size));
+    canvas.drawPath(path, Paint()
+      ..color = color
+      ..strokeWidth = 2.2
+      ..strokeJoin = StrokeJoin.round
+      ..style = PaintingStyle.stroke);
+    canvas.drawCircle(Offset(math.max(0.0, last.dx - 3), last.dy), 3, Paint()..color = color);
   }
 
   @override
-  bool shouldRepaint(_TrafficPainter oldDelegate) {
-    return oldDelegate.metric != metric ||
-        oldDelegate.connected != connected ||
-        oldDelegate.usage.length != usage.length ||
-        oldDelegate.latency.length != latency.length ||
-        oldDelegate.loss.length != loss.length ||
-        (usage.isNotEmpty && oldDelegate.usage.last != usage.last) ||
-        (latency.isNotEmpty && oldDelegate.latency.last != latency.last) ||
-        (loss.isNotEmpty && oldDelegate.loss.last != loss.last);
-  }
+  bool shouldRepaint(_TrafficPainter oldDelegate) =>
+      oldDelegate.metric != metric || oldDelegate.connected != connected ||
+      oldDelegate.usage != usage || oldDelegate.latency != latency || oldDelegate.loss != loss;
 }

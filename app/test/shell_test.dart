@@ -78,29 +78,25 @@ void main() {
       expect(tester.takeException(), isNull, reason: label);
     }
   });
-  testWidgets('wide layout uses a navigation rail', (tester) async {
+  testWidgets('desktop and phone share a frame, switch and bottom tabs', (tester) async {
     final controller = VpnController();
     final locale = LocaleController();
     addTearDown(controller.dispose);
     addTearDown(locale.dispose);
     await locale.setLanguage(AppLanguage.en);
-
-    await pumpShell(
-      tester,
-      controller: controller,
-      locale: locale,
-      size: const Size(1024, 720),
-    );
-    expect(find.byType(NavigationRail), findsOneWidget);
-    expect(find.byType(NavigationBar), findsNothing);
-
-    await tester.tap(find.descendant(
-      of: find.byType(NavigationRail),
-      matching: find.text('Locations'),
-    ));
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(tester.widget<NavigationRail>(find.byType(NavigationRail)).selectedIndex, 1);
+    await pumpShell(tester, controller: controller, locale: locale, size: const Size(390, 844));
+    final toggle = find.byKey(const ValueKey('vpn-switch'));
+    final frame = find.byKey(const ValueKey('client-frame'));
+    final phoneSwitch = tester.getSize(toggle);
+    final phoneSize = tester.getSize(frame);
+    tester.view.physicalSize = const Size(1280, 960);
+    await tester.pumpAndSettle();
+    expect(tester.getSize(frame), phoneSize);
+    expect(tester.getSize(toggle), phoneSwitch);
+    expect(find.byType(NavigationRail), findsNothing);
+    await tester.tap(find.text('Locations').last);
+    await tester.pumpAndSettle();
+    expect(tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex, 1);
     expect(tester.takeException(), isNull);
   });
-
 }

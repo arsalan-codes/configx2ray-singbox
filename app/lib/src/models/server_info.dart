@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:isolate';
 
+import 'package:crypto/crypto.dart';
+
 import '../i18n/language.dart';
 
 /// A single proxy node, exposed to the UI only as a location and a number.
@@ -14,8 +16,12 @@ class ServerInfo {
     required this.number,
     required this.isEndpoint,
     this.aliases = const [],
+    this.feedRank = 0,
+    this.identityHash = '',
   });
 
+  final int feedRank;
+  final String identityHash;
   final String tag;
   final String countryCode;
   final int number;
@@ -269,6 +275,8 @@ class ServerCatalog {
         servers.add(
           ServerInfo(
             tag: canonical.tag,
+            feedRank: servers.length,
+            identityHash: sha256.convert(utf8.encode(group.identity)).toString(),
             countryCode: located.code,
             number: located.number,
             isEndpoint: group.isEndpoint,

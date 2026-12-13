@@ -66,6 +66,7 @@ android {
 
     buildTypes {
         release {
+            proguardFiles("proguard-rules.pro")
             // Local builds can use the development key. Preparing a public
             // update additionally verifies the certificate against the old APK.
             signingConfig = signingConfigs.findByName("production")

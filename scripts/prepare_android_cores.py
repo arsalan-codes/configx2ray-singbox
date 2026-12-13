@@ -44,10 +44,12 @@ def write(root, filename, data):
     path.write_bytes(data)
 
 
-def stage(destination, downloads, config, entries):
+def stage(destination, downloads, config, entries, *, include_psiphon=True):
     destination = destination.resolve()
     if destination.exists():
         raise ValueError(f"Use an empty output location: {destination}")
+    if not include_psiphon and config:
+        raise ValueError("Cannot supply configuration with --without-psiphon")
     if entries and not config:
         raise ValueError("--psiphon-entries requires --psiphon-config")
     provision = None
@@ -84,13 +86,14 @@ def stage(destination, downloads, config, entries):
                             "--output", str(tor)], check=True)
         shutil.copyfile(verify(tor, TOR_SHA256), staging / "tor-android.aar")
 
-        if provision is not None:
+        if include_psiphon:
             path = download(cache, "Psiphon-Client-Library.zip",
                             "Psiphon-Labs/psiphon-tunnel-core", PSIPHON_VERSION, PSIPHON_SHA256)
             with ZipFile(path) as archive:
                 for abi, source in {"arm64-v8a": "arm64", "armeabi-v7a": "arm7"}.items():
                     name = f"Psiphon-Client-Library/android/{source}/libpsiphontunnel.so"
                     write(staging, f"jni/{abi}/libpsiphontunnel.so", archive.read(name))
+        if provision is not None:
             write(staging, "assets/doom-cores/psiphon/config.json",
                   json.dumps(provision).encode())
             if entries:
@@ -100,20 +103,22 @@ def stage(destination, downloads, config, entries):
             f"Xray: https://github.com/XTLS/Xray-core/tree/{XRAY_VERSION}\n"
             f"Tor: https://github.com/guardianproject/tor-android/tree/{TOR_VERSION}\n"
             + (f"Psiphon: https://github.com/Psiphon-Labs/psiphon-tunnel-core/tree/{PSIPHON_VERSION}\n"
-               if provision is not None else "")
+               if include_psiphon else "")
         ).encode())
         staging.rename(destination)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--without-psiphon", action="store_true")
     parser.add_argument("--out", type=Path, default=OUT)
     parser.add_argument("--download-dir", type=Path)
     parser.add_argument("--psiphon-config", type=Path)
     parser.add_argument("--psiphon-entries", type=Path)
     args = parser.parse_args()
     try:
-        stage(args.out, args.download_dir, args.psiphon_config, args.psiphon_entries)
+        stage(args.out, args.download_dir, args.psiphon_config, args.psiphon_entries,
+              include_psiphon=not args.without_psiphon)
     except (ValueError, KeyError, OSError, subprocess.SubprocessError) as error:
         parser.exit(1, f"{error}\n")
 

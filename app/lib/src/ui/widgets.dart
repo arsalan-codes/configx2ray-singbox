@@ -484,10 +484,11 @@ class GraphTab extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
           child: Text(
             label,
+            textAlign: TextAlign.center,
             style: TextStyle(
-              fontSize: 13,
+              fontSize: 12,
               fontWeight: active ? FontWeight.w700 : FontWeight.w500,
-              color: active ? AppColors.ink : AppColors.faint,
+              color: active ? AppColors.mintDeep : AppColors.faint,
               letterSpacing: 0.2,
             ),
           ),
