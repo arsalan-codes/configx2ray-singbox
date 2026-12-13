@@ -118,7 +118,7 @@ class UpdateController extends ChangeNotifier {
   }
 
   Future<void> check({bool silent = false}) async {
-    if (_phase == UpdatePhase.checking || downloading || _phase == UpdatePhase.installing) {
+    if (_installing || _phase == UpdatePhase.checking || downloading || _phase == UpdatePhase.installing) {
       return;
     }
     final previous = _phase;

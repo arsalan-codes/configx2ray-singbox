@@ -220,8 +220,8 @@ def prepare_feed(assets, signer, apksigner, aapt):
         "minimum_supported": previous["minimum_supported"],
         "published_at": datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
         "release_url": f"{release_url}/tag/{tag}",
-        "notes_fa": "سنجش تأخیر HTTPS و هسته‌های داخلی Xray، تور و سایفون در دستگاه‌های سازگار.",
-        "notes_en": "Sampled HTTPS latency and Android packages with Xray, Tor and Psiphon on supported devices.",
+        "notes_fa": "انتخاب هسته از خانه، اشتراک‌های جدا، آزمون مسیر خودکار، پل‌های تور و پروتکل‌های سایفون. برای گذار از نسخهٔ قبلی اندروید یک نصب تازه لازم است.",
+        "notes_en": "Home core selection, separate feeds, verified automatic routes, Tor bridges and Psiphon protocols. Android requires one fresh install when migrating to 0.8.0.",
         "platforms": platforms,
     }
     candidate.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

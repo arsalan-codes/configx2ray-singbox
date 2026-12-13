@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import '../lib/src/proxy_core.dart';
+import '../lib/src/transports.dart';
 import '../lib/src/xray/xray_config.dart';
 
 /// Exercise the packaged binaries with a loopback-only origin. No real
@@ -26,13 +27,16 @@ Future<void> main(List<String> args) async {
   Process? process;
   try {
     final torrc = File('${temp.path}/torrc');
-    await torrc.writeAsString('SocksPort auto\nLog notice stdout\n');
+    final bridgeMap = jsonDecode(await File('assets/tor/public.json').readAsString());
+    final bridges = TorBridges.parse('obfs4', (bridgeMap['obfs4'] as List).join('\n'));
+    final transport = bridges.torrc('./tor/pluggable_transports/lyrebird.exe');
+    await torrc.writeAsString('SocksPort auto\nLog notice stdout\n$transport');
     final torResult = await Process.run(tor, [
       '--verify-config', '-f', torrc.path, '--DataDirectory', temp.path,
       '--GeoIPFile', '$root/tor-bundle/data/geoip',
       '--GeoIPv6File', '$root/tor-bundle/data/geoip6',
       '--__OwningControllerProcess', pid.toString(),
-    ]);
+    ], workingDirectory: '$root/tor-bundle');
     if (torResult.exitCode != 0) throw StateError('Tor config failed: ${torResult.stdout}');
     final profile = jsonEncode({'outbounds': [
       {'tag':'qa', 'type':'socks', 'server':'127.0.0.1', 'server_port': 1},

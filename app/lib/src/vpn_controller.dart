@@ -758,7 +758,7 @@ class VpnController extends ChangeNotifier {
     final stale =
         _updatedAt == null ||
         DateTime.now().difference(_updatedAt!) > const Duration(hours: 6);
-    if (_catalog.isEmpty || stale) {
+    if (supportsFeeds && (_catalog.isEmpty || stale)) {
       unawaited(refresh(silent: true));
     }
 
@@ -2596,6 +2596,7 @@ class VpnController extends ChangeNotifier {
       _stopTicker();
     } else if (isConnected) {
       _startTicker();
+      if (isAutomatic && !routeConfirmed && !_choosing) unawaited(chooseWorking());
       final last = _lastHealthCheckAt;
       final elapsed = last == null ? _healthInterval : DateTime.now().difference(last);
       _scheduleHealthCheck(elapsed >= _healthInterval

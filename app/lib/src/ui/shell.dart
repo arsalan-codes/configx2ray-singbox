@@ -7,7 +7,6 @@ import '../i18n/app_strings.dart';
 import '../theme.dart';
 import '../update/update_controller.dart';
 import '../vpn_controller.dart';
-import 'brand.dart';
 import 'home_tab.dart';
 import 'locations_tab.dart';
 import 'settings_tab.dart';
@@ -122,9 +121,11 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
                 leading: IconButton(
                   tooltip: strings.settingsTab,
                   onPressed: () => _open(_index == 3 ? 0 : 3),
-                  icon: Icon(_index == 3 ? Icons.close_rounded : Icons.settings_outlined),
+                  icon: Icon(_index == 3 ? Icons.close_rounded : Icons.menu_rounded),
                 ),
-                title: const BrandWordmark(height: 23),
+                backgroundColor: const Color(0xFFFAFAFB),
+                surfaceTintColor: Colors.transparent,
+                title: Text(strings.appName, style: const TextStyle(fontWeight: FontWeight.w400, fontSize: 26, color: Color(0xFF37373C))),
                 actions: [
                   Tooltip(
                     message: action,
@@ -132,12 +133,12 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
                       key: const ValueKey('vpn-switch'),
                       value: on,
                       activeThumbColor: Colors.white,
-                      activeTrackColor: AppColors.mintDeep,
+                      activeTrackColor: const Color(0xFF69DEA8),
                       inactiveTrackColor: const Color(0xFFCCD5DF),
                       inactiveThumbColor: Colors.white,
                       trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
                       thumbIcon: WidgetStatePropertyAll(Icon(
-                        stopping || connecting ? Icons.more_horiz : Icons.power_settings_new_rounded,
+                        stopping || connecting ? Icons.more_horiz : on ? Icons.lock_rounded : Icons.lock_open_rounded,
                         color: on ? AppColors.mintDeep : AppColors.muted,
                         size: 17,
                       )),

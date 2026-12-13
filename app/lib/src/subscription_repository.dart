@@ -18,14 +18,15 @@ class Feed {
   Map<String, String> toJson() => {'name': name, 'url': url, 'core': core};
   static List<Feed> restore(String? value) {
     try {
-      return [for (final row in jsonDecode(value ?? '[]') as List)
-        Feed(row['name'], row['url'], row['core'])];
+      return [
+        for (final row in jsonDecode(value ?? '[]') as List)
+          Feed(row['name'], row['url'], row['core']),
+      ];
     } catch (_) {
       return [];
     }
   }
 }
-
 
 const defaultSubscriptionUrl =
     'https://raw.githubusercontent.com/arsalan-codes/configx2ray-singbox/main/dist/arsalanConfs.json';
@@ -62,19 +63,30 @@ class SubscriptionRepository {
 
   Future<ProfileBundle> loadRemote({Feed? source}) async {
     final uri = Uri.tryParse((source?.url ?? _url).trim());
-    if (uri == null || uri.host.isEmpty || uri.userInfo.isNotEmpty || !(uri.isScheme('http') || uri.isScheme('https'))) {
+    if (uri == null ||
+        uri.host.isEmpty ||
+        uri.userInfo.isNotEmpty ||
+        !(uri.isScheme('http') || uri.isScheme('https'))) {
       throw const SubscriptionException(AppError(AppErrorKind.invalidUrl));
     }
     try {
-      final response = await _client.send(http.Request('GET', uri)).timeout(const Duration(seconds: 20));
+      final response = await _client
+          .send(http.Request('GET', uri))
+          .timeout(const Duration(seconds: 20));
       if (response.statusCode < 200 || response.statusCode >= 300) {
         await response.stream.listen(null).cancel();
-        throw SubscriptionException(AppError(AppErrorKind.httpStatus, statusCode: response.statusCode));
+        throw SubscriptionException(
+          AppError(AppErrorKind.httpStatus, statusCode: response.statusCode),
+        );
       }
       final bytes = <int>[];
-      await for (final chunk in response.stream.timeout(const Duration(seconds: 15))) {
+      await for (final chunk in response.stream.timeout(
+        const Duration(seconds: 15),
+      )) {
         if (bytes.length + chunk.length > 12 * 1024 * 1024) {
-          throw const SubscriptionException(AppError(AppErrorKind.unsupportedFormat));
+          throw const SubscriptionException(
+            AppError(AppErrorKind.unsupportedFormat),
+          );
         }
         bytes.addAll(chunk);
       }
@@ -90,7 +102,8 @@ class SubscriptionRepository {
 
   static Future<Map<String, dynamic>> _convert(String text) async {
     final data = RegExp(r'^[a-zA-Z0-9+.-]+://').hasMatch(text)
-        ? base64Encode(utf8.encode(text)) : text;
+        ? base64Encode(utf8.encode(text))
+        : text;
     return (await SingBoxConfigProvider.provide(data)).toJson();
   }
 
@@ -99,32 +112,71 @@ class SubscriptionRepository {
   static Future<ProfileBundle> _custom(String body, String name) async {
     try {
       final text = body.trim();
-      final data = text.startsWith('{') ? jsonDecode(text) as Map : await _convert(text);
-      const types = {'vmess', 'vless', 'trojan', 'shadowsocks', 'socks', 'http',
-        'hysteria', 'hysteria2', 'tuic', 'anytls', 'shadowtls', 'naive', 'ssh'};
+      final data = text.startsWith('{')
+          ? jsonDecode(text) as Map
+          : await _convert(text);
+      const types = {
+        'vmess',
+        'vless',
+        'trojan',
+        'shadowsocks',
+        'socks',
+        'http',
+        'hysteria',
+        'hysteria2',
+        'tuic',
+        'anytls',
+        'shadowtls',
+        'naive',
+        'ssh',
+      };
       final nodes = <Map<String, dynamic>>[];
       final tags = <String>{'direct', 'external', 'GLOBAL'};
-      for (final node in (data['outbounds'] as List).whereType<Map<String, dynamic>>()) {
-        if (!types.contains(node['type']) || node['server'] is! String ||
-            (node['server'] as String).trim().isEmpty || node['server_port'] is! int ||
-            node['server_port'] < 1 || node['server_port'] > 65535 ||
-            RegExp(r'"(?:[^"]*_path|plugin|detour|bind_interface|routing_mark|domain_resolver)"\s*:').hasMatch(jsonEncode(node))) continue;
+      for (final node
+          in (data['outbounds'] as List).whereType<Map<String, dynamic>>()) {
+        if (!types.contains(node['type']) ||
+            node['server'] is! String ||
+            (node['server'] as String).trim().isEmpty ||
+            node['server_port'] is! int ||
+            node['server_port'] < 1 ||
+            node['server_port'] > 65535 ||
+            RegExp(
+              r'"(?:[^"]*_path|plugin|detour|bind_interface|routing_mark|domain_resolver)"\s*:',
+            ).hasMatch(jsonEncode(node)))
+          continue;
         final base = node['tag']?.toString().trim();
-        var tag = base == null || base.isEmpty ? 'Node ${nodes.length+1}' : base;
+        var tag = base == null || base.isEmpty
+            ? 'Node ${nodes.length + 1}'
+            : base;
         var index = 1;
-        while (!tags.add(tag)) { tag = '$base #${++index}'; }
+        while (!tags.add(tag)) {
+          tag = '$base #${++index}';
+        }
         nodes.add({...node, 'tag': tag});
       }
       if (nodes.isEmpty) throw const FormatException();
-      final config = LocalProxyCore.routedProfile(outbounds: [
-        {'type':'selector', 'tag':'external', 'default':nodes.first['tag'],
-          'outbounds':[for (final node in nodes) node['tag']]},
-        ...nodes,
-        {'type':'direct', 'tag':'direct'},
-      ]);
-      return ProfileBundle(json: config, name: name, nodes: nodes.length, updatedAt: DateTime.now());
+      final config = LocalProxyCore.routedProfile(
+        outbounds: [
+          {
+            'type': 'selector',
+            'tag': 'external',
+            'default': nodes.first['tag'],
+            'outbounds': [for (final node in nodes) node['tag']],
+          },
+          ...nodes,
+          {'type': 'direct', 'tag': 'direct'},
+        ],
+      );
+      return ProfileBundle(
+        json: config,
+        name: name,
+        nodes: nodes.length,
+        updatedAt: DateTime.now(),
+      );
     } catch (_) {
-      throw const SubscriptionException(AppError(AppErrorKind.unsupportedFormat));
+      throw const SubscriptionException(
+        AppError(AppErrorKind.unsupportedFormat),
+      );
     }
   }
 
@@ -196,8 +248,7 @@ class SubscriptionRepository {
     try {
       final result = await _convert(trimmed);
       return ProfileBundle(
-        json: const JsonEncoder.withIndent('  ')
-            .convert(result),
+        json: const JsonEncoder.withIndent('  ').convert(result),
         name: 'arsalanConfs',
         nodes: _countNodes(result),
         updatedAt: DateTime.now(),

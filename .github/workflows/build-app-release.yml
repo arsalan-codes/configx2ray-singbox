@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       fresh_install:
-        description: Sign for a fresh installation with a temporary release key
+        description: Stage APKs with a disposable key for offline signing
         type: boolean
         default: true
       include_psiphon:
@@ -16,7 +16,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: doom-app-packages-${{ github.ref }}
+  group: doom-app-packages-${{ github.sha }}
   cancel-in-progress: false
 
 jobs:

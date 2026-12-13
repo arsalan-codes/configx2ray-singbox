@@ -39,7 +39,7 @@ class SettingsTab extends StatelessWidget {
           title: strings.connectionSection,
           children: [
             _CoreTile(controller: controller, strings: strings),
-            CoreOptions(controller, strings),
+            Material(color: Colors.transparent, child: CoreOptions(controller, strings)),
             const Divider(),
             _SwitchTile(
               icon: Icons.power_settings_new_rounded,

@@ -53,7 +53,7 @@ This stages verified Xray, Tor and Psiphon libraries in the ignored
 The public defaults in `app/assets/psiphon/defaults.json` use the generic
 channel and sponsor IDs and the public RSA verification key from
 [Hiddify's Psiphon outbound](https://github.com/hiddify/hiddify-sing-box/blob/0089fa47a0f9ef4607a2070db851876cb6703999/protocol/psiphon/outbound.go).
-The numeric client version encodes 0.7.0 as 700. Release builds run
+The numeric client version encodes 0.8.0 as 800. Release builds run
 `python scripts/verify_psiphon.py --stage` before Flutter packaging. The
 script checks the public key digest and the RSA/SHA-256 list signature
 before staging the entries. The core can refresh the signed list. Custom
@@ -147,4 +147,39 @@ the bundled native files and the Windows package. It writes the candidate feed t
 all four packages to the GitHub release tagged `app-v<version>` on the build
 commit. Run `python scripts/prepare_app_release.py verify-published --feed app/release/app-update.json`
 before committing the verified feed to `dist/app-update.json` on `main`.
-Installed clients read that file when checking for updates.
+That file is a fallback for new clients.
+
+### Offline signing from 0.8.0
+
+Android 0.7.0 used a disposable key. Back up your settings before uninstalling
+that build once. Use the same architecture and the pinned release signer for
+all future Android updates. The app checks the package, version, certificate,
+size and SHA-256. New clients fetch the latest stable release's app-update.json
+and fall back to the verified feed on main.
+
+Keep release.p12 and password.txt in secure storage outside the checkout.
+The public certificate in scripts/android-release.pem pins the signing identity.
+With Python 3, cryptography and authenticated GitHub CLI, run these steps from
+the repository root on the reviewed release commit on main.
+
+1. Create a draft app-vX.Y.Z targeting the exact commit hash.
+2. Run `gh workflow run build-app-release.yml --ref main` with defaults. The
+   artifacts are staging packages only. Never distribute those APKs.
+3. After the build succeeds, run
+   `python3 scripts/publish_offline.py RUN_ID /private/signing-folder`.
+   Only the three public signatures are sent to the publish workflow.
+   It matches the source commit, verifies all packages with Android tools,
+   attaches the manifest and checks GitHub asset digests before publication.
+
+### Subscriptions and transports
+
+Home can switch cores. While disconnected, add trusted HTTPS subscriptions
+for sing-box, Xray or chains separately. Only compatible proxy nodes are
+imported from custom feeds. The app keeps subscription links and bridge lines
+in private local preferences. Switch to another feed before deleting one.
+Tor and Psiphon use their own settings, including when acting as chain entries.
+Android packaging also runs `python3 scripts/build_transports.py app/android/generated-cores`
+after preparing the cores. Public bridge addresses may expire.
+Psiphon protocol options follow [the v2.0.44 protocol registry](https://github.com/Psiphon-Labs/psiphon-tunnel-core/blob/v2.0.44/psiphon/common/protocol/protocol.go).
+An empty selection uses core defaults. Server support, broker availability,
+tactics and the packaged library determine which modes can actually connect.

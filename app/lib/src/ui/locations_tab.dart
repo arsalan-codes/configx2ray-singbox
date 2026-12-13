@@ -483,7 +483,8 @@ class _AutomaticTile extends StatelessWidget {
       borderRadius: BorderRadius.circular(18),
       child: InkWell(
         borderRadius: BorderRadius.circular(18),
-        onTap: () => controller.selectServer(null),
+        onTap: () => active && controller.isConnected && controller.core == CoreKind.singbox
+            ? controller.chooseWorking() : controller.selectServer(null),
         child: Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(

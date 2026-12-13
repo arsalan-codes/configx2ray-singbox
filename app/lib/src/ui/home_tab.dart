@@ -1,14 +1,13 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../errors.dart';
-import '../events.dart';
 import '../i18n/app_strings.dart';
 import '../models/server_info.dart';
 import '../theme.dart';
 import '../update/update_controller.dart';
 import '../vpn_controller.dart';
-import 'health_badge.dart';
-import 'chart.dart';
+import 'core_options.dart';
 import 'update_card.dart';
 import 'widgets.dart';
 
@@ -31,782 +30,672 @@ class HomeTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final error = controller.error;
-    final ranked = controller.isLocalProxyCore ? const <ServerInfo>[] : _rankedServers(controller);
-
-    return ListView(
-      padding: const EdgeInsets.only(bottom: 24),
-      children: [
-        _HeroCard(
-          controller: controller,
-          strings: strings,
-          onOpenLocations: onOpenLocations,
-          onOpenSettings: onOpenSettings,
-        ),
-        if (controller.isReconnecting)
-          _ReconnectBanner(controller: controller, strings: strings),
-        if (updates.updateAvailable && !updates.dismissed)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-            child: _UpdateBanner(
-              updates: updates,
-              strings: strings,
-            ),
-          ),
-        if (error != null)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-            child: ErrorBanner(
-              message: strings.errorMessage(error),
-              onDismiss: controller.clearError,
-              onRetry: switch (error.kind) {
-                AppErrorKind.coreUnavailable || AppErrorKind.chainIncomplete => onOpenSettings,
-                AppErrorKind.xrayFailed => onOpenLocations,
-                AppErrorKind.connection ||
-                AppErrorKind.serviceStart ||
-                AppErrorKind.vpnPermission =>
-                  controller.canConnect ? controller.connect : null,
-                _ => controller.fetching ? null : controller.refresh,
-              },
-              retryLabel: strings.retry,
-            ),
-          ),
-        if (controller.isChain)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-            child: OutlinedButton.icon(
-              onPressed: onOpenSettings,
-              icon: const Icon(Icons.link_rounded),
-              label: Text(strings.chainEdit),
-            ),
-          ),
-        if (!controller.isLocalProxyCore) ...[
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-            child: _SmartCard(
-              controller: controller,
-              strings: strings,
-              onOpenLocations: onOpenLocations,
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 22, 20, 8),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    strings.bestLocations,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.ink,
-                    ),
-                  ),
-                ),
-                TextButton(
-                  onPressed: onOpenLocations,
-                  child: Text(strings.seeAll),
-                ),
-              ],
-            ),
-          ),
-          if (ranked.isEmpty)
-            _EmptyLocations(strings: strings, controller: controller)
-          else
-            for (final server in ranked.take(3))
-              _QuickLocationRow(
-                server: server,
-                delay: controller.delayOf(server),
-                strings: strings,
-                favorite: controller.isFavorite(server.countryCode),
-                onTap: () async {
-                  await controller.selectServer(server);
-                  if (!controller.isConnected && controller.error == null) {
-                    await controller.connect();
-                  }
-                },
-                onFavorite: () => controller.toggleFavorite(server.countryCode),
-              ),
-        ],
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 22, 16, 0),
-          child: _SummaryRow(controller: controller, strings: strings),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(24, 22, 24, 0),
-          child: Column(
-            children: [
-              Text(
-                controller.isConnected ? strings.footerNote : strings.tapToConnect,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 10.5,
-                  height: 1.7,
-                  color: AppColors.faint,
+    final c = controller, s = strings;
+    final error = c.error;
+    final route = c.isConnected ? c.activeServer : c.selectedServer;
+    final routeName = c.isChain
+        ? c.chainPath
+        : c.isLocalProxyCore
+        ? c.localProxyLabel
+        : route == null
+        ? s.automatic
+        : route.countryCode.isEmpty
+        ? route.tag
+        : '${route.flag} ${countryName(route.countryCode, s.language)} #${s.digits(route.number)}';
+    final unconfirmed =
+        c.isConnected &&
+        c.core == CoreKind.singbox &&
+        c.isAutomatic &&
+        !c.routeConfirmed;
+    final status = c.choosing
+        ? s.pick('در حال بررسی مسیرها…', 'Testing routes…')
+        : unconfirmed
+        ? s.pick('مسیر تأیید نشد', 'Route unverified')
+        : c.isConnected
+        ? s.connected
+        : c.isTransitioning
+        ? s.connecting
+        : s.disconnected;
+    return ColoredBox(
+      color: _paper,
+      child: ListView(
+        padding: const EdgeInsets.only(bottom: 20),
+        children: [
+          Material(
+            child: Ink(
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [Color(0xFFC1DDF3), Color(0xFFD4CFF0)],
                 ),
               ),
-              const SizedBox(height: 6),
-              InkWell(
-                onTap: onOpenSettings,
-                borderRadius: BorderRadius.circular(8),
+              child: InkWell(
+                onTap: c.isLocalProxyCore ? onOpenSettings : onOpenLocations,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 4,
+                    horizontal: 14,
+                    vertical: 9,
                   ),
-                  child: Text(
-                    '${strings.appName} · ${strings.versionLabel}',
-                    textDirection: TextDirection.ltr,
-                    style: const TextStyle(
-                      fontSize: 10,
-                      color: AppColors.muted,
-                    ),
+                  child: Column(
+                    children: [
+                      _line('$status · ${coreTitle(c.core, s)}', bold: true),
+                      const SizedBox(height: 3),
+                      ValueListenableBuilder<int>(
+                        valueListenable: c.connectedClock,
+                        builder: (_, tick, child) => Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Icon(
+                              Icons.home_rounded,
+                              size: 15,
+                              color: Color(0xFF373742),
+                            ),
+                            const SizedBox(width: 4),
+                            Flexible(
+                              child: _line(routeName, muted: true, bold: true),
+                            ),
+                            _line(
+                              ' | ${s.duration(Duration(seconds: c.connectedSeconds))}',
+                              muted: true,
+                              bold: true,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
-            ],
+            ),
           ),
-        ),
-      ],
-    );
-  }
-
-  static List<ServerInfo> _rankedServers(VpnController controller) {
-    final servers = controller.availableServers.where((s) => !controller.isQuarantined(s)).toList();
-    servers.sort((a, b) {
-      final scoreA = controller.scoreOf(a) ?? double.infinity;
-      final scoreB = controller.scoreOf(b) ?? double.infinity;
-      final order = scoreA.compareTo(scoreB);
-      return order == 0 ? a.feedRank.compareTo(b.feedRank) : order;
-    });
-    return servers;
-  }
-}
-
-class _HeroCard extends StatelessWidget {
-  const _HeroCard({
-    required this.controller,
-    required this.strings,
-    required this.onOpenLocations,
-    required this.onOpenSettings,
-  });
-
-  final VpnController controller;
-  final AppStrings strings;
-  final VoidCallback onOpenLocations;
-  final VoidCallback onOpenSettings;
-
-  @override
-  Widget build(BuildContext context) {
-    final connected = controller.isConnected;
-    final connecting = controller.phase == VpnPhase.connecting;
-    final local = controller.isLocalProxyCore;
-    final server = controller.activeServer;
-    final core = switch (controller.core) {
-      CoreKind.singbox => strings.coreSingbox,
-      CoreKind.xray => strings.coreXray,
-      CoreKind.chain => strings.chainTitle,
-      _ => controller.localProxyLabel,
-    };
-    final location = controller.isChain
-        ? (controller.chainReady || connected ? '\u2066${controller.chainPath}\u2069' : strings.chainEdit)
-        : local
-        ? core
-        : server == null
-        ? strings.fastestAutomatic
-        : '${server.flag}  ${countryName(server.countryCode, strings.language)}'
-          ' · ${strings.server(server.number)}';
-    final state = switch (controller.phase) {
-      VpnPhase.connected when controller.core != CoreKind.singbox && controller.lastHealthCheckMs == null =>
-        controller.hasHealthSamples
-            ? strings.pick('مسیر پاسخ نمی‌دهد', 'Route not responding')
-            : strings.pick('در حال بررسی مسیر', 'Checking route'),
-      VpnPhase.connected => strings.secureConnection,
-      VpnPhase.connecting => strings.statusConnectingShort,
-      VpnPhase.disconnecting => strings.disconnecting,
-      VpnPhase.reconnecting => strings.reconnecting,
-      _ => strings.notConnected,
-    };
-    final latency = connected ? controller.activeDelay : 0;
-
-    return Column(
-      children: [
-        SectionBand(
-          title: state,
-          subtitle: location,
-          onTap: local ? onOpenSettings : onOpenLocations,
-          showChevron: true,
-          child: connected ? Padding(
-            padding: const EdgeInsets.only(top: 6),
-            child: FittedBox(fit: BoxFit.scaleDown,
-              child: _SessionLine(controller: controller, strings: strings)),
-          ) : null,
-        ),
-        ColoredBox(
-          color: Colors.white,
-          child: Column(children: [
-            if (connecting || controller.isReconnecting || controller.fetching)
-              const LinearProgressIndicator(minHeight: 2),
+          if (c.choosing || c.fetching)
+            const LinearProgressIndicator(minHeight: 2),
+          if (controller.isReconnecting)
+            _ReconnectBanner(controller: controller, strings: strings),
+          if (updates.updateAvailable && !updates.dismissed)
             Padding(
-              padding: const EdgeInsets.fromLTRB(12, 20, 12, 16),
-              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Expanded(child: _RouteNode(
-                  icon: switch (controller.networkType) {
-                    'mobile' => Icons.signal_cellular_alt_rounded,
-                    'ethernet' => Icons.lan_outlined,
-                    'wifi' => Icons.wifi_rounded,
-                    'none' => Icons.wifi_off_rounded,
-                    _ => Icons.devices_rounded,
-                  },
-                  label: strings.networkName(controller.networkType),
-                  caption: strings.networkLabel,
-                  color: const Color(0xFF217CAD),
-                  onTap: onOpenSettings,
-                )),
-                _RouteLink(active: connected),
-                Expanded(child: _RouteNode(
-                  icon: connected ? Icons.verified_user_rounded : Icons.shield_outlined,
-                  label: core,
-                  caption: strings.coreLabel,
-                  color: AppColors.mintDeep,
-                  onTap: onOpenSettings,
-                )),
-                _RouteLink(active: connected),
-                Expanded(child: _RouteNode(
-                  icon: Icons.public_rounded,
-                  label: latency > 0 ? strings.delay(latency) : '—',
-                  caption: strings.latency,
-                  color: const Color(0xFF795CBF),
-                  onTap: local ? onOpenSettings : onOpenLocations,
-                )),
-              ]),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+              child: _UpdateBanner(updates: updates, strings: strings),
             ),
-            if (connected && server != null && !local)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: Center(child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  HealthBadge(label: controller.healthLabelOf(server), strings: strings),
-                ])),
-              ),
-            const Divider(),
-            _Monitor(controller: controller, strings: strings),
-          ]),
-        ),
-      ],
-    );
-  }
-}
-
-class _RouteLink extends StatelessWidget {
-  const _RouteLink({required this.active});
-  final bool active;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 25),
-    child: Row(children: List.generate(4, (_) => AnimatedContainer(
-      duration: const Duration(milliseconds: 250),
-      margin: const EdgeInsets.symmetric(horizontal: 1.5),
-      width: 4, height: 4,
-      decoration: BoxDecoration(shape: BoxShape.circle,
-        color: active ? AppColors.mint : const Color(0xFFCDD7E2)),
-    ))),
-  );
-}
-
-class _RouteNode extends StatelessWidget {
-  const _RouteNode({required this.icon, required this.label, required this.caption,
-    required this.color, required this.onTap});
-  final IconData icon;
-  final String label;
-  final String caption;
-  final Color color;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => InkWell(
-    onTap: onTap, borderRadius: BorderRadius.circular(14),
-    child: Column(children: [
-      Container(
-        width: 54, height: 54,
-        decoration: BoxDecoration(shape: BoxShape.circle,
-          color: color.withValues(alpha: .09),
-          border: Border.all(color: color.withValues(alpha: .23), width: 1.5)),
-        child: Icon(icon, size: 26, color: color),
-      ),
-      const SizedBox(height: 8),
-      Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
-        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
-      Text(caption, maxLines: 1, overflow: TextOverflow.ellipsis,
-        style: const TextStyle(fontSize: 11, color: AppColors.muted)),
-    ]),
-  );
-}
-
-class _Monitor extends StatefulWidget {
-  const _Monitor({required this.controller, required this.strings});
-  final VpnController controller;
-  final AppStrings strings;
-  @override
-  State<_Monitor> createState() => _MonitorState();
-}
-
-class _MonitorState extends State<_Monitor> {
-  GraphMetric metric = GraphMetric.usage;
-  @override
-  Widget build(BuildContext context) {
-    final c = widget.controller;
-    final s = widget.strings;
-    return Column(children: [
-      _LiveSpeeds(controller: c, strings: s),
-      ValueListenableBuilder<int>(
-        valueListenable: c.graphRevision,
-        builder: (_, revision, child) => Stack(alignment: Alignment.center, children: [
-          TrafficChart(usage: c.usageSamples, latency: c.latencySamples, loss: c.lossSamples,
-            metric: metric, connected: c.isConnected, height: 110),
-          if (c.isConnected)
-            PositionedDirectional(
-              top: 0, start: 12,
-              child: DecoratedBox(
-                decoration: BoxDecoration(color: Colors.white.withValues(alpha: .92),
-                    borderRadius: BorderRadius.circular(6)),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-                  child: Text(switch (metric) {
-                    GraphMetric.usage => c.trafficKnown
-                        ? s.rate(c.downlinkRate + c.uplinkRate) : '—',
-                    GraphMetric.latency => s.delay(c.activeDelay),
-                    GraphMetric.loss => c.hasHealthSamples ? '${s.decimal(c.lossPercent)}%' : '—',
-                  }, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
-                ),
+          if (error != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+              child: ErrorBanner(
+                message: strings.errorMessage(error),
+                onDismiss: controller.clearError,
+                onRetry: switch (error.kind) {
+                  AppErrorKind.nodeSelect when unconfirmed =>
+                    () => c.chooseWorking(),
+                  AppErrorKind.coreUnavailable ||
+                  AppErrorKind.chainIncomplete => onOpenSettings,
+                  AppErrorKind.xrayFailed => onOpenLocations,
+                  AppErrorKind.connection ||
+                  AppErrorKind.serviceStart ||
+                  AppErrorKind.vpnPermission =>
+                    controller.canConnect ? controller.connect : null,
+                  _ => controller.fetching ? null : controller.refresh,
+                },
+                retryLabel: strings.retry,
               ),
             ),
-          if (!c.isConnected)
-            Padding(padding: const EdgeInsets.symmetric(horizontal: 18),
-              child: Text(s.pick('نمودار پس از اتصال فعال می‌شود', 'Connect to view live activity'),
-                textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 12, color: AppColors.muted))),
-        ]),
-      ),
-      Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 10),
-        child: Row(children: [
-          for (final m in GraphMetric.values) ...[
-            if (m != GraphMetric.usage) const TabDivider(),
-            Expanded(child: GraphTab(
-              active: metric == m,
-              label: switch (m) {
-                GraphMetric.usage => s.usage,
-                GraphMetric.latency => s.latency,
-                GraphMetric.loss => s.loss,
-              },
-              onTap: () => setState(() => metric = m),
-            )),
-          ],
-        ]),
-      ),
-    ]);
-  }
-}
-
-class _LiveSpeeds extends StatelessWidget {
-  const _LiveSpeeds({required this.controller, required this.strings});
-
-  final VpnController controller;
-  final AppStrings strings;
-
-  @override
-  Widget build(BuildContext context) {
-    return ValueListenableBuilder<int>(
-      valueListenable: controller.trafficRevision,
-      builder: (context, revision, child) => Container(
-        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.7),
-          borderRadius: BorderRadius.circular(18),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: _SpeedValue(
-                icon: Icons.arrow_downward_rounded,
-                label: strings.liveDownload,
-                value: controller.trafficKnown
-                    ? strings.rate(controller.downlinkRate)
-                    : strings.unknown,
-              ),
-            ),
-            Container(width: 1, height: 30, color: AppColors.border),
-            Expanded(
-              child: _SpeedValue(
-                icon: Icons.arrow_upward_rounded,
-                label: strings.liveUpload,
-                value: controller.trafficKnown
-                    ? strings.rate(controller.uplinkRate)
-                    : strings.unknown,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _SpeedValue extends StatelessWidget {
-  const _SpeedValue({
-    required this.icon,
-    required this.label,
-    required this.value,
-  });
-
-  final IconData icon;
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, size: 14, color: AppColors.mintDeep),
-            const SizedBox(width: 4),
-            Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 11, color: AppColors.muted))),
-
-          ],
-        ),
-        const SizedBox(height: 2),
-        Text(
-          value,
-          textDirection: TextDirection.ltr,
-          style: const TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.w700,
-            color: AppColors.ink,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _SessionLine extends StatelessWidget {
-  const _SessionLine({required this.controller, required this.strings});
-
-  final VpnController controller;
-  final AppStrings strings;
-
-  @override
-  Widget build(BuildContext context) {
-    return ValueListenableBuilder<int>(
-      valueListenable: controller.connectedClock,
-      builder: (context, seconds, _) {
-        return Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(Icons.timer_outlined, size: 14, color: AppColors.muted),
-            const SizedBox(width: 5),
-            Text(
-              strings.duration(Duration(seconds: seconds)),
-              textDirection: TextDirection.ltr,
-              style: const TextStyle(fontSize: 11.5, color: AppColors.muted),
-            ),
-            const SizedBox(width: 14),
-            const Icon(Icons.swap_vert_rounded, size: 14, color: AppColors.muted),
-            const SizedBox(width: 5),
-            Text(
-              strings.bytes(controller.sessionBytes),
-              textDirection: TextDirection.ltr,
-              style: const TextStyle(fontSize: 11.5, color: AppColors.muted),
-            ),
-          ],
-        );
-      },
-    );
-  }
-}
-
-class _SmartCard extends StatelessWidget {
-  const _SmartCard({
-    required this.controller,
-    required this.strings,
-    required this.onOpenLocations,
-  });
-
-  final VpnController controller;
-  final AppStrings strings;
-  final VoidCallback onOpenLocations;
-
-  @override
-  Widget build(BuildContext context) {
-    final automatic = controller.isAutomatic;
-    final recommended = controller.recommendedServer;
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: AppColors.softMint,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: const Icon(
-                  Icons.bolt_rounded,
-                  color: AppColors.mintDeep,
-                  size: 21,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  strings.smartTitle,
-                  style: const TextStyle(
-                    fontSize: 14.5,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.ink,
-                  ),
-                ),
-              ),
-              if (recommended != null && automatic)
-                DelayText(
-                  milliseconds: controller.delayOf(recommended),
-                  strings: strings,
-                  fontSize: 12,
-                ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            strings.smartBody,
-            style: const TextStyle(
-              fontSize: 11.5,
-              height: 1.6,
-              color: AppColors.muted,
-            ),
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: _ChoiceChip(
-                  label: strings.automatic,
-                  active: automatic,
-                  onTap: () => controller.selectServer(null),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _ChoiceChip(
-                  label: strings.manualChoice,
-                  active: !automatic,
-                  onTap: onOpenLocations,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ChoiceChip extends StatelessWidget {
-  const _ChoiceChip({
-    required this.label,
-    required this.active,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool active;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      selected: active,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-          padding: const EdgeInsets.symmetric(vertical: 9),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: active ? AppColors.ink : AppColors.section,
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Text(
-            label,
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: active ? Colors.white : AppColors.muted,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _QuickLocationRow extends StatelessWidget {
-  const _QuickLocationRow({
-    required this.server,
-    required this.delay,
-    required this.strings,
-    required this.favorite,
-    required this.onTap,
-    required this.onFavorite,
-  });
-
-  final ServerInfo server;
-  final int delay;
-  final AppStrings strings;
-  final bool favorite;
-  final VoidCallback onTap;
-  final VoidCallback onFavorite;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: Colors.white,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
-          child: Row(
-            children: [
-              FlagBadge(server: server, size: 40),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      countryName(server.countryCode, strings.language),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    Text(
-                      strings.server(server.number),
-                      style: const TextStyle(
-                        fontSize: 11,
-                        color: AppColors.faint,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              DelayText(milliseconds: delay, strings: strings, fontSize: 12),
-              IconButton(
-                onPressed: onFavorite,
-                tooltip: strings.favorites,
-                icon: Icon(
-                  favorite ? Icons.star_rounded : Icons.star_outline_rounded,
-                  size: 20,
-                  color: favorite ? AppColors.mintDeep : AppColors.star,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _SummaryRow extends StatelessWidget {
-  const _SummaryRow({required this.controller, required this.strings});
-
-  final VpnController controller;
-  final AppStrings strings;
-
-  @override
-  Widget build(BuildContext context) {
-    final cards = [
-      (
-        strings.today,
-        strings.bytes(controller.dataFor(StatsPeriod.today)),
-        AppColors.softCyan,
-        Icons.data_usage_rounded,
-      ),
-      (
-        strings.thisMonth,
-        strings.bytes(controller.dataFor(StatsPeriod.month)),
-        AppColors.softMint,
-        Icons.calendar_month_rounded,
-      ),
-      (
-        strings.successfulConnections,
-        strings.digits(controller.successfulConnections),
-        AppColors.softPurple,
-        Icons.link_rounded,
-      ),
-    ];
-    return Row(
-      children: [
-        for (var index = 0; index < cards.length; index++) ...[
-          if (index > 0) const SizedBox(width: 10),
-          Expanded(
-            child: Container(
-              padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
-              decoration: BoxDecoration(
-                color: cards[index].$3,
-                borderRadius: BorderRadius.circular(16),
-              ),
+          _Graph(c, s),
+          ValueListenableBuilder<int>(
+            valueListenable: c.trafficRevision,
+            builder: (_, tick, child) => Material(
+              color: Colors.white,
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(cards[index].$4, size: 17, color: AppColors.muted),
-                  const SizedBox(height: 8),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: AlignmentDirectional.centerStart,
-                    child: Text(
-                      cards[index].$2,
-                      textDirection: TextDirection.ltr,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.ink,
-                      ),
-                    ),
+                  _ConnectionRow(
+                    icon: switch (c.networkType) {
+                      'mobile' => Icons.signal_cellular_alt,
+                      'ethernet' => Icons.settings_ethernet,
+                      'none' => Icons.signal_wifi_off,
+                      _ => Icons.wifi_rounded,
+                    },
+                    color: const Color(0xFF5FD4F1),
+                    title: s.networkName(c.networkType),
+                    subtitle: s.pick('شبکهٔ دستگاه', 'Device network'),
+                    details: c.isConnected && c.trafficKnown
+                        ? '▼ ${s.rate(c.downlinkRate)}  ▲ ${s.rate(c.uplinkRate)}'
+                        : '—',
+                    delay: c.isConnected ? c.activeDelay : 0,
+                    onTap: onOpenSettings,
                   ),
-                  const SizedBox(height: 2),
-                  Text(
-                    cards[index].$1,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 10.5,
-                      color: AppColors.muted,
+                  for (final (core, icon, color) in const [
+                    (
+                      CoreKind.singbox,
+                      Icons.settings_ethernet_rounded,
+                      0xFF8324D7,
                     ),
-                  ),
+                    (
+                      CoreKind.xray,
+                      Icons.signal_cellular_alt_rounded,
+                      0xFFB343CD,
+                    ),
+                    (CoreKind.tor, Icons.hub_outlined, 0xFFED74AE),
+                    (CoreKind.psiphon, Icons.sensors_rounded, 0xFFF3A65D),
+                  ])
+                    _ConnectionRow(
+                      icon: icon,
+                      color: Color(color),
+                      title: coreTitle(core, s),
+                      subtitle: c.core == core
+                          ? s.pick('هستهٔ انتخابی', 'Selected core')
+                          : core == CoreKind.xray && !c.xrayAvailable
+                          ? s.pick('در دسترس نیست', 'Unavailable')
+                          : s.pick('انتخاب هسته', 'Tap to select'),
+                      selected: c.core == core,
+                      details: c.core == core && c.isConnected
+                          ? s.delay(c.activeDelay)
+                          : core == CoreKind.tor
+                          ? c.bridges.mode
+                          : core == CoreKind.psiphon && c.protocols.isNotEmpty
+                          ? s.digits(c.protocols.length)
+                          : core == c.core && c.supportsFeeds
+                          ? c.source?.name ?? 'arsalanConfs'
+                          : '—',
+                      delay: c.core == core && c.isConnected
+                          ? c.activeDelay
+                          : 0,
+                      onTap: () {
+                        if (c.core == core) {
+                          onOpenSettings();
+                        } else if (c.isConnected ||
+                            core == CoreKind.xray && !c.xrayAvailable) {
+                          pickCore(context, c, s);
+                        } else {
+                          c.setCore(core);
+                        }
+                      },
+                    ),
                 ],
               ),
             ),
           ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: Text(
+              s.pick(
+                'برای تغییر هسته روی ردیف آن بزنید.',
+                'Tap a row to change your VPN core.',
+              ),
+              style: const TextStyle(fontSize: 12, color: _gray),
+            ),
+          ),
+          Wrap(
+            children: [
+              _link(s.coreLabel, () => pickCore(context, c, s)),
+              _link(
+                c.supportsFeeds
+                    ? s.pick('اشتراک‌ها', 'Subscriptions')
+                    : c.usesTor
+                    ? s.pick('پل‌های تور', 'Tor bridges')
+                    : s.settingsTab,
+                () {
+                  if (!c.canEditChain || !c.supportsFeeds && !c.usesTor) {
+                    onOpenSettings();
+                  } else {
+                    editCore(context, c, s, c.supportsFeeds ? 'feeds' : 'tor');
+                  }
+                },
+              ),
+            ],
+          ),
+          _Activity(c, s, onOpenLocations, onOpenSettings),
         ],
+      ),
+    );
+  }
+}
+
+const _paper = Color(0xFFEFEFF4),
+    _gray = Color(0xFF66666F),
+    _blue = Color(0xFF4AADE8);
+Widget _line(
+  String text, {
+  bool bold = false,
+  bool muted = false,
+  double size = 12,
+}) => Text(
+  text,
+  maxLines: 1,
+  overflow: TextOverflow.ellipsis,
+  style: TextStyle(
+    fontSize: size,
+    height: 1.45,
+    fontWeight: bold ? FontWeight.w700 : FontWeight.w400,
+    color: muted ? _gray : const Color(0xFF27272D),
+  ),
+);
+Widget _link(String label, VoidCallback action) => TextButton(
+  onPressed: action,
+  style: TextButton.styleFrom(
+    foregroundColor: const Color(0xFF167CBF),
+    padding: const EdgeInsets.symmetric(horizontal: 16),
+    minimumSize: const Size(0, 34),
+    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+  ),
+  child: Text(
+    '$label »',
+    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+  ),
+);
+
+class _ConnectionRow extends StatelessWidget {
+  const _ConnectionRow({
+    required this.icon,
+    required this.color,
+    required this.title,
+    required this.subtitle,
+    required this.details,
+    required this.delay,
+    required this.onTap,
+    this.selected = false,
+  });
+  final IconData icon;
+  final Color color;
+  final String title, subtitle, details;
+  final int delay;
+  final bool selected;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) => InkWell(
+    onTap: onTap,
+    child: Container(
+      margin: const EdgeInsetsDirectional.only(start: 16),
+      padding: const EdgeInsetsDirectional.fromSTEB(0, 5, 16, 5),
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: Color(0xFFD6D6DB))),
+      ),
+      child: Row(
+        children: [
+          CircleAvatar(
+            radius: 19,
+            backgroundColor: color,
+            child: Icon(icon, color: Colors.white, size: 25),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(child: _line(title, bold: true)),
+                    if (selected)
+                      const Icon(
+                        Icons.check_circle_rounded,
+                        size: 15,
+                        color: AppColors.mintDeep,
+                      ),
+                    const SizedBox(width: 5),
+                    for (final limit in [100000, 500, 180])
+                      Icon(
+                        Icons.star_rounded,
+                        size: 17,
+                        color: delay > 0 && delay <= limit
+                            ? _gray
+                            : const Color(0xFFD9D9DD),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 2),
+                Row(
+                  children: [
+                    Expanded(
+                      flex: 4,
+                      child: _line(subtitle, muted: true, size: 11.5),
+                    ),
+                    const SizedBox(width: 4),
+                    Flexible(
+                      flex: 5,
+                      child: Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: _line(details, muted: true, size: 11.5),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+Widget _tabs(List<String> labels, int active, ValueChanged<int> select) =>
+    FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var i = 0; i < labels.length; i++) ...[
+            if (i > 0)
+              Container(height: 15, width: 1, color: const Color(0xFFABABB3)),
+            Semantics(
+              selected: active == i,
+              button: true,
+              child: InkWell(
+                onTap: () => select(i),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 9,
+                    horizontal: 6,
+                  ),
+                  child: _line(
+                    labels[i].toUpperCase(),
+                    muted: i != active,
+                    bold: true,
+                    size: 11.5,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+
+class _Graph extends StatefulWidget {
+  const _Graph(this.c, this.s);
+  final VpnController c;
+  final AppStrings s;
+  @override
+  State<_Graph> createState() => _GraphState();
+}
+
+class _GraphState extends State<_Graph> {
+  int tab = 0;
+  @override
+  Widget build(BuildContext context) {
+    final c = widget.c, s = widget.s;
+    return Material(
+      color: _paper,
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: _tabs(
+              [
+                s.pick('شبکه', 'Networks'),
+                s.pick('ترافیک', 'Traffic'),
+                s.latency,
+                s.pick('خطا', 'Loss'),
+                s.pick('دانلود', 'Down'),
+                s.pick('آپلود', 'Up'),
+              ],
+              tab,
+              (value) => setState(() => tab = value),
+            ),
+          ),
+          ValueListenableBuilder<int>(
+            valueListenable: c.graphRevision,
+            builder: (_, tick, child) {
+              final down = c.downSamples, up = c.upSamples;
+              final values = switch (tab) {
+                2 => c.latencySamples,
+                3 => c.lossSamples,
+                4 => down,
+                5 => up,
+                _ => c.usageSamples,
+              };
+              final label = !c.isConnected
+                  ? '—'
+                  : switch (tab) {
+                      2 => s.delay(c.activeDelay),
+                      3 =>
+                        c.hasHealthSamples
+                            ? '${s.decimal(c.lossPercent)}%'
+                            : '—',
+                      1 => s.bytes(c.sessionBytes),
+                      4 => s.rate(c.downlinkRate),
+                      5 => s.rate(c.uplinkRate),
+                      _ =>
+                        '${s.decimal((c.downlinkRate + c.uplinkRate) * 8 / 1000000)} Mbps',
+                    };
+              return SizedBox(
+                height: 90,
+                width: double.infinity,
+                child: Stack(
+                  children: [
+                    Positioned.fill(
+                      child: RepaintBoundary(
+                        child: CustomPaint(
+                          painter: _Samples(
+                            values.map((n) => n.toDouble()).toList(),
+                            down,
+                            up,
+                            tab == 0,
+                          ),
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      right: 30,
+                      top: 0,
+                      child: _line(label, bold: true),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Samples extends CustomPainter {
+  const _Samples(this.values, this.down, this.up, this.bars);
+  final List<double> values;
+  final List<int> down, up;
+  final bool bars;
+  @override
+  void paint(Canvas canvas, Size size) {
+    final floor = size.height - 12;
+    final paint = Paint()
+      ..strokeWidth = 1
+      ..color = const Color(0xFFDBDBE2);
+    canvas.drawLine(Offset(0, floor), Offset(size.width, floor), paint);
+    if (values.isEmpty) return;
+    final peak = math.max(1.0, values.reduce(math.max));
+    final step = (size.width - 14) / 27;
+    var last = Offset(6.0, floor);
+    paint.strokeCap = StrokeCap.round;
+    for (var i = 0; i < values.length; i++) {
+      final x = 6 + step * (28 - values.length + i);
+      final point = Offset(x, floor - values[i] / peak * 52);
+      if (bars) {
+        var j = 0;
+        for (final (n, color) in [
+          (down[i], 0xFF53D5EE),
+          (up[i], 0xFFAE48C8),
+          (down[i] + up[i], 0xFFF2A054),
+        ]) {
+          final dx = x - 3.5 + j++ * 3.5;
+          canvas.drawLine(
+            Offset(dx, floor),
+            Offset(dx, floor - n / peak * 21),
+            paint
+              ..strokeWidth = 3
+              ..color = Color(color),
+          );
+        }
+      }
+      paint
+        ..strokeWidth = 1.9
+        ..color = const Color(0xFF63DEA0);
+      if (i != 0) {
+        canvas.drawLine(last, Offset(x, last.dy), paint);
+        canvas.drawLine(Offset(x, last.dy), point, paint);
+      }
+      last = point;
+    }
+    canvas.drawCircle(last, 4.2, paint..color = Colors.black87);
+    canvas.drawCircle(last, 3, paint..color = Colors.white);
+    canvas.drawCircle(last, 2, paint..color = Colors.black87);
+  }
+
+  @override
+  bool shouldRepaint(_Samples oldDelegate) => true;
+}
+
+class _Activity extends StatefulWidget {
+  const _Activity(this.c, this.s, this.locations, this.settings);
+  final VpnController c;
+  final AppStrings s;
+  final VoidCallback locations, settings;
+  @override
+  State<_Activity> createState() => _ActivityState();
+}
+
+class _ActivityState extends State<_Activity> {
+  int period = 0;
+  Widget row(
+    IconData icon,
+    String name,
+    String value,
+    VoidCallback? action, {
+    String? subtitle,
+  }) => Material(
+    color: Colors.white,
+    child: InkWell(
+      onTap: action,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+        decoration: const BoxDecoration(
+          border: Border(bottom: BorderSide(color: Color(0xFFD4D4D9))),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 29,
+              height: 29,
+              decoration: BoxDecoration(
+                color: _blue,
+                borderRadius: BorderRadius.circular(7),
+              ),
+              child: Icon(icon, color: Colors.white, size: 21),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _line(name),
+                  if (subtitle != null) _line(subtitle, muted: true, size: 11),
+                ],
+              ),
+            ),
+            Flexible(fit: FlexFit.loose, child: _line(value, muted: true)),
+            if (action != null)
+              const Icon(
+                Icons.chevron_right,
+                size: 19,
+                color: Color(0xFFB7B7BD),
+              ),
+          ],
+        ),
+      ),
+    ),
+  );
+  @override
+  Widget build(BuildContext context) {
+    final s = widget.s, c = widget.c;
+    return Column(
+      children: [
+        const SizedBox(height: 10),
+        _line(s.pick('اتصال‌ها', 'Connections'), bold: true),
+        _line(
+          '${s.digits(c.isConnected ? 1 : 0)} ${s.pick("فعال", "ACTIVE")}  |  ${s.digits(c.successfulConnections)} ${s.pick("موفق", "SUCCESSFUL")}',
+          muted: true,
+          bold: true,
+        ),
+        const SizedBox(height: 14),
+        row(
+          Icons.video_camera_front_outlined,
+          c.verifying
+              ? s.checking
+              : s.pick('آزمون اتصال HTTPS', 'Run HTTPS connection test'),
+          c.verifyError != null
+              ? s.checkFailed
+              : c.lastVerifyMs > 0
+              ? s.delay(c.lastVerifyMs)
+              : '',
+          c.verifying || c.isChain && !c.isConnected ? null : c.checkConnection,
+          subtitle: c.isConnected
+              ? s.pick('بررسی مسیر فعال', 'Check the active route')
+              : s.pick('بررسی دسترسی اینترنت', 'Test internet access'),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          child: Text(
+            s.pick(
+              'ستاره‌ها تأخیر مسیر فعال را نشان می‌دهند. خطا بر اساس درخواست‌های ناموفق است.',
+              'Stars reflect route latency. Loss measures failed test requests.',
+            ),
+            style: const TextStyle(color: _gray, fontSize: 11.5),
+          ),
+        ),
+        _line(s.statsTab, bold: true),
+        _tabs(
+          [s.today, s.pick('هفته', 'Week'), s.thisMonth, s.allTime],
+          period,
+          (value) => setState(() => period = value),
+        ),
+        const SizedBox(height: 6),
+        ValueListenableBuilder<int>(
+          valueListenable: c.trafficRevision,
+          builder: (_, tick, child) {
+            final total = switch (period) {
+              1 => c.weekBytes,
+              2 => c.dataFor(StatsPeriod.month),
+              3 => c.dataFor(StatsPeriod.all),
+              _ => c.dataFor(StatsPeriod.today),
+            };
+            return Column(
+              children: [
+                row(
+                  Icons.data_usage,
+                  s.pick('مصرف دوره', 'Period traffic'),
+                  s.bytes(total),
+                  null,
+                ),
+                row(
+                  Icons.swap_horiz_rounded,
+                  s.pick('اتصال فعلی', 'Current session'),
+                  s.bytes(c.sessionBytes),
+                  null,
+                ),
+                row(
+                  Icons.lock_rounded,
+                  s.latency,
+                  s.delay(c.isConnected ? c.activeDelay : 0),
+                  widget.locations,
+                ),
+                row(
+                  Icons.arrow_downward_rounded,
+                  s.pick('دانلود این اتصال', 'Session download'),
+                  s.bytes(c.receivedBytes),
+                  null,
+                ),
+                row(
+                  Icons.arrow_upward_rounded,
+                  s.pick('آپلود این اتصال', 'Session upload'),
+                  s.bytes(c.sentBytes),
+                  null,
+                ),
+              ],
+            );
+          },
+        ),
       ],
     );
   }
@@ -866,9 +755,7 @@ class _UpdateBanner extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.softCyan,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: AppColors.cyan.withValues(alpha: 0.28),
-        ),
+        border: Border.all(color: AppColors.cyan.withValues(alpha: 0.28)),
       ),
       child: Row(
         children: [
@@ -939,42 +826,6 @@ class _UpdateBanner extends StatelessWidget {
               size: 16,
               color: AppColors.muted,
             ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _EmptyLocations extends StatelessWidget {  const _EmptyLocations({required this.strings, required this.controller});
-
-  final AppStrings strings;
-  final VpnController controller;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-      child: Column(
-        children: [
-          if (controller.fetching)
-            const SizedBox(
-              width: 22,
-              height: 22,
-              child: CircularProgressIndicator(strokeWidth: 2.2),
-            )
-          else
-            const Icon(
-              Icons.public_off_rounded,
-              size: 24,
-              color: AppColors.faint,
-            ),
-          const SizedBox(height: 8),
-          Text(
-            controller.fetching
-                ? strings.fetchingServers
-                : strings.noServersFound,
-            style: const TextStyle(fontSize: 12.5, color: AppColors.muted),
           ),
         ],
       ),
