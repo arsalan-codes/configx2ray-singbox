@@ -91,4 +91,31 @@ void main() {
       isFalse,
     );
   });
+
+  test('a dead proxy port is reported as unobservable, not as no traffic', () async {
+    expect(
+      await TunnelProbe.probe(
+        findProxy: 'PROXY 127.0.0.1:1',
+        targets: const ['http://probe.invalid/generate_204'],
+        timeout: const Duration(milliseconds: 700),
+      ),
+      TunnelProbeResult.unreachable,
+    );
+  });
+
+  test('a proxy that answers but fails its upstream is no traffic', () async {
+    final proxy = _Proxy(
+      await ServerSocket.bind(InternetAddress.loopbackIPv4, 0),
+      502,
+    )..start();
+    addTearDown(proxy.stop);
+    expect(
+      await TunnelProbe.probe(
+        findProxy: 'PROXY 127.0.0.1:${proxy.server.port}',
+        targets: const ['http://probe.invalid/generate_204'],
+        timeout: const Duration(seconds: 2),
+      ),
+      TunnelProbeResult.noTraffic,
+    );
+  });
 }

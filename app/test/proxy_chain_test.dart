@@ -37,6 +37,9 @@ void main() {
     expect(config['route']['rules'], [
       {'action': 'sniff'},
       {'protocol': 'dns', 'action': 'hijack-dns'},
+      // Chains are IPv4-only and TCP-only: a v4-only upstream must reject v6
+      // immediately instead of letting apps hang on an unusable address.
+      {'ip_cidr': ['::/0'], 'action': 'reject'},
       {'network': 'udp', 'action': 'reject'},
     ]);
     expect(config['dns']['servers'].last['detour'], 'external');

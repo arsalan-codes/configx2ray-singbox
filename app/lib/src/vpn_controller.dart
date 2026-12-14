@@ -544,7 +544,12 @@ class VpnController extends ChangeNotifier {
     host: proxy.host,
     port: proxy.port,
     protocol: proxy.protocol,
-    tcpOnly: usesTor || usesPsiphon,
+    // The bundled cores reach the internet over TCP/IPv4 (Aether runs as an
+    // IPv4 WARP tunnel, Tor and Psiphon are TCP-only here). Advertising IPv6 or
+    // forwarding UDP makes v6-first apps such as Telegram hang instead of
+    // falling back, so both are refused at the TUN.
+    tcpOnly: usesTor || usesPsiphon || _core == CoreKind.aether,
+    ipv6: false,
   );
 
   /// Node tags Xray can run from the current profile.
@@ -1501,6 +1506,7 @@ class VpnController extends ChangeNotifier {
 
   Future<bool> _confirmRoute(String tag, bool Function() active) async {
     final proxy = ProfileEndpoints.fromProfile(_profileJson).findProxy;
+    var replied = false;
     for (final url in [EngineApi.probeUrl, EngineApi.fallbackProbeUrl]) {
       if (!active() || await _api.currentSelection(_catalog.rootTag) != tag) return false;
       final client = HttpClient()..findProxy = (_) => proxy;
@@ -1508,6 +1514,7 @@ class VpnController extends ChangeNotifier {
         final request = await client.getUrl(Uri.parse(url)).timeout(const Duration(seconds: 4));
         request.followRedirects = false;
         final response = await request.close().timeout(const Duration(seconds: 4));
+        replied = true;
         if (response.statusCode == 204 && active()) return true;
       } catch (_) {
         // One blocked test domain should not disqualify an exit.
@@ -1515,81 +1522,146 @@ class VpnController extends ChangeNotifier {
         client.close(force: true);
       }
     }
-    return false;
+    if (replied) return false;
+    // The engine may not expose a loopback inbound at all. Fall back to its own
+    // delay probe for exactly this node instead of declaring the node dead.
+    final series = await _api.adaptiveDelay(tag, active: active, healthOnly: true);
+    return active() && series.successes > 0 && (series.medianMs ?? 0) > 0;
   }
 
-  /// Waits for real traffic to leave the tunnel through the engine's own
-  /// mixed inbound.
+  /// Verifies that the running route carries real traffic.
   ///
-  /// A core that only opened a listening socket must not be shown as
-  /// connected, so this is the gate in front of [_tunnelConfirmed].
-  Future<bool> _confirmTunnel(int intent) async {
+  /// Returns true when a probe answered, false only when the tunnel had a
+  /// listener but no request completed. `null` means the app could not observe
+  /// the route (no loopback inbound, no controller) and must not disconnect a
+  /// tunnel it cannot measure.
+  Future<bool?> _confirmTunnel(int intent, {bool quick = false}) async {
     final json = _preparedJson;
-    if (json == null) return false;
+    if (json == null) return null;
     final findProxy = ProfileEndpoints.fromProfile(json).findProxy;
     final watch = Stopwatch()..start();
-    for (var attempt = 0; attempt < 3; attempt++) {
-      if (intent != _connectIntent) return false;
-      if (await TunnelProbe.reachable(findProxy: findProxy)) {
+    var observed = false;
+    final attempts = quick ? 1 : 2;
+    for (var attempt = 0; attempt < attempts; attempt++) {
+      if (intent != _connectIntent) return null;
+      final result = await TunnelProbe.probe(
+        findProxy: findProxy,
+        targets: quick
+            ? const [EngineApi.probeUrl, EngineApi.fallbackProbeUrl]
+            : TunnelProbe.urls,
+      );
+      if (intent != _connectIntent) return null;
+      if (result == TunnelProbeResult.ok) {
         _lastVerifiedAt = DateTime.now();
         _lastVerifyMs = watch.elapsedMilliseconds;
         _verifyError = null;
         return true;
       }
-      if (attempt < 2 && intent == _connectIntent) {
-        await Future<void>.delayed(const Duration(milliseconds: 1600));
+      if (result == TunnelProbeResult.noTraffic) observed = true;
+      if (attempt + 1 < attempts) {
+        await Future<void>.delayed(const Duration(milliseconds: 2000));
       }
     }
     // Second, independent signal: the engine's own delay probe issues a real
-    // HTTPS request through the active outbound. It covers profiles whose
-    // mixed inbound is not reachable from the app process.
-    if (intent == _connectIntent && await _engineProbe(intent)) {
-      _lastVerifiedAt = DateTime.now();
-      _lastVerifyMs = watch.elapsedMilliseconds;
-      _verifyError = null;
-      return true;
+    // HTTPS request through the selected outbound.
+    if (intent == _connectIntent) {
+      final engine = await _engineProbe(intent);
+      if (engine == true) {
+        _lastVerifiedAt = DateTime.now();
+        _lastVerifyMs = watch.elapsedMilliseconds;
+        _verifyError = null;
+        return true;
+      }
+      if (engine == false) observed = true;
     }
     _lastVerifyMs = 0;
     _verifyError = 'HTTPS probe failed';
-    _log(ConnectionEventKind.failure, detail: 'no traffic');
-    return false;
+    _log(ConnectionEventKind.failure, detail: observed ? 'no traffic' : 'unobservable');
+    return observed ? false : null;
   }
 
-  Future<bool> _engineProbe(int intent) async {
+  /// True when the engine's own probe answered; `null` when it could not run.
+  Future<bool?> _engineProbe(int intent) async {
     try {
-      if (await _api.resolveBaseUrl() == null) return false;
-      if (intent != _connectIntent) return false;
+      if (await _api.resolveBaseUrl() == null) return null;
+      if (intent != _connectIntent) return null;
       final tag = _core == CoreKind.singbox && _activeXrayTag == null
           ? (activeServer?.tag ?? _catalog.rootTag)
           : 'external';
       final series = await _api.sampleLatency(tag, count: 1);
-      if (intent != _connectIntent) return false;
+      if (intent != _connectIntent) return null;
+      if (series.unavailable) return false;
       return series.successes > 0 && (series.medianMs ?? 0) > 0;
     } catch (_) {
-      return false;
+      return null;
     }
   }
 
-  /// Restarts the tunnel through Xray for a node the auto core can run.
+  /// Moves the running engine to another node and verifies it.
   ///
-  /// sing-box and Xray are one option in the picker. When the sing-box route
-  /// cannot move a packet, the same profile is offered to Xray, whose mapping
-  /// is narrower but different. The engine is restarted because the outbound
-  /// protocol changes with the profile.
-  Future<bool> _tryXrayFallback(int intent) async {
+  /// The client profile turns url-test groups into selectors pinned to their
+  /// first member, so a dead first node used to fail the whole connect. sing-box
+  /// can switch nodes at runtime, so recovery never stops the VPN: a stop/start
+  /// on Android is exactly what made the connection drop right after it came up.
+  Future<bool> _recoverRoute(int intent) async {
+    // A manual choice is the user's decision: report the failure instead of
+    // silently moving to another node.
+    if (_selectedServerTag != null) return false;
+    if (isLocalProxyCore || isChain || _catalog.isEmpty || _activeXrayTag != null) {
+      return false;
+    }
+    if (await _api.resolveBaseUrl() == null) return false;
+    // First give the profile's own groups a chance: selecting a url-test group
+    // lets sing-box pick whichever member it can actually reach, instead of
+    // walking a feed order that starts with dead nodes.
+    final groups = _groups
+        .where((group) =>
+            group.type == 'urltest' &&
+            group.tag != _catalog.rootTag &&
+            group.tag.isNotEmpty)
+        .map((group) => group.tag)
+        .take(2);
+    for (final tag in groups) {
+      if (intent != _connectIntent) return false;
+      if (!await _api.select(_catalog.rootTag, tag)) continue;
+      if (await _confirmTunnel(intent, quick: true) == true) {
+        _verifiedTag = tag;
+        _error = null;
+        _log(ConnectionEventKind.autoSwitch, tag: tag);
+        return true;
+      }
+    }
+    final ranked = [..._catalog.servers]..sort((a, b) {
+      final comparison = (scoreOf(a) ?? double.infinity)
+          .compareTo(scoreOf(b) ?? double.infinity);
+      return comparison != 0 ? comparison : a.feedRank.compareTo(b.feedRank);
+    });
+    for (final server in ranked.take(4)) {
+      if (intent != _connectIntent) return false;
+      if (server.tag == _selectedServerTag) continue;
+      if (!await _selectNode(server.tag, reason: 'auto')) continue;
+      if (intent != _connectIntent) return false;
+      final result = await _confirmTunnel(intent, quick: true);
+      if (result == true) {
+        _verifiedTag = server.tag;
+        _error = null;
+        _log(ConnectionEventKind.autoSwitch, tag: server.tag);
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /// Last resort when sing-box cannot start the profile at all: run the same
+  /// node through Xray. This is only used before a tunnel exists, so it never
+  /// races a running VPN service.
+  Future<bool> _startXrayEngine(int intent) async {
     if (!XrayCore.isSupported || !_xrayAvailable) return false;
     final tag = await _startXrayForCurrentSelection();
-    if (intent != _connectIntent) return false;
-    if (tag == null) {
+    if (tag == null || intent != _connectIntent) {
       await _xray.stop();
       return false;
     }
-    try {
-      await _engine.stopVpn();
-    } catch (_) {
-      // The engine is restarted below either way.
-    }
-    if (intent != _connectIntent) return false;
     if (Platform.isAndroid) {
       try {
         await _excludeAndroidCoreFromTunnel();
@@ -1600,7 +1672,12 @@ class VpnController extends ChangeNotifier {
     }
     _activeEngine = 'Xray';
     await _prepareNative(XrayCore.singboxProfile(socksPort: _xray.socksPort));
-    await _engine.startVpn();
+    try {
+      await _engine.startVpn();
+    } catch (_) {
+      await _xray.stop();
+      return false;
+    }
     if (intent != _connectIntent) {
       try {
         await _engine.stopVpn();
@@ -1610,14 +1687,9 @@ class VpnController extends ChangeNotifier {
       await _xray.stop();
       return false;
     }
-    if (await _confirmTunnel(intent)) {
-      _activeXrayTag = tag;
-      _log(ConnectionEventKind.autoSwitch, tag: tag, detail: 'xray engine');
-      return true;
-    }
-    await _xray.stop();
-    _activeXrayTag = null;
-    return false;
+    _activeXrayTag = tag;
+    _log(ConnectionEventKind.autoSwitch, tag: tag, detail: 'xray engine');
+    return true;
   }
 
   Future<void> chooseWorking({String? exclude}) async {
@@ -1763,8 +1835,8 @@ class VpnController extends ChangeNotifier {
           ? 175
           : usesPsiphon
           ? 125
-          // The automatic core may restart once through Xray before it gives up.
-          : 140;
+          // Verification may probe several nodes before it gives up.
+          : 180;
       if (DateTime.now().difference(since) > Duration(seconds: timeout)) {
         _connectWatchdog?.cancel();
         unawaited(_abortStuckConnect());
@@ -2208,7 +2280,17 @@ class VpnController extends ChangeNotifier {
         }
       }
       if (intent != _connectIntent) return;
-      await _engine.startVpn();
+      try {
+        await _engine.startVpn();
+      } catch (_) {
+        if (intent != _connectIntent) return;
+        // The engine could not start this profile at all. Xray maps a narrower
+        // set of nodes, so let it try before surfacing a start failure.
+        if (isLocalProxyCore || isChain || !await _startXrayEngine(intent)) {
+          rethrow;
+        }
+        if (intent != _connectIntent) return;
+      }
       if (intent != _connectIntent) {
         // A cancel arrived while the engine was starting; stop it again so a
         // late start cannot leave the tunnel up after the user cancelled.
@@ -2228,15 +2310,18 @@ class VpnController extends ChangeNotifier {
         if (wanted != null) await _selectNode(wanted, reason: 'manual');
         if (intent != _connectIntent) return;
       }
-      var alive = await _confirmTunnel(intent);
+      var check = await _confirmTunnel(intent);
       if (intent != _connectIntent) return;
-      if (!alive && !isLocalProxyCore && !isChain) {
-        // The node sing-box picked is dead. Xray can run a different subset of
-        // the same profile, so try it before telling the user the route failed.
-        alive = await _tryXrayFallback(intent);
+      if (check != true && !isLocalProxyCore && !isChain) {
+        // The node the profile pinned is dead. Switch inside the running engine
+        // instead of tearing the tunnel down; this is what makes automatic mode
+        // usable with a selector-per-group profile.
+        if (await _recoverRoute(intent)) check = true;
         if (intent != _connectIntent) return;
       }
-      if (!alive) {
+      if (check == false) {
+        // A listener answered and every candidate still failed: the route is
+        // genuinely broken, so stop instead of painting a false green state.
         try {
           await _engine.stopVpn();
         } catch (_) {
@@ -2246,9 +2331,12 @@ class VpnController extends ChangeNotifier {
         _registerFailure();
         return;
       }
+      // `null` means the app could not observe the route (no loopback inbound,
+      // no controller). Keep the tunnel and let the health check decide rather
+      // than disconnecting a connection that may be working.
       _tunnelConfirmed = true;
       // Only a verified route counts as a successful connection.
-      if (!_countedConnection) {
+      if (check == true && !_countedConnection) {
         _countedConnection = true;
         _successConnections++;
         unawaited(_saveStats());

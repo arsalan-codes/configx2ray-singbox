@@ -114,6 +114,42 @@ void main() {
     expect(rule['outbound'], 'helper-uplink');
   });
 
+  test('a local proxy profile refuses IPv6 and UDP instead of black-holing', () {
+    final profile = jsonDecode(
+      LocalProxyCore.singboxProfile(port: 9050, tcpOnly: true, ipv6: false),
+    ) as Map<String, dynamic>;
+
+    final tun = (profile['inbounds'] as List).firstWhere(
+      (item) => item['type'] == 'tun',
+    );
+    expect(tun['address'], ['172.19.0.1/30']);
+    expect((profile['dns'] as Map)['strategy'], 'ipv4_only');
+
+    final rules = (profile['route']['rules'] as List).cast<Map>();
+    expect(
+      rules.any((rule) => rule['action'] == 'reject' &&
+          (rule['ip_cidr'] as List?)?.contains('::/0') == true),
+      isTrue,
+      reason: 'IPv6 destinations must be rejected, not dragged into a v4 tunnel',
+    );
+    expect(
+      rules.any((rule) => rule['action'] == 'reject' && rule['network'] == 'udp'),
+      isTrue,
+      reason: 'UDP must be rejected so QUIC falls back to TCP',
+    );
+  });
+
+  test('the IPv6 TUN address is kept when the upstream can carry it', () {
+    final profile = jsonDecode(
+      LocalProxyCore.singboxProfile(port: 9050),
+    ) as Map<String, dynamic>;
+    final tun = (profile['inbounds'] as List).firstWhere(
+      (item) => item['type'] == 'tun',
+    );
+    expect((tun['address'] as List).length, 2);
+    expect((profile['dns'] as Map).containsKey('strategy'), isFalse);
+  });
+
   test('HTTP outbounds use CONNECT and tunnel DNS through the proxy', () {
     final profile = jsonDecode(LocalProxyCore.singboxProfile(
       port: 8080,

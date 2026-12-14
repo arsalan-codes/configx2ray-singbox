@@ -27,6 +27,28 @@ the tunnel" and stops the engine. Tor and Aether also prove the SOCKS CONNECT
 handshake inside their own startup, and the local-proxy scan accepts a custom
 proxy only when it completes a CONNECT.
 
+The check distinguishes "no listener" from "listener but no traffic". If the
+engine does not expose a loopback inbound, the app keeps the tunnel and shows
+the route as unverified instead of disconnecting a connection it cannot measure.
+
+### Automatic routing and dead nodes
+
+The engine profile keeps its url-test groups. They test their members at start
+and move off a node that stopped working; the app's automatic mode can then
+select any node or group through the controller. When a route cannot carry
+traffic, connecting tries the profile's groups first (letting sing-box pick a
+reachable member) and then a few individual nodes, all with the running VPN —
+never by stopping and restarting it. A manual choice is never overridden.
+
+### IPv6 and UDP on the bundled cores
+
+Aether, Tor and Psiphon are reached over TCP/IPv4. Their profile therefore does
+not advertise an IPv6 address on the TUN, answers DNS with `ipv4_only`, and
+rejects IPv6 destinations and UDP immediately. Without that, apps that prefer
+IPv6 (Telegram is one) waited on an address the tunnel could not carry, while
+apps that use IPv4 first kept working — the "Instagram loads, Telegram does not"
+report.
+
 ### Aether
 
 Aether owns its Cloudflare registration and route discovery, so it chooses the

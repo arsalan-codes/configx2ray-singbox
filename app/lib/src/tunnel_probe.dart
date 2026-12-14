@@ -1,13 +1,29 @@
 import 'dart:io';
 
+/// Outcome of a real-traffic check through a local proxy.
+enum TunnelProbeResult {
+  /// A probe URL answered through the proxy.
+  ok,
+
+  /// The proxy accepted the connection but no request completed: its upstream
+  /// is dead, so the route must not be reported as connected.
+  noTraffic,
+
+  /// Nothing is listening on the proxy port. The tunnel may still work (some
+  /// engines do not expose a loopback inbound), so this is not evidence of a
+  /// broken route.
+  unreachable,
+}
+
 /// Proves that real traffic leaves the device through the active tunnel.
 ///
 /// Every core can raise a listener that answers a handshake before its upstream
 /// carries a single byte: a Tor SOCKS port with no circuit, an Aether sidecar
 /// that has not finished registration, a sing-box selector pointed at a dead
-/// node. The app must not paint "connected" in those states, so the connect
-/// flow asks this class for a real HTTPS response through the engine's own
-/// mixed inbound.
+/// node. The app must not paint "connected" in those states, but it also must
+/// not tear down a working tunnel just because the engine does not expose a
+/// loopback inbound — hence [TunnelProbeResult.unreachable] is kept apart from
+/// [TunnelProbeResult.noTraffic].
 class TunnelProbe {
   const TunnelProbe._();
 
@@ -19,22 +35,59 @@ class TunnelProbe {
     'https://connectivitycheck.gstatic.com/generate_204',
   ];
 
-  /// Returns true when one probe URL answers through [findProxy].
-  ///
-  /// [findProxy] uses Dart's `PROXY host:port` form. Failures are expected on a
-  /// dead route, so they are reported as `false` rather than thrown.
+  /// Convenience wrapper used by tests and callers that only need a boolean.
   static Future<bool> reachable({
     required String findProxy,
     List<String> targets = urls,
     Duration timeout = const Duration(seconds: 6),
+  }) async =>
+      await probe(findProxy: findProxy, targets: targets, timeout: timeout) ==
+      TunnelProbeResult.ok;
+
+  /// Classifies the route behind [findProxy] (`PROXY host:port`).
+  static Future<TunnelProbeResult> probe({
+    required String findProxy,
+    List<String> targets = urls,
+    Duration timeout = const Duration(seconds: 6),
   }) async {
-    for (final url in targets) {
-      if (await _once(url, findProxy, timeout)) return true;
+    final authority = findProxy.replaceFirst(RegExp(r'^PROXY\s+'), '').trim();
+    final separator = authority.lastIndexOf(':');
+    if (separator <= 0) return TunnelProbeResult.unreachable;
+    final host = authority.substring(0, separator);
+    final port = int.tryParse(authority.substring(separator + 1));
+    if (port == null || port < 1 || port > 65535) {
+      return TunnelProbeResult.unreachable;
     }
-    return false;
+    final listener = await _listening(host, port);
+    if (!listener) return TunnelProbeResult.unreachable;
+
+    for (final url in targets) {
+      if (await _once(url, findProxy, timeout)) return TunnelProbeResult.ok;
+    }
+    return TunnelProbeResult.noTraffic;
   }
 
-  static Future<bool> _once(String url, String findProxy, Duration timeout) async {
+  static Future<bool> _listening(String host, int port) async {
+    Socket? socket;
+    try {
+      socket = await Socket.connect(
+        host,
+        port,
+        timeout: const Duration(milliseconds: 900),
+      );
+      return true;
+    } catch (_) {
+      return false;
+    } finally {
+      socket?.destroy();
+    }
+  }
+
+  static Future<bool> _once(
+    String url,
+    String findProxy,
+    Duration timeout,
+  ) async {
     final client = HttpClient();
     client.findProxy = (_) => findProxy;
     client.connectionTimeout = timeout;

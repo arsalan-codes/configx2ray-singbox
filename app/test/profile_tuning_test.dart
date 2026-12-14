@@ -61,6 +61,24 @@ void main() {
     expect(urltest['interval'], ProfileTuning.idleUrlTestInterval);
   });
 
+  test('the client profile keeps url-test groups instead of pinning them', () {
+    final tuned = jsonDecode(ProfileTuning.clientProfile(jsonEncode(_profile())))
+        as Map<String, dynamic>;
+    final groups = (tuned['outbounds'] as List).whereType<Map>();
+    final urltest = groups.firstWhere((group) => group['tag'] == 'fast');
+
+    // A selector pinned to the first member is what kept 0.8.1 on a dead node.
+    expect(urltest['type'], 'urltest');
+    expect(urltest['outbounds'], ['US-22']);
+    expect(urltest['default'], isNull);
+    expect(urltest['interval'], ProfileTuning.idleUrlTestInterval);
+    expect(urltest['tolerance'], ProfileTuning.urlTestTolerance);
+
+    final root = groups.firstWhere((group) => group['tag'] == 'arsalanConfs');
+    expect(root['type'], 'selector');
+    expect(root['default'], 'fast');
+  });
+
   test('an already long URL-test interval is left alone', () {
     final profile = _profile();
     final urltest = (profile['outbounds'] as List).firstWhere(

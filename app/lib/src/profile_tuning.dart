@@ -106,18 +106,23 @@ class ProfileTuning {
     }
   }
 
-  /// In the app, the controller owns the probe schedule. Retain every group
-  /// and its feed order without an additional timer per sing-box urltest.
+  /// In the app, the controller owns the probe schedule. Retain every group and
+  /// its feed order.
+  ///
+  /// url-test groups are kept: sing-box tests their members at start and moves
+  /// off a dead one by itself. Converting them into selectors pinned to the
+  /// first member turned a dead default node (0.8.1 shipped a dead wireguard
+  /// endpoint as CA-01 in `fast`) into a tunnel that could never carry a packet.
+  /// The interval stays generous so the engine does not wake the radio often.
   static String clientProfile(String json) {
     final profile = jsonDecode(apply(json)) as Map<String, dynamic>;
     for (final group in _outboundsOf(profile)) {
-      if (group['type'] != 'urltest' || group['outbounds'] is! List ||
-          (group['outbounds'] as List).isEmpty) continue;
-      group.removeWhere((key, _) => !const {
-        'tag', 'outbounds', 'interrupt_exist_connections',
-      }.contains(key));
-      group['type'] = 'selector';
-      group['default'] = group['outbounds'].first;
+      if (group['type'] != 'urltest') continue;
+      if (group['outbounds'] is! List || (group['outbounds'] as List).isEmpty) {
+        continue;
+      }
+      group['interval'] = idleUrlTestInterval;
+      group['tolerance'] = urlTestTolerance;
     }
     return jsonEncode(profile);
   }

@@ -154,12 +154,14 @@ class LocalProxyCore {
     int mixedPort = 2080,
     LocalProxyProtocol protocol = LocalProxyProtocol.socks,
     bool tcpOnly = false,
+    bool ipv6 = true,
     List<String> excludedPackages = const [],
   }) {
     return routedProfile(
       mixedPort: mixedPort,
       excludedPackages: excludedPackages,
       tcpOnly: tcpOnly,
+      ipv6: ipv6,
       outbounds: [
         {
           'type': protocol.name,
@@ -179,6 +181,7 @@ class LocalProxyCore {
     List<String> excludedPackages = const [],
     bool chain = false,
     bool tcpOnly = false,
+    bool ipv6 = true,
   }) {
     return jsonEncode({
       'log': {'level': 'warn'},
@@ -193,12 +196,22 @@ class LocalProxyCore {
           },
         ],
         'final': 'dns-remote',
+        // A v4-only upstream must not hand out AAAA records the tunnel cannot
+        // carry: apps then dial an unusable IPv6 address and hang instead of
+        // falling back to IPv4.
+        if (!ipv6) 'strategy': 'ipv4_only',
       },
       'inbounds': [
         {
           'type': 'tun',
           'tag': 'tun-in',
-          'address': ['172.19.0.1/30', 'fdfe:dcba:9876::1/126'],
+          // Advertising an IPv6 address makes Android install a v6 default
+          // route into a tunnel that only speaks IPv4 (Telegram is v6-first and
+          // stops loading). Leave it out and reject v6 explicitly below.
+          'address': [
+            '172.19.0.1/30',
+            if (ipv6) 'fdfe:dcba:9876::1/126',
+          ],
           'mtu': 1400,
           'auto_route': true,
           'stack': 'mixed',
@@ -216,6 +229,9 @@ class LocalProxyCore {
         'rules': [
           {'action': 'sniff'},
           {'protocol': 'dns', 'action': 'hijack-dns'},
+          // Rejected immediately so the client retries over IPv4 instead of
+          // waiting for a timeout.
+          if (!ipv6) {'ip_cidr': ['::/0'], 'action': 'reject'},
           if (chain || tcpOnly)
             {'network': 'udp', 'action': 'reject'},
           if (!chain)

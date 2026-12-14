@@ -159,6 +159,10 @@ class ChainCatalog {
         if (hops.isNotEmpty) 'detour': hops.last['tag'],
       });
     }
-    return LocalProxyCore.routedProfile(outbounds: hops, chain: true);
+    return LocalProxyCore.routedProfile(
+      outbounds: hops,
+      chain: true,
+      ipv6: false,
+    );
   }
 }

@@ -48,16 +48,20 @@ void main() {
     expect((await sample([100, 102, 110], limit: 1)).attempts, 1);
   });
 
-  test('client profile retains group membership without background urltests', () {
+  test('client profile keeps url-test groups and stretches their timer', () {
     final input = jsonEncode({'outbounds': [
       {'type':'urltest', 'tag':'fast', 'interval':'1m', 'url':'https://example.org',
        'outbounds':['A','B'], 'tolerance':100},
       {'type':'direct', 'tag':'A'}, {'type':'direct', 'tag':'B'},
     ], 'route':{'final':'fast'}});
     final client = jsonDecode(ProfileTuning.clientProfile(input));
-    expect(client['outbounds'].first, {
-      'tag':'fast', 'type':'selector', 'default':'A', 'outbounds':['A','B'],
-    });
+    final group = client['outbounds'].first as Map;
+    // The group must stay a url-test: a pinned selector keeps a dead default
+    // node and the tunnel never recovers by itself.
+    expect(group['type'], 'urltest');
+    expect(group['outbounds'], ['A', 'B']);
+    expect(group['tolerance'], ProfileTuning.urlTestTolerance);
+    expect(group['interval'], ProfileTuning.idleUrlTestInterval);
     expect(client['route']['final'], 'fast');
   });
 
