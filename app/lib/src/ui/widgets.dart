@@ -119,21 +119,27 @@ class FlagBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        color: tintFor(
-          server.countryCode.isEmpty ? server.tag : server.countryCode,
+    return ExcludeSemantics(
+      // The country name is announced by the row itself; the flag emoji would
+      // otherwise be read as a run of unrelated regional-indicator letters.
+      child: Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          color: tintFor(
+            server.countryCode.isEmpty ? server.tag : server.countryCode,
+          ),
+          shape: BoxShape.circle,
+          border: selected
+              ? Border.all(color: AppColors.mint, width: 1.6)
+              : null,
         ),
-        shape: BoxShape.circle,
-        border: selected ? Border.all(color: AppColors.mint, width: 1.6) : null,
-      ),
-      alignment: Alignment.center,
-      child: Text(
-        server.flag,
-        style: TextStyle(fontSize: size * 0.42),
-        textDirection: TextDirection.ltr,
+        alignment: Alignment.center,
+        child: Text(
+          server.flag,
+          style: TextStyle(fontSize: size * 0.42),
+          textDirection: TextDirection.ltr,
+        ),
       ),
     );
   }
@@ -155,16 +161,19 @@ class DelayStars extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        for (var index = 0; index < 3; index++)
-          Icon(
-            index < _level ? Icons.star_rounded : Icons.star_outline_rounded,
-            size: size,
-            color: AppColors.star,
-          ),
-      ],
+    return ExcludeSemantics(
+      // Three stars are decoration; the row's own text carries the latency.
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var index = 0; index < 3; index++)
+            Icon(
+              index < _level ? Icons.star_rounded : Icons.star_outline_rounded,
+              size: size,
+              color: AppColors.star,
+            ),
+        ],
+      ),
     );
   }
 }
@@ -430,9 +439,22 @@ class ErrorBanner extends StatelessWidget {
             ),
           ),
           if (onRetry != null && retryLabel != null)
-            TextButton(onPressed: onRetry, child: Text(retryLabel!)),
+            Flexible(
+              child: TextButton(
+                onPressed: onRetry,
+                style: TextButton.styleFrom(
+                  minimumSize: const Size(0, 40),
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+                // Long labels in Persian at large text scales must shrink
+                // instead of pushing the close button off the row.
+                child: FittedBox(fit: BoxFit.scaleDown, child: Text(retryLabel!)),
+              ),
+            ),
           IconButton(
             onPressed: onDismiss,
+            tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
             icon: const Icon(Icons.close_rounded, size: 18),
             color: const Color(0xFF8E2A34),
             visualDensity: VisualDensity.compact,

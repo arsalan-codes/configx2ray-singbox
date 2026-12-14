@@ -137,18 +137,28 @@ class _LocationsTabState extends State<LocationsTab> {
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
           child: Row(
             children: [
-              _FilterChip(
-                label: strings.all,
-                active: _filter == LocationFilter.all,
-                onTap: () => setState(() => _filter = LocationFilter.all),
+              // Wrap keeps the pills side by side normally and lets the second
+              // one drop to its own line when a large system font needs it.
+              Expanded(
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  children: [
+                    _FilterChip(
+                      label: strings.all,
+                      active: _filter == LocationFilter.all,
+                      onTap: () => setState(() => _filter = LocationFilter.all),
+                    ),
+                    _FilterChip(
+                      label: strings.favorites,
+                      active: _filter == LocationFilter.favorites,
+                      onTap: () =>
+                          setState(() => _filter = LocationFilter.favorites),
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(width: 8),
-              _FilterChip(
-                label: strings.favorites,
-                active: _filter == LocationFilter.favorites,
-                onTap: () => setState(() => _filter = LocationFilter.favorites),
-              ),
-              const Spacer(),
               PopupMenuButton<LocationSort>(
                 tooltip: strings.sortBy,
                 initialValue: _sort,

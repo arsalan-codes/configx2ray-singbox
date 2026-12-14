@@ -413,6 +413,10 @@ class _EditorState extends State<_Editor> {
                             ? null
                             : IconButton(
                                 icon: const Icon(Icons.delete_outline),
+                                tooltip: s.pick(
+                                  'حذف اشتراک',
+                                  'Remove subscription',
+                                ),
                                 onPressed: () =>
                                     run(() => c.removeFeed(feed), close: false),
                               ),

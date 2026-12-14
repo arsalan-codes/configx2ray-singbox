@@ -8,7 +8,7 @@ class AppColors {
   static const pink = Color(0xFFF06CA8);
   static const ink = Color(0xFF142E43);
   static const muted = Color(0xFF576676);
-  static const faint = Color(0xFF6C7886);
+  static const faint = Color(0xFF606E7C);
   static const section = Color(0xFFF0F5F9);
   static const border = Color(0xFFE9ECEF);
   static const gradientStart = Color(0xFFEEDFF9);

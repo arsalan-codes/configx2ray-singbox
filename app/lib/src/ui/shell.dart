@@ -22,6 +22,10 @@ class MainShell extends StatefulWidget {
 
 class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
   int _index = 0;
+  // Building every tab up front costs a full rebuild of four screens on each
+  // controller notification. A tab is built the first time it is opened and
+  // kept alive afterwards by the IndexedStack.
+  final Set<int> _visited = {0};
 
   @override
   void initState() {
@@ -46,7 +50,10 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
   void _open(int index) {
     if (_index == index) return;
     context.read<VpnController>().setLocationsVisible(index == 1);
-    setState(() => _index = index);
+    setState(() {
+      _index = index;
+      _visited.add(index);
+    });
   }
 
   @override
@@ -129,30 +136,43 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
                 actions: [
                   Tooltip(
                     message: action,
-                    child: Switch(
-                      key: const ValueKey('vpn-switch'),
-                      value: on,
-                      activeThumbColor: Colors.white,
-                      activeTrackColor: const Color(0xFF69DEA8),
-                      inactiveTrackColor: const Color(0xFFCCD5DF),
-                      inactiveThumbColor: Colors.white,
-                      trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
-                      thumbIcon: WidgetStatePropertyAll(Icon(
-                        stopping || connecting ? Icons.more_horiz : on ? Icons.lock_rounded : Icons.lock_open_rounded,
-                        color: on ? AppColors.mintDeep : AppColors.muted,
-                        size: 17,
-                      )),
-                      onChanged: stopping || (!controller.canConnect && !connecting)
-                          ? null
-                          : (enable) {
-                              if (!enable) {
-                                controller.disconnect();
-                              } else if (needsConfig) {
-                                _open(3);
-                              } else {
-                                controller.connect();
-                              }
-                            },
+                    child: MergeSemantics(
+                      // One node for the switch: its state plus the action name,
+                      // instead of an unlabelled "switch, off" to a screen reader.
+                      child: Semantics(
+                        label: action,
+                        child: Switch(
+                          key: const ValueKey('vpn-switch'),
+                          value: on,
+                          activeThumbColor: Colors.white,
+                          activeTrackColor: const Color(0xFF69DEA8),
+                          inactiveTrackColor: const Color(0xFFCCD5DF),
+                          inactiveThumbColor: Colors.white,
+                          trackOutlineColor:
+                              const WidgetStatePropertyAll(Colors.transparent),
+                          thumbIcon: WidgetStatePropertyAll(Icon(
+                            stopping || connecting
+                                ? Icons.more_horiz
+                                : on
+                                ? Icons.lock_rounded
+                                : Icons.lock_open_rounded,
+                            color: on ? AppColors.mintDeep : AppColors.muted,
+                            size: 17,
+                          )),
+                          onChanged:
+                              stopping || (!controller.canConnect && !connecting)
+                              ? null
+                              : (enable) {
+                                  if (!enable) {
+                                    controller.disconnect();
+                                  } else if (needsConfig) {
+                                    _open(3);
+                                  } else {
+                                    controller.connect();
+                                  }
+                                },
+                        ),
+                      ),
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -176,7 +196,17 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
                             tooltip: strings.close, icon: const Icon(Icons.close_rounded)),
                       ]),
                     ),
-                  Expanded(child: IndexedStack(index: _index, children: pages)),
+                  Expanded(
+                child: IndexedStack(
+                  index: _index,
+                  children: [
+                    for (var i = 0; i < pages.length; i++)
+                      _visited.contains(i)
+                          ? pages[i]
+                          : const SizedBox.shrink(),
+                  ],
+                ),
+              ),
                 ]),
               ),
               bottomNavigationBar: DecoratedBox(
@@ -232,8 +262,16 @@ class _Startup extends StatelessWidget {
           const SizedBox(width: 12),
           const Icon(Icons.route_rounded, color: AppColors.mintDeep, size: 19),
           const SizedBox(width: 8),
-          Expanded(child: Text(text, style: const TextStyle(fontSize: 13,
-              fontWeight: FontWeight.w600, color: AppColors.ink))),
+          Expanded(
+            child: Semantics(
+              liveRegion: true,
+              label: value == null ? text : '$text ${s.digits(value)}%',
+              child: ExcludeSemantics(
+                child: Text(text, style: const TextStyle(fontSize: 13,
+                    fontWeight: FontWeight.w600, color: AppColors.ink)),
+              ),
+            ),
+          ),
           if (value != null) Text('${s.digits(value)}%', textDirection: TextDirection.ltr),
           TextButton(onPressed: controller.disconnect, child: Text(s.cancel)),
         ]),

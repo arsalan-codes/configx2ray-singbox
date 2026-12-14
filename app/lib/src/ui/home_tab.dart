@@ -235,13 +235,14 @@ class HomeTab extends StatelessWidget {
           ),
           Wrap(
             children: [
-              _link(s.coreLabel, () => pickCore(context, c, s)),
+              _link(s.coreLabel, context, () => pickCore(context, c, s)),
               _link(
                 c.supportsFeeds
                     ? s.pick('اشتراک‌ها', 'Subscriptions')
                     : c.usesTor
                     ? s.pick('پل‌های تور', 'Tor bridges')
                     : s.settingsTab,
+                context,
                 () {
                   if (!c.canEditChain || !c.supportsFeeds && !c.usesTor) {
                     onOpenSettings();
@@ -278,16 +279,19 @@ Widget _line(
     color: muted ? _gray : const Color(0xFF27272D),
   ),
 );
-Widget _link(String label, VoidCallback action) => TextButton(
+Widget _link(String label, BuildContext context, VoidCallback action) => TextButton(
   onPressed: action,
   style: TextButton.styleFrom(
     foregroundColor: const Color(0xFF167CBF),
     padding: const EdgeInsets.symmetric(horizontal: 16),
-    minimumSize: const Size(0, 34),
+    minimumSize: const Size(0, 40),
     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
   ),
   child: Text(
-    '$label »',
+    // The chevron has to point the way the language reads.
+    '$label ${Directionality.of(context) == TextDirection.rtl ? '«' : '»'}',
+    maxLines: 1,
+    overflow: TextOverflow.ellipsis,
     style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
   ),
 );
@@ -813,18 +817,23 @@ class _UpdateBanner extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 4),
-          TextButton(
-            onPressed: () => showUpdateSheet(context, updates, strings),
-            style: TextButton.styleFrom(
-              foregroundColor: AppColors.cyan,
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              minimumSize: const Size(0, 36),
-              textStyle: const TextStyle(
-                fontSize: 11.5,
-                fontWeight: FontWeight.w700,
+          Flexible(
+            child: TextButton(
+              onPressed: () => showUpdateSheet(context, updates, strings),
+              style: TextButton.styleFrom(
+                foregroundColor: AppColors.cyan,
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                minimumSize: const Size(0, 36),
+                textStyle: const TextStyle(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(strings.viewUpdate, maxLines: 1),
               ),
             ),
-            child: Text(strings.viewUpdate),
           ),
           IconButton(
             onPressed: updates.dismissBanner,

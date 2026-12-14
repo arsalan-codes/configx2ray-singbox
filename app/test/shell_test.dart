@@ -1,4 +1,7 @@
 import 'package:arsalan_confs/src/events.dart';
+import 'package:arsalan_confs/src/errors.dart';
+import 'package:arsalan_confs/src/update/manifest.dart';
+import 'package:arsalan_confs/src/update/semver.dart';
 import 'package:arsalan_confs/src/i18n/language.dart';
 import 'package:arsalan_confs/src/i18n/locale_controller.dart';
 import 'package:arsalan_confs/src/ui/shell.dart';
@@ -38,6 +41,50 @@ class _ChainController extends _OfflineController {
   final chainCatalog = ChainCatalog.parse(profile, ServerCatalog.parse(profile));
 }
 
+class _FailingController extends _OfflineController {
+  @override
+  AppError get error => const AppError(AppErrorKind.noConnectivity);
+}
+
+class _PendingUpdateController extends UpdateController {
+  @override
+  bool get updateAvailable => true;
+  @override
+  bool get dismissed => false;
+  @override
+  UpdateManifest? get manifest => const UpdateManifest(
+    latest: SemVer(0, 9, 0, 1),
+    releases: {},
+    notesFa: 'اتصال فقط پس از عبور واقعی ترافیک نمایش داده می‌شود و هستهٔ خودکار تازه شده است.',
+    notesEn: 'Connected shows only after real traffic, and the automatic core is new.',
+  );
+}
+
+class _ConnectedController extends _OfflineController {
+  @override
+  CoreKind get core => CoreKind.aether;
+  @override
+  bool get isConnected => true;
+  @override
+  VpnPhase get phase => VpnPhase.connected;
+  @override
+  bool get trafficKnown => true;
+  @override
+  int get downlinkRate => 1258291;
+  @override
+  int get uplinkRate => 84213;
+  @override
+  int get activeDelay => 148;
+  @override
+  int get sessionBytes => 987654321;
+  @override
+  int get connectedSeconds => 3725;
+  @override
+  bool get hasHealthSamples => true;
+  @override
+  double get lossPercent => 1.4;
+}
+
 /// Renders every tab at a narrow phone size and fails on layout overflows.
 void main() {
   Future<void> pumpShell(
@@ -46,6 +93,7 @@ void main() {
     required LocaleController locale,
     UpdateController? updates,
     Size size = const Size(360, 780),
+    TextScaler? textScaler,
   }) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = size;
@@ -64,6 +112,12 @@ void main() {
           locale: locale.locale,
           supportedLocales: const [Locale('fa'), Locale('en')],
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          builder: textScaler == null
+              ? null
+              : (context, child) => MediaQuery(
+                  data: MediaQuery.of(context).copyWith(textScaler: textScaler),
+                  child: child!,
+                ),
           home: const MainShell(),
         ),
       ),
@@ -173,6 +227,110 @@ void main() {
     await tester.tap(find.text('Home').last);
     await tester.pumpAndSettle();
     expect(find.text('Tor'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('all tabs survive large system text in both languages', (
+    tester,
+  ) async {
+    for (final language in [AppLanguage.fa, AppLanguage.en]) {
+      final controller = VpnController();
+      final locale = LocaleController();
+      addTearDown(controller.dispose);
+      addTearDown(locale.dispose);
+      await locale.setLanguage(language);
+      await pumpShell(
+        tester,
+        controller: controller,
+        locale: locale,
+        textScaler: const TextScaler.linear(2),
+      );
+      expect(tester.takeException(), isNull, reason: '${language.name} home');
+      for (var tab = 1; tab < 4; tab++) {
+        await tester.tap(find.byType(NavigationDestination).at(tab));
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(
+          tester.takeException(),
+          isNull,
+          reason: '${language.name} tab $tab at 2x',
+        );
+      }
+    }
+  });
+
+  testWidgets('the error banner fits at large text on a narrow phone', (
+    tester,
+  ) async {
+    final controller = _FailingController();
+    final locale = LocaleController();
+    addTearDown(controller.dispose);
+    addTearDown(locale.dispose);
+    await pumpShell(
+      tester,
+      controller: controller,
+      locale: locale,
+      textScaler: const TextScaler.linear(2),
+    );
+    expect(find.textContaining('تونل'), findsWidgets);
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.byType(NavigationDestination).at(2));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a connected dashboard fits at large text', (tester) async {
+    final controller = _ConnectedController();
+    final locale = LocaleController();
+    addTearDown(controller.dispose);
+    addTearDown(locale.dispose);
+    await pumpShell(
+      tester,
+      controller: controller,
+      locale: locale,
+      textScaler: const TextScaler.linear(2),
+    );
+    expect(tester.takeException(), isNull);
+    for (var tab = 1; tab < 4; tab++) {
+      await tester.tap(find.byType(NavigationDestination).at(tab));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(tester.takeException(), isNull, reason: 'tab $tab');
+    }
+  });
+
+  testWidgets('a chain route fits at large text on Locations', (tester) async {
+    final controller = _ChainController();
+    final locale = LocaleController();
+    addTearDown(controller.dispose);
+    addTearDown(locale.dispose);
+    await controller.setCore(CoreKind.chain);
+    await controller.saveChain(
+      ProxyChain(entry: ChainEntry.tor, ids: controller.chainCatalog.nodes.keys.toList()),
+    );
+    await pumpShell(
+      tester,
+      controller: controller,
+      locale: locale,
+      textScaler: const TextScaler.linear(2),
+    );
+    await tester.tap(find.text('لوکیشن‌ها').last);
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the update banner fits at large text', (tester) async {
+    final controller = _OfflineController();
+    final locale = LocaleController();
+    final updates = _PendingUpdateController();
+    addTearDown(controller.dispose);
+    addTearDown(locale.dispose);
+    await pumpShell(
+      tester,
+      controller: controller,
+      locale: locale,
+      updates: updates,
+      textScaler: const TextScaler.linear(2),
+    );
+    expect(find.byIcon(Icons.new_releases_rounded), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
