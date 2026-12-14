@@ -329,8 +329,8 @@ def prepare_feed(assets, signer, apksigner, aapt):
         .isoformat(timespec="seconds")
         .replace("+00:00", "Z"),
         "release_url": f"{release_url}/tag/{tag}",
-        "notes_fa": "مسیر زنجیره‌ای حالا می‌تواند از Aether شروع شود و ترکیب «Aether سپس سایفون» سایفون را از داخل تونل WARP به بروکرهایش می‌رساند. اتصال همچنان فقط پس از عبور واقعی ترافیک «متصل» نشان داده می‌شود. روی اندروید یک نصب تازه لازم است.",
-        "notes_en": "A chain can now start on Aether, and the Aether then Psiphon route carries Psiphon through the WARP tunnel to its brokers. A connection is still shown only after real traffic passes the tunnel. Android needs one fresh install because each build uses a one-time key.",
+        "notes_fa": "اتصال دیگر با انتخاب یک نود مرده قطع نمی‌شود و هستهٔ خودکار خودش نود سالم را برمی‌دارد؛ Aether و زنجیره‌ها دیگر IPv6/UDP را بدون پاسخ نمی‌گذارند، بنابراین تلگرام هم مثل اینستاگرام کار می‌کند. روی اندروید یک نصب تازه لازم است.",
+        "notes_en": "Connecting no longer disconnects because the profile pinned a dead node; the automatic core picks a reachable one. Aether and chains reject IPv6/UDP instead of black-holing them, so Telegram works like Instagram. Android needs one fresh install because each build uses a one-time key.",
         "platforms": platforms,
     }
     candidate.write_text(
