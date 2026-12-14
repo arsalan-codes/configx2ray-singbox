@@ -95,11 +95,11 @@ checks as skipped; the gateway and client are not verified on Windows.
   psiphon-tunnel-core v2.0.44 source confirms the field and the `socks5://`
   scheme), and the subscription servers sit on top of Psiphon's listener.
   Windows protects both helper executables from re-entering the tunnel.
-  "Connected" is gated on a real HTTPS request through the engine's mixed
-  inbound (`TunnelProbe`), with the engine controller's delay probe as a second
-  signal. The probe distinguishes "no listener" from "listener without traffic":
-  an engine that hides its loopback inbound is kept and marked unverified instead
-  of disconnected. Tor additionally requires a built circuit and a successful
+  In 0.9.0 the Flutter app requires a started service and a 204 through
+  the mixed inbound for Aether, Tor and Psiphon. The check resolves its
+  destination through the same DoH server used for app traffic. Only
+  automatic sing-box can fall back to a controller delay test on the root
+  selector. Tor additionally requires a built circuit and a successful
   SOCKS CONNECT. 0.8.3 fixed the two connectivity regressions seen on a real
   phone: the engine profile converted url-test groups into selectors pinned to
   the first member (a dead WireGuard endpoint in the live feed), so automatic
@@ -108,23 +108,22 @@ checks as skipped; the gateway and client are not verified on Windows.
   running VPN. Local-proxy profiles (Aether, Tor, Psiphon, chains) no longer
   advertise IPv6, answer DNS with `ipv4_only` and reject IPv6/UDP, which is what
   made v6-first apps such as Telegram hang on Aether while Instagram worked.
-  Windows Tor, Xray, Aether, a full `Aether → server` chain and the automatic
-  core were exercised against live endpoints on this machine: Tor bootstrapped to
+  In earlier testing Windows Tor, Xray, Aether, a full `Aether → server` chain and the automatic
+  core were exercised against live endpoints. Tor bootstrapped to
   100 % and `check.torproject.org` reported `IsTor: true`, Xray carried traffic
   for two mapped nodes, Aether reported `warp=on`, the chain profile builder plus
   the real Aether sidecar and sing-box carried traffic to a subscription server,
   the Aether-based local profile answered `204` over IPv4 and refused an IPv6
   destination in 26 ms, and sing-box through `fast`/`auto`/`gemini` answered
-  `204` after the profile fix. The Android runtime (core execution, VpnService
-  routing, per-app exclusion) is still compile-verified only because no device or
-  emulator is available here, and Psiphon's live tunnel (with or without the
-  Aether upstream) is untested because its brokers are unreachable from this
-  machine; its configuration path is covered by unit tests. `flutter analyze` is
-  clean (aside from pre-existing style infos) and all app tests pass, including
-  live tests gated behind environment variables (`DOOM_AETHER_BIN`,
-  `DOOM_XRAY_BIN`, `DOOM_SINGBOX_BIN`, `DOOM_TEST_PROFILE`). Previous releases
-  shipped as `app/release/DoomVpn-0.5.0.*` through `DoomVpn-0.6.6.*` and
-  `app-v0.6.7`, `app-v0.7.0`, `app-v0.8.0`, `app-v0.8.1` on GitHub.
+  `204` after the profile fix.
+- The 0.9.0 build runs Flutter tests on Windows, checks generated profiles
+  against sing-box 1.14.8 and packages Android APKs for three ABIs. The
+  Windows smoke check exercises Tor config parsing with mixed bridges, the
+  Psiphon worker's native error response and a local HTTP transfer via Xray.
+  The live Aether, chain and Xray tests are opt-in. The Android TUN and
+  app-specific routing need a device check. End-to-end Psiphon access also
+  depends on reachable brokers. See [the app guide](../app/README.md) for
+  imports, supported transports and the 0.9.0 Android signing change.
 - The generator now deduplicates identical nodes before publishing
   (`outboundIdentity`). A full pipeline run is needed to put that into the live
   feed; a `--build-only` run must not be used for that because it skips the

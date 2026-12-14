@@ -15,21 +15,21 @@ DoomVpn workspace is a separate implementation.
 | Aether | Bundled on Windows x64 and on Android arm64-v8a, armeabi-v7a and x86_64. Runs the pinned Aether (WARP) executable as a local SOCKS5 sidecar; sing-box keeps TUN, DNS and routing. |
 | Custom | Enter the address and port of a SOCKS5 proxy that supports unauthenticated connections. |
 
-### "Connected" means traffic actually flows
+### Connection checks
 
-A core can open a listener long before its upstream works: Tor before a circuit,
-Aether before registration, a dead subscription node behind sing-box's selector.
-The connect flow therefore finishes with a real HTTPS request through the
-engine's mixed inbound (`127.0.0.1:2080`), with the engine controller's own
-delay probe as a second signal. Only after one of them answers does the app
-show **connected**; otherwise it reports "the core came up but no traffic left
-the tunnel" and stops the engine. Tor and Aether also prove the SOCKS CONNECT
-handshake inside their own startup, and the local-proxy scan accepts a custom
-proxy only when it completes a CONNECT.
+The switch remains cancellable during startup. The VPN service must report
+that it started. For Aether, Tor and Psiphon the app then requires HTTPS
+204 through the local mixed inbound and the configured DNS resolver. A captive
+portal returning 200 fails that check. The automatic sing-box profile can
+also use the controller's delay check on the root selector. These checks cover
+the proxy route but cannot prove that a particular Android app uses the TUN
+or that a particular destination is reachable. VPN lockdown can prevent
+excluded helpers from reaching the upstream network.
 
-The check distinguishes "no listener" from "listener but no traffic". If the
-engine does not expose a loopback inbound, the app keeps the tunnel and shows
-the route as unverified instead of disconnecting a connection it cannot measure.
+Concurrent stops share cleanup. A bounded stop and a late-start check handle
+Android services that ignore stop requests during initialization. Psiphon
+runs in a child process on both platforms. This makes its blocking native
+startup cancellable without racing a second call into the same Go library.
 
 ### Automatic routing and dead nodes
 
@@ -103,13 +103,15 @@ real HTTPS request before it reports "connected".
 The Android build binds the bundled Tor service; the Windows package runs the
 pinned `tor.exe` with its own `DataDirectory`. Both report bootstrap progress and
 hand over a SOCKS port only after Tor reports a built circuit, and the client
-then completes a SOCKS CONNECT to `cp.cloudflare.com:443` before the core counts
-as ready. Without that handshake a listening, unconnected Tor would look like a
+then tests SOCKS CONNECT with a second destination available on failure.
+Without that handshake a listening, unconnected Tor would look like a
 working tunnel.
 
 Bridges are configured under **Settings → Proxy core → Tor**. Direct, vanilla,
-obfs2/3/4, snowflake, webtunnel, meek_lite and scramblesuit are accepted; the
-non-vanilla modes run the bundled `lyrebird.exe` on Windows and
+obfs2/3/4, Snowflake, WebTunnel, meek_lite and ScrambleSuit are supported.
+Choose **Mixed** to paste up to 32 lines with different transports. The public
+list includes obfs4, Snowflake and meek_lite. For other types paste a bridge
+from a trusted source. The non-vanilla modes run the bundled `lyrebird.exe` on Windows and
 `libdoom_pt.so` on Android. Public bridge addresses expire, so a line that
 connected last month can legitimately fail.
 
@@ -142,7 +144,7 @@ survives because the module keeps `useLegacyPackaging = true`.
 The public defaults in `app/assets/psiphon/defaults.json` use the generic
 channel and sponsor IDs and the public RSA verification key from
 [Hiddify's Psiphon outbound](https://github.com/hiddify/hiddify-sing-box/blob/0089fa47a0f9ef4607a2070db851876cb6703999/protocol/psiphon/outbound.go).
-The numeric client version encodes 0.8.0 as 800. Release builds run
+The numeric client version encodes 0.9.0 as 900. Release builds run
 `python scripts/verify_psiphon.py --stage` before Flutter packaging. The
 script checks the public key digest and the RSA/SHA-256 list signature
 before staging the entries. The core can refresh the signed list. Custom
@@ -239,11 +241,13 @@ commit. Run `python scripts/prepare_app_release.py verify-published --feed app/r
 before committing the verified feed to `dist/app-update.json` on `main`.
 That file is a fallback for new clients.
 
-### Offline signing from 0.8.0
+### Offline signing from 0.9.0
 
-Android 0.7.0 used a disposable key. Back up your settings before uninstalling
-that build once. Use the same architecture and the pinned release signer for
-all future Android updates. The app checks the package, version, certificate,
+The Android signing certificate changed in 0.9.0 because the previous
+private key was unavailable. Save settings, links and bridge lines securely
+before removing the older app. Uninstalling deletes local data. Install the
+matching ABI and keep using the same private signer for future releases.
+The app checks the package, version, certificate,
 size and SHA-256. New clients fetch the latest stable release's app-update.json
 and fall back to the verified feed on main.
 
@@ -263,10 +267,29 @@ the repository root on the reviewed release commit on main.
 
 ### Subscriptions and transports
 
-Home can switch cores. While disconnected, add trusted HTTPS subscriptions
-for sing-box, Xray or chains separately. Only compatible proxy nodes are
-imported from custom feeds. The app keeps subscription links and bridge lines
-in private local preferences. Switch to another feed before deleting one.
+While disconnected, choose Automatic or Chain and open **Subscriptions**
+on Home or the add button in Locations. Paste up to 32 HTTPS URLs, one per
+line. You can label a URL with `Office | https://example.org/sub`. Duplicate
+URLs share a cache within a core. The first valid feed becomes active. You
+can interrupt the download without removing already saved feeds. Removing
+the active feed selects the default source.
+
+For local import, paste a list of share links, a Base64 subscription, sing-box
+outbounds or endpoints, or a wg-quick profile. Supported links include VLESS
+with TLS or REALITY, VMess, Trojan and WireGuard. WireGuard peers are stored
+as userspace endpoints. The importer discards foreign listeners, routes
+and wg-quick shell hooks. Unknown parameters and unsupported transport
+variants may not work. Only import trusted sources. Subscription URLs and
+bridge lines are in private preferences. Local profiles can contain private
+keys and are saved in the application's storage.
+
+Select Psiphon to open its settings. Auto uses the upstream defaults. Normal
+excludes fronted and in-proxy modes. Conduit requests in-proxy WebRTC and
+needs broker support. CDN fronting selects fronted TLS, HTTP or QUIC. The
+advanced list allows specific protocols. The native API does not expose a
+general fronting certificate bypass. LAN sharing opens both proxies to the
+network without authentication. Keep it off on untrusted networks.
+
 Tor and Psiphon use their own settings, including when acting as chain entries.
 Android packaging also runs `python3 scripts/build_transports.py app/android/generated-cores`
 after preparing the cores. Public bridge addresses may expire.
