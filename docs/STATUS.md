@@ -87,26 +87,34 @@ checks as skipped; the gateway and client are not verified on Windows.
   store counts only joined paths; effective paths per session can be 1 + 4.
 - Join grants are currently issued in-process by the demo; a real grant channel
   belongs to the control service (M3/M4).
-- The legacy Flutter client is unrelated to DoomVpn. Its 0.8.0 release adds the
-  bundled Aether (WARP) core and merges sing-box with Xray into one automatic
-  option: sing-box starts with the default or selected route, and the same node
-  is retried through Xray when sing-box cannot move real traffic. "Connected" is
-  now gated on a real HTTPS request through the engine's mixed inbound
-  (`TunnelProbe`), with the engine controller's delay probe as a second signal;
-  a core that only opened a listener is reported as no connectivity instead. Tor
-  additionally requires a built circuit and a successful SOCKS CONNECT, and
-  Windows Tor, Xray and Aether were exercised against live endpoints on this
-  machine: Tor bootstrapped to 100 % and `check.torproject.org` reported
-  `IsTor: true`, Xray carried traffic for two mapped nodes, Aether reported
-  `warp=on`, and sing-box answered `204` through a subscribed node. The Aether
-  sidecar is bundled for Windows and Android; Android runtime behaviour (core
+- The legacy Flutter client is unrelated to DoomVpn. Its 0.8.x releases add the
+  bundled Aether (WARP) core, merge sing-box with Xray into one automatic option
+  and let a proxy chain start on Aether. The 0.8.2 route **Aether then Psiphon**
+  is a real two-hop gateway: Aether exposes a loopback SOCKS5 listener, Psiphon
+  is started with `UpstreamProxyURL` pointing at it (the pinned
+  psiphon-tunnel-core v2.0.44 source confirms the field and the `socks5://`
+  scheme), and the subscription servers sit on top of Psiphon's listener.
+  Windows protects both helper executables from re-entering the tunnel.
+  "Connected" is gated on a real HTTPS request through the engine's mixed
+  inbound (`TunnelProbe`), with the engine controller's delay probe as a second
+  signal; a core that only opened a listener is reported as no connectivity
+  instead. Tor additionally requires a built circuit and a successful SOCKS
+  CONNECT, and Windows Tor, Xray, Aether and a full `Aether → server` chain were
+  exercised against live endpoints on this machine: Tor bootstrapped to 100 %
+  and `check.torproject.org` reported `IsTor: true`, Xray carried traffic for two
+  mapped nodes, Aether reported `warp=on`, the chain profile builder plus the
+  real Aether sidecar and sing-box carried traffic to a subscription server, and
+  sing-box answered `204` through a subscribed node. The Android runtime (core
   execution, VpnService routing, per-app exclusion) is still compile-verified
-  only because no device or emulator is available here. Psiphon was not exercised
-  at runtime. `flutter analyze` is clean (aside from pre-existing style infos)
-  and all app tests pass, including live tests gated behind environment
-  variables (`DOOM_AETHER_BIN`, `DOOM_XRAY_BIN`, `DOOM_TEST_PROFILE`). Previous
-  releases shipped as `app/release/DoomVpn-0.5.0.*` through
-  `DoomVpn-0.6.6.*`, `app-v0.6.7` and `app-v0.7.0` on GitHub.
+  only because no device or emulator is available here, and Psiphon's live
+  tunnel (with or without the Aether upstream) is untested because its brokers
+  are unreachable from this machine; its configuration path is covered by unit
+  tests. `flutter analyze` is clean (aside from pre-existing style infos) and all
+  app tests pass, including live tests gated behind environment variables
+  (`DOOM_AETHER_BIN`, `DOOM_XRAY_BIN`, `DOOM_SINGBOX_BIN`, `DOOM_TEST_PROFILE`).
+  Previous releases shipped as `app/release/DoomVpn-0.5.0.*` through
+  `DoomVpn-0.6.6.*` and `app-v0.6.7`, `app-v0.7.0`, `app-v0.8.0`,
+  `app-v0.8.1` on GitHub.
 - The generator now deduplicates identical nodes before publishing
   (`outboundIdentity`). A full pipeline run is needed to put that into the live
   feed; a `--build-only` run must not be used for that because it skips the
