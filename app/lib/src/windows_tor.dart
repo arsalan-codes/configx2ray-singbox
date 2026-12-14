@@ -73,7 +73,18 @@ class WindowsTor {
       host: '127.0.0.1', label: 'Tor',
       port: await ready.future.timeout(const Duration(seconds: 150)),
     );
-    if (!await proxy.isReachable() || generation != _generation || _process != process) {
+    // Bootstrapping to 100 % only means Tor has a directory consensus. A real
+    // SOCKS CONNECT proves a circuit can carry traffic, which is what the user
+    // sees as "connected".
+    var usable = false;
+    for (var attempt = 0; attempt < 8 && generation == _generation; attempt++) {
+      if (await proxy.connectTest()) {
+        usable = true;
+        break;
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 750));
+    }
+    if (!usable || generation != _generation || _process != process) {
       throw StateError('Tor listener unavailable');
     }
     running = true;

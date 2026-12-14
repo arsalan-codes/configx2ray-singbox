@@ -88,22 +88,25 @@ checks as skipped; the gateway and client are not verified on Windows.
 - Join grants are currently issued in-process by the demo; a real grant channel
   belongs to the control service (M3/M4).
 - The legacy Flutter client is unrelated to DoomVpn. Its 0.8.0 release adds the
-  bundled Aether (WARP) core beside sing-box, Xray, Tor, Psiphon and custom
-  local-SOCKS routes. Aether runs as a sidecar and exposes SOCKS5 to sing-box;
-  the Windows release carries a pinned `aether/aether.exe`, and Android carries
-  the upstream per-ABI executable inside `nativeLibraryDir`. The Aether core
-  itself was exercised on Windows against the real tunnel (a SOCKS CONNECT
-  succeeds and Cloudflare reports `warp=on`); the app integration passes
-  `flutter analyze` and the unit suite, but the full connect/disconnect flow is
-  not yet exercised on a device. The Android Aether sidecar is compile-verified
-  only (no device or emulator here). The 0.7.0/0.6.x line bundled Tor on
-  Android and detected local Tor/Psiphon proxies on Windows; per-node latency is
-  disabled in local-proxy modes. 0.6.5 replaced TCP "ping" with a real delay
-  test and made traffic counters truthful. 0.6.4 added the verified Xray core;
-  0.6.3 added measured calibration and per-ABI builds. `flutter analyze` is
-  clean (aside from pre-existing style infos) and all app tests pass. Previous
+  bundled Aether (WARP) core and merges sing-box with Xray into one automatic
+  option: sing-box starts with the default or selected route, and the same node
+  is retried through Xray when sing-box cannot move real traffic. "Connected" is
+  now gated on a real HTTPS request through the engine's mixed inbound
+  (`TunnelProbe`), with the engine controller's delay probe as a second signal;
+  a core that only opened a listener is reported as no connectivity instead. Tor
+  additionally requires a built circuit and a successful SOCKS CONNECT, and
+  Windows Tor, Xray and Aether were exercised against live endpoints on this
+  machine: Tor bootstrapped to 100 % and `check.torproject.org` reported
+  `IsTor: true`, Xray carried traffic for two mapped nodes, Aether reported
+  `warp=on`, and sing-box answered `204` through a subscribed node. The Aether
+  sidecar is bundled for Windows and Android; Android runtime behaviour (core
+  execution, VpnService routing, per-app exclusion) is still compile-verified
+  only because no device or emulator is available here. Psiphon was not exercised
+  at runtime. `flutter analyze` is clean (aside from pre-existing style infos)
+  and all app tests pass, including live tests gated behind environment
+  variables (`DOOM_AETHER_BIN`, `DOOM_XRAY_BIN`, `DOOM_TEST_PROFILE`). Previous
   releases shipped as `app/release/DoomVpn-0.5.0.*` through
-  `DoomVpn-0.6.6.*` and `app-v0.6.7` on GitHub.
+  `DoomVpn-0.6.6.*`, `app-v0.6.7` and `app-v0.7.0` on GitHub.
 - The generator now deduplicates identical nodes before publishing
   (`outboundIdentity`). A full pipeline run is needed to put that into the live
   feed; a `--build-only` run must not be used for that because it skips the

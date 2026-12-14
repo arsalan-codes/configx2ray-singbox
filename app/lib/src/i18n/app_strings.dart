@@ -112,6 +112,11 @@ class AppStrings {
   // ------------------------------------------------------------------- core
 
   String get coreLabel => pick('هسته اتصال', 'Proxy core');
+  String get coreAuto => pick('هستهٔ خودکار sing-box + Xray', 'Automatic (sing-box + Xray)');
+  String get coreAutoDetail => pick(
+    'sing-box با کانفیگ پیش‌فرض یا انتخابی شما وصل می‌شود؛ اگر مسیر واقعی جواب نداد، همان سرور با موتور Xray دوباره امتحان می‌شود.',
+    'sing-box connects with your default or selected route; when it cannot carry real traffic, the same node is retried through Xray.',
+  );
   String get coreSingbox => 'sing-box';
   String get coreXray => 'Xray';
   String get coreTor => 'Tor';
@@ -613,6 +618,10 @@ class AppStrings {
       AppErrorKind.xrayFailed => pick(
         'مسیر Xray به درخواست HTTPS پاسخ نداد. یک سرور سازگار دیگر انتخاب کنید.',
         'Xray did not complete the HTTPS check. Select another compatible server.',
+      ),
+      AppErrorKind.noConnectivity => pick(
+        'اتصال برقرار شد ولی هیچ بایتی از تونل عبور نکرد. سرور، پروتکل یا شبکه را عوض کنید؛ برنامه عمداً «متصل» نمایش نمی‌دهد.',
+        'The core came up but no traffic left the tunnel. Change the server, protocol or network; the app deliberately does not show "connected".',
       ),
       AppErrorKind.coreUnavailable => pick(
         'هسته انتخاب‌شده در دسترس نیست یا نمی‌تواند این سرور را اجرا کند.',

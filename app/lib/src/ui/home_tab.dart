@@ -170,11 +170,6 @@ class HomeTab extends StatelessWidget {
                       0xFF8324D7,
                     ),
                     (
-                      CoreKind.xray,
-                      Icons.signal_cellular_alt_rounded,
-                      0xFFB343CD,
-                    ),
-                    (
                       CoreKind.aether,
                       Icons.public_rounded,
                       0xFF4CC9F0,
@@ -188,8 +183,6 @@ class HomeTab extends StatelessWidget {
                       title: coreTitle(core, s),
                       subtitle: c.core == core
                           ? s.pick('هستهٔ انتخابی', 'Selected core')
-                          : core == CoreKind.xray && !c.xrayAvailable
-                          ? s.pick('در دسترس نیست', 'Unavailable')
                           : core == CoreKind.aether && !c.aetherAvailable
                           ? s.pick('در دسترس نیست', 'Unavailable')
                           : s.pick('انتخاب هسته', 'Tap to select'),
@@ -207,6 +200,8 @@ class HomeTab extends StatelessWidget {
                               AetherProtocol.gool => 'gool',
                               AetherProtocol.mim => 'MiM',
                             }
+                          : core == CoreKind.singbox && c.isConnected
+                          ? c.activeEngine
                           : core == c.core && c.supportsFeeds
                           ? c.source?.name ?? 'arsalanConfs'
                           : '—',
@@ -217,7 +212,6 @@ class HomeTab extends StatelessWidget {
                         if (c.core == core) {
                           onOpenSettings();
                         } else if (c.isConnected ||
-                            core == CoreKind.xray && !c.xrayAvailable ||
                             core == CoreKind.aether && !c.aetherAvailable) {
                           pickCore(context, c, s);
                         } else {

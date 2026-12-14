@@ -17,6 +17,7 @@ enum AppErrorKind {
   coreUnavailable,
   aetherFailed,
   xrayFailed,
+  noConnectivity,
   chainIncomplete,
   nodeSelect,
   reload,

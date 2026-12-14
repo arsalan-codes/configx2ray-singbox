@@ -10,7 +10,7 @@ import '../vpn_controller.dart';
 import '../aether_core.dart';
 
 String coreTitle(CoreKind core, AppStrings s) => switch (core) {
-  CoreKind.singbox => s.coreSingbox,
+  CoreKind.singbox => s.coreAuto,
   CoreKind.xray => s.coreXray,
   CoreKind.aether => s.coreAether,
   CoreKind.tor => s.coreTor,
@@ -63,24 +63,22 @@ Future<void> pickCore(
                 : null,
           ),
           for (final k in CoreKind.values)
-            ListTile(
-              title: Text(coreTitle(k, s)),
-              leading: Icon(
-                c.core == k
-                    ? Icons.radio_button_checked
-                    : Icons.radio_button_off,
+            if (k != CoreKind.xray)
+              ListTile(
+                title: Text(coreTitle(k, s)),
+                leading: Icon(
+                  c.core == k
+                      ? Icons.radio_button_checked
+                      : Icons.radio_button_off,
+                ),
+                subtitle: k == CoreKind.singbox
+                    ? Text(s.coreAutoDetail)
+                    : k == CoreKind.aether && !c.aetherAvailable
+                    ? Text(s.coreAetherMissing)
+                    : null,
+                enabled: !c.busy && !c.fetching && !c.isTransitioning,
+                onTap: () => Navigator.pop(context, k),
               ),
-              subtitle: k == CoreKind.aether && !c.aetherAvailable
-                  ? Text(s.coreAetherMissing)
-                  : k == CoreKind.xray && !c.xrayAvailable
-                  ? Text(s.coreXrayMissing)
-                  : null,
-              enabled:
-                  !c.busy &&
-                  !c.fetching &&
-                  !c.isTransitioning,
-              onTap: () => Navigator.pop(context, k),
-            ),
         ],
       ),
     ),

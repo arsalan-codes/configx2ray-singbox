@@ -8,12 +8,24 @@ DoomVpn workspace is a separate implementation.
 
 | Core | Setup |
 | --- | --- |
-| sing-box | Bundled on Android and Windows |
-| Xray | Bundled for Android arm64 and x86_64 and in the Windows release package. Development builds on Windows may use `DOOM_XRAY_BIN`. |
+| Automatic (sing-box + Xray) | One option, two engines. sing-box starts with your default or selected route; if that route cannot move real traffic the same node is retried through Xray. Both are bundled. |
+| Xray | Used automatically inside the option above. Android arm64/x86_64 and the Windows package carry it; development builds on Windows may use `DOOM_XRAY_BIN`. |
 | Tor | Android starts Tor in a separate process and waits for its first circuit and SOCKS listener. Windows release packages include a checksum-pinned Tor expert bundle. Both show bootstrap progress. |
 | Psiphon | Bundled on Windows x64 and Android ARM64/ARMv7 devices with 4 KiB pages. Public settings and verified server entries are included. Importing custom settings is optional. |
 | Aether | Bundled on Windows x64 and on Android arm64-v8a, armeabi-v7a and x86_64. Runs the pinned Aether (WARP) executable as a local SOCKS5 sidecar; sing-box keeps TUN, DNS and routing. |
 | Custom | Enter the address and port of a SOCKS5 proxy that supports unauthenticated connections. |
+
+### "Connected" means traffic actually flows
+
+A core can open a listener long before its upstream works: Tor before a circuit,
+Aether before registration, a dead subscription node behind sing-box's selector.
+The connect flow therefore finishes with a real HTTPS request through the
+engine's mixed inbound (`127.0.0.1:2080`), with the engine controller's own
+delay probe as a second signal. Only after one of them answers does the app
+show **connected**; otherwise it reports "the core came up but no traffic left
+the tunnel" and stops the engine. Tor and Aether also prove the SOCKS CONNECT
+handshake inside their own startup, and the local-proxy scan accepts a custom
+proxy only when it completes a CONNECT.
 
 ### Aether
 
@@ -49,6 +61,21 @@ Choose **Servers only** and add at least two different subscription servers,
 or select **Tor** or **Psiphon** and add one or more servers. The list runs
 from entry to exit. Use the up arrow to change the order. The same editor
 appears in Locations. The destination sees the last server's exit IP.
+
+### Tor
+
+The Android build binds the bundled Tor service; the Windows package runs the
+pinned `tor.exe` with its own `DataDirectory`. Both report bootstrap progress and
+hand over a SOCKS port only after Tor reports a built circuit, and the client
+then completes a SOCKS CONNECT to `cp.cloudflare.com:443` before the core counts
+as ready. Without that handshake a listening, unconnected Tor would look like a
+working tunnel.
+
+Bridges are configured under **Settings → Proxy core → Tor**. Direct, vanilla,
+obfs2/3/4, snowflake, webtunnel, meek_lite and scramblesuit are accepted; the
+non-vanilla modes run the bundled `lyrebird.exe` on Windows and
+`libdoom_pt.so` on Android. Public bridge addresses expire, so a line that
+connected last month can legitimately fail.
 
 Tor uses the bundled service. Development builds without the Windows Tor bundle
 can use a local Tor listener on port 9050 or 9150. Psiphon uses the default

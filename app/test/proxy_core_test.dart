@@ -58,6 +58,42 @@ void main() {
     expect(await const LocalProxyCore(host: '', port: 0).isReachable(), isFalse);
   });
 
+  test('a connect test proves the upstream, not just the listener', () async {
+    final server = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+    addTearDown(server.close);
+    var accepted = true;
+    final subscription = server.listen((socket) {
+      var stage = 0;
+      socket.listen((chunk) async {
+        if (stage == 0) {
+          // Greeting: answer with "no authentication required".
+          stage = 1;
+          socket.add([5, 0]);
+          await socket.flush();
+          return;
+        }
+        if (stage == 1) {
+          // CONNECT request: reply with success or "connection refused".
+          stage = 2;
+          socket.add(accepted ? [5, 0, 0, 1, 127, 0, 0, 1] : [5, 5, 0, 1, 0, 0, 0, 0]);
+          await socket.flush();
+          socket.destroy();
+        }
+      });
+    });
+    addTearDown(subscription.cancel);
+
+    final proxy = LocalProxyCore(host: '127.0.0.1', port: server.port);
+    expect(await proxy.connectTest(), isTrue);
+    accepted = false;
+    expect(await proxy.connectTest(), isFalse);
+    expect(
+      await const LocalProxyCore(host: '127.0.0.1', port: 1)
+          .connectTest(timeout: const Duration(milliseconds: 300)),
+      isFalse,
+    );
+  });
+
   test('HTTP outbounds use CONNECT and tunnel DNS through the proxy', () {
     final profile = jsonDecode(LocalProxyCore.singboxProfile(
       port: 8080,

@@ -600,12 +600,6 @@ class _CoreTileState extends State<_CoreTile> {
       CoreKind.aether => controller.aetherAvailable
           ? strings.coreAetherReady
           : strings.coreAetherMissing,
-      CoreKind.xray when Platform.isAndroid => controller.xrayAvailable
-          ? strings.coreAndroidXray
-          : strings.coreAndroidUnsupported,
-      CoreKind.xray => controller.xrayAvailable
-          ? strings.coreXrayReady
-          : strings.coreXrayMissing,
       CoreKind.tor when controller.bundledTor => strings.coreAndroidTor,
       CoreKind.tor => available ? strings.coreTorReady : strings.coreTorMissing,
       CoreKind.psiphon when controller.psiphonAvailable => strings.coreAndroidPsiphon,
@@ -615,7 +609,9 @@ class _CoreTileState extends State<_CoreTile> {
               'This Psiphon build is unsupported on your device.'),
       CoreKind.psiphon => available ? strings.corePsiphonReady : strings.corePsiphonMissing,
       CoreKind.customProxy => strings.coreCustomHint,
-      _ => strings.coreSingboxHint,
+      CoreKind.singbox when controller.isConnected =>
+        '${controller.activeEngine} · ${strings.coreAutoDetail}',
+      _ => strings.coreAutoDetail,
     };
 
     return Padding(
@@ -657,11 +653,7 @@ class _CoreTileState extends State<_CoreTile> {
               items: [
                 DropdownMenuItem(
                   value: CoreKind.singbox,
-                  child: Text(strings.coreSingbox),
-                ),
-                DropdownMenuItem(
-                  value: CoreKind.xray,
-                  child: Text(strings.coreXray),
+                  child: Text(strings.coreAuto),
                 ),
                 DropdownMenuItem(
                   value: CoreKind.aether,

@@ -1,4 +1,4 @@
-import 'dart:async';
+﻿import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -20,7 +20,7 @@ enum AetherScan { turbo, balanced, thorough, verified, ironclad }
 /// User choices that change Aether's command line.
 ///
 /// Kept small on purpose: the defaults work on most networks, and the extra
-/// switches cover the two cases users actually hit — UDP being throttled
+/// switches cover the two cases users actually hit â€” UDP being throttled
 /// ([http2]) and a firewall resetting the TLS handshake ([strict]).
 class AetherOptions {
   const AetherOptions({
@@ -247,7 +247,7 @@ class AetherCore {
       // A greeting only proves that the listener exists. A SOCKS CONNECT has
       // to succeed too, otherwise the app would report a tunnel that Aether
       // has not actually finished carrying traffic over.
-      if (await _socksConnectWorks(port) &&
+      if (await proxy.connectTest(timeout: const Duration(seconds: 2)) &&
           !exited &&
           identical(_process, process)) {
         ready = true;
@@ -262,48 +262,6 @@ class AetherCore {
     );
   }
 
-  /// Issues a SOCKS5 CONNECT through Aether to a well-known HTTPS host.
-  ///
-  /// Only TCP is carried here, so no TLS stack or HTTP client is involved; the
-  /// SOCKS success reply is the signal that the tunnel accepted real traffic.
-  Future<bool> _socksConnectWorks(int port) async {
-    Socket? socket;
-    StreamIterator<List<int>>? iterator;
-    try {
-      socket = await Socket.connect(
-        InternetAddress.loopbackIPv4,
-        port,
-        timeout: const Duration(milliseconds: 500),
-      );
-      iterator = StreamIterator<List<int>>(socket);
-      socket.add(const [5, 1, 0]);
-      final greeting = await _readExact(iterator, 2);
-      if (greeting == null || greeting[0] != 5 || greeting[1] != 0) {
-        return false;
-      }
-      final host = utf8.encode('www.gstatic.com');
-      // SOCKS5 carries the port as two bytes; 443 is 0x01 0xBB.
-      socket.add([5, 1, 0, 3, host.length, ...host, 0x01, 0xBB]);
-      final reply = await _readExact(iterator, 4);
-      return reply != null && reply[0] == 5 && reply[1] == 0;
-    } catch (_) {
-      return false;
-    } finally {
-      await iterator?.cancel();
-      socket?.destroy();
-    }
-  }
-
-  Future<List<int>?> _readExact(StreamIterator<List<int>> iterator, int count) async {
-    final bytes = <int>[];
-    while (bytes.length < count) {
-      if (!await iterator.moveNext().timeout(const Duration(seconds: 3))) {
-        return null;
-      }
-      bytes.addAll(iterator.current);
-    }
-    return bytes;
-  }
 
   void _remember(String line) {
     final trimmed = line.trim();

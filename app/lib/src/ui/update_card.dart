@@ -143,7 +143,10 @@ class UpdateCard extends StatelessWidget {
 
   static String _errorText(String? code, AppStrings strings) {
     return switch (code) {
-      'incompatible' => strings.pick('نسخه یا امضای بسته با برنامهٔ نصب‌شده سازگار نیست.', 'The package version or signing certificate is incompatible.'),
+      'incompatible' => strings.pick(
+        'این بسته با نسخهٔ نصب‌شده سازگار نیست (اغلب به‌خاطر تفاوت کلید امضا). برنامه را حذف کنید و بستهٔ جدید را دستی از صفحهٔ انتشار نصب کنید؛ تنظیمات را قبلاً پشتیبان بگیرید.',
+        'This package cannot install over the current app, usually because the signing key changed. Uninstall DOOM VPN, back up your settings first, then install the new package manually from the release page.',
+      ),
       'install_permission' => strings.installPermission,
       'not_writable' => strings.notWritable,
       'missing_asset' => strings.updateUnavailableForDevice,

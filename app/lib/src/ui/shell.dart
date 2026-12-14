@@ -221,8 +221,8 @@ class _Startup extends StatelessWidget {
       ConnectionStep.tor => s.pick('ساخت مسیر Tor', 'Building Tor circuit'),
       ConnectionStep.psiphon => s.pick('برقراری تونل سایفون', 'Connecting to Psiphon'),
       ConnectionStep.aether => s.pick('یافتن مسیر Aether', 'Discovering an Aether route'),
-      ConnectionStep.xray => s.pick('راه‌اندازی Xray · تلاش $attempt', 'Starting Xray · attempt $attempt'),
-      ConnectionStep.verifying => s.pick('بررسی مسیر Xray · تلاش $attempt', 'Testing Xray · attempt $attempt'),
+      ConnectionStep.xray => s.pick('آماده‌سازی موتور Xray · تلاش $attempt', 'Preparing the Xray engine · attempt $attempt'),
+      ConnectionStep.verifying => s.pick('بررسی عبور ترافیک واقعی', 'Checking that traffic really flows'),
       ConnectionStep.tunnel => s.pick('فعال‌سازی VPN', 'Starting VPN'),
     };
     return Material(

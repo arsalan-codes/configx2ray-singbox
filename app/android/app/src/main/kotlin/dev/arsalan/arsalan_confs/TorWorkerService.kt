@@ -53,7 +53,9 @@ class TorWorkerService : TorService() {
         override fun onReceive(context: Context, intent: Intent) {
             when {
                 intent.action == ACTION_ERROR -> failed = true
-                intent.getStringExtra(EXTRA_STATUS) == STATUS_ON -> ready = true
+                // STATUS_ON only means the daemon is up; the control port still
+                // has to report a built circuit before a port may be handed out.
+                intent.getStringExtra(EXTRA_STATUS) == STATUS_ON -> Unit
                 intent.getStringExtra(EXTRA_STATUS) in listOf(STATUS_OFF, STATUS_STOPPING) -> failed = true
             }
             report()

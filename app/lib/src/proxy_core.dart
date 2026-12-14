@@ -1,3 +1,4 @@
+﻿import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -27,6 +28,56 @@ class LocalProxyCore {
   );
 
   String get authority => host.contains(':') ? '[$host]:$port' : '$host:$port';
+
+  /// Proves that the proxy accepts a real connection to [destination].
+  ///
+  /// [isReachable] only reads the SOCKS greeting, which a listener answers
+  /// before it has a working upstream: Tor before its first circuit, Aether
+  /// before its tunnel, a custom proxy before its own outbound is up. This
+  /// method completes the CONNECT handshake instead, so a false "connected"
+  /// state cannot survive it.
+  Future<bool> connectTest({
+    Duration timeout = const Duration(milliseconds: 2500),
+    String host_ = 'cp.cloudflare.com',
+    int port_ = 443,
+  }) async {
+    if (host.isEmpty || port <= 0 || port > 65535) return false;
+    Socket? socket;
+    _SocketReader? reader;
+    try {
+      socket = await Socket.connect(host, port, timeout: timeout);
+      if (protocol == LocalProxyProtocol.http) {
+        socket.write('CONNECT $host_:$port_ HTTP/1.1\r\n'
+            'Host: $host_:$port_\r\n\r\n');
+        final received = <int>[];
+        return await socket.timeout(timeout).any((chunk) {
+          received.addAll(chunk);
+          final end = received.indexOf(10);
+          if (end < 0 && received.length < 1024) return false;
+          final status = end < 0 ? '' : latin1.decode(received.take(end).toList());
+          return RegExp(r'^HTTP/1\.[01] 200(?: |\r|$)').hasMatch(status);
+        }).timeout(timeout);
+      }
+      // One reader for the whole exchange: a Socket stream accepts a single
+      // subscription, so a second listen would fail with StateError.
+      reader = _SocketReader(socket);
+      socket.add(const [5, 1, 0]);
+      final greeting = await reader.read(2, timeout);
+      if (greeting == null || greeting[0] != 5 || greeting[1] != 0) return false;
+      final name = utf8.encode(host_);
+      socket.add([
+        5, 1, 0, 3, name.length, ...name,
+        (port_ >> 8) & 0xFF, port_ & 0xFF,
+      ]);
+      final reply = await reader.read(4, timeout);
+      return reply != null && reply[0] == 5 && reply[1] == 0;
+    } catch (_) {
+      return false;
+    } finally {
+      await reader?.close();
+      socket?.destroy();
+    }
+  }
 
   /// Requires a SOCKS5 greeting or a successful HTTP CONNECT response.
   Future<bool> isReachable({
@@ -166,4 +217,62 @@ class LocalProxyCore {
       },
     });
   }
+}
+
+/// Buffered reader over a single-subscription socket stream.
+///
+/// A [Socket] stream can only be listened to once, so a SOCKS handshake that
+/// needs two reads must share one subscription. Cancelling that subscription
+/// would close the connection, hence [close] is only called when the socket is
+/// about to be destroyed anyway.
+class _SocketReader {
+  _SocketReader(Socket socket) {
+    _subscription = socket.listen(
+      (chunk) {
+        _buffer.addAll(chunk);
+        final waiter = _waiter;
+        _waiter = null;
+        waiter?.complete();
+      },
+      onError: (Object _) {
+        _finished = true;
+        final waiter = _waiter;
+        _waiter = null;
+        waiter?.complete();
+      },
+      onDone: () {
+        _finished = true;
+        final waiter = _waiter;
+        _waiter = null;
+        waiter?.complete();
+      },
+    );
+  }
+
+  late final StreamSubscription<List<int>> _subscription;
+  final _buffer = <int>[];
+  Completer<void>? _waiter;
+  bool _finished = false;
+
+  Future<List<int>?> read(int count, Duration timeout) async {
+    while (_buffer.length < count) {
+      if (_finished) return null;
+      if (_waiter == null) {
+        final completer = Completer<void>();
+        _waiter = completer;
+        try {
+          await completer.future.timeout(timeout);
+        } on TimeoutException {
+          return null;
+        }
+      } else {
+        await _waiter!.future.timeout(timeout, onTimeout: () {});
+      }
+    }
+    final result = _buffer.sublist(0, count);
+    _buffer.removeRange(0, count);
+    return result;
+  }
+
+  Future<void> close() => _subscription.cancel();
 }
