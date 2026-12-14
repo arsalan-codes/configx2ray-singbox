@@ -97,24 +97,34 @@ checks as skipped; the gateway and client are not verified on Windows.
   Windows protects both helper executables from re-entering the tunnel.
   "Connected" is gated on a real HTTPS request through the engine's mixed
   inbound (`TunnelProbe`), with the engine controller's delay probe as a second
-  signal; a core that only opened a listener is reported as no connectivity
-  instead. Tor additionally requires a built circuit and a successful SOCKS
-  CONNECT, and Windows Tor, Xray, Aether and a full `Aether → server` chain were
-  exercised against live endpoints on this machine: Tor bootstrapped to 100 %
-  and `check.torproject.org` reported `IsTor: true`, Xray carried traffic for two
-  mapped nodes, Aether reported `warp=on`, the chain profile builder plus the
-  real Aether sidecar and sing-box carried traffic to a subscription server, and
-  sing-box answered `204` through a subscribed node. The Android runtime (core
-  execution, VpnService routing, per-app exclusion) is still compile-verified
-  only because no device or emulator is available here, and Psiphon's live
-  tunnel (with or without the Aether upstream) is untested because its brokers
-  are unreachable from this machine; its configuration path is covered by unit
-  tests. `flutter analyze` is clean (aside from pre-existing style infos) and all
-  app tests pass, including live tests gated behind environment variables
-  (`DOOM_AETHER_BIN`, `DOOM_XRAY_BIN`, `DOOM_SINGBOX_BIN`, `DOOM_TEST_PROFILE`).
-  Previous releases shipped as `app/release/DoomVpn-0.5.0.*` through
-  `DoomVpn-0.6.6.*` and `app-v0.6.7`, `app-v0.7.0`, `app-v0.8.0`,
-  `app-v0.8.1` on GitHub.
+  signal. The probe distinguishes "no listener" from "listener without traffic":
+  an engine that hides its loopback inbound is kept and marked unverified instead
+  of disconnected. Tor additionally requires a built circuit and a successful
+  SOCKS CONNECT. 0.8.3 fixed the two connectivity regressions seen on a real
+  phone: the engine profile converted url-test groups into selectors pinned to
+  the first member (a dead WireGuard endpoint in the live feed), so automatic
+  mode sat on a node that could not carry a packet; groups stay url-test and a
+  failed route is recovered by selecting a group and then single nodes inside the
+  running VPN. Local-proxy profiles (Aether, Tor, Psiphon, chains) no longer
+  advertise IPv6, answer DNS with `ipv4_only` and reject IPv6/UDP, which is what
+  made v6-first apps such as Telegram hang on Aether while Instagram worked.
+  Windows Tor, Xray, Aether, a full `Aether → server` chain and the automatic
+  core were exercised against live endpoints on this machine: Tor bootstrapped to
+  100 % and `check.torproject.org` reported `IsTor: true`, Xray carried traffic
+  for two mapped nodes, Aether reported `warp=on`, the chain profile builder plus
+  the real Aether sidecar and sing-box carried traffic to a subscription server,
+  the Aether-based local profile answered `204` over IPv4 and refused an IPv6
+  destination in 26 ms, and sing-box through `fast`/`auto`/`gemini` answered
+  `204` after the profile fix. The Android runtime (core execution, VpnService
+  routing, per-app exclusion) is still compile-verified only because no device or
+  emulator is available here, and Psiphon's live tunnel (with or without the
+  Aether upstream) is untested because its brokers are unreachable from this
+  machine; its configuration path is covered by unit tests. `flutter analyze` is
+  clean (aside from pre-existing style infos) and all app tests pass, including
+  live tests gated behind environment variables (`DOOM_AETHER_BIN`,
+  `DOOM_XRAY_BIN`, `DOOM_SINGBOX_BIN`, `DOOM_TEST_PROFILE`). Previous releases
+  shipped as `app/release/DoomVpn-0.5.0.*` through `DoomVpn-0.6.6.*` and
+  `app-v0.6.7`, `app-v0.7.0`, `app-v0.8.0`, `app-v0.8.1` on GitHub.
 - The generator now deduplicates identical nodes before publishing
   (`outboundIdentity`). A full pipeline run is needed to put that into the live
   feed; a `--build-only` run must not be used for that because it skips the
