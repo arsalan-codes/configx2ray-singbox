@@ -13,7 +13,12 @@ import shutil
 import sys
 import subprocess
 from tempfile import TemporaryDirectory
-from prepare_android_cores import PSIPHON_SHA256, PSIPHON_VERSION, download
+from prepare_android_cores import (
+    PSIPHON_SHA256,
+    PSIPHON_VERSION,
+    download,
+    verify as verify_download,
+)
 from zipfile import BadZipFile, ZIP_DEFLATED, ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -56,7 +61,14 @@ def version():
     ).groups()
 
 
-def package_windows(build, destination, archive, *, include_psiphon=True):
+def package_windows(
+    build,
+    destination,
+    archive,
+    *,
+    include_psiphon=True,
+    psiphon_archive=None,
+):
     app_version, _ = version()
     for name in ("DoomVpn.exe", "flutter_windows.dll", "data/app.so"):
         if not (build / name).is_file():
@@ -114,12 +126,18 @@ def package_windows(build, destination, archive, *, include_psiphon=True):
                 "https://www.torproject.org/download/tor/\n",
             )
             if include_psiphon:
-                package = download(
-                    temp,
-                    "Psiphon-Client-Library.zip",
-                    "Psiphon-Labs/psiphon-tunnel-core",
-                    PSIPHON_VERSION,
-                    PSIPHON_SHA256,
+                # A pre-downloaded archive keeps an offline or flaky build
+                # reproducible; its hash is checked like the downloaded copy.
+                package = (
+                    verify_download(psiphon_archive, PSIPHON_SHA256)
+                    if psiphon_archive is not None
+                    else download(
+                        temp,
+                        "Psiphon-Client-Library.zip",
+                        "Psiphon-Labs/psiphon-tunnel-core",
+                        PSIPHON_VERSION,
+                        PSIPHON_SHA256,
+                    )
                 )
                 with ZipFile(package) as client:
                     bundle.writestr(
@@ -372,6 +390,7 @@ def main():
     windows.add_argument("--build", type=Path, required=True)
     windows.add_argument("--assets", type=Path, required=True)
     windows.add_argument("--xray-archive", type=Path)
+    windows.add_argument("--psiphon-archive", type=Path)
     for name in ("prepare-feed", "verify-android"):
         command = commands.add_parser(name)
         command.add_argument("--assets", type=Path, required=True)
@@ -391,6 +410,7 @@ def main():
                 args.assets.resolve(),
                 args.xray_archive,
                 include_psiphon=not args.without_psiphon,
+                psiphon_archive=args.psiphon_archive,
             )
         elif args.command == "verify-published":
             verify_published(args.feed)

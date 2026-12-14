@@ -1748,9 +1748,15 @@ class VpnController extends ChangeNotifier {
           }
         }
       }
-      if (active()) _error = const AppError(AppErrorKind.nodeSelect);
+      // Not finding a better node is not an error while the current route is
+      // already verified: the user is connected, this was only an optimisation.
+      if (active() && !_tunnelConfirmed) {
+        _error = const AppError(AppErrorKind.nodeSelect);
+      }
     } catch (_) {
-      if (active()) _error = const AppError(AppErrorKind.nodeSelect);
+      if (active() && !_tunnelConfirmed) {
+        _error = const AppError(AppErrorKind.nodeSelect);
+      }
     } finally {
       if (epoch == _choiceEpoch) {
         _choosing = false;
