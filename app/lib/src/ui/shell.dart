@@ -160,7 +160,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
                             size: 17,
                           )),
                           onChanged:
-                              stopping || (!controller.canConnect && !connecting)
+                              stopping || (!on && !controller.canConnect)
                               ? null
                               : (enable) {
                                   if (!enable) {

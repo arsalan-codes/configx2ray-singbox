@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
@@ -95,7 +96,7 @@ class SubscriptionRepository {
 
   static const _cacheProfileId = 1;
 
-  Future<ProfileBundle> loadRemote({Feed? source}) async {
+  Future<ProfileBundle> loadRemote({Feed? source, Future<void>? abort}) async {
     if (source != null && source.local) {
       final stored = await readCachedProfile(source: source);
       if (stored == null)
@@ -114,9 +115,16 @@ class SubscriptionRepository {
         !(source == null && uri.isScheme('http') || uri.isScheme('https'))) {
       throw const SubscriptionException(AppError(AppErrorKind.invalidUrl));
     }
+    // A trickle of bytes can evade per-packet timeouts indefinitely.
+    final deadline = Completer<void>();
+    final limit = Timer(const Duration(seconds: 35), () => deadline.complete());
+    final cancelled = Future.any<void>([
+      deadline.future,
+      if (abort != null) abort,
+    ]);
     try {
       final response = await _client
-          .send(http.Request('GET', uri))
+          .send(http.AbortableRequest('GET', uri, abortTrigger: cancelled))
           .timeout(const Duration(seconds: 20));
       if (response.statusCode < 200 || response.statusCode >= 300) {
         await response.stream.listen(null).cancel();
@@ -142,6 +150,8 @@ class SubscriptionRepository {
       rethrow;
     } catch (_) {
       throw const SubscriptionException(AppError(AppErrorKind.network));
+    } finally {
+      limit.cancel();
     }
   }
 

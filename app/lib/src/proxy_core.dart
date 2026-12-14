@@ -126,8 +126,7 @@ class LocalProxyCore {
   /// packets from these exact executables on TUN may use the bootstrap route.
   ///
   /// A chain that stacks Aether and Psiphon needs more than one entry: the
-  /// Aether sidecar dials out itself, and the in-process Psiphon library runs
-  /// inside the app executable.
+  /// Aether sidecar and the Psiphon worker have separate sockets.
   static String protectHelper(
     String profile,
     Object executables, {

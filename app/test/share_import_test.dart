@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'package:arsalan_confs/src/vpn_controller.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'package:arsalan_confs/src/models/server_info.dart';
@@ -25,6 +27,32 @@ Future<void> validate(String config) async {
 }
 
 void main() {
+  test(
+    'cancel interrupts a stalled subscription and skips subsequent downloads',
+    () async {
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      addTearDown(() => server.close(force: true));
+      final received = Completer<void>();
+      var hits = 0;
+      server.listen((request) {
+        hits++;
+        if (!received.isCompleted) received.complete();
+      });
+      final repo = SubscriptionRepository(
+        url: 'http://127.0.0.1:${server.port}/',
+      );
+      final c = VpnController(repository: repo);
+      addTearDown(c.dispose);
+      final batch = c.importFeeds([null, null]);
+      await received.future.timeout(const Duration(seconds: 5));
+      expect(c.importing, isTrue);
+      c.cancelImport();
+      expect(await batch.timeout(const Duration(seconds: 1)), 0);
+      expect(hits, 1);
+      expect(c.canConnect, isTrue);
+      expect(c.error, isNull);
+    },
+  );
   const uuid = '13ee2ea9-754b-4c08-b31a-a27b713a241e';
   final key = base64Encode(List.generate(32, (i) => i));
   final pub = base64Encode(List.generate(32, (i) => i + 10));

@@ -206,29 +206,42 @@ class _PsiphonState extends State<PsiphonSettings> {
                               ],
                             ),
                           ),
-                          ListTile(
-                            title: Text(s.pick('پروتکل', 'Protocol*')),
-                            trailing: DropdownButtonHideUnderline(
-                              child: DropdownButton<PsiMode>(
-                                key: const ValueKey('psi-mode'),
-                                value: mode,
-                                dropdownColor: const Color(0xff2b2e35),
-                                borderRadius: BorderRadius.circular(14),
-                                items: [
-                                  for (final v in PsiMode.values)
-                                    DropdownMenuItem(
-                                      value: v,
-                                      child: Text(
-                                        v.name,
-                                        style: const TextStyle(fontSize: 14),
-                                      ),
-                                    ),
-                                ],
-                                onChanged: (v) => setState(() {
-                                  mode = v!;
-                                  error = null;
-                                }),
-                              ),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 4,
+                            ),
+                            child: Wrap(
+                              alignment: WrapAlignment.spaceBetween,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              spacing: 12,
+                              children: [
+                                Text(s.pick('پروتکل', 'Protocol*')),
+                                DropdownButtonHideUnderline(
+                                  child: DropdownButton<PsiMode>(
+                                    key: const ValueKey('psi-mode'),
+                                    value: mode,
+                                    dropdownColor: const Color(0xff2b2e35),
+                                    borderRadius: BorderRadius.circular(14),
+                                    items: [
+                                      for (final v in PsiMode.values)
+                                        DropdownMenuItem(
+                                          value: v,
+                                          child: Text(
+                                            v.name,
+                                            style: const TextStyle(
+                                              fontSize: 14,
+                                            ),
+                                          ),
+                                        ),
+                                    ],
+                                    onChanged: (v) => setState(() {
+                                      mode = v!;
+                                      error = null;
+                                    }),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                           SwitchListTile(

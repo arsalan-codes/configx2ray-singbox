@@ -57,9 +57,12 @@ jobs:
           $log = Join-Path $env:RUNNER_TEMP flutter-tests.log
           flutter test --reporter expanded 2>&1 | Tee-Object -FilePath $log
           $status = $LASTEXITCODE
+          if ($status -eq 0) {
+            Write-Output "::notice title=Flutter results::$(Get-Content -Path $log -Tail 1)"
+          }
           if ($status -ne 0) {
             $lines = Get-Content -Path $log |
-              Where-Object { $_ -match '\[E\]|Expected:|Actual:|Exception:|Error:|FATAL|Failed to load' } |
+              Where-Object { $_ -match '\[E\]|Expected:|Actual:|Exception:|Error:|FATAL|Failed to load|overflowed|EXCEPTION|Failed assertion|The following|Bad state|TimeoutException' } |
               Select-Object -Last 25
             foreach ($line in $lines) {
               $escaped = $line.Replace('%', '%25').Replace("`r", '%0D').Replace("`n", '%0A')
@@ -77,7 +80,7 @@ jobs:
           python scripts/prepare_app_release.py package-windows
           --build app/build/windows/x64/runner/Release --assets app/release
           ${{ !inputs.include_psiphon && '--without-psiphon' || '' }}
-      - name: Test packaged Windows Tor and Xray
+      - name: Test packaged Windows Tor, Psiphon and Xray
         working-directory: app
         shell: pwsh
         run: |

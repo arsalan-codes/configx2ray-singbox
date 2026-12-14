@@ -191,8 +191,8 @@ class HomeTab extends StatelessWidget {
                           ? s.delay(c.activeDelay)
                           : core == CoreKind.tor
                           ? c.bridges.mode
-                          : core == CoreKind.psiphon && c.protocols.isNotEmpty
-                          ? s.digits(c.protocols.length)
+                          : core == CoreKind.psiphon
+                          ? c.psi.mode.name
                           : core == CoreKind.aether
                           ? switch (c.aetherOptions.protocol) {
                               AetherProtocol.masque => 'MASQUE',
@@ -241,10 +241,14 @@ class HomeTab extends StatelessWidget {
                     ? s.pick('اشتراک‌ها', 'Subscriptions')
                     : c.usesTor
                     ? s.pick('پل‌های تور', 'Tor bridges')
+                    : c.usesPsiphon && c.psiphonSupported
+                    ? s.pick('تنظیمات سایفون', 'Psiphon settings')
                     : s.settingsTab,
                 context,
                 () {
-                  if (!c.canEditChain || !c.supportsFeeds && !c.usesTor) {
+                  if (c.canEditChain && !c.supportsFeeds && c.usesPsiphon && c.psiphonSupported) {
+                    editCore(context, c, s, 'psi');
+                  } else if (!c.canEditChain || !c.supportsFeeds && !c.usesTor) {
                     onOpenSettings();
                   } else {
                     editCore(context, c, s, c.supportsFeeds ? 'feeds' : 'tor');

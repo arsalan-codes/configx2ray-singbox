@@ -172,6 +172,13 @@ class VpnController extends ChangeNotifier {
   String _scoped(String key) => _source == null ? key : '$key.${_source!.id}';
   Feed? get _savedFeed => feeds.where((f) => f.id == _prefs?.getString(_activeKey)).firstOrNull;
 
+  Completer<void>? _importCancel;
+  bool get importing => _importCancel != null;
+  void cancelImport() {
+    final pending = _importCancel;
+    if (pending != null && !pending.isCompleted) pending.complete();
+  }
+
   Future<void> chooseFeed(Feed? feed) async {
     await importFeeds([feed]);
   }
@@ -181,16 +188,23 @@ class VpnController extends ChangeNotifier {
   Future<int> importFeeds(List<Feed?> incoming,{String? content}) async {
     if (!canEditChain || !supportsFeeds || incoming.isEmpty || incoming.length>32 ||
         incoming.any((feed)=>feed!=null && feed.core!=core.name)) return 0;
+    final cancel = _importCancel = Completer<void>();
     _fetching=true;
     _error=null;
     _notify();
     var imported=0;
     try {
-      for(final feed in incoming) {
+      for (final feed in incoming) {
+        if (cancel.isCompleted) break;
         try {
-          final bundle=content!=null && feed!=null && feed.local ?
-            await SubscriptionRepository.importText(content,feed.name) :
-            await _repository.loadRemote(source:feed).timeout(const Duration(seconds:35));
+          final task = content != null && feed != null && feed.local
+              ? SubscriptionRepository.importText(content, feed.name)
+              : _repository.loadRemote(source: feed, abort: cancel.future);
+          final bundle = await Future.any<ProfileBundle?>([
+            task,
+            cancel.future.then<ProfileBundle?>((_) => null),
+          ]);
+          if (bundle == null || cancel.isCompleted) break;
           _validateFeed(bundle);
           await _repository.writeCachedProfile(bundle.json,source:feed);
           if(feed!=null){
@@ -204,12 +218,14 @@ class VpnController extends ChangeNotifier {
           }
           imported++;
         } catch(e) {
+          if (cancel.isCompleted) break;
           if(imported==0) _error=_mapError(e);
         }
       }
       if(imported>0) _error=null;
       return imported;
     } finally {
+      _importCancel = null;
       _fetching=false;
       _notify();
     }
@@ -888,8 +904,9 @@ class VpnController extends ChangeNotifier {
     if (isLocalProxyCore) unawaited(refreshProxyAvailability());
     if (_autoConnect) {
       _autoConnectTriggered = true;
-      Future<void>.delayed(const Duration(milliseconds: 1200), () {
-        if (!isConnected && !_busy && !_manualDisconnect) {
+      Future<void>.delayed(const Duration(milliseconds: 1200), () async {
+        await _refreshFuture;
+        if (_autoConnect && !isConnected && !_busy && !_manualDisconnect) {
           unawaited(connect());
         }
       });
@@ -2823,6 +2840,7 @@ class VpnController extends ChangeNotifier {
   /// never replaces the visible error state, and a user-triggered refresh that
   /// joins a silent one promotes its failure to the UI.
   Future<void> refresh({bool silent = false}) async {
+    if (importing) return;
     final inFlight = _refreshFuture;
     if (inFlight != null) {
       if (!silent) _refreshSurfaceError = true;
@@ -2855,6 +2873,7 @@ class VpnController extends ChangeNotifier {
       // A chain is pinned for the whole session. Refresh only the catalog
       // used on the next connect, never replace a live chain by the raw feed.
       if (isConnected && !isChain) {
+        final intent = _connectIntent;
         // Keep the active core's side of the setup when the catalog updates.
         final proxy = isLocalProxyCore ? _activeProxy : null;
         if (proxy != null) {
@@ -2864,8 +2883,10 @@ class VpnController extends ChangeNotifier {
         } else {
           await _prepareNative(_profileJson);
         }
+        if (!isConnected || intent != _connectIntent) return;
         try {
-          await _engine.serviceReload();
+          await _engine.serviceReload().timeout(const Duration(seconds: 10));
+          if (intent != _connectIntent) return;
           if (core == CoreKind.singbox && _activeXrayTag == null) {
             _choiceEpoch++;
             _choosing = false;
@@ -2873,7 +2894,7 @@ class VpnController extends ChangeNotifier {
             unawaited(_switchNow());
           }
         } catch (_) {
-          if (!silent) _error = const AppError(AppErrorKind.reload);
+          if (!silent && intent == _connectIntent) _error = const AppError(AppErrorKind.reload);
         }
       }
     } catch (e) {
@@ -3351,6 +3372,7 @@ class VpnController extends ChangeNotifier {
 
   @override
   void dispose() {
+    cancelImport();
     _choiceEpoch++;
     if (Platform.isAndroid) androidCoresChannel.setMethodCallHandler(null);
     _connectIntent++;

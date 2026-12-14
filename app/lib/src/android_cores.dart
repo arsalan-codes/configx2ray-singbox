@@ -102,7 +102,7 @@ class AndroidCores {
       } catch (_) {}
     }
     final folder = Directory(p.join(files['data']!, 'public'));
-    if (withEntries) await folder.create(recursive: true);
+    await folder.create(recursive: true);
     return {
       ...files,
       'data': folder.path,

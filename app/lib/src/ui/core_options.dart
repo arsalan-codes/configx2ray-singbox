@@ -184,6 +184,7 @@ class _EditorState extends State<_Editor> {
   bool pending = false;
   @override
   void dispose() {
+    if (pending && widget.section == 'feeds') c.cancelImport();
     name.dispose();
     url.dispose();
     lines.dispose();
@@ -262,6 +263,12 @@ class _EditorState extends State<_Editor> {
                       ),
                     ),
                   if (pending) const LinearProgressIndicator(),
+                  if (pending && c.importing)
+                    TextButton.icon(
+                      icon: const Icon(Icons.stop_circle_outlined),
+                      onPressed: c.cancelImport,
+                      label: Text(s.pick('توقف دریافت اشتراک‌ها', 'Stop import')),
+                    ),
                   if (error != null)
                     Text(
                       error!,
