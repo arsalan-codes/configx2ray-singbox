@@ -120,12 +120,29 @@ class LocalProxyCore {
 
   /// A Windows helper is a separate process. Its upstream connections
   /// would re-enter TUN and recurse into its own SOCKS listener. Only
-  /// packets from this exact executable on TUN may use the bootstrap route.
-  static String protectHelper(String profile, String executable, {String? transport}) {
+  /// packets from these exact executables on TUN may use the bootstrap route.
+  ///
+  /// A chain that stacks Aether and Psiphon needs more than one entry: the
+  /// Aether sidecar dials out itself, and the in-process Psiphon library runs
+  /// inside the app executable.
+  static String protectHelper(
+    String profile,
+    Object executables, {
+    String? transport,
+  }) {
+    final paths = executables is String
+        ? <String>[executables]
+        : List<String>.from(executables as Iterable);
+    if (paths.isEmpty) return profile;
     final decoded = jsonDecode(profile) as Map<String, dynamic>;
     (decoded['outbounds'] as List).add({'type': 'direct', 'tag': 'helper-uplink'});
+    final processPath = transport == null && paths.length == 1
+        ? paths.single
+        : <String>[...paths, if (transport != null) transport];
     (decoded['route']['rules'] as List).insert(0, {
-      'inbound': 'tun-in', 'process_path': transport == null ? executable : [executable, transport], 'outbound': 'helper-uplink',
+      'inbound': 'tun-in',
+      'process_path': processPath,
+      'outbound': 'helper-uplink',
     });
     return jsonEncode(decoded);
   }

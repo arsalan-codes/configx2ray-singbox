@@ -47,3 +47,24 @@ String parsePsiphonConfig(String input, {bool windows = false}) {
     'RemoteServerListSignaturePublicKey': publicKey,
   });
 }
+
+/// Adds the local gateway that Psiphon must reach its brokers through.
+///
+/// Used by the `Aether → Psiphon` route: Aether exposes a loopback SOCKS5
+/// listener, Psiphon is told to dial out through it, and the exit is a
+/// subscription server on top. The value is injected by the app, never taken
+/// from an imported operator file.
+String withUpstreamProxy(String config, String proxyUrl) {
+  final decoded = jsonDecode(config);
+  if (decoded is! Map<String, dynamic>) throw const FormatException();
+  final proxy = Uri.tryParse(proxyUrl);
+  if (proxy == null ||
+      proxy.scheme != 'socks5' ||
+      proxy.host != '127.0.0.1' ||
+      proxy.userInfo.isNotEmpty ||
+      proxy.port < 1 ||
+      proxy.port > 65535) {
+    throw const FormatException('Invalid upstream proxy');
+  }
+  return jsonEncode({...decoded, 'UpstreamProxyURL': proxyUrl});
+}

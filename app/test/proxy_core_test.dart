@@ -94,6 +94,26 @@ void main() {
     );
   });
 
+  test('helper protection accepts several executables for a stacked gateway', () {
+    const profile = '{"inbounds":[{"type":"tun","tag":"tun-in"}],'
+        '"outbounds":[{"type":"socks","tag":"external"}],'
+        '"route":{"rules":[],"final":"external"}}';
+    final decoded = jsonDecode(
+      LocalProxyCore.protectHelper(
+        profile,
+        ['C:\\app\\aether.exe', 'C:\\app\\DoomVpn.exe'],
+        transport: 'C:\\app\\lyrebird.exe',
+      ),
+    ) as Map<String, dynamic>;
+    final rule = (decoded['route']['rules'] as List).first as Map;
+    expect(rule['process_path'], [
+      'C:\\app\\aether.exe',
+      'C:\\app\\DoomVpn.exe',
+      'C:\\app\\lyrebird.exe',
+    ]);
+    expect(rule['outbound'], 'helper-uplink');
+  });
+
   test('HTTP outbounds use CONNECT and tunnel DNS through the proxy', () {
     final profile = jsonDecode(LocalProxyCore.singboxProfile(
       port: 8080,

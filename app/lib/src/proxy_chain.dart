@@ -4,7 +4,45 @@ import 'dart:io';
 import 'models/server_info.dart';
 import 'proxy_core.dart';
 
-enum ChainEntry { servers, tor, psiphon }
+/// Local gateways that can precede the servers.
+///
+/// [aetherPsiphon] runs Psiphon *inside* Aether: Psiphon reaches its brokers
+/// through the WARP tunnel (its `UpstreamProxyURL`), and sing-box then hands
+/// the selected servers to Psiphon's SOCKS listener. The user gets
+/// Aether → Psiphon → servers in one route.
+enum ChainEntry {
+  servers,
+  tor,
+  psiphon,
+  aether,
+  aetherPsiphon;
+
+  bool get usesTor => this == tor;
+
+  bool get usesPsiphon => this == psiphon || this == aetherPsiphon;
+
+  bool get usesAether => this == aether || this == aetherPsiphon;
+
+  /// True when a local gateway must be started before sing-box.
+  bool get needsGateway => this != servers;
+
+  /// Gateways that appear as separate hops in front of the servers.
+  int get gatewayHops => switch (this) {
+    servers => 0,
+    aetherPsiphon => 2,
+    _ => 1,
+  };
+
+  /// Snapshot name usable in preferences and diagnostics.
+  String get flow => switch (this) {
+    servers => 'servers',
+    tor => 'tor',
+    psiphon => 'psiphon',
+    aether => 'aether',
+    aetherPsiphon => 'aether>psiphon',
+  };
+}
+
 
 /// Store just the ordered identities. Country-index tags change on every
 /// subscription refresh and must never silently select a different endpoint.
@@ -97,7 +135,7 @@ class ChainCatalog {
   /// The final tag is also used for HTTPS health checks, so they exercise
   /// every hop. There is deliberately no fallback route or direct outbound.
   String build(ProxyChain plan, {LocalProxyCore? gateway}) {
-    if (!accepts(plan) || (plan.entry == ChainEntry.servers) != (gateway == null)) {
+    if (!accepts(plan) || plan.entry.needsGateway != (gateway != null)) {
       throw const FormatException('Incomplete chain');
     }
     if (gateway != null &&

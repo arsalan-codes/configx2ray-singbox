@@ -46,8 +46,9 @@ void main() {
     expect(reversed['outbounds'].last['server'], first['server']);
   });
 
-  for (final entry in [ChainEntry.tor, ChainEntry.psiphon]) {
+  for (final entry in ChainEntry.values.where((value) => value.needsGateway)) {
     test('${entry.name} precedes every selected server', () {
+
       const gateway = LocalProxyCore(host: '127.0.0.1', port: 23456);
       final plan = ProxyChain(entry: entry, ids: ids);
       final saved = ProxyChain.decode(plan.encode());
@@ -71,6 +72,33 @@ void main() {
       }
     });
   }
+
+  test('gateway entries describe the flow they build', () {
+    expect(ChainEntry.servers.needsGateway, isFalse);
+    expect(ChainEntry.servers.gatewayHops, 0);
+
+    expect(ChainEntry.aether.usesAether, isTrue);
+    expect(ChainEntry.aether.usesPsiphon, isFalse);
+    expect(ChainEntry.aether.gatewayHops, 1);
+
+    // Aether then Psiphon is two hops, and both cores take part.
+    expect(ChainEntry.aetherPsiphon.usesAether, isTrue);
+    expect(ChainEntry.aetherPsiphon.usesPsiphon, isTrue);
+    expect(ChainEntry.aetherPsiphon.usesTor, isFalse);
+    expect(ChainEntry.aetherPsiphon.gatewayHops, 2);
+    expect(ChainEntry.aetherPsiphon.flow, 'aether>psiphon');
+
+    expect(ChainEntry.psiphon.usesPsiphon, isTrue);
+    expect(ChainEntry.psiphon.usesAether, isFalse);
+    expect(ChainEntry.tor.usesTor, isTrue);
+    expect(ChainEntry.tor.usesAether, isFalse);
+
+    final plan = ProxyChain(entry: ChainEntry.aetherPsiphon, ids: ids);
+    final saved = ProxyChain.decode(plan.encode());
+    expect(saved.entry, ChainEntry.aetherPsiphon);
+    expect(saved.ids, ids);
+    expect(plan.minimumServers, 1);
+  });
 
   test('tag changes survive refresh but credential changes invalidate the route', () {
     final plan = ProxyChain(ids: ids);

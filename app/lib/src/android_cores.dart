@@ -152,19 +152,29 @@ class AndroidCores {
     return LocalProxyCore(host: '127.0.0.1', port: port, label: 'Tor');
   }
 
-  Future<LocalProxyCore> startPsiphon(List<String> protocols) async {
+  Future<LocalProxyCore> startPsiphon(
+    List<String> protocols, {
+    String? upstreamProxy,
+  }) async {
     final generation = _generation;
     final files = await _configuredFiles(withEntries: true);
     if (files == null || generation != _generation) {
       throw StateError('No active Psiphon configuration.');
     }
-    final config = jsonDecode(files['config']!) as Map<String, dynamic>;
-    config.remove('LimitTunnelProtocols');
+    var config = files['config']!;
+    final decoded = jsonDecode(config) as Map<String, dynamic>;
+    decoded.remove('LimitTunnelProtocols');
     if (protocols.isNotEmpty) {
       if (!protocols.every(psiphonProtocols.contains)) throw const FormatException();
-      config['LimitTunnelProtocols'] = protocols;
+      decoded['LimitTunnelProtocols'] = protocols;
     }
-    files['config'] = jsonEncode(config);
+    config = jsonEncode(decoded);
+    if (upstreamProxy != null) {
+      // Aether is the transport: Psiphon dials its brokers through the WARP
+      // tunnel, so its tunnel is built from a censored-visible-free path.
+      config = withUpstreamProxy(config, upstreamProxy);
+    }
+    files['config'] = config;
     final start = Isolate.run(() => _startPsiphon(files));
     _startingPsiphon = start;
     _psiphonLibrary = files['library'];

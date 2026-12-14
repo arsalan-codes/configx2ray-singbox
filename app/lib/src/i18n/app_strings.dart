@@ -122,6 +122,10 @@ class AppStrings {
   String get coreTor => 'Tor';
   String get chainTitle => pick('اتصال زنجیره‌ای', 'Proxy chain');
   String get chainEdit => pick('تنظیم زنجیره', 'Edit chain');
+  String get chainAetherPsiphon => pick(
+    'Aether سپس سایفون',
+    'Aether then Psiphon',
+  );
   String get chainMissing => pick(
     'مسیر کامل نیست. هسته و سرورهای زنجیره را در تنظیمات بررسی کنید.',
     'Incomplete route. Check the gateway and servers in chain settings.',

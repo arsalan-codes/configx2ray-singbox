@@ -29,4 +29,33 @@ void main() {
       expect(() => parsePsiphonConfig(value), throwsFormatException);
     }
   });
+
+  test('an app-injected upstream proxy rides on the parsed distribution', () {
+    final parsed = parsePsiphonConfig(jsonEncode(config));
+    final withAether = jsonDecode(
+      withUpstreamProxy(parsed, 'socks5://127.0.0.1:41819'),
+    ) as Map;
+    expect(withAether['UpstreamProxyURL'], 'socks5://127.0.0.1:41819');
+    // The distribution settings survive untouched.
+    expect(withAether['SponsorId'], 'example');
+    expect(withAether['PropagationChannelId'], 'example');
+    expect(withAether['RemoteServerListURLs'], isA<List>());
+  });
+
+  test('only a loopback SOCKS5 upstream is accepted', () {
+    final parsed = parsePsiphonConfig(jsonEncode(config));
+    for (final invalid in [
+      'http://127.0.0.1:8080',
+      'socks5://192.0.2.5:1080',
+      'socks5://user:pass@127.0.0.1:1080',
+      'socks5://127.0.0.1',
+      'broken',
+    ]) {
+      expect(
+        () => withUpstreamProxy(parsed, invalid),
+        throwsFormatException,
+        reason: invalid,
+      );
+    }
+  });
 }

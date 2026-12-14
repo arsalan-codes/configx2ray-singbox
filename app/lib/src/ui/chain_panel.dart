@@ -86,8 +86,9 @@ class ChainPanel extends StatelessWidget {
     final editable = c.canEditChain;
     final nodes = c.chainCatalog.nodes;
     final missing = plan.ids.any((id) => !nodes.containsKey(id));
-    final offset = plan.entry == ChainEntry.servers ? 1 : 2;
-    final needsPsiphon = c.usesPsiphon && !c.psiphonAvailable;
+    final offset = plan.entry.gatewayHops + 1;
+    final needsPsiphon = plan.entry.usesPsiphon && !c.psiphonAvailable;
+    final needsAether = plan.entry.usesAether && !c.aetherAvailable;
     final more = nodes.keys.any((id) => !plan.ids.contains(id));
     void change(int index, {bool remove = false}) {
       final ids = plan.ids.toList();
@@ -122,23 +123,60 @@ class ChainPanel extends StatelessWidget {
             DropdownMenuItem(value: ChainEntry.servers, child: Text(s.pick('فقط سرورها', 'Servers only'))),
             DropdownMenuItem(value: ChainEntry.tor, child: Text(s.coreTor)),
             DropdownMenuItem(value: ChainEntry.psiphon, child: Text(s.corePsiphon)),
+            DropdownMenuItem(value: ChainEntry.aether, child: Text(s.coreAether)),
+            DropdownMenuItem(
+              value: ChainEntry.aetherPsiphon,
+              child: Text(s.chainAetherPsiphon),
+            ),
           ],
           onChanged: !editable ? null : (entry) {
             if (entry != null) c.saveChain(ProxyChain(entry: entry, ids: plan.ids));
           },
         ),
+        if (plan.entry == ChainEntry.aetherPsiphon) ...[
+          const SizedBox(height: 6),
+          Text(
+            s.pick(
+              'سایفون از داخل تونل Aether به بروکرهایش وصل می‌شود؛ سرور خروجی همان سرورهای فهرست زیر است.',
+              'Psiphon reaches its brokers through the Aether tunnel; the exit is still the last server below.',
+            ),
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        ],
         if (c.fetching) const LinearProgressIndicator(),
         if (plan.entry == ChainEntry.tor && c.isWindows && !c.bundledTor)
           Text(s.pick('ابتدا پروکسی محلی Tor را در ویندوز اجرا کنید.',
               'Start your local Tor SOCKS proxy on Windows first.')),
+        if (needsAether)
+          Text(
+            s.coreAetherMissing,
+            style: const TextStyle(color: AppColors.danger),
+          ),
         if (needsPsiphon)
           Text(c.psiphonSupported
               ? s.pick('در تنظیمات، پیکربندی سایفون را وارد کنید.', 'Import the Psiphon configuration in Settings.')
               : s.pick('سایفون داخلی روی این دستگاه پشتیبانی نمی‌شود.', 'Bundled Psiphon is unavailable on this device.'),
               style: const TextStyle(color: AppColors.danger)),
-        if (plan.entry != ChainEntry.servers)
-          _Hop(number: 1, title: c.usesTor ? s.coreTor : s.corePsiphon,
-              detail: s.pick('ورودی', 'Entry')),
+        if (plan.entry.usesAether)
+          _Hop(
+            number: 1,
+            title: s.coreAether,
+            detail: s.pick('ورودی WARP', 'WARP entry'),
+          ),
+        if (plan.entry.usesPsiphon)
+          _Hop(
+            number: plan.entry.usesAether ? 2 : 1,
+            title: s.corePsiphon,
+            detail: plan.entry.usesAether
+                ? s.pick('روی Aether', 'over Aether')
+                : s.pick('ورودی', 'Entry'),
+          ),
+        if (plan.entry.usesTor)
+          _Hop(
+            number: 1,
+            title: s.coreTor,
+            detail: s.pick('ورودی', 'Entry'),
+          ),
         for (var i = 0; i < plan.ids.length; i++)
           _Hop(
             number: i + offset,

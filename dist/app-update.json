@@ -1,31 +1,31 @@
 {
   "schema_version": 1,
-  "latest": "0.8.0",
+  "latest": "0.8.1",
   "minimum_supported": "0.5.0",
-  "published_at": "2026-12-14T00:55:37Z",
-  "release_url": "https://github.com/arsalan-codes/configx2ray-singbox/releases/tag/app-v0.8.0",
-  "notes_fa": "اتصال فقط پس از عبور واقعی ترافیک «متصل» نمایش داده می‌شود؛ هستهٔ خودکار sing-box و Xray، هستهٔ کامل Tor با مدار و پل، Aether (WARP) و سایفون. برای گذار از نسخه‌های قبلی اندروید یک نصب تازه لازم است.",
-  "notes_en": "Connected appears only after real traffic passes the tunnel; an automatic sing-box + Xray core with per-node fallback, complete Tor with circuit proof and bridges, Aether (WARP) and Psiphon. Android needs one fresh install when migrating.",
+  "published_at": "2026-12-14T05:40:31Z",
+  "release_url": "https://github.com/arsalan-codes/configx2ray-singbox/releases/tag/app-v0.8.1",
+  "notes_fa": "متن بزرگ سیستم دیگر چیدمان را نمی‌شکند، دکمه‌ها برای صفحه‌خوان نام‌گذاری شده‌اند و خوانایی رنگ‌های کم‌رنگ بهتر شد. اتصال همچنان فقط پس از عبور واقعی ترافیک «متصل» نشان داده می‌شود. روی اندروید یک نصب تازه لازم است.",
+  "notes_en": "Large system text no longer breaks the layout, controls carry screen-reader labels and the muted colours meet AA contrast. A connection is still shown only after real traffic passes the tunnel. Android needs one fresh install because each build uses a one-time key.",
   "platforms": {
     "android_arm64": {
-      "url": "https://github.com/arsalan-codes/configx2ray-singbox/releases/download/app-v0.8.0/DoomVpn-0.8.0-arm64-v8a.apk",
-      "sha256": "3fcaced7ad395e7b3f7bec6b0ac1c15a3d99f2081929747a67ce59e2ac89480a",
+      "url": "https://github.com/arsalan-codes/configx2ray-singbox/releases/download/app-v0.8.1/DoomVpn-0.8.1-arm64-v8a.apk",
+      "sha256": "2c985eec0b8934f2339dfc025ad3104434da27417c5457fda7aaef27d5b27184",
       "size": 81144728
     },
     "android_armv7": {
-      "url": "https://github.com/arsalan-codes/configx2ray-singbox/releases/download/app-v0.8.0/DoomVpn-0.8.0-armeabi-v7a.apk",
-      "sha256": "01838d7efd11120f656e34639b54f3f95f10d4be135304da684d412727c045cd",
-      "size": 67435289
+      "url": "https://github.com/arsalan-codes/configx2ray-singbox/releases/download/app-v0.8.1/DoomVpn-0.8.1-armeabi-v7a.apk",
+      "sha256": "5ef946e8a1de453dec5be7ddf78be0b3ea74f8bc5c641060fb895d6bfcc4aae9",
+      "size": 67431193
     },
     "android_x64": {
-      "url": "https://github.com/arsalan-codes/configx2ray-singbox/releases/download/app-v0.8.0/DoomVpn-0.8.0-x86_64.apk",
-      "sha256": "c8fe63bee56c0138268e9e20c79779aa9bcc24cb8a5f4bd0c559a02624d17e3e",
+      "url": "https://github.com/arsalan-codes/configx2ray-singbox/releases/download/app-v0.8.1/DoomVpn-0.8.1-x86_64.apk",
+      "sha256": "23d3f6884708aaa02c98c358afafce60ea350134c4b9d5b54de19334752675c8",
       "size": 77949739
     },
     "windows": {
-      "url": "https://github.com/arsalan-codes/configx2ray-singbox/releases/download/app-v0.8.0/DoomVpn-0.8.0-windows-x64.zip",
-      "sha256": "f1d5981c044efbc1e1fdb58ca345dd6e5c4bc424bfc2fecc487b55aad90e483e",
-      "size": 139931546
+      "url": "https://github.com/arsalan-codes/configx2ray-singbox/releases/download/app-v0.8.1/DoomVpn-0.8.1-windows-x64.zip",
+      "sha256": "78e727998876daadca50052924c1e9940173fcef40f57fe908218167ec597d2e",
+      "size": 139934053
     }
   }
 }

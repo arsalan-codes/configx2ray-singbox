@@ -58,9 +58,23 @@ an existing per-app allowlist can prevent these modes from starting.
 
 While disconnected, select **Settings → Proxy core → Proxy chain**.
 Choose **Servers only** and add at least two different subscription servers,
-or select **Tor** or **Psiphon** and add one or more servers. The list runs
-from entry to exit. Use the up arrow to change the order. The same editor
-appears in Locations. The destination sees the last server's exit IP.
+or pick a local gateway — **Tor**, **Psiphon**, **Aether**, or
+**Aether then Psiphon** — and add one or more servers. The list runs from entry
+to exit. Use the up arrow to change the order. The same editor appears in
+Locations. The destination sees the last server's exit IP.
+
+**Aether then Psiphon** is a real two-hop gateway. Aether starts first and
+exposes a loopback SOCKS5 listener; Psiphon is then started with
+`UpstreamProxyURL` pointing at it, so Psiphon's broker connections leave
+through the WARP tunnel. The servers on top are reached through Psiphon's own
+SOCKS listener, and sing-box only sees that last gateway. This is the route to
+use when Psiphon's brokers are blocked but Cloudflare's WARP edge is not:
+Aether carries Psiphon, Psiphon carries the exit server.
+
+The stored plan keeps only identities and the gateway name (`aether>psiphon`),
+never credentials. Every hop is TCP-only, so QUIC and UDP are rejected instead
+of leaking around the chain, and the client verifies the finished route with a
+real HTTPS request before it reports "connected".
 
 ### Tor
 

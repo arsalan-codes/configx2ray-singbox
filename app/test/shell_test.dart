@@ -334,6 +334,37 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('an Aether to Psiphon chain shows both gateway hops', (
+    tester,
+  ) async {
+    final controller = _ChainController();
+    final locale = LocaleController();
+    addTearDown(controller.dispose);
+    addTearDown(locale.dispose);
+    await locale.setLanguage(AppLanguage.en);
+    await controller.setCore(CoreKind.chain);
+    await controller.saveChain(
+      ProxyChain(
+        entry: ChainEntry.aetherPsiphon,
+        ids: controller.chainCatalog.nodes.keys.take(1).toList(),
+      ),
+    );
+    await pumpShell(
+      tester,
+      controller: controller,
+      locale: locale,
+      textScaler: const TextScaler.linear(2),
+    );
+    await tester.tap(find.text('Locations').last);
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Aether then Psiphon'), findsWidgets);
+    expect(find.text('over Aether'), findsOneWidget);
+    expect(find.text('WARP entry'), findsOneWidget);
+    // The gateways are numbered before the exit server.
+    expect(find.text('3'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('desktop and phone share a frame, switch and bottom tabs', (tester) async {
     final controller = VpnController();
     final locale = LocaleController();

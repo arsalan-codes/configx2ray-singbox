@@ -247,7 +247,7 @@ class VpnController extends ChangeNotifier {
   bool get psiphonSupported => _psiphonSupported;
   bool get usesBundledProxy => isLocalProxyCore && (usesAndroidCore || (usesTor && bundledTor) ||
       _core == CoreKind.aether ||
-      (isChain && _chain.entry == ChainEntry.psiphon) ||
+      (isChain && (_chain.entry.usesAether || _chain.entry.usesPsiphon)) ||
       (Platform.isWindows && _core == CoreKind.psiphon && psiphonAvailable));
   String? _activeXrayTag;
   bool _xrayAvailable = false;
@@ -399,17 +399,24 @@ class VpnController extends ChangeNotifier {
   ProxyChain get chain => _chain;
   ChainCatalog get chainCatalog => _chainCatalog;
   bool get isChain => _core == CoreKind.chain;
-  bool get usesTor => _core == CoreKind.tor || (isChain && _chain.entry == ChainEntry.tor);
-  bool get usesPsiphon => _core == CoreKind.psiphon ||
-      (isChain && _chain.entry == ChainEntry.psiphon);
-  bool get chainReady => _chainCatalog.accepts(_chain) &&
-      (_chain.entry != ChainEntry.psiphon || psiphonAvailable);
+  bool get usesTor =>
+      _core == CoreKind.tor || (isChain && _chain.entry.usesTor);
+  bool get usesPsiphon =>
+      _core == CoreKind.psiphon || (isChain && _chain.entry.usesPsiphon);
+  /// A chain that starts on Aether, alone or with Psiphon inside it.
+  bool get usesAetherGateway => isChain && _chain.entry.usesAether;
+  bool get chainReady =>
+      _chainCatalog.accepts(_chain) &&
+      (!_chain.entry.usesAether || aetherAvailable) &&
+      (!_chain.entry.usesPsiphon || psiphonAvailable) &&
+      (!_chain.entry.usesTor || bundledTor || Platform.isWindows);
   bool get canEditChain => !_busy && !_fetching && !isConnected &&
       !isTransitioning && !isReconnecting && !_probingReal && !_measuringAll;
 
   String get chainPath => (isConnected ? _runningPath : null) ?? [
-    if (_chain.entry == ChainEntry.tor) 'Tor',
-    if (_chain.entry == ChainEntry.psiphon) 'Psiphon',
+    if (_chain.entry.usesAether) 'Aether',
+    if (_chain.entry.usesPsiphon) 'Psiphon',
+    if (_chain.entry.usesTor) 'Tor',
     for (final id in _chain.ids) _chainCatalog.nodes[id]?.server.tag ?? '?',
   ].join(' → ');
 
@@ -451,7 +458,11 @@ class VpnController extends ChangeNotifier {
       _core == CoreKind.customProxy;
   bool get usesAndroidCore =>
       Platform.isAndroid &&
-      (_core == CoreKind.xray || _core == CoreKind.aether || usesTor || usesPsiphon);
+      (_core == CoreKind.xray ||
+          _core == CoreKind.aether ||
+          usesTor ||
+          usesPsiphon ||
+          usesAetherGateway);
   bool get psiphonAvailable => _psiphonAvailable;
   bool get localProxyAvailable => _localProxyAvailable;
   String get proxyHost => _prefs?.getString('$_kProxyHost.${_core.name}') ??
@@ -508,17 +519,23 @@ class VpnController extends ChangeNotifier {
   Future<void> _prepareNative(String json) async {
     _preparedJson = json;
     if (Platform.isWindows) {
-      final path = _core == CoreKind.aether
-          ? _aether.executable
-          : _activeXrayTag != null && _xray.executable != null
-          ? _xray.executable
-          : usesTor && _windowsTorInstalled
-          ? WindowsTor.binary
-          : usesPsiphon && usesBundledProxy
-          ? Platform.resolvedExecutable
-          : null;
-      if (path != null) json = LocalProxyCore.protectHelper(json, path,
-          transport: usesTor && _bridges.needsHelper ? WindowsTor.helper : null);
+      final aetherPath = _aether.executable;
+      final xrayPath = _xray.executable;
+      final paths = <String>[
+        if ((_core == CoreKind.aether || usesAetherGateway) &&
+            aetherPath != null)
+          aetherPath,
+        if (_activeXrayTag != null && xrayPath != null) xrayPath,
+        if (usesTor && _windowsTorInstalled) WindowsTor.binary,
+        if (usesPsiphon && usesBundledProxy) Platform.resolvedExecutable,
+      ];
+      if (paths.isNotEmpty) {
+        json = LocalProxyCore.protectHelper(
+          json,
+          paths,
+          transport: usesTor && _bridges.needsHelper ? WindowsTor.helper : null,
+        );
+      }
     }
     await _repository.prepareForEngine(json, 'arsalanConfs');
   }
@@ -1737,7 +1754,10 @@ class VpnController extends ChangeNotifier {
         _connectWatchdog?.cancel();
         return;
       }
-      final timeout = usesAether
+      final timeout = usesAetherGateway
+          // Aether (up to 180 s) and then Psiphon on top of it.
+          ? 300
+          : usesAether
           ? 210
           : usesTor
           ? 175
@@ -2126,7 +2146,7 @@ class VpnController extends ChangeNotifier {
           return;
         }
         LocalProxyCore? gateway;
-        if (plan.entry != ChainEntry.servers) {
+        if (plan.entry.needsGateway) {
           gateway = await _chainGateway();
           if (intent != _connectIntent) return;
           if (gateway == null) {
@@ -2409,6 +2429,18 @@ class VpnController extends ChangeNotifier {
   }
 
   Future<LocalProxyCore?> _chainGateway() async {
+    final entry = _chain.entry;
+    if (entry.usesAether) {
+      // Aether is either the gateway itself or the transport Psiphon rides on.
+      _stage(ConnectionStep.aether);
+      final aether = await _aether.start(
+        options: _aetherOptions,
+        onExit: () => unawaited(_lostCore()),
+      );
+      if (!entry.usesPsiphon) return aether;
+      return _startPsiphon(upstream: aether);
+    }
+    if (entry.usesPsiphon) return _startPsiphon();
     if (usesBundledProxy) return _startBundledProxy();
     if (!Platform.isWindows || !usesTor) return null;
     // Windows Tor runs outside the client. Never substitute a different
@@ -2426,6 +2458,20 @@ class VpnController extends ChangeNotifier {
       }
     }
     return null;
+  }
+
+  /// Starts Psiphon, optionally with the whole tunnel riding on [upstream].
+  Future<LocalProxyCore?> _startPsiphon({LocalProxyCore? upstream}) async {
+    _stage(ConnectionStep.psiphon);
+    if (!await _androidCores.psiphonAvailable()) return null;
+    final proxy = await _androidCores.startPsiphon(
+      _protocols,
+      upstreamProxy: upstream == null
+          ? null
+          : 'socks5://${upstream.host}:${upstream.port}',
+    );
+    // The listener must accept a CONNECT before Psiphon counts as started.
+    return await proxy.connectTest() ? proxy : null;
   }
 
   Future<LocalProxyCore?> _startBundledProxy() async {
@@ -2447,11 +2493,7 @@ class VpnController extends ChangeNotifier {
         // the CONNECT below is the proof that the circuit carries traffic.
         return await proxy.connectTest() ? proxy : null;
       }
-      _stage(ConnectionStep.psiphon);
-      if (await _androidCores.psiphonAvailable()) {
-        final proxy = await _androidCores.startPsiphon(_protocols);
-        return await proxy.connectTest() ? proxy : null;
-      }
+      return await _startPsiphon();
     } on AetherException {
       // Keep the stable reason so the connect screen can explain the failure.
       rethrow;
