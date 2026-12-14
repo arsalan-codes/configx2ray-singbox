@@ -11,6 +11,9 @@ pluginManagement {
     includeBuild("$flutterSdkPath/packages/flutter_tools/gradle")
 
     repositories {
+        // See the root build file: Central's rate limit must not decide whether
+        // the release builds.
+        maven("https://maven-central.storage-download.googleapis.com/maven2")
         google()
         mavenCentral()
         gradlePluginPortal()

@@ -1,5 +1,9 @@
 allprojects {
     repositories {
+        // Maven Central answers 429 to the CI runner's shared IP and Gradle
+        // treats that as fatal, so Google's mirror of Central is consulted
+        // first; a missing artifact falls through to the next repository.
+        maven("https://maven-central.storage-download.googleapis.com/maven2")
         google()
         mavenCentral()
         // flutter_sing_box pulls libbox (the sing-box Android core) from JitPack.
