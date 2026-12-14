@@ -1208,11 +1208,6 @@ class VpnController extends ChangeNotifier {
           _startHealthTimer();
           _connectedSince ??= DateTime.now();
           if (_foreground) _startTicker();
-          if (!_countedConnection) {
-            _countedConnection = true;
-            _successConnections++;
-            unawaited(_saveStats());
-          }
           if (_locationsVisible) unawaited(_previewLocations());
         } else if (state is ProxyStopped) {
           _verifiedTag = null;
@@ -2232,6 +2227,12 @@ class VpnController extends ChangeNotifier {
         return;
       }
       _tunnelConfirmed = true;
+      // Only a verified route counts as a successful connection.
+      if (!_countedConnection) {
+        _countedConnection = true;
+        _successConnections++;
+        unawaited(_saveStats());
+      }
       // Restore the measured automatic pick now that the route is proven: the
       // engine's own url-test groups only see its first samples.
       if (_core == CoreKind.singbox && _activeXrayTag == null && isAutomatic &&
