@@ -27,6 +27,10 @@ internal class AndroidCores(private val context: Context) {
         channel.setMethodCallHandler { call, result ->
             try {
                 when (call.method) {
+                    "vpnMode" -> {
+                        com.clashsing.flutter_sing_box.utils.SettingsManager.serviceMode = "vpn"
+                        result.success(null)
+                    }
                     "packageName" -> result.success(context.packageName)
                     "xrayPath" -> result.success(
                         nativeLibrary("libdoom_xray.so").takeIf { it.canExecute() }?.absolutePath

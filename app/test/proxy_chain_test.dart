@@ -35,8 +35,9 @@ void main() {
     ]);
     expect(config['route']['final'], 'external');
     expect(config['route']['rules'], [
-      {'action': 'sniff'},
-      {'protocol': 'dns', 'action': 'hijack-dns'},
+      {'port': 53, 'action': 'hijack-dns'},
+      {'inbound':'mixed-in','domain':['cp.cloudflare.com','www.gstatic.com','connectivitycheck.gstatic.com'],
+        'action':'resolve','server':'dns-remote','strategy':'ipv4_only'},
       // Chains are IPv4-only and TCP-only: a v4-only upstream must reject v6
       // immediately instead of letting apps hang on an unusable address.
       {'ip_cidr': ['::/0'], 'action': 'reject'},

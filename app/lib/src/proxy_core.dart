@@ -214,6 +214,7 @@ class LocalProxyCore {
           ],
           'mtu': 1400,
           'auto_route': true,
+          if (!ipv6) 'route_address': ['0.0.0.0/0'],
           'stack': 'mixed',
           if (excludedPackages.isNotEmpty) 'exclude_package': excludedPackages,
         },
@@ -227,15 +228,23 @@ class LocalProxyCore {
       'outbounds': outbounds,
       'route': {
         'rules': [
-          {'action': 'sniff'},
-          {'protocol': 'dns', 'action': 'hijack-dns'},
+          // Never send the device resolver to the UDP reject or private bypass.
+          {'port': 53, 'action': 'hijack-dns'},
+          // Resolve the test hostname inside sing-box using the very same DoH
+          // upstream that answers apps. SOCKS remote DNS alone can mask a
+          // completely broken device resolver.
+          if (!ipv6) {
+            'inbound': 'mixed-in',
+            'domain': ['cp.cloudflare.com', 'www.gstatic.com', 'connectivitycheck.gstatic.com'],
+            'action': 'resolve', 'server': 'dns-remote', 'strategy': 'ipv4_only',
+          },
           // Rejected immediately so the client retries over IPv4 instead of
           // waiting for a timeout.
           if (!ipv6) {'ip_cidr': ['::/0'], 'action': 'reject'},
           if (chain || tcpOnly)
             {'network': 'udp', 'action': 'reject'},
           if (!chain)
-            {'ip_is_private': true, 'outbound': 'direct'},
+            {'inbound':'tun-in','ip_is_private': true, 'outbound': 'direct'},
         ],
         'final': 'external',
         'auto_detect_interface': true,

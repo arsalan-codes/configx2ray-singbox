@@ -97,9 +97,9 @@ class TunnelProbe {
       request.followRedirects = false;
       request.headers.set(HttpHeaders.cacheControlHeader, 'no-store');
       final response = await request.close().timeout(timeout);
-      final ok = response.statusCode >= 200 && response.statusCode < 300;
+      final ok = response.statusCode == HttpStatus.noContent;
       // Drain a small body so the connection is not reset mid-flight.
-      await response.drain<void>().timeout(timeout);
+      if (ok) await response.drain<void>().timeout(timeout);
       return ok;
     } catch (_) {
       return false;

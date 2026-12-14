@@ -106,3 +106,9 @@ install(DIRECTORY "${PROJECT_BUILD_DIR}/${FLUTTER_ASSET_DIR_NAME}"
 install(FILES "${AOT_LIBRARY}" DESTINATION "${INSTALL_BUNDLE_DATA_DIR}"
   CONFIGURATIONS Profile;Release
   COMPONENT Runtime)
+
+# Keep Psiphon's blocking Go runtime out of the Flutter process.
+enable_language(C)
+add_executable(doom_psiphon ../native/psiphon_worker.c)
+install(TARGETS doom_psiphon RUNTIME DESTINATION "${CMAKE_INSTALL_PREFIX}/psiphon"
+  COMPONENT Runtime)

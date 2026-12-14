@@ -1,9 +1,9 @@
+import 'dart:async';
 import 'dart:convert';
-import 'dart:ffi';
-import 'dart:isolate';
 import 'dart:io';
+import 'dart:typed_data';
 
-import 'package:ffi/ffi.dart';
+import 'psiphon_options.dart';
 import 'package:flutter/services.dart' show MethodChannel, rootBundle;
 
 import 'package:path/path.dart' as p;
@@ -15,85 +15,39 @@ import 'psiphon_config.dart';
 
 const androidCoresChannel = MethodChannel('doomvpn/cores');
 
-final class _PsiphonParameters extends Struct {
-  @Size()
-  external int size;
-
-  external Pointer<Utf8> dataDirectory;
-  external Pointer<Utf8> platform;
-  external Pointer<Utf8> networkId;
-  external Pointer<Int32> timeoutSeconds;
-}
-
-typedef _NativeStart =
-    Pointer<Utf8> Function(
-      Pointer<Utf8>,
-      Pointer<Utf8>,
-      Pointer<_PsiphonParameters>,
-    );
-typedef _NativeStop = Void Function();
-
-int _startPsiphon(Map<String, String> files) {
-  final library = DynamicLibrary.open(files['library']!);
-  final start = library.lookupFunction<_NativeStart, _NativeStart>(
-    'PsiphonTunnelStart',
-  );
-  final stop = library.lookupFunction<_NativeStop, void Function()>(
-    'PsiphonTunnelStop',
-  );
-  return using((arena) {
-    final config = jsonDecode(files['config']!) as Map<String, dynamic>
-      ..remove('ListenInterface')
-      ..['DisableLocalHTTPProxy'] = true
-      ..['DisableLocalSocksProxy'] = false
-      ..['LocalSocksProxyPort'] = 0
-      ..['UseUnixDomainSockets'] = false;
-    final options = arena<_PsiphonParameters>();
-    options.ref
-      ..size = sizeOf<_PsiphonParameters>()
-      ..dataDirectory = files['data']!.toNativeUtf8(allocator: arena)
-      ..platform = (Platform.isWindows ? 'Windows' : 'Android').toNativeUtf8(allocator: arena)
-      ..networkId = 'UNKNOWN'.toNativeUtf8(allocator: arena)
-      ..timeoutSeconds = (arena<Int32>()..value = 100);
-    final response = start(
-      jsonEncode(config).toNativeUtf8(allocator: arena),
-      files['entries']!.toNativeUtf8(allocator: arena),
-      options,
-    );
-    final value = response == nullptr
-        ? null
-        : jsonDecode(response.toDartString());
-    final port = value is Map && value['Code'] == 0
-        ? value['SOCKSProxyPort']
-        : null;
-    if (port is int && port > 0 && port <= 65535) return port;
-    stop();
-    throw StateError('Psiphon could not establish a tunnel.');
-  });
-}
-
-/// Local backends for Android. The C ABI avoids loading a second gomobile
-/// Java runtime into the app. Native start/stop calls run off the UI isolate.
+/// Psiphon's C API blocks during startup and frees its result on Stop.
+/// A separate worker owns the entire native lifetime, including on Windows.
 class AndroidCores {
-  Future<int>? _startingPsiphon;
-  String? _psiphonLibrary;
+  Process? _psiphon;
   int _generation = 0;
 
+  String get worker => p.join(
+    p.dirname(Platform.resolvedExecutable),
+    'psiphon',
+    'doom_psiphon.exe',
+  );
+
   String get _dll => p.join(
-    p.dirname(Platform.resolvedExecutable), 'psiphon', 'psiphontunnel.dll',
+    p.dirname(Platform.resolvedExecutable),
+    'psiphon',
+    'psiphontunnel.dll',
   );
 
   Future<bool> psiphonSupported() async {
-    if (Platform.isWindows) return File(_dll).exists();
+    if (Platform.isWindows)
+      return File(worker).existsSync() && File(_dll).existsSync();
     return Platform.isAndroid &&
-        (await androidCoresChannel.invokeMethod<bool>('psiphonSupported') ?? false);
+        (await androidCoresChannel.invokeMethod<bool>('psiphonSupported') ??
+            false);
   }
 
   Future<Map<String, String>?> _files() async {
     if (!await psiphonSupported()) return null;
     if (Platform.isWindows) {
       final support = await getApplicationSupportDirectory();
-      final data = await Directory(p.join(support.path, 'psiphon')).create(recursive: true);
+      final data = await Directory(
+        p.join(support.path, 'psiphon'),
+      ).create(recursive: true);
       return {'library': _dll, 'config': '', 'entries': '', 'data': data.path};
     }
     return androidCoresChannel.invokeMapMethod<String, String>('psiphon');
@@ -110,18 +64,30 @@ class AndroidCores {
       if (await target.exists()) await target.delete();
       return;
     }
-    final validated = parsePsiphonConfig(configuration, windows: Platform.isWindows);
+    final validated = parsePsiphonConfig(
+      configuration,
+      windows: Platform.isWindows,
+    );
     final staging = File('${target.path}.tmp');
     await staging.writeAsString(validated, flush: true);
     await staging.rename(target.path);
   }
 
-  Future<Map<String, String>?> _configuredFiles({bool withEntries = false}) async {
+  Future<Map<String, String>?> _configuredFiles({
+    bool withEntries = false,
+  }) async {
     final files = await _files();
     if (files == null) return null;
     final saved = _override(files);
     if (await saved.exists()) {
-      return {...files, 'config': parsePsiphonConfig(await saved.readAsString(), windows: Platform.isWindows), 'entries': ''};
+      return {
+        ...files,
+        'config': parsePsiphonConfig(
+          await saved.readAsString(),
+          windows: Platform.isWindows,
+        ),
+        'entries': '',
+      };
     }
     if (files['config']!.isNotEmpty) return files;
     final config = await rootBundle.loadString('assets/psiphon/defaults.json');
@@ -129,13 +95,18 @@ class AndroidCores {
     if (withEntries) {
       // Local development can still use the signed remote list alone.
       try {
-        entries = await rootBundle.loadString('assets/psiphon/entries.txt', cache: false);
+        entries = await rootBundle.loadString(
+          'assets/psiphon/entries.txt',
+          cache: false,
+        );
       } catch (_) {}
     }
     final folder = Directory(p.join(files['data']!, 'public'));
     if (withEntries) await folder.create(recursive: true);
     return {
-      ...files, 'data': folder.path, 'entries': entries,
+      ...files,
+      'data': folder.path,
+      'entries': entries,
       'config': parsePsiphonConfig(config, windows: Platform.isWindows),
     };
   }
@@ -144,7 +115,8 @@ class AndroidCores {
 
   Future<LocalProxyCore> startTor(TorBridges bridges) async {
     final port = await androidCoresChannel.invokeMethod<int>('startTor', {
-      'mode': bridges.mode, 'lines': bridges.lines,
+      'mode': bridges.mode,
+      'lines': bridges.lines,
     });
     if (port == null || port < 1 || port > 65535) {
       throw StateError('Tor did not provide a SOCKS listener.');
@@ -153,63 +125,104 @@ class AndroidCores {
   }
 
   Future<LocalProxyCore> startPsiphon(
-    List<String> protocols, {
+    PsiphonOptions options, {
     String? upstreamProxy,
+    required void Function() onExit,
   }) async {
     final generation = _generation;
-    final files = await _configuredFiles(withEntries: true);
-    if (files == null || generation != _generation) {
+    final files = await _configuredFiles(withEntries: options.builtIn);
+    if (files == null || generation != _generation || _psiphon != null) {
       throw StateError('No active Psiphon configuration.');
     }
-    var config = files['config']!;
-    final decoded = jsonDecode(config) as Map<String, dynamic>;
-    decoded.remove('LimitTunnelProtocols');
-    if (protocols.isNotEmpty) {
-      if (!protocols.every(psiphonProtocols.contains)) throw const FormatException();
-      decoded['LimitTunnelProtocols'] = protocols;
-    }
-    config = jsonEncode(decoded);
-    if (upstreamProxy != null) {
-      // Aether is the transport: Psiphon dials its brokers through the WARP
-      // tunnel, so its tunnel is built from a censored-visible-free path.
+    var config = jsonEncode(options.apply(jsonDecode(files['config']!)));
+    if (upstreamProxy != null)
       config = withUpstreamProxy(config, upstreamProxy);
+    final library = files['library']!;
+    final executable = Platform.isWindows
+        ? worker
+        : p.join(p.dirname(library), 'libdoom_psiphon.so');
+    final process = await Process.start(executable, [
+      library,
+    ], workingDirectory: files['data']);
+    if (generation != _generation) {
+      process.kill(ProcessSignal.sigkill);
+      throw StateError('Cancelled');
     }
-    files['config'] = config;
-    final start = Isolate.run(() => _startPsiphon(files));
-    _startingPsiphon = start;
-    _psiphonLibrary = files['library'];
-    try {
-      final port = await start;
-      if (generation != _generation)
-        throw StateError('Psiphon startup cancelled.');
-      return LocalProxyCore(host: '127.0.0.1', port: port, label: 'Psiphon');
-    } finally {
-      if (identical(_startingPsiphon, start)) _startingPsiphon = null;
+    _psiphon = process;
+    final reply = Completer<int>();
+    var running = false;
+    unawaited(process.stderr.drain<void>());
+    process.stdout
+        .transform(const Utf8Decoder(allowMalformed: true))
+        .transform(const LineSplitter())
+        .listen((line) {
+          if (!line.startsWith('RESULT ') || reply.isCompleted) return;
+          try {
+            final response = jsonDecode(line.substring(7));
+            if (response['Code'] == 0 &&
+                response['SOCKSProxyPort'] == options.socks &&
+                response['HTTPProxyPort'] == options.http) {
+              reply.complete(options.socks);
+              return;
+            }
+          } catch (_) {}
+          reply.completeError(
+            StateError('Psiphon could not start both listeners.'),
+          );
+        });
+    unawaited(
+      process.exitCode.then((_) {
+        if (!reply.isCompleted)
+          reply.completeError(StateError('Psiphon worker stopped.'));
+        if (identical(_psiphon, process)) {
+          _psiphon = null;
+          if (running) onExit();
+        }
+      }),
+    );
+    // Attach an error handler before writing: an early loader failure closes
+    // both pipes before the main isolate resumes.
+    final ready = reply.future.timeout(const Duration(seconds: 105));
+    unawaited(ready.then<void>((_) {}, onError: (_) {}));
+    unawaited(process.stdin.done.catchError((_) {}));
+    for (final field in [
+      config,
+      options.builtIn ? files['entries']! : '',
+      files['data']!,
+    ]) {
+      final bytes = utf8.encode(field);
+      final size = ByteData(4)..setUint32(0, bytes.length, Endian.little);
+      process.stdin.add(size.buffer.asUint8List());
+      process.stdin.add(bytes);
     }
+    await process.stdin.flush();
+    final port = await ready;
+    if (generation != _generation || !identical(process, _psiphon))
+      throw StateError('Cancelled');
+    running = true;
+    return LocalProxyCore(host: '127.0.0.1', port: port, label: 'Psiphon');
   }
 
   Future<void> stop() async {
     _generation++;
-    final pending = _startingPsiphon;
-    final libraryPath = _psiphonLibrary;
-    _psiphonLibrary = null;
-    try {
-      if (Platform.isAndroid) await androidCoresChannel.invokeMethod<void>('stopTor');
-    } finally {
-      if (libraryPath != null) {
-        // The upstream C API owns the result buffer until Stop. Wait for
-        // Start to finish reading it before freeing it on a worker isolate.
-        try {
-          await pending;
-        } catch (_) {
-          // A failed Start is still followed by native cleanup.
-        }
-        await Isolate.run(() {
-          DynamicLibrary.open(
-            libraryPath,
-          ).lookupFunction<_NativeStop, void Function()>('PsiphonTunnelStop')();
-        });
+    final process = _psiphon;
+    _psiphon = null;
+    if (process != null) {
+      unawaited(process.stdin.close().catchError((_) {}));
+      try {
+        await process.exitCode.timeout(const Duration(milliseconds: 1200));
+      } on TimeoutException {
+        process.kill(ProcessSignal.sigkill);
+        await process.exitCode.timeout(
+          const Duration(seconds: 1),
+          onTimeout: () => -1,
+        );
       }
+    }
+    if (Platform.isAndroid) {
+      await androidCoresChannel
+          .invokeMethod<void>('stopTor')
+          .timeout(const Duration(seconds: 2));
     }
   }
 }

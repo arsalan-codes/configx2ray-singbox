@@ -265,7 +265,7 @@ def verify_android_cores(path, abi, *, include_psiphon=True):
                 ]
             )
         if include_psiphon and abi in ("arm64-v8a", "armeabi-v7a"):
-            required.append(f"lib/{abi}/libpsiphontunnel.so")
+            required.extend([f"lib/{abi}/libpsiphontunnel.so", f"lib/{abi}/libdoom_psiphon.so"])
         if not include_psiphon and (
             f"lib/{abi}/libpsiphontunnel.so" in apk.namelist()
             or "assets/doom-cores/psiphon/config.json" in apk.namelist()
@@ -314,6 +314,8 @@ def prepare_feed(assets, signer, apksigner, aapt):
             "DoomVpn.exe",
             "flutter_windows.dll",
             "data/app.so",
+            "psiphon/doom_psiphon.exe",
+            "psiphon/psiphontunnel.dll",
             "aether/aether.exe",
             "aether/LICENSE.txt",
             *(f"xray/{name}" for name in XRAY_FILES),
@@ -347,8 +349,8 @@ def prepare_feed(assets, signer, apksigner, aapt):
         .isoformat(timespec="seconds")
         .replace("+00:00", "Z"),
         "release_url": f"{release_url}/tag/{tag}",
-        "notes_fa": "اتصال دیگر با انتخاب یک نود مرده قطع نمی‌شود و هستهٔ خودکار خودش نود سالم را برمی‌دارد؛ Aether و زنجیره‌ها دیگر IPv6/UDP را بدون پاسخ نمی‌گذارند، بنابراین تلگرام هم مثل اینستاگرام کار می‌کند. روی اندروید یک نصب تازه لازم است.",
-        "notes_en": "Connecting no longer disconnects because the profile pinned a dead node; the automatic core picks a reachable one. Aether and chains reject IPv6/UDP instead of black-holing them, so Telegram works like Instagram. Android needs one fresh install because each build uses a one-time key.",
+        "notes_fa": "بهبود اتصال و لغو اتصال، ورود چند اشتراک و WireGuard، پل‌های ترکیبی تور و تنظیمات سایفون. برای نسخه‌های قدیمی اندروید یک نصب تازه لازم است.",
+        "notes_en": "Route and cancellation fixes, multiple subscriptions, WireGuard, mixed Tor bridges and Psiphon settings. A fresh Android installation is needed for older releases.",
         "platforms": platforms,
     }
     candidate.write_text(

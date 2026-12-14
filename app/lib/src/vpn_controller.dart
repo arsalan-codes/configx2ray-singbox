@@ -16,6 +16,7 @@ import 'transports.dart';
 import 'errors.dart';
 import 'engine_api.dart';
 import 'android_cores.dart';
+import 'psiphon_options.dart';
 import 'aether_core.dart';
 import 'events.dart';
 import 'health.dart';
@@ -119,6 +120,10 @@ class VpnController extends ChangeNotifier {
   Timer? _connectWatchdog;
   DateTime? _startingSince;
   bool _aborting = false;
+  Future<void>? _disconnecting;
+  bool _stopping = false;
+  bool _requestedEngine = false;
+  Timer? _unexpectedStop;
   DateTime? _lastSwitchAt;
   DateTime? _switchWindowStart;
   int _switchWindowCount = 0;
@@ -146,11 +151,15 @@ class VpnController extends ChangeNotifier {
     _notify();
   }
 
-  Future<void> saveProtocols(Iterable<String> values) async {
+  PsiphonOptions _psi = const PsiphonOptions();
+  PsiphonOptions get psi => _psi;
+
+  Future<void> savePsi(PsiphonOptions value) async {
     if (!canEditChain) return;
-    final selected = psiphonProtocols.where(values.contains).toList();
-    await _prefs?.setStringList('psi.protocols', selected);
-    _protocols = List.unmodifiable(selected);
+    value.validate();
+    await _prefs?.setString('psi.options',value.encode());
+    _psi=value;
+    _protocols=List.unmodifiable(value.protocols);
     _notify();
   }
 
@@ -335,7 +344,7 @@ class VpnController extends ChangeNotifier {
   bool get isConnected =>
       !_measurementSession && _proxyState is ProxyStarted && _tunnelConfirmed;
   bool get isTransitioning =>
-      _startingSince != null || _proxyState is ProxyStarting || _proxyState is ProxyStopping;
+      _stopping || _startingSince != null || _proxyState is ProxyStarting || _proxyState is ProxyStopping;
   bool get canConnect =>
       !_busy && !_fetching && !isTransitioning && !_probingReal;
   bool get hasServers => !_catalog.isEmpty;
@@ -527,7 +536,7 @@ class VpnController extends ChangeNotifier {
           aetherPath,
         if (_activeXrayTag != null && xrayPath != null) xrayPath,
         if (usesTor && _windowsTorInstalled) WindowsTor.binary,
-        if (usesPsiphon && usesBundledProxy) Platform.resolvedExecutable,
+        if (usesPsiphon && usesBundledProxy) _androidCores.worker,
       ];
       if (paths.isNotEmpty) {
         json = LocalProxyCore.protectHelper(
@@ -572,7 +581,7 @@ class VpnController extends ChangeNotifier {
 
   VpnPhase get phase {
     if (_reconnectTimer != null) return VpnPhase.reconnecting;
-    if (_proxyState is ProxyStopping) return VpnPhase.disconnecting;
+    if (_stopping || _proxyState is ProxyStopping) return VpnPhase.disconnecting;
     if (isConnected) return VpnPhase.connected;
     if (_proxyState is ProxyStarting || _startingSince != null) {
       return VpnPhase.connecting;
@@ -779,6 +788,8 @@ class VpnController extends ChangeNotifier {
     }
     _protocols = List.unmodifiable((prefs.getStringList('psi.protocols') ?? <String>[])
         .where(psiphonProtocols.contains));
+    _psi=PsiphonOptions.decode(prefs.getString('psi.options'),legacy:_protocols);
+    _protocols=List.unmodifiable(_psi.protocols);
     final savedAether = prefs.getString('aether.options');
     if (savedAether != null) {
       try {
@@ -1191,8 +1202,21 @@ class VpnController extends ChangeNotifier {
     _subscriptions.add(
       _engine.proxyStateStream.listen((state) {
         final wasConnected = isConnected;
+        if (!_measurementSession && (_manualDisconnect || _stopping) && state is! ProxyStopped) {
+          // BoxService ignores SERVICE_CLOSE while starting. Re-issue once
+          // Started arrives instead of reviving a cancelled session.
+          if (state is ProxyStarted) unawaited(_requestStop());
+          return;
+        }
+        if (state is ProxyStopping && !_stopping && !_measurementSession) {
+          _unexpectedStop?.cancel();
+          _unexpectedStop=Timer(const Duration(seconds:6),(){
+            if(_proxyState is ProxyStopping && !_stopping) unawaited(disconnect());
+          });
+        }
+        if (state is ProxyStopped) _unexpectedStop?.cancel();
         if (state is ProxyStopped && _startingSince != null &&
-            _step != ConnectionStep.tunnel && !wasConnected && !_manualDisconnect) {
+            !_requestedEngine && !wasConnected && !_manualDisconnect) {
           return; // A late idle event cannot cancel a bootstrapping native core.
         }
         _proxyState = state;
@@ -1215,35 +1239,26 @@ class VpnController extends ChangeNotifier {
           return;
         }
         if (state is ProxyStarted) {
-          _error = null;
-          _manualDisconnect = false;
-          _reconnectAttempt = 0;
-          _policy = const ReconnectPolicy();
-          _cancelReconnect();
-          _startingSince = null;
-          _connectWatchdog?.cancel();
-          _log(ConnectionEventKind.connect, tag: activeServer?.tag);
-          _lastHealthCheckMs = null;
-          _healthChecks = 0;
-          _healthFailures = 0;
-          _lastHealthCheckAt = null;
-          _startHealthTimer();
-          _connectedSince ??= DateTime.now();
-          if (_foreground) _startTicker();
-          if (_locationsVisible) unawaited(_previewLocations());
+          // The service being up is only a prerequisite. Do not clear the
+          // startup deadline or disable Cancel during data-path verification.
+          if (_startingSince == null && !_busy && !_tunnelConfirmed) {
+            unawaited(_restoreRunningTunnel());
+          }
         } else if (state is ProxyStopped) {
           _verifiedTag = null;
           _tunnelConfirmed = false;
           _choiceEpoch++;
           _choosing = false;
-          final failedStart = _startingSince != null && !_manualDisconnect;
-          if (failedStart) {
+          final failedStart = _startingSince != null && !_manualDisconnect && !_stopping;
+          if (failedStart && !_busy) {
             _error = const AppError(AppErrorKind.connection);
             unawaited(_stopCore());
           }
           _stopHealthTimer();
-          _startingSince = null;
-          _connectWatchdog?.cancel();
+          if (!_busy || _stopping) {
+            _startingSince = null;
+            _connectWatchdog?.cancel();
+          }
           _activeZeroDelays = 0;
           _activeMbps = null;
           unawaited(_saveHealth());
@@ -1252,7 +1267,7 @@ class VpnController extends ChangeNotifier {
             detail: state.errMessage == null ? null : 'error',
           );
           final unexpected =
-              !_manualDisconnect && (wasConnected || _connectedSince != null);
+              !_manualDisconnect && !_stopping && (wasConnected || _connectedSince != null);
           if (state.errMessage != null && wasConnected) {
             _error = AppError(
               AppErrorKind.connection,
@@ -1382,6 +1397,30 @@ class VpnController extends ChangeNotifier {
         _lastHealthCheckMs = null;
         _notify();
       }
+    }
+    if (direct) {
+      final result = await _confirmTunnel(intent,quick:true);
+      if (!isConnected || intent!=_connectIntent || !_foreground) return;
+      _lastHealthCheckAt=DateTime.now();
+      _healthChecks++;
+      if(result==true) {
+        _activeZeroDelays=0;
+        _lastHealthCheckMs=_lastVerifyMs;
+        _bumpHealthLevel();
+      } else {
+        _lastHealthCheckMs=null;
+        _healthFailures++;
+        _healthCheckLevel=0;
+        if (++_activeZeroDelays>=3 && _networkType!='none') {
+          await _shutdown();
+          if(intent==_connectIntent && !_manualDisconnect) {
+            _error=const AppError(AppErrorKind.noConnectivity);
+            _retryAfterFailedConnect();
+          }
+        }
+      }
+      _notify();
+      return;
     }
     if (await _api.resolveBaseUrl() == null) {
       clearUnverifiedChain();
@@ -1561,6 +1600,13 @@ class VpnController extends ChangeNotifier {
       if (attempt + 1 < attempts) {
         await Future<void>.delayed(const Duration(milliseconds: 2000));
       }
+    }
+    // An outbound probe can succeed even when application DNS fails. For
+    // helper profiles only the full mixed -> resolver -> proxy check counts.
+    if (isLocalProxyCore || _activeXrayTag != null) {
+      _verifyError = 'Tunnel HTTPS or DNS failed';
+      _lastVerifyMs = 0;
+      return false;
     }
     // Second, independent signal: the engine's own delay probe issues a real
     // HTTPS request through the selected outbound.
@@ -1851,25 +1897,57 @@ class VpnController extends ChangeNotifier {
   }
 
   Future<void> _abortStuckConnect() async {
-    if (_aborting) return;
+    if (_aborting || _stopping) return;
     _aborting = true;
-    _connectIntent++;
-    _startingSince = null;
     try {
-      await _engine.stopVpn();
-    } catch (_) {
-      // The engine is already unhealthy; the user still gets a clear error.
+      await disconnect();
+      _error = const AppError(AppErrorKind.connection, detail: 'connect timed out');
+      _log(ConnectionEventKind.watchdog, detail:'timeout');
+      _notify();
+    } finally {
+      _aborting = false;
     }
-    await _stopCore();
-    _aborting = false;
-    _busy = false;
-    _error = const AppError(
-      AppErrorKind.connection,
-      detail: 'connect timed out',
-    );
-    _log(ConnectionEventKind.watchdog, detail: 'timeout');
-    _notify();
-    if (_autoReconnect) _scheduleReconnect();
+  }
+
+  Future<void> _restoreRunningTunnel() async {
+    // When the activity is recreated the service can still be active.
+    final intent=++_connectIntent;
+    _startingSince=DateTime.now();
+    _busy=true;
+    _stage(ConnectionStep.verifying);
+    _startConnectWatchdog();
+    _requestedEngine=true;
+    _preparedJson ??= isLocalProxyCore ? '{}' : _profileJson;
+    final ok=await _confirmTunnel(intent);
+    if(intent!=_connectIntent) return;
+    if(ok==true && _proxyState is ProxyStarted) {
+      _activate();
+      _busy=false;
+      _notify();
+    } else {
+      await disconnect();
+      _error=const AppError(AppErrorKind.noConnectivity);
+      _notify();
+    }
+  }
+
+  void _activate() {
+    _tunnelConfirmed=true;
+    _startingSince=null;
+    _connectWatchdog?.cancel();
+    _cancelReconnect();
+    _reconnectAttempt=0;
+    _policy=const ReconnectPolicy();
+    _error=null;
+    _connectedSince ??= DateTime.now();
+    _lastHealthCheckMs=null;
+    _lastHealthCheckAt=null;
+    _healthChecks=0;
+    _healthFailures=0;
+    _startHealthTimer();
+    if(_foreground) _startTicker();
+    if(_locationsVisible) unawaited(_previewLocations());
+    _log(ConnectionEventKind.connect,tag:activeServer?.tag);
   }
 
   void _log(ConnectionEventKind kind, {String? tag, String? detail}) {
@@ -2188,8 +2266,11 @@ class VpnController extends ChangeNotifier {
   }
 
   Future<void> connect() async {
-    if (_busy || _probingReal || isConnected || _startingSince != null) return;
+    if (_busy || _stopping || _probingReal || isConnected || _startingSince != null) return;
     final intent = ++_connectIntent;
+    _tunnelConfirmed = false;
+    _requestedEngine=false;
+    _preparedJson=null;
     _bootstrap = null;
     _step = ConnectionStep.preparing;
     _xrayAttempt = 0;
@@ -2279,6 +2360,7 @@ class VpnController extends ChangeNotifier {
       }
       if (intent != _connectIntent) return;
       if (Platform.isAndroid) {
+        await androidCoresChannel.invokeMethod<void>('vpnMode');
         if (usesAndroidCore) {
           await _excludeAndroidCoreFromTunnel();
         } else {
@@ -2286,6 +2368,7 @@ class VpnController extends ChangeNotifier {
         }
       }
       if (intent != _connectIntent) return;
+      _requestedEngine=true;
       try {
         await _engine.startVpn();
       } catch (_) {
@@ -2298,6 +2381,7 @@ class VpnController extends ChangeNotifier {
         if (intent != _connectIntent) return;
       }
       if (intent != _connectIntent) {
+        if (!_manualDisconnect && !_stopping) return;
         // A cancel arrived while the engine was starting; stop it again so a
         // late start cannot leave the tunnel up after the user cancelled.
         try {
@@ -2309,6 +2393,15 @@ class VpnController extends ChangeNotifier {
       }
 
       _stage(ConnectionStep.verifying);
+      // startVpn acknowledges the foreground-service request, not TUN setup.
+      for(var i=0; i<80 && _proxyState is! ProxyStarted && intent==_connectIntent; i++) {
+        await Future<void>.delayed(const Duration(milliseconds:150));
+      }
+      if(intent!=_connectIntent) return;
+      if (_proxyState is! ProxyStarted) {
+        _failWith(const AppError(AppErrorKind.serviceStart));
+        return;
+      }
       // A manual choice must be the route that gets verified, so it is applied
       // through the engine controller before the traffic check.
       if (!isLocalProxyCore && !isChain && _activeXrayTag == null) {
@@ -2325,24 +2418,13 @@ class VpnController extends ChangeNotifier {
         if (await _recoverRoute(intent)) check = true;
         if (intent != _connectIntent) return;
       }
-      if (check == false) {
-        // A listener answered and every candidate still failed: the route is
-        // genuinely broken, so stop instead of painting a false green state.
-        try {
-          await _engine.stopVpn();
-        } catch (_) {
-          // The failure below is what the user needs to see.
-        }
-        _error = const AppError(AppErrorKind.noConnectivity);
-        _registerFailure();
+      if (check!=true || _proxyState is! ProxyStarted) {
+        _failWith(const AppError(AppErrorKind.noConnectivity));
         return;
       }
-      // `null` means the app could not observe the route (no loopback inbound,
-      // no controller). Keep the tunnel and let the health check decide rather
-      // than disconnecting a connection that may be working.
-      _tunnelConfirmed = true;
+      _activate();
       // Only a verified route counts as a successful connection.
-      if (check == true && !_countedConnection) {
+      if (!_countedConnection) {
         _countedConnection = true;
         _successConnections++;
         unawaited(_saveStats());
@@ -2353,7 +2435,7 @@ class VpnController extends ChangeNotifier {
           _catalog.count > 1) {
         unawaited(
           Future<void>.delayed(const Duration(seconds: 4), () async {
-            if (isConnected && _foreground && !_manualDisconnect) {
+            if (intent==_connectIntent && isConnected && _foreground && !_manualDisconnect) {
               await chooseWorking();
             }
           }),
@@ -2364,17 +2446,17 @@ class VpnController extends ChangeNotifier {
     } catch (e) {
       if (intent == _connectIntent) _failWith(_mapError(e));
     } finally {
-      final failed =
-          _error != null && intent == _connectIntent && !isConnected;
-      if (intent == _connectIntent) _busy = false;
-      if (failed) {
-        _startingSince = null;
-        _connectWatchdog?.cancel();
-      }
-      _notify();
-      if (failed) {
-        await _stopCore();
-        _retryAfterFailedConnect();
+      if (intent == _connectIntent) {
+        final failed = !isConnected;
+        if (failed) {
+          _error ??= const AppError(AppErrorKind.connection);
+          await _shutdown();
+        }
+        if (intent == _connectIntent) {
+          _busy=false;
+          _notify();
+          if(failed) _retryAfterFailedConnect();
+        }
       }
     }
   }
@@ -2492,33 +2574,73 @@ class VpnController extends ChangeNotifier {
     }
   }
 
-  Future<void> disconnect() async {
-    // Connecting is cancellable: the watchdog must not be the only escape.
-    // The traffic check after the engine starts leaves _startingSince null
-    // while _busy is still true, so the verifying step counts as connecting.
-    final connecting =
-        _busy && (_startingSince != null || _step == ConnectionStep.verifying);
-    if (_busy && !connecting) return;
+  Future<void> disconnect() {
+    _manualDisconnect=true;
     _connectIntent++;
-    _manualDisconnect = true;
     _cancelReconnect();
+    _error=null;
+    return _shutdown();
+  }
+
+  Future<void> _shutdown() {
+    final pending=_disconnecting;
+    if(pending!=null) return pending;
+    final done=Completer<void>();
+    _disconnecting=done.future;
+    _stopping=true;
+    _busy=true;
+    _startingSince=null;
+    _choiceEpoch++;
+    _choosing=false;
     _stopHealthTimer();
-    _startingSince = null;
+    _stopTicker();
+    _unexpectedStop?.cancel();
     _connectWatchdog?.cancel();
-    _busy = true;
     _notify();
-    try {
-      await _engine.stopVpn();
-    } catch (e) {
-      _error = _mapError(e);
-    } finally {
-      await _stopCore();
-      _activeXrayTag = null;
-      _activeEngine = 'sing-box';
-      _tunnelConfirmed = false;
-      _busy = false;
-      _traffic = null;
+    unawaited(_shutdownOnce().whenComplete((){
+      _disconnecting=null;
+      _stopping=false;
+      _busy=false;
+      done.complete();
       _notify();
+    }));
+    return done.future;
+  }
+
+  Future<void> _requestStop() async {
+    try {
+      await _engine.stopVpn().timeout(const Duration(seconds:2));
+    } catch (_) {
+      _log(ConnectionEventKind.failure,detail:'VPN stop timeout');
+    }
+  }
+
+  Future<void> _shutdownOnce() async {
+    try {
+      if (_requestedEngine || _proxyState is! ProxyStopped) {
+        await _requestStop();
+        // Keep per-app protections until the old TUN has actually gone away.
+        for(var i=0; i<20 && _proxyState is! ProxyStopped; i++){
+          if(i==9) await _requestStop();
+          await Future<void>.delayed(const Duration(milliseconds:100));
+        }
+      }
+      await _stopCore();
+      if(_connectedSince!=null) unawaited(_endSession());
+    } catch (_) {
+      _log(ConnectionEventKind.failure,detail:'core cleanup');
+    } finally {
+      _proxyState=ProxyState.stopped;
+      _requestedEngine=false;
+      _activeXrayTag=null;
+      _activeProxy=null;
+      _activeEngine='sing-box';
+      _verifiedTag=null;
+      _tunnelConfirmed=false;
+      _countedConnection=false;
+      _traffic=null;
+      _downlinkRate=0;
+      _uplinkRate=0;
     }
   }
 
@@ -2559,7 +2681,8 @@ class VpnController extends ChangeNotifier {
     _stage(ConnectionStep.psiphon);
     if (!await _androidCores.psiphonAvailable()) return null;
     final proxy = await _androidCores.startPsiphon(
-      _protocols,
+      _psi,
+      onExit: () => unawaited(_lostCore()),
       upstreamProxy: upstream == null
           ? null
           : 'socks5://${upstream.host}:${upstream.port}',
@@ -2649,17 +2772,21 @@ class VpnController extends ChangeNotifier {
     _tunnelConfirmed = false;
     _activeXrayTag = null;
     if (_core != CoreKind.aether) _activeEngine = 'sing-box';
-    try {
-      await _xray.stop();
-      await _aether.stop();
-      if (Platform.isWindows) await _windowsTor.stop();
-      if (Platform.isAndroid || Platform.isWindows) await _androidCores.stop();
-    } catch (_) {
-      // Still restore per-app settings after a native shutdown failure.
+    Future<void> close(Future<void> Function() stop) async {
+      try {
+        await stop().timeout(const Duration(seconds:5));
+      } catch (_) {
+        _log(ConnectionEventKind.failure,detail:'helper cleanup');
+      }
     }
+    await Future.wait([
+      close(_xray.stop),close(_aether.stop),
+      if(Platform.isWindows) close(_windowsTor.stop),
+      if(Platform.isAndroid || Platform.isWindows) close(_androidCores.stop),
+    ]);
     if (Platform.isAndroid) {
       try {
-        await _restoreAndroidRouting();
+        await _restoreAndroidRouting().timeout(const Duration(seconds:2));
       } catch (_) {
         _log(ConnectionEventKind.failure, detail: 'Android routing restore');
       }
@@ -3209,6 +3336,7 @@ class VpnController extends ChangeNotifier {
     _stopHealthTimer();
     _connectWatchdog?.cancel();
     _networkDebounce?.cancel();
+    _unexpectedStop?.cancel();
     _healthSaveTimer?.cancel();
     _connectedClock.dispose();
     _cancelReconnect();

@@ -18,3 +18,10 @@ cache.db
 *.db-shm
 /app/assets/psiphon/entries.txt
 scripts/__pycache__/
+
+# Local build helpers and offline release material
+__pycache__/
+*.p12
+*.jks
+*.keystore
+/doomvpn-signing/

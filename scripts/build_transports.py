@@ -37,6 +37,11 @@ def build(destination):
         for abi, (arch, target) in TARGETS.items():
             output = destination / "jni" / abi / "libdoom_pt.so"
             output.parent.mkdir(parents=True, exist_ok=True)
+            if (output.parent / "libpsiphontunnel.so").exists():
+                worker = Path(__file__).resolve().parents[1] / "app/native/psiphon_worker.c"
+                subprocess.run([str(tools / f"{target}26-clang"), "-fPIE", "-pie", "-O2",
+                                "-Wl,-z,max-page-size=16384", str(worker), "-ldl", "-o",
+                                str(output.with_name("libdoom_psiphon.so"))], check=True)
             subprocess.run(["go", "build", "-mod=readonly", "-trimpath", "-buildvcs=false",
                             "-buildmode=pie", "-ldflags=-s -w -checklinkname=0 -extldflags=-Wl,-z,max-page-size=16384",
                             "-o", str(output.absolute()), "./cmd/lyrebird"],

@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import '../i18n/app_strings.dart';
 import '../subscription_repository.dart';
 import '../transports.dart';
+import 'psiphon_settings.dart';
 import '../vpn_controller.dart';
 import '../aether_core.dart';
 
@@ -128,9 +129,7 @@ class CoreOptions extends StatelessWidget {
           option(
             Icons.tune,
             s.pick('پروتکل‌های سایفون', 'Psiphon protocols'),
-            c.protocols.isEmpty
-                ? s.pick('خودکار', 'Automatic')
-                : c.protocols.join(', '),
+            c.psi.mode.name,
             'psi',
           ),
         if (c.usesAether)
@@ -153,7 +152,7 @@ Future<void> editCore(
   String section,
 ) => Navigator.of(
   context,
-).push<void>(MaterialPageRoute(builder: (_) => _Editor(c, s, section)));
+).push<void>(MaterialPageRoute(builder: (_) => section=='psi' ? PsiphonSettings(c,s) : _Editor(c, s, section)));
 
 class _Editor extends StatefulWidget {
   const _Editor(this.c, this.s, this.section);
@@ -168,7 +167,6 @@ class _EditorState extends State<_Editor> {
   VpnController get c => widget.c;
   AppStrings get s => widget.s;
   late String mode = c.bridges.mode;
-  late final selected = c.protocols.toSet();
   late AetherProtocol aetherProtocol = c.aetherOptions.protocol;
   late AetherScan aetherScan = c.aetherOptions.scan;
   late bool aetherHttp2 = c.aetherOptions.http2;
@@ -223,7 +221,7 @@ class _EditorState extends State<_Editor> {
 
   @override
   Widget build(BuildContext context) {
-    final tor = widget.section == 'tor', psi = widget.section == 'psi';
+    final tor = widget.section == 'tor';
     final aether = widget.section == 'aether';
     return Scaffold(
       appBar: AppBar(
@@ -232,8 +230,6 @@ class _EditorState extends State<_Editor> {
               ? s.aetherSettings
               : tor
               ? s.pick('پل‌های تور', 'Tor bridges')
-              : psi
-              ? 'Psiphon'
               : '${coreTitle(c.core, s)} · ${s.pick("اشتراک‌ها", "Subscriptions")}',
         ),
       ),
@@ -326,33 +322,6 @@ class _EditorState extends State<_Editor> {
                         ),
                       ),
                     ],
-                  ] else if (psi) ...[
-                    Text(
-                      s.pick(
-                        'بدون انتخاب، سایفون خودکار تصمیم می‌گیرد. پشتیبانی سرور لازم است. WebRTC به کارگزار سازگار نیاز دارد.',
-                        'Leave empty for automatic selection. Availability depends on servers. WebRTC also requires broker settings.',
-                      ),
-                    ),
-                    TextButton(
-                      onPressed: () => setState(selected.clear),
-                      child: Text(s.pick('خودکار', 'Automatic')),
-                    ),
-                    for (final protocol in psiphonProtocols)
-                      CheckboxListTile(
-                        value: selected.contains(protocol),
-                        title: Text(
-                          protocol,
-                          textDirection: TextDirection.ltr,
-                          style: const TextStyle(fontSize: 13),
-                        ),
-                        onChanged: (yes) => setState(() {
-                          if (yes == true) {
-                            selected.add(protocol);
-                          } else {
-                            selected.remove(protocol);
-                          }
-                        }),
-                      ),
                   ] else if (aether) ...[
                     DropdownButtonFormField<AetherProtocol>(
                       initialValue: aetherProtocol,
@@ -457,8 +426,6 @@ class _EditorState extends State<_Editor> {
                                   TorBridges.parse(mode, lines.text),
                                 ),
                               );
-                            } else if (psi) {
-                              run(() => c.saveProtocols(selected));
                             } else if (aether) {
                               run(
                                 () => c.saveAetherOptions(
@@ -492,7 +459,7 @@ class _EditorState extends State<_Editor> {
                             }
                           },
                     child: Text(
-                      tor || psi || aether
+                      tor || aether
                           ? s.pick('ذخیره', 'Save')
                           : s.pick('بررسی و فعال‌سازی', 'Validate & activate'),
                     ),

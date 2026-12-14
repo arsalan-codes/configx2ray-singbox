@@ -58,6 +58,7 @@ android {
             keepDebugSymbols += "**/libdoom_xray.so"
             keepDebugSymbols += "**/libdoom_aether.so"
             keepDebugSymbols += "**/libdoom_pt.so"
+            keepDebugSymbols += "**/libdoom_psiphon.so"
         }
     }
 
