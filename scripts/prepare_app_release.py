@@ -329,8 +329,8 @@ def prepare_feed(assets, signer, apksigner, aapt):
         .isoformat(timespec="seconds")
         .replace("+00:00", "Z"),
         "release_url": f"{release_url}/tag/{tag}",
-        "notes_fa": "اتصال فقط پس از عبور واقعی ترافیک «متصل» نمایش داده می‌شود؛ هستهٔ خودکار sing-box و Xray، هستهٔ کامل Tor با مدار و پل، Aether (WARP) و سایفون. برای گذار از نسخه‌های قبلی اندروید یک نصب تازه لازم است.",
-        "notes_en": "Connected appears only after real traffic passes the tunnel; an automatic sing-box + Xray core with per-node fallback, complete Tor with circuit proof and bridges, Aether (WARP) and Psiphon. Android needs one fresh install when migrating.",
+        "notes_fa": "متن بزرگ سیستم دیگر چیدمان را نمی‌شکند، دکمه‌ها برای صفحه‌خوان نام‌گذاری شده‌اند و خوانایی رنگ‌های کم‌رنگ بهتر شد. اتصال همچنان فقط پس از عبور واقعی ترافیک «متصل» نشان داده می‌شود. روی اندروید یک نصب تازه لازم است.",
+        "notes_en": "Large system text no longer breaks the layout, controls carry screen-reader labels and the muted colours meet AA contrast. A connection is still shown only after real traffic passes the tunnel. Android needs one fresh install because each build uses a one-time key.",
         "platforms": platforms,
     }
     candidate.write_text(
