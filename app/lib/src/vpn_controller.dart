@@ -1213,12 +1213,6 @@ class VpnController extends ChangeNotifier {
             _successConnections++;
             unawaited(_saveStats());
           }
-          if (!wasConnected && core == CoreKind.singbox &&
-              _activeXrayTag == null && isAutomatic) {
-            unawaited(chooseWorking());
-          } else if (!isLocalProxyCore && _selectedServerTag != null) {
-            unawaited(_applySelectionAfterStart());
-          }
           if (_locationsVisible) unawaited(_previewLocations());
         } else if (state is ProxyStopped) {
           _verifiedTag = null;
@@ -2212,6 +2206,13 @@ class VpnController extends ChangeNotifier {
       }
 
       _stage(ConnectionStep.verifying);
+      // A manual choice must be the route that gets verified, so it is applied
+      // through the engine controller before the traffic check.
+      if (!isLocalProxyCore && !isChain && _activeXrayTag == null) {
+        final wanted = _selectedServerTag;
+        if (wanted != null) await _selectNode(wanted, reason: 'manual');
+        if (intent != _connectIntent) return;
+      }
       var alive = await _confirmTunnel(intent);
       if (intent != _connectIntent) return;
       if (!alive && !isLocalProxyCore && !isChain) {
@@ -2677,14 +2678,6 @@ class VpnController extends ChangeNotifier {
     if (isConnected) {
       await _switchNow();
     }
-  }
-
-  Future<void> _applySelectionAfterStart() async {
-    final tag = _selectedServerTag;
-    if (tag == null) return;
-    await Future<void>.delayed(const Duration(milliseconds: 500));
-    if (!isConnected || _selectedServerTag != tag) return;
-    await _switchNow();
   }
 
   Future<void> _switchNow() async {
