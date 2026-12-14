@@ -329,8 +329,8 @@ def prepare_feed(assets, signer, apksigner, aapt):
         .isoformat(timespec="seconds")
         .replace("+00:00", "Z"),
         "release_url": f"{release_url}/tag/{tag}",
-        "notes_fa": "هستهٔ Aether (WARP) با مسیرهای MASQUE، WireGuard و gool، انتخاب هسته از خانه، اشتراک‌های جدا، آزمون مسیر خودکار، پل‌های تور و پروتکل‌های سایفون. برای گذار از نسخهٔ قبلی اندروید یک نصب تازه لازم است.",
-        "notes_en": "Aether (WARP) core with MASQUE, WireGuard and gool routes, home core selection, separate feeds, verified automatic routes, Tor bridges and Psiphon protocols. Android requires one fresh install when migrating to 0.8.0.",
+        "notes_fa": "اتصال فقط پس از عبور واقعی ترافیک «متصل» نمایش داده می‌شود؛ هستهٔ خودکار sing-box و Xray، هستهٔ کامل Tor با مدار و پل، Aether (WARP) و سایفون. برای گذار از نسخه‌های قبلی اندروید یک نصب تازه لازم است.",
+        "notes_en": "Connected appears only after real traffic passes the tunnel; an automatic sing-box + Xray core with per-node fallback, complete Tor with circuit proof and bridges, Aether (WARP) and Psiphon. Android needs one fresh install when migrating.",
         "platforms": platforms,
     }
     candidate.write_text(
