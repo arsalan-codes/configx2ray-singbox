@@ -78,7 +78,7 @@ class WindowsTor {
     // sees as "connected".
     var usable = false;
     for (var attempt = 0; attempt < 8 && generation == _generation; attempt++) {
-      if (await proxy.connectTest()) {
+      if (await proxy.canRelay()) {
         usable = true;
         break;
       }

@@ -36,6 +36,9 @@ class LocalProxyCore {
   /// before its tunnel, a custom proxy before its own outbound is up. This
   /// method completes the CONNECT handshake instead, so a false "connected"
   /// state cannot survive it.
+  Future<bool> canRelay() async =>
+      await connectTest() || await connectTest(host_: 'www.gstatic.com');
+
   Future<bool> connectTest({
     Duration timeout = const Duration(milliseconds: 2500),
     String host_ = 'cp.cloudflare.com',
@@ -177,6 +180,7 @@ class LocalProxyCore {
 
   static String routedProfile({
     required List<Map<String, dynamic>> outbounds,
+    List<Map<String,dynamic>> endpoints=const [],
     int mixedPort = 2080,
     List<String> excludedPackages = const [],
     bool chain = false,
@@ -226,6 +230,7 @@ class LocalProxyCore {
         },
       ],
       'outbounds': outbounds,
+      if(endpoints.isNotEmpty) 'endpoints':endpoints,
       'route': {
         'rules': [
           // Never send the device resolver to the UDP reject or private bypass.

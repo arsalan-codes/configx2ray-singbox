@@ -20,12 +20,16 @@ String coreTitle(CoreKind core, AppStrings s) => switch (core) {
   CoreKind.chain => s.chainTitle,
 };
 
-String aetherProtocolLabel(AetherProtocol value, AppStrings s) => switch (value) {
-  AetherProtocol.masque => 'MASQUE · HTTP/3',
-  AetherProtocol.wireguard => 'WireGuard',
-  AetherProtocol.gool => s.pick('gool · WARP در WARP', 'gool · WARP-in-WARP'),
-  AetherProtocol.mim => s.pick('MASQUE در MASQUE', 'MASQUE-in-MASQUE'),
-};
+String aetherProtocolLabel(AetherProtocol value, AppStrings s) =>
+    switch (value) {
+      AetherProtocol.masque => 'MASQUE · HTTP/3',
+      AetherProtocol.wireguard => 'WireGuard',
+      AetherProtocol.gool => s.pick(
+        'gool · WARP در WARP',
+        'gool · WARP-in-WARP',
+      ),
+      AetherProtocol.mim => s.pick('MASQUE در MASQUE', 'MASQUE-in-MASQUE'),
+    };
 
 String aetherScanLabel(AetherScan value, AppStrings s) => switch (value) {
   AetherScan.turbo => s.pick('سریع', 'Fast'),
@@ -150,9 +154,12 @@ Future<void> editCore(
   VpnController c,
   AppStrings s,
   String section,
-) => Navigator.of(
-  context,
-).push<void>(MaterialPageRoute(builder: (_) => section=='psi' ? PsiphonSettings(c,s) : _Editor(c, s, section)));
+) => Navigator.of(context).push<void>(
+  MaterialPageRoute(
+    builder: (_) =>
+        section == 'psi' ? PsiphonSettings(c, s) : _Editor(c, s, section),
+  ),
+);
 
 class _Editor extends StatefulWidget {
   const _Editor(this.c, this.s, this.section);
@@ -195,7 +202,12 @@ class _EditorState extends State<_Editor> {
     } on FormatException catch (e) {
       final number = e.offset;
       error =
-          s.pick('قالب پل نامعتبر است', 'Invalid bridge format') +
+          (widget.section == 'feeds'
+              ? s.pick(
+                  'نشانی اشتراک یا کانفیگ معتبر نیست.',
+                  'Invalid subscription or configuration.',
+                )
+              : s.pick('قالب پل نامعتبر است', 'Invalid bridge format')) +
           (number == null ? '' : ' · ${s.digits(number)}');
     } catch (_) {
       error = s.pick(
@@ -271,6 +283,11 @@ class _EditorState extends State<_Editor> {
                                       'اتصال مستقیم بدون پل',
                                       'Direct, no bridge',
                                     )
+                                  : value == 'mixed'
+                                  ? s.pick(
+                                      'ترکیبی · تشخیص خودکار',
+                                      'Mixed · auto detect',
+                                    )
                                   : value,
                             ),
                           ),
@@ -290,7 +307,12 @@ class _EditorState extends State<_Editor> {
                           'Paste one matching bridge per line, up to 32.',
                         ),
                       ),
-                      if (['snowflake', 'obfs4', 'meek_lite'].contains(mode))
+                      if ([
+                        'mixed',
+                        'snowflake',
+                        'obfs4',
+                        'meek_lite',
+                      ].contains(mode))
                         TextButton.icon(
                           icon: const Icon(Icons.public),
                           label: Text(
@@ -306,7 +328,13 @@ class _EditorState extends State<_Editor> {
                               ),
                             );
                             if (mounted)
-                              lines.text = (list[mode] as List).join('\n');
+                              lines.text =
+                                  (mode == 'mixed'
+                                          ? (list as Map).values
+                                                .whereType<List>()
+                                                .expand((l) => l)
+                                          : (list[mode] as List))
+                                      .join('\n');
                           }, close: false),
                         ),
                       TextField(
@@ -348,9 +376,8 @@ class _EditorState extends State<_Editor> {
                             child: Text(aetherScanLabel(value, s)),
                           ),
                       ],
-                      onChanged: (value) => setState(
-                        () => aetherScan = value ?? aetherScan,
-                      ),
+                      onChanged: (value) =>
+                          setState(() => aetherScan = value ?? aetherScan),
                     ),
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
@@ -364,7 +391,8 @@ class _EditorState extends State<_Editor> {
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
                       value: aetherStrict,
-                      onChanged: (value) => setState(() => aetherStrict = value),
+                      onChanged: (value) =>
+                          setState(() => aetherStrict = value),
                       title: Text(s.aetherStrict),
                     ),
                   ] else ...[
@@ -378,7 +406,7 @@ class _EditorState extends State<_Editor> {
                               ? Icons.radio_button_checked
                               : Icons.radio_button_off,
                         ),
-                        trailing: feed == null || feed.id == c.source?.id
+                        trailing: feed == null
                             ? null
                             : IconButton(
                                 icon: const Icon(Icons.delete_outline),
@@ -386,8 +414,43 @@ class _EditorState extends State<_Editor> {
                                   'حذف اشتراک',
                                   'Remove subscription',
                                 ),
-                                onPressed: () =>
-                                    run(() => c.removeFeed(feed), close: false),
+                                onPressed: pending
+                                    ? null
+                                    : () async {
+                                        final yes = await showDialog<bool>(
+                                          context: context,
+                                          builder: (ctx) => AlertDialog(
+                                            title: Text(
+                                              s.pick(
+                                                'حذف اشتراک؟',
+                                                'Remove subscription?',
+                                              ),
+                                            ),
+                                            content: Text(feed.name),
+                                            actions: [
+                                              TextButton(
+                                                onPressed: () =>
+                                                    Navigator.pop(ctx, false),
+                                                child: Text(
+                                                  s.pick('انصراف', 'Cancel'),
+                                                ),
+                                              ),
+                                              TextButton(
+                                                onPressed: () =>
+                                                    Navigator.pop(ctx, true),
+                                                child: Text(
+                                                  s.pick('حذف', 'Remove'),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        );
+                                        if (mounted && yes == true)
+                                          await run(
+                                            () => c.removeFeed(feed),
+                                            close: false,
+                                          );
+                                      },
                               ),
                         onTap: () => choose(feed),
                       ),
@@ -408,11 +471,24 @@ class _EditorState extends State<_Editor> {
                     TextField(
                       controller: url,
                       textDirection: TextDirection.ltr,
-                      keyboardType: TextInputType.url,
-                      obscureText: true,
+                      minLines: 3,
+                      maxLines: 7,
+                      keyboardType: TextInputType.multiline,
                       autocorrect: false,
                       enableSuggestions: false,
-                      decoration: const InputDecoration(labelText: 'HTTPS URL'),
+                      decoration: InputDecoration(
+                        labelText: s.pick(
+                          'اشتراک‌ها یا کانفیگ‌ها',
+                          'Subscriptions or configs',
+                        ),
+                        hintText: 'Name | https://…',
+                        border: const OutlineInputBorder(),
+                        helperMaxLines: 5,
+                        helperText: s.pick(
+                          'هر نشانی HTTPS را در خط جدا بنویسید. یا لینک‌های سرور، Base64، JSON یا تنظیمات WireGuard را اینجا بچسبانید.',
+                          'Enter one HTTPS URL per line, optionally prefixed with a name and |. Or paste server links, Base64, JSON or WireGuard settings.',
+                        ),
+                      ),
                     ),
                   ],
                   const SizedBox(height: 20),
@@ -432,30 +508,60 @@ class _EditorState extends State<_Editor> {
                                   AetherOptions(
                                     protocol: aetherProtocol,
                                     scan: aetherScan,
-                                    http2: aetherHttp2 &&
-                                        aetherProtocol != AetherProtocol.wireguard,
+                                    http2:
+                                        aetherHttp2 &&
+                                        aetherProtocol !=
+                                            AetherProtocol.wireguard,
                                     strict: aetherStrict,
                                   ),
                                 ),
                               );
                             } else {
-                              if (name.text.trim().isEmpty ||
-                                  !url.text.trim().startsWith('https://')) {
-                                setState(
-                                  () => error = s.pick(
-                                    'نام و نشانی HTTPS را وارد کنید.',
-                                    'Enter a name and HTTPS URL.',
-                                  ),
+                              run(() async {
+                                final text = url.text.trim();
+                                final title = name.text.trim();
+                                if (text.isEmpty) throw const FormatException();
+                                final remote = RegExp(
+                                  r'^\s*(?:[^|:\n]+\|\s*)?https://',
+                                  multiLine: true,
+                                  caseSensitive: false,
+                                ).hasMatch(text);
+                                final batch = remote
+                                    ? Feed.fromLines(text, title, c.core.name)
+                                    : [
+                                        Feed.pasted(
+                                          title.isEmpty
+                                              ? s.pick(
+                                                  'پیکربندی محلی',
+                                                  'Local profile',
+                                                )
+                                              : title,
+                                          text,
+                                          c.core.name,
+                                        ),
+                                      ];
+                                final count = await c.importFeeds(
+                                  batch,
+                                  content: remote ? null : text,
                                 );
-                                return;
-                              }
-                              choose(
-                                Feed(
-                                  name.text.trim(),
-                                  url.text.trim(),
-                                  c.core.name,
-                                ),
-                              );
+                                if (!mounted) return;
+                                if (count == batch.length) {
+                                  name.clear();
+                                  url.clear();
+                                }
+                                final message = s.pick(
+                                  'تعداد اشتراک‌های ذخیره‌شده',
+                                  'Subscriptions saved',
+                                );
+                                final detail = count == 0 && c.error != null
+                                    ? s.errorMessage(c.error!)
+                                    : '$message · $count / ' +
+                                          batch.length.toString();
+                                if (count == 0) error = detail;
+                                ScaffoldMessenger.of(
+                                  context,
+                                ).showSnackBar(SnackBar(content: Text(detail)));
+                              }, close: false);
                             }
                           },
                     child: Text(

@@ -108,15 +108,18 @@ internal class AndroidCores(private val context: Context) {
             result.error("core_busy", "Tor is already running.", null)
             return
         }
-        require(mode in setOf("direct", "vanilla", "obfs2", "obfs3", "obfs4", "snowflake",
-            "webtunnel", "meek_lite", "scramblesuit"))
+        val supported = setOf("obfs2", "obfs3", "obfs4", "snowflake",
+            "webtunnel", "meek_lite", "scramblesuit")
+        require(mode in supported || mode in setOf("direct", "vanilla", "mixed"))
+        val plugins = lines.map { it.substringBefore(' ') }.filter { it in supported }.distinct()
+        require(mode == "mixed" || plugins == if (mode in supported) listOf(mode) else emptyList<String>())
         require((mode == "direct") == lines.isEmpty() && lines.size <= 32)
         val options = buildString {
             if (lines.isNotEmpty()) appendLine("UseBridges 1")
-            if (mode != "direct" && mode != "vanilla") {
+            if (plugins.isNotEmpty()) {
                 val helper = nativeLibrary("libdoom_pt.so")
                 require(helper.canExecute())
-                appendLine("ClientTransportPlugin $mode exec ${helper.absolutePath}")
+                appendLine("ClientTransportPlugin ${plugins.joinToString(",")} exec ${helper.absolutePath}")
             }
             lines.forEach { line ->
                 require(line.all { it in ' '..'~' && it != '\\' && it != '#' })

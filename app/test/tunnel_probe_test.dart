@@ -64,6 +64,16 @@ void main() {
     expect(proxy.requests.first, contains('probe.invalid'));
   });
 
+  test('a captive portal HTTP 200 must not count as a working tunnel', () async {
+    final proxy = _Proxy(await ServerSocket.bind(InternetAddress.loopbackIPv4, 0), 200)..start();
+    addTearDown(proxy.stop);
+    expect(await TunnelProbe.reachable(
+      findProxy: 'PROXY 127.0.0.1:${proxy.server.port}',
+      targets: const ['http://probe.invalid/generate_204'],
+      timeout: const Duration(seconds: 2),
+    ), isFalse);
+  });
+
   test('a failing proxy is reported as no traffic', () async {
     final proxy = _Proxy(
       await ServerSocket.bind(InternetAddress.loopbackIPv4, 0),

@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import '../lib/src/proxy_core.dart';
 import '../lib/src/transports.dart';
@@ -26,9 +27,30 @@ Future<void> main(List<String> args) async {
   final client = HttpClient()..findProxy = (_) => 'PROXY 127.0.0.1:$httpPort';
   Process? process;
   try {
+    final library = File('$root/psiphon/psiphontunnel.dll');
+    if (await library.exists()) {
+      // Check the packaged C/Go ABI without contacting live Psiphon servers.
+      final worker = await Process.start('$root/psiphon/doom_psiphon.exe', [library.absolute.path]);
+      try {
+        final reply = worker.stdout.transform(utf8.decoder).join();
+        worker.stderr.drain<void>();
+        for (final value in ['{}', '', temp.path]) {
+          final data = utf8.encode(value);
+          worker.stdin.add((ByteData(4)..setUint32(0, data.length, Endian.little)).buffer.asUint8List());
+          worker.stdin.add(data);
+        }
+        await worker.stdin.close();
+        final code = await worker.exitCode.timeout(const Duration(seconds: 20));
+        if (code != 0 || !(await reply).contains('RESULT {"Code":2')) {
+          throw StateError('Psiphon worker ABI check failed (exit $code)');
+        }
+      } finally {
+        worker.kill();
+      }
+    }
     final torrc = File('${temp.path}/torrc');
     final bridgeMap = jsonDecode(await File('assets/tor/public.json').readAsString());
-    final bridges = TorBridges.parse('obfs4', (bridgeMap['obfs4'] as List).join('\n'));
+    final bridges = TorBridges.parse('mixed', (bridgeMap as Map).values.whereType<List>().expand((l) => l).join('\n'));
     final transport = bridges.torrc('./tor/pluggable_transports/lyrebird.exe');
     await torrc.writeAsString('SocksPort auto\nLog notice stdout\n$transport');
     final torResult = await Process.run(tor, [

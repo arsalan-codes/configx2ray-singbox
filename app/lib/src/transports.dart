@@ -25,6 +25,7 @@ final psiphonProtocols = List<String>.unmodifiable([
 class TorBridges {
   static const modes = [
     'direct',
+    'mixed',
     'vanilla',
     'obfs4',
     'snowflake',
@@ -38,7 +39,11 @@ class TorBridges {
   final List<String> lines;
   const TorBridges.direct() : mode = 'direct', lines = const [];
   const TorBridges._(this.mode, this.lines);
-  bool get needsHelper => mode != 'direct' && mode != 'vanilla';
+  Set<String> get transports => {
+    for (final line in lines)
+      if (modes.skip(3).contains(line.split(' ').first)) line.split(' ').first,
+  };
+  bool get needsHelper => transports.isNotEmpty;
 
   factory TorBridges.parse(String mode, String input) {
     if (mode == 'direct') return const TorBridges.direct();
@@ -49,16 +54,21 @@ class TorBridges {
     var number = 0;
     for (final raw in input.split('\n')) {
       number++;
-      final line = raw.trim().replaceFirst(
+      var line = raw.trim().replaceFirst(
         RegExp(r'^Bridge\s+', caseSensitive: false),
         '',
       );
-      if (line.isEmpty) continue;
+      if (line.isEmpty || line.startsWith('#')) continue;
+      line = line.replaceFirst(RegExp(r'^(?:meek|meek-azure) +'), 'meek_lite ');
       Never invalid() => throw FormatException('Invalid bridge', null, number);
       if (line.length > 4096 || RegExp(r'''[^ -~]|[#"'\\]''').hasMatch(line))
         invalid();
       final fields = line.split(RegExp(' +'));
-      if (mode != 'vanilla' && fields.removeAt(0) != mode) invalid();
+      final kind = modes.skip(3).contains(fields.first)
+          ? fields.first
+          : 'vanilla';
+      if (mode != 'mixed' && mode != kind) invalid();
+      if (kind != 'vanilla') fields.removeAt(0);
       if (fields.isEmpty) invalid();
       final addr = RegExp(
         r'^(\[[0-9a-fA-F:]+\]|[0-9.]+):(\d{1,5})$',
@@ -80,13 +90,13 @@ class TorBridges {
         if (m == null || args.containsKey(m[1])) invalid();
         args[m[1]!] = m[2]!;
       }
-      if (mode == 'vanilla' && args.isNotEmpty) invalid();
-      if (mode == 'obfs4' &&
+      if (kind == 'vanilla' && args.isNotEmpty) invalid();
+      if (kind == 'obfs4' &&
           (!RegExp(r'^[A-Za-z0-9+/]{70}={0,2}$').hasMatch(args['cert'] ?? '') ||
               !['0', '1', '2'].contains(args['iat-mode'])))
         invalid();
-      if (mode == 'scramblesuit' && !args.containsKey('password')) invalid();
-      if (mode == 'meek_lite' || mode == 'webtunnel') {
+      if (kind == 'scramblesuit' && !args.containsKey('password')) invalid();
+      if (kind == 'meek_lite' || kind == 'webtunnel') {
         final url = Uri.tryParse(args['url'] ?? '');
         if (url == null || !url.isScheme('https') || url.host.isEmpty)
           invalid();
@@ -100,7 +110,8 @@ class TorBridges {
 
   String torrc(String executable) => [
     if (lines.isNotEmpty) 'UseBridges 1\n',
-    if (needsHelper) 'ClientTransportPlugin $mode exec $executable\n',
+    if (needsHelper)
+      "ClientTransportPlugin ${transports.join(',')} exec $executable\n",
     for (final line in lines) 'Bridge $line\n',
   ].join();
 }

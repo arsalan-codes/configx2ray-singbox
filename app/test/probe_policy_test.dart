@@ -73,7 +73,11 @@ void main() {
       'process_path':path, 'inbound':'tun-in', 'outbound':'helper-uplink',
     });
     expect(config['route']['final'], 'external');
-    expect(config['route']['rules'][3]['action'], 'reject');
+    final rules = config['route']['rules'] as List;
+    final dns = rules.indexWhere((r) => r['port'] == 53 && r['action'] == 'hijack-dns');
+    final reject = rules.indexWhere((r) => r['network'] == 'udp' && r['action'] == 'reject');
+    expect(dns, greaterThan(0));
+    expect(reject, greaterThan(dns));
     expect(WindowsTor.progress('[notice] Bootstrapped 45% (requesting_descriptors)'), 45);
     expect(WindowsTor.progress('Bootstrapped 100% (done): Done'), 100);
     expect(WindowsTor.progress('Bootstrapped 125%'), isNull);

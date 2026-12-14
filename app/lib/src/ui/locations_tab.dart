@@ -7,6 +7,7 @@ import '../theme.dart';
 import '../vpn_controller.dart';
 import 'health_badge.dart';
 import 'chain_panel.dart';
+import 'core_options.dart';
 import 'widgets.dart';
 
 enum LocationFilter { all, favorites }
@@ -92,6 +93,10 @@ class _LocationsTabState extends State<LocationsTab> {
                     style: Theme.of(context).textTheme.bodySmall),
                 ],
               )),
+              if (controller.supportsFeeds)
+                IconButton(icon: const Icon(Icons.playlist_add),
+                  tooltip: strings.pick('افزودن اشتراک', 'Add subscription'),
+                  onPressed: controller.canEditChain ? () => editCore(context, controller, strings, 'feeds') : null),
               IconButton(icon: const Icon(Icons.speed_rounded),
                 tooltip: strings.retestLatency,
                 onPressed: canMeasure ? controller.refreshLatency : null),

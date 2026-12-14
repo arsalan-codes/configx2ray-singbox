@@ -61,10 +61,12 @@ void main() {
   test(
     'simultaneous cancellations share cleanup and leave the switch usable',
     () async {
-      final c = VpnController(engine: _Hung());
+      final engine = _Hung();
+      final c = VpnController(engine: engine);
       final first = c.disconnect(), second = c.disconnect();
       expect(identical(first, second), isTrue);
-      await first;
+      await first.timeout(const Duration(seconds: 5));
+      expect(engine.stops, 1);
       expect(c.canConnect, isTrue);
       expect(c.isTransitioning, isFalse);
       c.dispose();

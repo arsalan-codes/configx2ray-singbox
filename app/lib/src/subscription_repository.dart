@@ -8,12 +8,46 @@ import 'package:path/path.dart' as p;
 
 import 'package:crypto/crypto.dart';
 import 'proxy_core.dart';
+import 'share_import.dart';
 import 'errors.dart';
 import 'profile_tuning.dart';
 
 class Feed {
   const Feed(this.name, this.url, this.core);
   final String name, url, core;
+  bool get local => url.startsWith('local:');
+  factory Feed.pasted(String name, String content, String core) =>
+      Feed(name, 'local:${sha256.convert(utf8.encode(content))}', core);
+
+  /// Accept either one subscription per line or "display name | https://…".
+  static List<Feed> fromLines(String input, String name, String core) {
+    final feeds = <String, Feed>{};
+    for (final line in const LineSplitter().convert(input)) {
+      final text = line.trim();
+      if (text.isEmpty || text.startsWith('#')) continue;
+      final split = text.indexOf('|');
+      final link = text.substring(split + 1).trim();
+      final uri = Uri.tryParse(link);
+      if (uri == null ||
+          !uri.isScheme('https') ||
+          uri.host.isEmpty ||
+          uri.userInfo.isNotEmpty)
+        throw const FormatException();
+      final title = split >= 0
+          ? text.substring(0, split).trim()
+          : name.isEmpty
+          ? uri.host
+          : feeds.isEmpty
+          ? name
+          : '$name ${feeds.length + 1}';
+      if (title.isEmpty || title.length > 80 || feeds.length >= 32)
+        throw const FormatException();
+      feeds[link] = Feed(title, link, core);
+    }
+    if (feeds.isEmpty) throw const FormatException();
+    return feeds.values.toList();
+  }
+
   String get id => sha256.convert(utf8.encode('$core|$url')).toString();
   Map<String, String> toJson() => {'name': name, 'url': url, 'core': core};
   static List<Feed> restore(String? value) {
@@ -62,11 +96,22 @@ class SubscriptionRepository {
   static const _cacheProfileId = 1;
 
   Future<ProfileBundle> loadRemote({Feed? source}) async {
+    if (source != null && source.local) {
+      final stored = await readCachedProfile(source: source);
+      if (stored == null)
+        throw const SubscriptionException(AppError(AppErrorKind.noProfile));
+      return ProfileBundle(
+        json: stored,
+        name: source.name,
+        nodes: _countNodes(jsonDecode(stored)),
+        updatedAt: DateTime.now(),
+      );
+    }
     final uri = Uri.tryParse((source?.url ?? _url).trim());
     if (uri == null ||
         uri.host.isEmpty ||
         uri.userInfo.isNotEmpty ||
-        !(uri.isScheme('http') || uri.isScheme('https'))) {
+        !(source == null && uri.isScheme('http') || uri.isScheme('https'))) {
       throw const SubscriptionException(AppError(AppErrorKind.invalidUrl));
     }
     try {
@@ -91,7 +136,7 @@ class SubscriptionRepository {
         bytes.addAll(chunk);
       }
       final body = utf8.decode(bytes, allowMalformed: true);
-      if (source != null) return _custom(body, source.name);
+      if (source != null) return importText(body, source.name);
       return _parse(body);
     } on SubscriptionException {
       rethrow;
@@ -109,12 +154,32 @@ class SubscriptionRepository {
 
   // A third-party subscription supplies nodes only. Never accept its
   // controller, routing rules, file paths, listeners or executable plugins.
-  static Future<ProfileBundle> _custom(String body, String name) async {
+  static Future<ProfileBundle> importText(String body, String name) async {
     try {
-      final text = body.trim();
-      final data = text.startsWith('{')
-          ? jsonDecode(text) as Map
-          : await _convert(text);
+      if (body.length > 12 * 1024 * 1024) throw const FormatException();
+      final text = ShareImport.decode(body);
+      final Map data;
+      if (text.startsWith('[Interface]')) {
+        data = {
+          'endpoints': [ShareImport.wgQuick(text)],
+        };
+      } else if (text.startsWith('{') || text.startsWith('[')) {
+        final parsed = jsonDecode(text);
+        data = parsed is List
+            ? {'outbounds': parsed}
+            : parsed is Map && parsed.containsKey('type')
+            ? {
+                'outbounds': [parsed],
+              }
+            : parsed as Map;
+      } else if (RegExp(
+        r'^[a-zA-Z0-9+.-]+://',
+        multiLine: true,
+      ).hasMatch(text)) {
+        data = await Isolate.run(() => ShareImport.links(text));
+      } else {
+        data = await _convert(text);
+      }
       const types = {
         'vmess',
         'vless',
@@ -132,8 +197,24 @@ class SubscriptionRepository {
       };
       final nodes = <Map<String, dynamic>>[];
       final tags = <String>{'direct', 'external', 'GLOBAL'};
-      for (final node
-          in (data['outbounds'] as List).whereType<Map<String, dynamic>>()) {
+      final raw = <dynamic>[
+        ...?data['outbounds'] as List?,
+        ...?data['endpoints'] as List?,
+      ];
+      for (final node in raw.whereType<Map<String, dynamic>>()) {
+        if (node['type'] == 'wireguard') {
+          try {
+            final endpoint = ShareImport.wireguard(node);
+            var tag = endpoint['tag'].toString();
+            if (tag.isEmpty) tag = 'WireGuard';
+            var i = 1;
+            while (!tags.add(tag)) {
+              tag = 'WireGuard #${++i}';
+            }
+            nodes.add({...endpoint, 'tag': tag});
+          } catch (_) {}
+          continue;
+        }
         if (!types.contains(node['type']) ||
             node['server'] is! String ||
             (node['server'] as String).trim().isEmpty ||
@@ -156,6 +237,7 @@ class SubscriptionRepository {
       }
       if (nodes.isEmpty) throw const FormatException();
       final config = LocalProxyCore.routedProfile(
+        endpoints: nodes.where((n) => n['type'] == 'wireguard').toList(),
         outbounds: [
           {
             'type': 'selector',
@@ -163,7 +245,7 @@ class SubscriptionRepository {
             'default': nodes.first['tag'],
             'outbounds': [for (final node in nodes) node['tag']],
           },
-          ...nodes,
+          ...nodes.where((n) => n['type'] != 'wireguard'),
           {'type': 'direct', 'tag': 'direct'},
         ],
       );
@@ -207,7 +289,9 @@ class SubscriptionRepository {
 
   Future<void> writeCachedProfile(String json, {Feed? source}) async {
     final path = await _path(source);
-    await File(path).writeAsString(json, flush: true);
+    final tmp = File('$path.tmp');
+    await tmp.writeAsString(json, flush: true);
+    await tmp.rename(path);
   }
 
   /// Writes [json] to the file the native side reads and points it there.

@@ -48,12 +48,18 @@ jobs:
         working-directory: app
         shell: pwsh
         run: |
+          $zip = Join-Path $env:RUNNER_TEMP sing-box.zip
+          curl.exe -fsSL --retry 3 https://github.com/SagerNet/sing-box/releases/download/v1.14.8/sing-box-1.14.8-windows-amd64.zip -o $zip
+          if ((Get-FileHash $zip).Hash -ne '2d92eebbfe43cba7830eabac506309a97bf7ba6b2e8ba54543dc49baf3fb84f6') { throw 'Unexpected sing-box checksum' }
+          $dir = Join-Path $env:RUNNER_TEMP validator
+          Expand-Archive -Path $zip -DestinationPath $dir
+          $env:DOOM_VALIDATOR = (Get-ChildItem $dir -Filter sing-box.exe -Recurse | Select-Object -First 1).FullName
           $log = Join-Path $env:RUNNER_TEMP flutter-tests.log
           flutter test --reporter expanded 2>&1 | Tee-Object -FilePath $log
           $status = $LASTEXITCODE
           if ($status -ne 0) {
             $lines = Get-Content -Path $log |
-              Where-Object { $_ -match '\[E\]|Expected:|Actual:|Exception:|Error:|Failed to load' } |
+              Where-Object { $_ -match '\[E\]|Expected:|Actual:|Exception:|Error:|FATAL|Failed to load' } |
               Select-Object -Last 25
             foreach ($line in $lines) {
               $escaped = $line.Replace('%', '%25').Replace("`r", '%0D').Replace("`n", '%0A')

@@ -173,24 +173,44 @@ class VpnController extends ChangeNotifier {
   Feed? get _savedFeed => feeds.where((f) => f.id == _prefs?.getString(_activeKey)).firstOrNull;
 
   Future<void> chooseFeed(Feed? feed) async {
-    if (!canEditChain || !supportsFeeds || (feed != null && feed.core != core.name)) return;
-    _fetching = true;
-    _error = null;
+    await importFeeds([feed]);
+  }
+
+  /// Validate sequentially so a batch cannot open an unbounded number of
+  /// sockets. Save good feeds independently. Activate the first valid one.
+  Future<int> importFeeds(List<Feed?> incoming,{String? content}) async {
+    if (!canEditChain || !supportsFeeds || incoming.isEmpty || incoming.length>32 ||
+        incoming.any((feed)=>feed!=null && feed.core!=core.name)) return 0;
+    _fetching=true;
+    _error=null;
     _notify();
+    var imported=0;
     try {
-      final bundle = await _repository.loadRemote(source: feed);
-      _validateFeed(bundle);
-      await _repository.writeCachedProfile(bundle.json, source: feed);
-      if (feed != null) {
-        _feeds = [..._feeds.where((f) => f.id != feed.id), feed];
-        await _prefs?.setString('subscriptions', jsonEncode(_feeds));
+      for(final feed in incoming) {
+        try {
+          final bundle=content!=null && feed!=null && feed.local ?
+            await SubscriptionRepository.importText(content,feed.name) :
+            await _repository.loadRemote(source:feed).timeout(const Duration(seconds:35));
+          _validateFeed(bundle);
+          await _repository.writeCachedProfile(bundle.json,source:feed);
+          if(feed!=null){
+            _feeds=[..._feeds.where((f)=>f.id!=feed.id),feed];
+            await _prefs?.setString('subscriptions',jsonEncode(_feeds));
+          }
+          if(imported==0) {
+            await _prefs?.setString(_activeKey,feed?.id??'');
+            await _prefs?.setInt(feed==null?_kUpdated:'$_kUpdated.${feed.id}',bundle.updatedAt.millisecondsSinceEpoch);
+            await _loadSource(feed);
+          }
+          imported++;
+        } catch(e) {
+          if(imported==0) _error=_mapError(e);
+        }
       }
-      await _prefs?.setString(_activeKey, feed?.id ?? '');
-      await _loadSource(feed);
-    } catch (e) {
-      _error = _mapError(e);
+      if(imported>0) _error=null;
+      return imported;
     } finally {
-      _fetching = false;
+      _fetching=false;
       _notify();
     }
   }
@@ -204,7 +224,11 @@ class VpnController extends ChangeNotifier {
   }
 
   Future<void> removeFeed(Feed feed) async {
-    if (!canEditChain || _source?.id == feed.id) return;
+    if (!canEditChain) return;
+    if(_source?.id==feed.id) {
+      await _prefs?.remove(_activeKey);
+      await _loadSource(null);
+    }
     _feeds.removeWhere((f) => f.id == feed.id);
     await _prefs?.setString('subscriptions', jsonEncode(_feeds));
     for (final key in [_kServer, _kChain, _kUpdated, _kDelays, _kDelaysAt, _kHealth]) {
@@ -857,7 +881,7 @@ class VpnController extends ChangeNotifier {
     final stale =
         _updatedAt == null ||
         DateTime.now().difference(_updatedAt!) > const Duration(hours: 6);
-    if (supportsFeeds && (_catalog.isEmpty || stale)) {
+    if (supportsFeeds && _source?.local!=true && (_catalog.isEmpty || stale)) {
       unawaited(refresh(silent: true));
     }
 
@@ -1632,7 +1656,7 @@ class VpnController extends ChangeNotifier {
       if (await _api.resolveBaseUrl() == null) return null;
       if (intent != _connectIntent) return null;
       final tag = _core == CoreKind.singbox && _activeXrayTag == null
-          ? (activeServer?.tag ?? _catalog.rootTag)
+          ? _catalog.rootTag
           : 'external';
       final series = await _api.sampleLatency(tag, count: 1);
       if (intent != _connectIntent) return null;
@@ -2266,7 +2290,7 @@ class VpnController extends ChangeNotifier {
   }
 
   Future<void> connect() async {
-    if (_busy || _stopping || _probingReal || isConnected || _startingSince != null) return;
+    if (_busy || _fetching || _stopping || _probingReal || isConnected || _startingSince != null) return;
     final intent = ++_connectIntent;
     _tunnelConfirmed = false;
     _requestedEngine=false;
@@ -2617,7 +2641,7 @@ class VpnController extends ChangeNotifier {
 
   Future<void> _shutdownOnce() async {
     try {
-      if (_requestedEngine || _proxyState is! ProxyStopped) {
+      if (_manualDisconnect || _requestedEngine || _proxyState is! ProxyStopped) {
         await _requestStop();
         // Keep per-app protections until the old TUN has actually gone away.
         for(var i=0; i<20 && _proxyState is! ProxyStopped; i++){
@@ -2688,7 +2712,7 @@ class VpnController extends ChangeNotifier {
           : 'socks5://${upstream.host}:${upstream.port}',
     );
     // The listener must accept a CONNECT before Psiphon counts as started.
-    return await proxy.connectTest() ? proxy : null;
+    return await proxy.canRelay() ? proxy : null;
   }
 
   Future<LocalProxyCore?> _startBundledProxy() async {
@@ -2708,7 +2732,7 @@ class VpnController extends ChangeNotifier {
         final proxy = await _androidCores.startTor(_bridges);
         // The bound service reports its port once a circuit is established;
         // the CONNECT below is the proof that the circuit carries traffic.
-        return await proxy.connectTest() ? proxy : null;
+        return await proxy.canRelay() ? proxy : null;
       }
       return await _startPsiphon();
     } on AetherException {

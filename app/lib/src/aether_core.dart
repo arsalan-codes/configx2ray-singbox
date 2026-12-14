@@ -236,6 +236,7 @@ class AetherCore {
 
     final deadline = DateTime.now().add(startupTimeout);
     final proxy = LocalProxyCore(host: '127.0.0.1', port: port, label: 'Aether');
+    var probes = 0;
     while (DateTime.now().isBefore(deadline)) {
       if (exited || !identical(_process, process)) {
         if (identical(_process, process)) _process = null;
@@ -247,7 +248,8 @@ class AetherCore {
       // A greeting only proves that the listener exists. A SOCKS CONNECT has
       // to succeed too, otherwise the app would report a tunnel that Aether
       // has not actually finished carrying traffic over.
-      if (await proxy.connectTest(timeout: const Duration(seconds: 2)) &&
+      if (await proxy.connectTest(timeout: const Duration(seconds: 2),
+          host_: (probes++).isEven ? 'cp.cloudflare.com' : 'www.gstatic.com') &&
           !exited &&
           identical(_process, process)) {
         ready = true;
