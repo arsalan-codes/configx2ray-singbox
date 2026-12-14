@@ -2231,6 +2231,18 @@ class VpnController extends ChangeNotifier {
         return;
       }
       _tunnelConfirmed = true;
+      // Restore the measured automatic pick now that the route is proven: the
+      // engine's own url-test groups only see its first samples.
+      if (_core == CoreKind.singbox && _activeXrayTag == null && isAutomatic &&
+          _catalog.count > 1) {
+        unawaited(
+          Future<void>.delayed(const Duration(seconds: 4), () async {
+            if (isConnected && _foreground && !_manualDisconnect) {
+              await chooseWorking();
+            }
+          }),
+        );
+      }
     } on PlatformException catch (e) {
       if (intent == _connectIntent) _failWith(_platformError(e));
     } catch (e) {
@@ -2365,8 +2377,11 @@ class VpnController extends ChangeNotifier {
   }
 
   Future<void> disconnect() async {
-    // Connecting is cancellable: a 40 s watchdog must not be the only escape.
-    final connecting = _busy && _startingSince != null;
+    // Connecting is cancellable: the watchdog must not be the only escape.
+    // The traffic check after the engine starts leaves _startingSince null
+    // while _busy is still true, so the verifying step counts as connecting.
+    final connecting =
+        _busy && (_startingSince != null || _step == ConnectionStep.verifying);
     if (_busy && !connecting) return;
     _connectIntent++;
     _manualDisconnect = true;

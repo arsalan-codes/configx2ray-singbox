@@ -17,3 +17,4 @@ cache.db
 *.db-wal
 *.db-shm
 /app/assets/psiphon/entries.txt
+scripts/__pycache__/
