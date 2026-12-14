@@ -1,0 +1,19 @@
+// Fail-safe for Maven Central rate limits.
+//
+// Gradle answers a 429 from Maven Central with a hard failure, and the Flutter
+// tooling build (included as `:gradle`) resolves the Kotlin plugin through the
+// Gradle Plugin Portal, which proxies the same rate-limited host. This init
+// script puts Google's mirror of Maven Central in front of every plugin
+// repository of every build in the composite, including included builds.
+//
+// Install it with:  mkdir -p ~/.gradle/init.d && cp init-repositories.gradle ~/.gradle/init.d/
+def mirror = 'https://maven-central.storage-download.googleapis.com/maven2'
+
+settingsEvaluated { settings ->
+    def repositories = settings.pluginManagement.repositories
+    repositories.clear()
+    repositories.maven { url mirror }
+    repositories.google()
+    repositories.mavenCentral()
+    repositories.gradlePluginPortal()
+}

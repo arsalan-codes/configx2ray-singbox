@@ -235,6 +235,14 @@ jobs:
           fi
           echo "ANDROID_HOME=$sdk" >> "$GITHUB_ENV"
           flutter config --android-sdk "$sdk"
+      - name: Prefer a Maven Central mirror for every Gradle build
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Maven Central answers 429 to the runner's shared IP and Gradle treats
+          # it as fatal, including through the Gradle Plugin Portal proxy.
+          mkdir -p "$HOME/.gradle/init.d"
+          cp app/android/init-repositories.gradle "$HOME/.gradle/init.d/mirror.gradle"
       - name: Build signed Android APKs
         working-directory: app
         shell: bash
