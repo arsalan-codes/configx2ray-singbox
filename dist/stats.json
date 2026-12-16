@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16T14:13:53.557Z",
+  "generatedAt": "2026-12-16T22:38:23.002Z",
   "channel": "https://t.me/ConfigX2ray",
   "channels": [
     "ConfigX2ray",
@@ -11,44 +11,57 @@
     "order": "quality",
     "customNames": 0
   },
-  "totalOutbounds": 57,
-  "totalEndpoints": 51,
+  "totalOutbounds": 86,
+  "totalEndpoints": 56,
   "byProtocol": {
-    "shadowsocks": 6,
-    "wireguard": 51
+    "shadowsocks": 18,
+    "vless": 9,
+    "vmess": 3,
+    "wireguard": 56
   },
   "byCountry": {
+    "US": 41,
     "CA": 23,
-    "US": 33,
-    "IT": 1
+    "SC": 2,
+    "CH": 6,
+    "FR": 1,
+    "DE": 4,
+    "SE": 1,
+    "IT": 1,
+    "PL": 1,
+    "BR": 2,
+    "SG": 1,
+    "NL": 2,
+    "GB": 1
   },
   "bySource": {
-    "freewireguard": 48,
-    "unattributed": 2,
-    "ConfigX2ray": 7
+    "freewireguard": 51,
+    "unattributed": 27,
+    "ConfigX2ray": 8
   },
-  "geminiGroup": 57,
-  "fastGroup": 44,
+  "geminiGroup": 86,
+  "fastGroup": 53,
   "fastFloorMbps": 3,
-  "autoGroup": 57,
-  "skipped": 10,
+  "autoGroup": 86,
+  "skipped": 21,
   "skippedReasons": {
-    "unsupported transport: xhttp": 10
+    "unsupported transport: xhttp": 20,
+    "vless post-quantum encryption is not supported by sing-box": 1
   },
-  "unreachable": 8,
-  "realDelayFailed": 26,
-  "duplicates": 0,
-  "tooSlow": 15,
-  "probedAlive": 9,
-  "probedDead": 8,
-  "realDelayPassed": 72,
-  "verifiedTunnels": 57,
-  "medianJitterMs": 7,
-  "realDelayFailedTotal": 26,
-  "speedMeasured": 57,
-  "speedMedianMbps": 22.26,
-  "oldestEntry": "2026-12-13T19:50:32.051Z",
-  "newestEntry": "2026-12-16T14:11:01.418Z",
+  "unreachable": 28,
+  "realDelayFailed": 41,
+  "duplicates": 4,
+  "tooSlow": 17,
+  "probedAlive": 56,
+  "probedDead": 28,
+  "realDelayPassed": 107,
+  "verifiedTunnels": 86,
+  "medianJitterMs": 14.5,
+  "realDelayFailedTotal": 41,
+  "speedMeasured": 86,
+  "speedMedianMbps": 14.18,
+  "oldestEntry": "2026-12-14T08:58:06.991Z",
+  "newestEntry": "2026-12-16T22:36:39.198Z",
   "files": {
     "singbox": "arsalanConfs.json",
     "subscription": "arsalanConfs.txt",
