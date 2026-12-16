@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16T02:56:50.768Z",
+  "generatedAt": "2026-12-16T14:13:53.557Z",
   "channel": "https://t.me/ConfigX2ray",
   "channels": [
     "ConfigX2ray",
@@ -11,51 +11,44 @@
     "order": "quality",
     "customNames": 0
   },
-  "totalOutbounds": 66,
-  "totalEndpoints": 47,
+  "totalOutbounds": 57,
+  "totalEndpoints": 51,
   "byProtocol": {
-    "shadowsocks": 13,
-    "vless": 6,
-    "wireguard": 47
+    "shadowsocks": 6,
+    "wireguard": 51
   },
   "byCountry": {
-    "US": 32,
-    "CA": 20,
-    "SC": 1,
-    "CH": 4,
-    "PL": 1,
-    "DE": 3,
-    "GB": 2,
-    "NL": 2,
+    "CA": 23,
+    "US": 33,
     "IT": 1
   },
   "bySource": {
-    "freewireguard": 42,
-    "unattributed": 4,
-    "ConfigX2ray": 20
+    "freewireguard": 48,
+    "unattributed": 2,
+    "ConfigX2ray": 7
   },
-  "geminiGroup": 66,
-  "fastGroup": 64,
+  "geminiGroup": 57,
+  "fastGroup": 44,
   "fastFloorMbps": 3,
-  "autoGroup": 66,
-  "skipped": 17,
+  "autoGroup": 57,
+  "skipped": 10,
   "skippedReasons": {
-    "unsupported transport: xhttp": 17
+    "unsupported transport: xhttp": 10
   },
-  "unreachable": 25,
-  "realDelayFailed": 41,
-  "duplicates": 1,
-  "tooSlow": 18,
-  "probedAlive": 36,
-  "probedDead": 25,
-  "realDelayPassed": 85,
-  "verifiedTunnels": 66,
-  "medianJitterMs": 9,
-  "realDelayFailedTotal": 41,
-  "speedMeasured": 66,
-  "speedMedianMbps": 22.66,
-  "oldestEntry": "2026-12-13T04:17:37.525Z",
-  "newestEntry": "2026-12-16T02:53:57.081Z",
+  "unreachable": 8,
+  "realDelayFailed": 26,
+  "duplicates": 0,
+  "tooSlow": 15,
+  "probedAlive": 9,
+  "probedDead": 8,
+  "realDelayPassed": 72,
+  "verifiedTunnels": 57,
+  "medianJitterMs": 7,
+  "realDelayFailedTotal": 26,
+  "speedMeasured": 57,
+  "speedMedianMbps": 22.26,
+  "oldestEntry": "2026-12-13T19:50:32.051Z",
+  "newestEntry": "2026-12-16T14:11:01.418Z",
   "files": {
     "singbox": "arsalanConfs.json",
     "subscription": "arsalanConfs.txt",
