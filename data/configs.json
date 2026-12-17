@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-17T17:14:19.459Z",
+  "updatedAt": "2026-12-17T22:07:34.479Z",
   "seenFiles": {
     "4987a8413071ead3": {
       "at": "2026-12-09T19:56:25.059Z",
@@ -393,6 +393,24 @@
       "post": "https://t.me/configx2ray/42835",
       "file": "IRX2RAY+❄️_5823162418498380985.npvt",
       "url": "https://tg.i-c-a.su/media/configx2ray/42835/IRX2RAY+%E2%9D%84%EF%B8%8F_5823162418498380985.npvt"
+    },
+    "0274dab59c09d468": {
+      "at": "2026-12-17T22:05:36.388Z",
+      "post": "https://t.me/configx2ray/42847",
+      "file": "ALL+NET+🔥_5823162418498381112.npvt",
+      "url": "https://tg.i-c-a.su/media/configx2ray/42847/ALL+NET+%F0%9F%94%A5_5823162418498381112.npvt"
+    },
+    "a73d9989597c4359": {
+      "at": "2026-12-17T22:05:46.931Z",
+      "post": "https://t.me/configx2ray/42858",
+      "file": "FAST+🌞+IRX2RAY_5825414218312065574.npvt",
+      "url": "https://tg.i-c-a.su/media/configx2ray/42858/FAST+%F0%9F%8C%9E+IRX2RAY_5825414218312065574.npvt"
+    },
+    "3978a8281f06a7cb": {
+      "at": "2026-12-17T22:05:58.099Z",
+      "post": "https://t.me/configx2ray/42862",
+      "file": "IRX2RAY++🌐_5825414218312065624.npvt",
+      "url": "https://tg.i-c-a.su/media/configx2ray/42862/IRX2RAY++%F0%9F%8C%90_5825414218312065624.npvt"
     }
   },
   "seenUrls": {
@@ -427,31 +445,1106 @@
     "https://tg.i-c-a.su/media/configx2ray/42821/IRX2RAY+%F0%9F%8C%9E+%281%29_5820910618684694747.npvt": "95c8ac51ad4f27d1",
     "https://tg.i-c-a.su/media/configx2ray/42825/IRX2RAY+%F0%9F%8C%B8_5823162418498380878.npvt": "132dc3ea929e3a7c",
     "https://tg.i-c-a.su/media/configx2ray/42830/IRX2RAY+%E2%9C%85_5823162418498380898.npvt": "a0cef2aa3f7dd666",
-    "https://tg.i-c-a.su/media/configx2ray/42835/IRX2RAY+%E2%9D%84%EF%B8%8F_5823162418498380985.npvt": "442b7a933ed78f91"
+    "https://tg.i-c-a.su/media/configx2ray/42835/IRX2RAY+%E2%9D%84%EF%B8%8F_5823162418498380985.npvt": "442b7a933ed78f91",
+    "https://tg.i-c-a.su/media/configx2ray/42847/ALL+NET+%F0%9F%94%A5_5823162418498381112.npvt": "0274dab59c09d468",
+    "https://tg.i-c-a.su/media/configx2ray/42858/FAST+%F0%9F%8C%9E+IRX2RAY_5825414218312065574.npvt": "a73d9989597c4359",
+    "https://tg.i-c-a.su/media/configx2ray/42862/IRX2RAY++%F0%9F%8C%90_5825414218312065624.npvt": "3978a8281f06a7cb"
   },
   "entries": [
+    {
+      "key": "f9b1d1066b58",
+      "link": "vmess://eyJ2IjoiMiIsInBzIjoiQ29uZmlnWDJyYXnwn4yQMTIiLCJhZGQiOiJ3d3cuZ3B0Y2xvdWRhaS5jb20iLCJwb3J0IjoiNDQzIiwiaWQiOiJlNzBhNWI3MC1mNjNjLTQ0NTAtYWY4Yi05NDk5MGNkZjgwYzAiLCJhaWQiOiIwIiwic2N5IjoiYXV0byIsIm5ldCI6IndzIiwidHlwZSI6Im5vbmUiLCJob3N0IjoiIiwicGF0aCI6Ii90cnV0aCIsInRscyI6InRscyIsInNuaSI6IiIsImZwIjoiIiwiYWxwbiI6IiIsImluc2VjdXJlIjoiMSJ9",
+      "proto": "vmess",
+      "name": "",
+      "source": {
+        "channel": "",
+        "post": "https://t.me/configx2ray/42862",
+        "file": "IRX2RAY++🌐_5825414218312065624.npvt",
+        "date": "2026-12-10T10:16:52.000Z"
+      },
+      "addedAt": "2026-12-17T22:05:58.099Z",
+      "alive": true,
+      "latencyMs": 74,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
+      "country": "US",
+      "realDelay": {
+        "ms": null,
+        "attempts": 2,
+        "hits": 0,
+        "jitterMs": 0,
+        "at": "2026-12-17T22:06:05.123Z",
+        "reliability": 0
+      }
+    },
+    {
+      "key": "a343921ef7b9",
+      "link": "vmess://eyJ2IjoiMiIsInBzIjoiQ29uZmlnWDJyYXnwn4yQMTIiLCJhZGQiOiJ3d3cuZ3B0Y2xvdWRhaS5jb20iLCJwb3J0IjoiNDQzIiwiaWQiOiJlNzBhNWI3MC1mNjNjLTQ0NTAtYWY4Yi05NDk5MGNkZjgwYzAiLCJhaWQiOiIwIiwic2N5IjoiYXV0byIsIm5ldCI6IndzIiwidHlwZSI6Ii0tLSIsImhvc3QiOiIiLCJwYXRoIjoiL3RydXRoIiwidGxzIjoidGxzIiwic25pIjoiIiwiZnAiOiIiLCJhbHBuIjoiIiwiaW5zZWN1cmUiOiIxIn0=",
+      "proto": "vmess",
+      "name": "",
+      "source": {
+        "channel": "",
+        "post": "https://t.me/configx2ray/42862",
+        "file": "IRX2RAY++🌐_5825414218312065624.npvt",
+        "date": "2026-12-10T10:16:52.000Z"
+      },
+      "addedAt": "2026-12-17T22:05:58.099Z",
+      "alive": true,
+      "latencyMs": 74,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
+      "country": "US",
+      "realDelay": {
+        "ms": null,
+        "attempts": 2,
+        "hits": 0,
+        "jitterMs": 0,
+        "at": "2026-12-17T22:06:05.123Z",
+        "reliability": 0
+      }
+    },
+    {
+      "key": "cf165cb925bd",
+      "link": "vmess://eyJ2IjoiMiIsInBzIjoiQ29uZmlnWDJyYXnwn4yQMTAiLCJhZGQiOiI1Ny4xMjkuMTMyLjIyMyIsInBvcnQiOiI4MCIsImlkIjoiYTI1Y2JmMTEtMjkwOC00YTFiLWEzYTgtOWE1NzE3NzdkY2EzIiwiYWlkIjoiMCIsInNjeSI6ImF1dG8iLCJuZXQiOiJ3cyIsInR5cGUiOiJub25lIiwiaG9zdCI6Imdvb2dsZS5jb20iLCJwYXRoIjoiL3ZtZXNzLz9lZCNUZWxlZ3JhbS0tLVBMQU5CX05FVC0tLVBMQU5CX05FVC0tLVBMQU5CX05FVC0tLVBMQU5CX05FVCIsInRscyI6IiIsInNuaSI6IiIsImZwIjoiIiwiYWxwbiI6IiIsImluc2VjdXJlIjoiMCJ9",
+      "proto": "vmess",
+      "name": "",
+      "source": {
+        "channel": "",
+        "post": "https://t.me/configx2ray/42862",
+        "file": "IRX2RAY++🌐_5825414218312065624.npvt",
+        "date": "2026-12-10T10:16:52.000Z"
+      },
+      "addedAt": "2026-12-17T22:05:58.099Z",
+      "alive": true,
+      "latencyMs": 138,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
+      "country": "GB",
+      "realDelay": {
+        "ms": null,
+        "attempts": 2,
+        "hits": 0,
+        "jitterMs": 0,
+        "at": "2026-12-17T22:06:05.123Z",
+        "reliability": 0
+      }
+    },
+    {
+      "key": "b1472d7e1690",
+      "link": "vmess://eyJ2IjoiMiIsInBzIjoiQ29uZmlnWDJyYXnwn4yQMTAiLCJhZGQiOiI1Ny4xMjkuMTMyLjIyMyIsInBvcnQiOiI4MCIsImlkIjoiYTI1Y2JmMTEtMjkwOC00YTFiLWEzYTgtOWE1NzE3NzdkY2EzIiwiYWlkIjoiMCIsInNjeSI6ImF1dG8iLCJuZXQiOiJ3cyIsInR5cGUiOiJub25lIiwiaG9zdCI6Imdvb2dsZS5jb20iLCJwYXRoIjoiL3ZtZXNzLz9lZCNUZWxlZ3JhbS0tLVBMQU5CX05FVC0tLVBMQU5CX05FVC0tLVBMQU5CX05FVC0tLVBMQU5CX05FVCIsInRscyI6IiIsInNuaSI6IiIsImZwIjoiIiwiYWxwbiI6IiIsImluc2VjdXJlIjoiMSJ9",
+      "proto": "vmess",
+      "name": "",
+      "source": {
+        "channel": "",
+        "post": "https://t.me/configx2ray/42862",
+        "file": "IRX2RAY++🌐_5825414218312065624.npvt",
+        "date": "2026-12-10T10:16:52.000Z"
+      },
+      "addedAt": "2026-12-17T22:05:58.099Z",
+      "alive": true,
+      "latencyMs": 138,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
+      "country": "GB",
+      "realDelay": {
+        "ms": null,
+        "attempts": 2,
+        "hits": 0,
+        "jitterMs": 0,
+        "at": "2026-12-17T22:06:05.123Z",
+        "reliability": 0
+      }
+    },
+    {
+      "key": "ca54fc42cad1",
+      "link": "vless://397ed0a1-5afd-472b-b3d8-3112146bceef@upload.plumstatic.com:443?type=ws&encryption=none&security=tls&sni=upload.plumstatic.com&path=%2Fws&allowInsecure=1#%40ConfigX2ray%F0%9F%8C%907",
+      "proto": "vless",
+      "name": "@ConfigX2ray🌐7",
+      "source": {
+        "channel": "",
+        "post": "https://t.me/configx2ray/42862",
+        "file": "IRX2RAY++🌐_5825414218312065624.npvt",
+        "date": "2026-12-10T10:16:52.000Z"
+      },
+      "addedAt": "2026-12-17T22:05:58.099Z",
+      "alive": true,
+      "latencyMs": 56,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
+      "country": "US",
+      "realDelay": {
+        "ms": null,
+        "attempts": 2,
+        "hits": 0,
+        "jitterMs": 0,
+        "at": "2026-12-17T22:06:05.123Z",
+        "reliability": 0
+      }
+    },
+    {
+      "key": "a117b1dc15ca",
+      "link": "vless://b81b4d1b-7f20-48f1-82dc-d24bef898cab@161.97.160.224:443?type=tcp&encryption=none&security=reality&flow=xtls-rprx-vision&sni=passport.yandex.ru&pbk=33zaT3jHXjtynSQ0Ucw9bK92-XH2zolJmuIeZ1XyZB0&sid=e6&allowInsecure=1#ConfigX2ray%F0%9F%8C%909",
+      "proto": "vless",
+      "name": "ConfigX2ray🌐9",
+      "source": {
+        "channel": "",
+        "post": "https://t.me/configx2ray/42862",
+        "file": "IRX2RAY++🌐_5825414218312065624.npvt",
+        "date": "2026-12-10T10:16:52.000Z"
+      },
+      "addedAt": "2026-12-17T22:05:58.099Z",
+      "alive": true,
+      "latencyMs": 141,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
+      "country": "FR",
+      "realDelay": {
+        "ms": 317,
+        "attempts": 3,
+        "hits": 3,
+        "jitterMs": 69,
+        "at": "2026-12-17T22:06:05.123Z",
+        "reliability": 1
+      },
+      "speed": {
+        "mbps": 2.11,
+        "at": "2026-12-17T22:07:17.509Z"
+      }
+    },
+    {
+      "key": "ec30d2f1f370",
+      "link": "ss://YWVzLTI1Ni1nY206ZmFCQW9ENTRrODdVSkc3@15.204.247.124:2375#%40ConfigX2ray%F0%9F%8C%9011",
+      "proto": "ss",
+      "name": "@ConfigX2ray🌐11",
+      "source": {
+        "channel": "",
+        "post": "https://t.me/configx2ray/42862",
+        "file": "IRX2RAY++🌐_5825414218312065624.npvt",
+        "date": "2026-12-10T10:16:52.000Z"
+      },
+      "addedAt": "2026-12-17T22:05:58.099Z",
+      "alive": true,
+      "latencyMs": 63,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
+      "country": "US",
+      "realDelay": {
+        "ms": null,
+        "attempts": 2,
+        "hits": 0,
+        "jitterMs": 0,
+        "at": "2026-12-17T22:06:05.123Z",
+        "reliability": 0
+      }
+    },
+    {
+      "key": "a834b87306df",
+      "link": "vmess://eyJ2IjoiMiIsInBzIjoiQENvbmZpZ1gycmF58J+MkDIzIiwiYWRkIjoiNDUuMTMxLjQuMjU1IiwicG9ydCI6Ijg0NDMiLCJpZCI6IjYwNDQxNTQ4LWI2OGUtNDNiMi04MTkxLWUzYjg4NGJlNGIzYyIsImFpZCI6IjAiLCJzY3kiOiJhdXRvIiwibmV0Ijoid3MiLCJ0eXBlIjoibm9uZSIsImhvc3QiOiIiLCJwYXRoIjoiL2xNbnNaVU40LyIsInRscyI6InRscyIsInNuaSI6InYycmF5MS5kb3phcHAueHl6IiwiZnAiOiIiLCJhbHBuIjoiIiwiaW5zZWN1cmUiOiIxIn0=",
+      "proto": "vmess",
+      "name": "",
+      "source": {
+        "channel": "",
+        "post": "https://t.me/configx2ray/42862",
+        "file": "IRX2RAY++🌐_5825414218312065624.npvt",
+        "date": "2026-12-10T10:16:52.000Z"
+      },
+      "addedAt": "2026-12-17T22:05:58.099Z",
+      "alive": true,
+      "latencyMs": 13,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
+      "country": "IR",
+      "realDelay": {
+        "ms": null,
+        "attempts": 2,
+        "hits": 0,
+        "jitterMs": 0,
+        "at": "2026-12-17T22:06:05.123Z",
+        "reliability": 0
+      }
+    },
+    {
+      "key": "24915a93a7d3",
+      "link": "vless://06285b43-b428-4512-9e49-715154406d4a@fi-outgress.cdn.msemse.ru:443?type=tcp&encryption=none&security=reality&flow=xtls-rprx-vision&sni=fi-outgress.cdn.msemse.ru&fp=firefox&pbk=9wwyOpRPvpdPCyzLiV_6HQNG8gJdpFkrw0oyS0FcCww&sid=56cf3d9448b626bf&allowInsecure=1#%40ConfigX2ray%F0%9F%8C%908",
+      "proto": "vless",
+      "name": "@ConfigX2ray🌐8",
+      "source": {
+        "channel": "",
+        "post": "https://t.me/configx2ray/42862",
+        "file": "IRX2RAY++🌐_5825414218312065624.npvt",
+        "date": "2026-12-10T10:16:52.000Z"
+      },
+      "addedAt": "2026-12-17T22:05:58.099Z",
+      "alive": true,
+      "latencyMs": 604,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
+      "country": "FI",
+      "realDelay": {
+        "ms": null,
+        "attempts": 2,
+        "hits": 0,
+        "jitterMs": 0,
+        "at": "2026-12-17T22:06:05.123Z",
+        "reliability": 0
+      }
+    },
+    {
+      "key": "0c2257107b05",
+      "link": "trojan://b4TkTkxFpVHgQa6QCfAkAg@ipfast.kingmna.com:443?type=xhttp&security=tls&sni=cdn.akamai.steamstatic.com&path=%2F&allowInsecure=1#ConfigX2ray%F0%9F%8C%9E4",
+      "proto": "trojan",
+      "name": "ConfigX2ray🌞4",
+      "source": {
+        "channel": "",
+        "post": "https://t.me/configx2ray/42858",
+        "file": "FAST+🌞+IRX2RAY_5825414218312065574.npvt",
+        "date": "2026-12-10T08:17:12.000Z"
+      },
+      "addedAt": "2026-12-17T22:05:46.931Z"
+    },
+    {
+      "key": "18b00454b261",
+      "link": "vless://adef9c8a-7d40-45c6-86a5-83aa26990e25@nl.alpheratzz.org:8443?type=tcp&encryption=none&security=tls&flow=xtls-rprx-vision&sni=api-v2-6b128932.vmagnum.win&fp=chrome&allowInsecure=1#ConfigX2ray%F0%9F%94%A51",
+      "proto": "vless",
+      "name": "ConfigX2ray🔥1",
+      "source": {
+        "channel": "",
+        "post": "https://t.me/configx2ray/42847",
+        "file": "ALL+NET+🔥_5823162418498381112.npvt",
+        "date": "2026-12-09T20:35:55.000Z"
+      },
+      "addedAt": "2026-12-17T22:05:36.387Z",
+      "alive": false,
+      "latencyMs": null,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
+      "country": "RU"
+    },
+    {
+      "key": "6732695a82af",
+      "link": "ss://2022-blake3-chacha20-poly1305:8yO3ANWefuuGs1lRKXECQA1FEhxlWFV2ppQMcBaZo5Y%3D@47.254.128.109:443#ConfigX2ray%F0%9F%94%A52",
+      "proto": "ss",
+      "name": "ConfigX2ray🔥2",
+      "source": {
+        "channel": "",
+        "post": "https://t.me/configx2ray/42847",
+        "file": "ALL+NET+🔥_5823162418498381112.npvt",
+        "date": "2026-12-09T20:35:55.000Z"
+      },
+      "addedAt": "2026-12-17T22:05:36.387Z",
+      "alive": false,
+      "latencyMs": null,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
+      "country": "DE"
+    },
+    {
+      "key": "34abcec89eb8",
+      "link": "vless://2d6b68d0-8376-4338-8225-db1c8226a6eb@196.242.10.27:443?type=tcp&encryption=none&security=reality&sni=8d3887t.nl25.h1clayd.shop&pbk=U7ImjCYEBT1tWOuNwz06qezlLVXsXDkcwVUKfIwV6BM&sid=3c32e1d148f1b29c&allowInsecure=1#ConfigX2ray%F0%9F%94%A53",
+      "proto": "vless",
+      "name": "ConfigX2ray🔥3",
+      "source": {
+        "channel": "",
+        "post": "https://t.me/configx2ray/42847",
+        "file": "ALL+NET+🔥_5823162418498381112.npvt",
+        "date": "2026-12-09T20:35:55.000Z"
+      },
+      "addedAt": "2026-12-17T22:05:36.387Z",
+      "alive": true,
+      "latencyMs": 201,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
+      "country": "AU",
+      "realDelay": {
+        "ms": 769,
+        "attempts": 3,
+        "hits": 3,
+        "jitterMs": 98,
+        "at": "2026-12-17T22:06:05.123Z",
+        "reliability": 1
+      },
+      "speed": {
+        "mbps": 0.97,
+        "at": "2026-12-17T22:07:17.509Z"
+      }
+    },
+    {
+      "key": "71dd9a5703f9",
+      "link": "vless://534c0208-61aa-46b1-8847-e36a686f3ae5@45.136.5.71:4443?type=grpc&encryption=none&security=reality&sni=www.samsung.com&fp=chrome&pbk=vprSlPFXfs71fuY2eMIOwHR-rTMc6JSf5bVTunZdYi8&sid=ef409ca5ff6fe0c5&spx=%2F8177a7ca14cbd95&serviceName=5e17acdc&allowInsecure=1#ConfigX2ray%F0%9F%94%A54",
+      "proto": "vless",
+      "name": "ConfigX2ray🔥4",
+      "source": {
+        "channel": "",
+        "post": "https://t.me/configx2ray/42847",
+        "file": "ALL+NET+🔥_5823162418498381112.npvt",
+        "date": "2026-12-09T20:35:55.000Z"
+      },
+      "addedAt": "2026-12-17T22:05:36.387Z",
+      "alive": false,
+      "latencyMs": null,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
+      "country": "TR"
+    },
+    {
+      "key": "895390aca65c",
+      "link": "vless://06285b43-b428-4512-9e49-715154406d4a@185.126.67.23:443?type=tcp&encryption=none&security=reality&flow=xtls-rprx-vision&sni=de.ultrafastcloud.msemse.ru&fp=firefox&pbk=7OJRfg7ziORdZcaKy-2NwWQ2euoWxi4hFl3buDUW4io&sid=4e9596da6fca2aa2&allowInsecure=1#ConfigX2ray%F0%9F%94%A55",
+      "proto": "vless",
+      "name": "ConfigX2ray🔥5",
+      "source": {
+        "channel": "",
+        "post": "https://t.me/configx2ray/42847",
+        "file": "ALL+NET+🔥_5823162418498381112.npvt",
+        "date": "2026-12-09T20:35:55.000Z"
+      },
+      "addedAt": "2026-12-17T22:05:36.387Z",
+      "alive": false,
+      "latencyMs": null,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
+      "country": "DE"
+    },
+    {
+      "key": "dd8f5fcb4e0c",
+      "link": "vless://2c13e06f-278f-4ec4-a1d7-8094d1dc4277@tr.subscriptionservice.ir:8443?type=tcp&encryption=mlkem768x25519plus.native.0rtt.i-mCIgozdUXjdnvwa_1h7C1tM-A4lq45e1XfJTCQawk&security=none&headerType=http&path=%2F#ConfigX2ray%F0%9F%94%A56",
+      "proto": "vless",
+      "name": "ConfigX2ray🔥6",
+      "source": {
+        "channel": "",
+        "post": "https://t.me/configx2ray/42847",
+        "file": "ALL+NET+🔥_5823162418498381112.npvt",
+        "date": "2026-12-09T20:35:55.000Z"
+      },
+      "addedAt": "2026-12-17T22:05:36.387Z"
+    },
+    {
+      "key": "4e8685c08315",
+      "link": "vless://2c13e06f-278f-4ec4-a1d7-8094d1dc4277@tr.subscriptionservice.ir:8443?type=tcp&encryption=mlkem768x25519plus.native.0rtt.i-mCIgozdUXjdnvwa_1h7C1tM-A4lq45e1XfJTCQawk&security=none&headerType=http&allowInsecure=1#ConfigX2ray%F0%9F%94%A56",
+      "proto": "vless",
+      "name": "ConfigX2ray🔥6",
+      "source": {
+        "channel": "",
+        "post": "https://t.me/configx2ray/42847",
+        "file": "ALL+NET+🔥_5823162418498381112.npvt",
+        "date": "2026-12-09T20:35:55.000Z"
+      },
+      "addedAt": "2026-12-17T22:05:36.387Z"
+    },
+    {
+      "key": "eab4b295d165",
+      "link": "vless://2806c236-e19f-44f3-b60f-83e0a2f50211@tr.subscriptionservice.ir:8443?type=tcp&encryption=mlkem768x25519plus.native.0rtt.i-mCIgozdUXjdnvwa_1h7C1tM-A4lq45e1XfJTCQawk&security=none&headerType=http&path=%2F#ConfigX2ray%F0%9F%94%A57",
+      "proto": "vless",
+      "name": "ConfigX2ray🔥7",
+      "source": {
+        "channel": "",
+        "post": "https://t.me/configx2ray/42847",
+        "file": "ALL+NET+🔥_5823162418498381112.npvt",
+        "date": "2026-12-09T20:35:55.000Z"
+      },
+      "addedAt": "2026-12-17T22:05:36.387Z"
+    },
+    {
+      "key": "971983a81dad",
+      "link": "vless://2806c236-e19f-44f3-b60f-83e0a2f50211@tr.subscriptionservice.ir:8443?type=tcp&encryption=mlkem768x25519plus.native.0rtt.i-mCIgozdUXjdnvwa_1h7C1tM-A4lq45e1XfJTCQawk&security=none&headerType=http&allowInsecure=1#ConfigX2ray%F0%9F%94%A57",
+      "proto": "vless",
+      "name": "ConfigX2ray🔥7",
+      "source": {
+        "channel": "",
+        "post": "https://t.me/configx2ray/42847",
+        "file": "ALL+NET+🔥_5823162418498381112.npvt",
+        "date": "2026-12-09T20:35:55.000Z"
+      },
+      "addedAt": "2026-12-17T22:05:36.387Z"
+    },
+    {
+      "key": "f5636e903a54",
+      "link": "vmess://eyJ2IjoiMiIsInBzIjoiQ29uZmlnWDJyYXnwn5SlOCIsImFkZCI6IjE1NC40Ny4xOS4yMjUiLCJwb3J0IjoiMTI3MCIsImlkIjoiNWMwNDBmMWQtNDVkYi00M2JkLThkNDYtZTQ5NTBlNDMzNzM1IiwiYWlkIjoiMCIsInNjeSI6ImF1dG8iLCJuZXQiOiJ0Y3AiLCJ0eXBlIjoibm9uZSIsImhvc3QiOiIiLCJwYXRoIjoiIiwidGxzIjoidGxzIiwic25pIjoieG1maGxweS5jb20iLCJmcCI6IiIsImFscG4iOiIiLCJpbnNlY3VyZSI6IjEifQ==",
+      "proto": "vmess",
+      "name": "",
+      "source": {
+        "channel": "",
+        "post": "https://t.me/configx2ray/42847",
+        "file": "ALL+NET+🔥_5823162418498381112.npvt",
+        "date": "2026-12-09T20:35:55.000Z"
+      },
+      "addedAt": "2026-12-17T22:05:36.387Z",
+      "alive": true,
+      "latencyMs": 158,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
+      "country": "AT",
+      "realDelay": {
+        "ms": 346,
+        "attempts": 3,
+        "hits": 3,
+        "jitterMs": 26,
+        "at": "2026-12-17T22:06:05.123Z",
+        "reliability": 1
+      },
+      "speed": {
+        "mbps": 2.16,
+        "at": "2026-12-17T22:07:17.509Z"
+      }
+    },
+    {
+      "key": "32d556d07c39",
+      "link": "vmess://eyJ2IjoiMiIsInBzIjoiQ29uZmlnWDJyYXnwn5SlOCIsImFkZCI6IjE1NC40Ny4xOS4yMjUiLCJwb3J0IjoiMTI3MCIsImlkIjoiNWMwNDBmMWQtNDVkYi00M2JkLThkNDYtZTQ5NTBlNDMzNzM1IiwiYWlkIjoiMCIsInNjeSI6ImF1dG8iLCJuZXQiOiJ0Y3AiLCJ0eXBlIjoibm9uZSIsImhvc3QiOiJ4bWZobHB5LmNvbSIsInBhdGgiOiIiLCJ0bHMiOiJ0bHMiLCJzbmkiOiJ4bWZobHB5LmNvbSIsImZwIjoiIiwiYWxwbiI6IiIsImluc2VjdXJlIjoiMSJ9",
+      "proto": "vmess",
+      "name": "",
+      "source": {
+        "channel": "",
+        "post": "https://t.me/configx2ray/42847",
+        "file": "ALL+NET+🔥_5823162418498381112.npvt",
+        "date": "2026-12-09T20:35:55.000Z"
+      },
+      "addedAt": "2026-12-17T22:05:36.387Z",
+      "alive": true,
+      "latencyMs": 158,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
+      "country": "AT",
+      "realDelay": {
+        "ms": 344,
+        "attempts": 3,
+        "hits": 3,
+        "jitterMs": 25,
+        "at": "2026-12-17T22:06:05.123Z",
+        "reliability": 1
+      },
+      "speed": {
+        "mbps": 2.19,
+        "at": "2026-12-17T22:07:17.509Z"
+      }
+    },
+    {
+      "key": "523ab04f6ed0",
+      "link": "vmess://eyJ2IjoiMiIsInBzIjoiQ29uZmlnWDJyYXnwn5SlOSIsImFkZCI6IjEwNC4yMS4xNS4yNTEiLCJwb3J0IjoiNDQzIiwiaWQiOiJiYTExMTZlMi04YzJmLTRlM2QtOGU1MC1jOTU0MzYwY2Y5NzAiLCJhaWQiOiIwIiwic2N5IjoiYXV0byIsIm5ldCI6IndzIiwidHlwZSI6Im5vbmUiLCJob3N0Ijoid3d3LndpbmRvd3NzZWFyY2h0b29scy5jb20iLCJwYXRoIjoiL3RydXRoIiwidGxzIjoidGxzIiwic25pIjoid3d3LndpbmRvd3NzZWFyY2h0b29scy5jb20iLCJmcCI6ImNocm9tZSIsImFscG4iOiIiLCJpbnNlY3VyZSI6IjEifQ==",
+      "proto": "vmess",
+      "name": "",
+      "source": {
+        "channel": "",
+        "post": "https://t.me/configx2ray/42847",
+        "file": "ALL+NET+🔥_5823162418498381112.npvt",
+        "date": "2026-12-09T20:35:55.000Z"
+      },
+      "addedAt": "2026-12-17T22:05:36.387Z",
+      "alive": true,
+      "latencyMs": 13,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
+      "country": "US",
+      "realDelay": {
+        "ms": null,
+        "attempts": 2,
+        "hits": 0,
+        "jitterMs": 0,
+        "at": "2026-12-17T22:06:05.123Z",
+        "reliability": 0
+      }
+    },
+    {
+      "key": "e56f3edc3b75",
+      "link": "vless://52ecd916-ded6-4668-a572-8f40c5936875@tr.subscriptionservice.ir:8443?type=tcp&encryption=mlkem768x25519plus.native.0rtt.i-mCIgozdUXjdnvwa_1h7C1tM-A4lq45e1XfJTCQawk&security=none&headerType=http&path=%2F#ConfigX2ray%F0%9F%94%A510",
+      "proto": "vless",
+      "name": "ConfigX2ray🔥10",
+      "source": {
+        "channel": "",
+        "post": "https://t.me/configx2ray/42847",
+        "file": "ALL+NET+🔥_5823162418498381112.npvt",
+        "date": "2026-12-09T20:35:55.000Z"
+      },
+      "addedAt": "2026-12-17T22:05:36.387Z"
+    },
+    {
+      "key": "f3c9142a37e0",
+      "link": "vless://52ecd916-ded6-4668-a572-8f40c5936875@tr.subscriptionservice.ir:8443?type=tcp&encryption=mlkem768x25519plus.native.0rtt.i-mCIgozdUXjdnvwa_1h7C1tM-A4lq45e1XfJTCQawk&security=none&headerType=http&allowInsecure=1#ConfigX2ray%F0%9F%94%A510",
+      "proto": "vless",
+      "name": "ConfigX2ray🔥10",
+      "source": {
+        "channel": "",
+        "post": "https://t.me/configx2ray/42847",
+        "file": "ALL+NET+🔥_5823162418498381112.npvt",
+        "date": "2026-12-09T20:35:55.000Z"
+      },
+      "addedAt": "2026-12-17T22:05:36.387Z"
+    },
+    {
+      "key": "81892c6d2c33",
+      "link": "vless://696a23e6-12b3-43e6-bdfe-e5c0a9d21242@103.17.203.156:443?type=tcp&encryption=none&security=reality&flow=xtls-rprx-vision&sni=pl01.stillgrid.net&fp=firefox&pbk=qTqup8CcM30uUD6WZItyftJnC_BF7R8HGGTjlWRXHSo&sid=54e6b22bb76580ce&allowInsecure=1#ConfigX2ray%F0%9F%94%A511",
+      "proto": "vless",
+      "name": "ConfigX2ray🔥11",
+      "source": {
+        "channel": "",
+        "post": "https://t.me/configx2ray/42847",
+        "file": "ALL+NET+🔥_5823162418498381112.npvt",
+        "date": "2026-12-09T20:35:55.000Z"
+      },
+      "addedAt": "2026-12-17T22:05:36.387Z",
+      "alive": false,
+      "latencyMs": null,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
+      "country": "PL"
+    },
+    {
+      "key": "b6b0629a4709",
+      "link": "vless://106a7dd1-8701-4016-82fb-eb75226390ff@mail.stargazing.wiki:443?type=tcp&encryption=none&security=reality&flow=xtls-rprx-vision&sni=mail.stargazing.wiki&fp=firefox&pbk=22mH2kO_6Q43slZjf-njD9TMv9xeYMA1P28PzEtqOWo&allowInsecure=1#ConfigX2ray%F0%9F%94%A512.",
+      "proto": "vless",
+      "name": "ConfigX2ray🔥12.",
+      "source": {
+        "channel": "",
+        "post": "https://t.me/configx2ray/42847",
+        "file": "ALL+NET+🔥_5823162418498381112.npvt",
+        "date": "2026-12-09T20:35:55.000Z"
+      },
+      "addedAt": "2026-12-17T22:05:36.387Z",
+      "alive": false,
+      "latencyMs": null,
+      "checkedAt": "2026-12-17T22:06:04.575Z"
+    },
+    {
+      "key": "21edf01650e7",
+      "link": "vless://842932c4-0abc-49b0-8110-9a0f5340f6dd@196.240.125.26:8443?type=tcp&encryption=none&security=tls&flow=xtls-rprx-vision&sni=api-v1-6b186784.sirius.com.de&fp=edge&alpn=h2&allowInsecure=1#ConfigX2ray%F0%9F%94%A513",
+      "proto": "vless",
+      "name": "ConfigX2ray🔥13",
+      "source": {
+        "channel": "",
+        "post": "https://t.me/configx2ray/42847",
+        "file": "ALL+NET+🔥_5823162418498381112.npvt",
+        "date": "2026-12-09T20:35:55.000Z"
+      },
+      "addedAt": "2026-12-17T22:05:36.387Z",
+      "alive": false,
+      "latencyMs": null,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
+      "country": "RU"
+    },
+    {
+      "key": "2dcd8bbf8982",
+      "link": "vless://534c0208-61aa-46b1-8847-e36a686f3ae5@45.136.5.71:4443?type=grpc&encryption=none&security=reality&sni=www.samsung.com&fp=chrome&pbk=vprSlPFXfs71fuY2eMIOwHR-rTMc6JSf5bVTunZdYi8&sid=ef409ca5ff6fe0c5&spx=%2F8177a7ca14cbd95&serviceName=5e17acdc&authority=Telegram---PLANB_NET---PLANB_NET---PLANB_NET---PLANB_NET&allowInsecure=1#ConfigX2ray%F0%9F%94%A515",
+      "proto": "vless",
+      "name": "ConfigX2ray🔥15",
+      "source": {
+        "channel": "",
+        "post": "https://t.me/configx2ray/42847",
+        "file": "ALL+NET+🔥_5823162418498381112.npvt",
+        "date": "2026-12-09T20:35:55.000Z"
+      },
+      "addedAt": "2026-12-17T22:05:36.387Z",
+      "alive": false,
+      "latencyMs": null,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
+      "country": "TR"
+    },
+    {
+      "key": "d6ac4aacf8fb",
+      "link": "vless://1b7f90cf-1fb9-4457-892a-a4c4eef01a9b@5.222.1.72:443?type=tcp&encryption=none&security=reality&flow=xtls-rprx-vision&sni=app66.killershop.shop&pbk=JC22U77q6jkMdLSaJHu21s8dhQ-eVqhEYU2zVWmUgR8&sid=1b2a3f&allowInsecure=1#ConfigX2ray%F0%9F%94%A516",
+      "proto": "vless",
+      "name": "ConfigX2ray🔥16",
+      "source": {
+        "channel": "",
+        "post": "https://t.me/configx2ray/42847",
+        "file": "ALL+NET+🔥_5823162418498381112.npvt",
+        "date": "2026-12-09T20:35:55.000Z"
+      },
+      "addedAt": "2026-12-17T22:05:36.387Z",
+      "alive": false,
+      "latencyMs": null,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
+      "country": "FI"
+    },
+    {
+      "key": "ea3355983d9a",
+      "link": "vless://ed32022f-37da-4e8c-9d91-9df26fd36843@84.75.64.188:443?type=xhttp&encryption=none&security=reality&sni=d065dex.nl6.hopnode.icu&pbk=aNLyZk3Mo7N8ZHxtLO88lRXHbXhWED5m6lwXfaADjTI&sid=1212565c5f957998&mode=auto&path=%2F172d2659ead8&allowInsecure=1#ConfigX2ray%F0%9F%94%A517",
+      "proto": "vless",
+      "name": "ConfigX2ray🔥17",
+      "source": {
+        "channel": "",
+        "post": "https://t.me/configx2ray/42847",
+        "file": "ALL+NET+🔥_5823162418498381112.npvt",
+        "date": "2026-12-09T20:35:55.000Z"
+      },
+      "addedAt": "2026-12-17T22:05:36.387Z"
+    },
+    {
+      "key": "b45dca25f56c",
+      "link": "vless://faf1e445-794c-4c2d-8838-ccd886c99e8b@de-fra-2.opentun.net:443?type=tcp&encryption=none&security=reality&flow=xtls-rprx-vision&sni=www.bing.com&pbk=6B80eGvZTu3nok29MYn4INX5PGYYreEMi_Y6uuxVaBA&sid=be7988e8&allowInsecure=1#aConfigX2ray%F0%9F%94%A518",
+      "proto": "vless",
+      "name": "aConfigX2ray🔥18",
+      "source": {
+        "channel": "",
+        "post": "https://t.me/configx2ray/42847",
+        "file": "ALL+NET+🔥_5823162418498381112.npvt",
+        "date": "2026-12-09T20:35:55.000Z"
+      },
+      "addedAt": "2026-12-17T22:05:36.387Z",
+      "alive": true,
+      "latencyMs": 433,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
+      "country": "DE",
+      "realDelay": {
+        "ms": null,
+        "attempts": 2,
+        "hits": 0,
+        "jitterMs": 0,
+        "at": "2026-12-17T22:06:05.123Z",
+        "reliability": 0
+      }
+    },
+    {
+      "key": "c209e617c42f",
+      "link": "vless://06285b43-b428-4512-9e49-715154406d4a@144.31.150.19:443?type=tcp&encryption=none&security=reality&flow=xtls-rprx-vision&sni=fi-outgress.cdn.msemse.ru&pbk=9wwyOpRPvpdPCyzLiV_6HQNG8gJdpFkrw0oyS0FcCww&sid=56cf3d9448b626bf&allowInsecure=1#ConfigX2ray%F0%9F%94%A519",
+      "proto": "vless",
+      "name": "ConfigX2ray🔥19",
+      "source": {
+        "channel": "",
+        "post": "https://t.me/configx2ray/42847",
+        "file": "ALL+NET+🔥_5823162418498381112.npvt",
+        "date": "2026-12-09T20:35:55.000Z"
+      },
+      "addedAt": "2026-12-17T22:05:36.387Z",
+      "alive": true,
+      "latencyMs": 157,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
+      "country": "FI",
+      "realDelay": {
+        "ms": null,
+        "attempts": 2,
+        "hits": 0,
+        "jitterMs": 0,
+        "at": "2026-12-17T22:06:05.123Z",
+        "reliability": 0
+      }
+    },
+    {
+      "key": "2e9e38ee6efa",
+      "link": "vmess://eyJ2IjoiMiIsInBzIjoiQ29uZmlnWDJyYXnwn5SlMjAiLCJhZGQiOiIzOC4xMTAuMS4yNDYiLCJwb3J0IjoiMTgwMDAiLCJpZCI6ImY4YzhkYzNkLTBkMzctNDZiMC04YjM0LWE3MjMyODgyZmNmZSIsImFpZCI6IjAiLCJzY3kiOiJhdXRvIiwibmV0IjoidGNwIiwidHlwZSI6Im5vbmUiLCJob3N0IjoiIiwicGF0aCI6IiIsInRscyI6IiIsInNuaSI6IiIsImZwIjoiIiwiYWxwbiI6IiIsImluc2VjdXJlIjoiMCJ9",
+      "proto": "vmess",
+      "name": "",
+      "source": {
+        "channel": "",
+        "post": "https://t.me/configx2ray/42847",
+        "file": "ALL+NET+🔥_5823162418498381112.npvt",
+        "date": "2026-12-09T20:35:55.000Z"
+      },
+      "addedAt": "2026-12-17T22:05:36.387Z",
+      "alive": true,
+      "latencyMs": 1114,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
+      "country": "US",
+      "realDelay": {
+        "ms": 248,
+        "attempts": 3,
+        "hits": 3,
+        "jitterMs": 560,
+        "at": "2026-12-17T22:06:05.123Z",
+        "reliability": 1
+      },
+      "speed": {
+        "mbps": 4.96,
+        "at": "2026-12-17T22:07:17.509Z"
+      }
+    },
+    {
+      "key": "ad071c89ed9d",
+      "link": "vmess://eyJ2IjoiMiIsInBzIjoiQ29uZmlnWDJyYXnwn5SlMjAiLCJhZGQiOiIzOC4xMTAuMS4yNDYiLCJwb3J0IjoiMTgwMDAiLCJpZCI6ImY4YzhkYzNkLTBkMzctNDZiMC04YjM0LWE3MjMyODgyZmNmZSIsImFpZCI6IjAiLCJzY3kiOiJhdXRvIiwibmV0IjoidGNwIiwidHlwZSI6Im5vbmUiLCJob3N0IjoiIiwicGF0aCI6IiIsInRscyI6IiIsInNuaSI6IiIsImZwIjoiIiwiYWxwbiI6IiIsImluc2VjdXJlIjoiMSJ9",
+      "proto": "vmess",
+      "name": "",
+      "source": {
+        "channel": "",
+        "post": "https://t.me/configx2ray/42847",
+        "file": "ALL+NET+🔥_5823162418498381112.npvt",
+        "date": "2026-12-09T20:35:55.000Z"
+      },
+      "addedAt": "2026-12-17T22:05:36.387Z",
+      "alive": true,
+      "latencyMs": 1114,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
+      "country": "US",
+      "realDelay": {
+        "ms": 187,
+        "attempts": 3,
+        "hits": 3,
+        "jitterMs": 440,
+        "at": "2026-12-17T22:06:05.123Z",
+        "reliability": 1
+      },
+      "speed": {
+        "mbps": 5.57,
+        "at": "2026-12-17T22:07:17.509Z"
+      }
+    },
+    {
+      "key": "853609688ade",
+      "link": "vless://6e9bf2c2-2531-4ac1-9cc3-d181b7f57008@196.240.125.29:8443?type=tcp&encryption=none&security=tls&flow=xtls-rprx-vision&sni=api-v1-6b18d7ee.sirius.com.de&fp=firefox&alpn=h2&allowInsecure=1#ConfigX2ray%F0%9F%94%A521",
+      "proto": "vless",
+      "name": "ConfigX2ray🔥21",
+      "source": {
+        "channel": "",
+        "post": "https://t.me/configx2ray/42847",
+        "file": "ALL+NET+🔥_5823162418498381112.npvt",
+        "date": "2026-12-09T20:35:55.000Z"
+      },
+      "addedAt": "2026-12-17T22:05:36.387Z",
+      "alive": false,
+      "latencyMs": null,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
+      "country": "RU"
+    },
+    {
+      "key": "0611971b59c1",
+      "link": "ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTpTV0JKMmVPQ3JMSmtBQUE@136.176.66.193:443#ConfigX2ray%F0%9F%94%A523",
+      "proto": "ss",
+      "name": "ConfigX2ray🔥23",
+      "source": {
+        "channel": "",
+        "post": "https://t.me/configx2ray/42847",
+        "file": "ALL+NET+🔥_5823162418498381112.npvt",
+        "date": "2026-12-09T20:35:55.000Z"
+      },
+      "addedAt": "2026-12-17T22:05:36.387Z",
+      "alive": true,
+      "latencyMs": 137,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
+      "country": "DE",
+      "realDelay": {
+        "ms": null,
+        "attempts": 2,
+        "hits": 0,
+        "jitterMs": 0,
+        "at": "2026-12-17T22:06:05.123Z",
+        "reliability": 0
+      }
+    },
+    {
+      "key": "5ed1719e90f4",
+      "link": "vless://54b7761a-113d-4f4c-8552-95cf3e314f15@212.192.3.237:9543?type=tcp&encryption=none&security=reality&flow=xtls-rprx-vision&sni=storage.yandexcloud.net&fp=chrome&pbk=M6Ck7wUfOLhQl4582CBnaXwscPEP6SCpdEkUDzoj4Fc&sid=123abcdf&allowInsecure=1#ConfigX2ray%F0%9F%94%A525",
+      "proto": "vless",
+      "name": "ConfigX2ray🔥25",
+      "source": {
+        "channel": "",
+        "post": "https://t.me/configx2ray/42847",
+        "file": "ALL+NET+🔥_5823162418498381112.npvt",
+        "date": "2026-12-09T20:35:55.000Z"
+      },
+      "addedAt": "2026-12-17T22:05:36.387Z",
+      "alive": true,
+      "latencyMs": 137,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
+      "country": "NL",
+      "realDelay": {
+        "ms": null,
+        "attempts": 2,
+        "hits": 0,
+        "jitterMs": 0,
+        "at": "2026-12-17T22:06:05.123Z",
+        "reliability": 0
+      }
+    },
+    {
+      "key": "04b61e666700",
+      "link": "vless://54b7761a-113d-4f4c-8552-95cf3e314f15@212.192.3.113:9543?type=tcp&encryption=none&security=reality&flow=xtls-rprx-vision&sni=storage.yandexcloud.net&fp=chrome&pbk=M6Ck7wUfOLhQl4582CBnaXwscPEP6SCpdEkUDzoj4Fc&sid=123abcdf&allowInsecure=1#ConfigX2ray%F0%9F%94%A527",
+      "proto": "vless",
+      "name": "ConfigX2ray🔥27",
+      "source": {
+        "channel": "",
+        "post": "https://t.me/configx2ray/42847",
+        "file": "ALL+NET+🔥_5823162418498381112.npvt",
+        "date": "2026-12-09T20:35:55.000Z"
+      },
+      "addedAt": "2026-12-17T22:05:36.387Z",
+      "alive": true,
+      "latencyMs": 139,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
+      "country": "NL",
+      "realDelay": {
+        "ms": null,
+        "attempts": 2,
+        "hits": 0,
+        "jitterMs": 0,
+        "at": "2026-12-17T22:06:05.123Z",
+        "reliability": 0
+      }
+    },
+    {
+      "key": "921155b5167e",
+      "link": "vless://30371d35-af2a-4ed4-a7c7-d45a03a37a4d@72.57.78.170:443?type=xhttp&encryption=none&security=reality&sni=www.samsung.com&pbk=AzPKg6bNSyxN9wWNYPbYKtxbh6z4OxyryhNoa_U-u2Y&sid=fced7dc1d1f38b1e&mode=auto&path=%2F_next%2Fstatic%2Fchunks%2Ffca6e13b84a56e74-47a74c7d.js&allowInsecure=1#ConfigX2ray%F0%9F%94%A528",
+      "proto": "vless",
+      "name": "ConfigX2ray🔥28",
+      "source": {
+        "channel": "",
+        "post": "https://t.me/configx2ray/42847",
+        "file": "ALL+NET+🔥_5823162418498381112.npvt",
+        "date": "2026-12-09T20:35:55.000Z"
+      },
+      "addedAt": "2026-12-17T22:05:36.387Z"
+    },
+    {
+      "key": "0cfd2144c2bc",
+      "link": "vless://23330bd9-62f9-0001-b0a2-41c7951bb51b@178.254.168.56:443?type=tcp&encryption=none&security=reality&flow=xtls-rprx-vision&sni=brointelengence.com&fp=chrome&pbk=6VMgXXhZdJCiOG05EyK_zTHh00kpFGrZJeZIEPgqhjY&sid=1c3e8241a8743df9&allowInsecure=1#ConfigX2ray%F0%9F%94%A529",
+      "proto": "vless",
+      "name": "ConfigX2ray🔥29",
+      "source": {
+        "channel": "",
+        "post": "https://t.me/configx2ray/42847",
+        "file": "ALL+NET+🔥_5823162418498381112.npvt",
+        "date": "2026-12-09T20:35:55.000Z"
+      },
+      "addedAt": "2026-12-17T22:05:36.387Z",
+      "alive": true,
+      "latencyMs": 149,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
+      "country": "NL",
+      "realDelay": {
+        "ms": null,
+        "attempts": 2,
+        "hits": 0,
+        "jitterMs": 0,
+        "at": "2026-12-17T22:06:05.123Z",
+        "reliability": 0
+      }
+    },
+    {
+      "key": "a999a080bffb",
+      "link": "vless://54b7761a-113d-4f4c-8552-95cf3e314f15@195.216.168.101:9543?type=tcp&encryption=none&security=reality&flow=xtls-rprx-vision&sni=storage.yandexcloud.net&fp=firefox&pbk=M6Ck7wUfOLhQl4582CBnaXwscPEP6SCpdEkUDzoj4Fc&sid=123abcdf&allowInsecure=1#ConfigX2ray%F0%9F%94%A530",
+      "proto": "vless",
+      "name": "ConfigX2ray🔥30",
+      "source": {
+        "channel": "",
+        "post": "https://t.me/configx2ray/42847",
+        "file": "ALL+NET+🔥_5823162418498381112.npvt",
+        "date": "2026-12-09T20:35:55.000Z"
+      },
+      "addedAt": "2026-12-17T22:05:36.387Z",
+      "alive": true,
+      "latencyMs": 136,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
+      "country": "FR",
+      "realDelay": {
+        "ms": null,
+        "attempts": 2,
+        "hits": 0,
+        "jitterMs": 0,
+        "at": "2026-12-17T22:06:05.123Z",
+        "reliability": 0
+      }
+    },
+    {
+      "key": "8ca7f4ba14d2",
+      "link": "vless://cd820d60-a616-00ff-9d1f-05a51cf84e8f@play.rivenbrook.com:25565?type=tcp&encryption=mlkem768x25519plus.xorpub.0rtt.dwSkNdbXii8htE3T4kDl81g_3ozHUEAbwjXqwhI3V0g&security=none&headerType=http&path=%2F#ConfigX2ray%F0%9F%94%A531",
+      "proto": "vless",
+      "name": "ConfigX2ray🔥31",
+      "source": {
+        "channel": "",
+        "post": "https://t.me/configx2ray/42847",
+        "file": "ALL+NET+🔥_5823162418498381112.npvt",
+        "date": "2026-12-09T20:35:55.000Z"
+      },
+      "addedAt": "2026-12-17T22:05:36.387Z"
+    },
+    {
+      "key": "771a54e8f799",
+      "link": "vless://cd820d60-a616-00ff-9d1f-05a51cf84e8f@play.rivenbrook.com:25565?type=tcp&encryption=mlkem768x25519plus.xorpub.0rtt.dwSkNdbXii8htE3T4kDl81g_3ozHUEAbwjXqwhI3V0g&security=none&headerType=http&path=%2F&allowInsecure=1#ConfigX2ray%F0%9F%94%A531",
+      "proto": "vless",
+      "name": "ConfigX2ray🔥31",
+      "source": {
+        "channel": "",
+        "post": "https://t.me/configx2ray/42847",
+        "file": "ALL+NET+🔥_5823162418498381112.npvt",
+        "date": "2026-12-09T20:35:55.000Z"
+      },
+      "addedAt": "2026-12-17T22:05:36.387Z"
+    },
+    {
+      "key": "bc215d8130e2",
+      "link": "vless://cd820d60-a616-000f-9d1f-05a51cf84e8f@cdn.vsida.ir:25565?type=tcp&encryption=mlkem768x25519plus.xorpub.0rtt.dwSkNdbXii8htE3T4kDl81g_3ozHUEAbwjXqwhI3V0g&security=none&headerType=http&path=%2F#ConfigX2ray%F0%9F%94%A534",
+      "proto": "vless",
+      "name": "ConfigX2ray🔥34",
+      "source": {
+        "channel": "",
+        "post": "https://t.me/configx2ray/42847",
+        "file": "ALL+NET+🔥_5823162418498381112.npvt",
+        "date": "2026-12-09T20:35:55.000Z"
+      },
+      "addedAt": "2026-12-17T22:05:36.387Z"
+    },
+    {
+      "key": "f2fd23d522f5",
+      "link": "vless://cd820d60-a616-000f-9d1f-05a51cf84e8f@cdn.vsida.ir:25565?type=tcp&encryption=mlkem768x25519plus.xorpub.0rtt.dwSkNdbXii8htE3T4kDl81g_3ozHUEAbwjXqwhI3V0g&security=none&headerType=http&path=%2F&allowInsecure=1#ConfigX2ray%F0%9F%94%A534",
+      "proto": "vless",
+      "name": "ConfigX2ray🔥34",
+      "source": {
+        "channel": "",
+        "post": "https://t.me/configx2ray/42847",
+        "file": "ALL+NET+🔥_5823162418498381112.npvt",
+        "date": "2026-12-09T20:35:55.000Z"
+      },
+      "addedAt": "2026-12-17T22:05:36.387Z"
+    },
+    {
+      "key": "b6833f4199c3",
+      "link": "vmess://eyJ2IjoiMiIsInBzIjoiQ29uZmlnWDJyYXnwn5SlMzUiLCJhZGQiOiI2Mi42MC4yMTcuMTc5IiwicG9ydCI6Ijg4ODkiLCJpZCI6IjI3ODQ4NzM5LTdlNjItNDEzOC05ZmQzLTkzOGE2Mzk2NGI2YiIsImFpZCI6IjAiLCJzY3kiOiJhdXRvIiwibmV0IjoidGNwIiwidHlwZSI6Im5vbmUiLCJob3N0IjoiIiwicGF0aCI6IiIsInRscyI6IiIsInNuaSI6IiIsImZwIjoiIiwiYWxwbiI6IiIsImluc2VjdXJlIjoiMCJ9",
+      "proto": "vmess",
+      "name": "",
+      "source": {
+        "channel": "",
+        "post": "https://t.me/configx2ray/42847",
+        "file": "ALL+NET+🔥_5823162418498381112.npvt",
+        "date": "2026-12-09T20:35:55.000Z"
+      },
+      "addedAt": "2026-12-17T22:05:36.387Z",
+      "alive": false,
+      "latencyMs": null,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
+      "country": "DE"
+    },
+    {
+      "key": "2947f8f843fa",
+      "link": "vmess://eyJ2IjoiMiIsInBzIjoiQ29uZmlnWDJyYXnwn5SlMzUiLCJhZGQiOiI2Mi42MC4yMTcuMTc5IiwicG9ydCI6Ijg4ODkiLCJpZCI6IjI3ODQ4NzM5LTdlNjItNDEzOC05ZmQzLTkzOGE2Mzk2NGI2YiIsImFpZCI6IjAiLCJzY3kiOiJhdXRvIiwibmV0IjoidGNwIiwidHlwZSI6Im5vbmUiLCJob3N0IjoiIiwicGF0aCI6IiIsInRscyI6IiIsInNuaSI6IiIsImZwIjoiIiwiYWxwbiI6IiIsImluc2VjdXJlIjoiMSJ9",
+      "proto": "vmess",
+      "name": "",
+      "source": {
+        "channel": "",
+        "post": "https://t.me/configx2ray/42847",
+        "file": "ALL+NET+🔥_5823162418498381112.npvt",
+        "date": "2026-12-09T20:35:55.000Z"
+      },
+      "addedAt": "2026-12-17T22:05:36.387Z",
+      "alive": false,
+      "latencyMs": null,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
+      "country": "DE"
+    },
+    {
+      "key": "4638cbd8abc1",
+      "link": "vless://9dfb1a39-3466-488e-a037-33904322cbc3@141.11.18.7:20643?type=tcp&encryption=none&security=none#ConfigX2ray%F0%9F%94%A536",
+      "proto": "vless",
+      "name": "ConfigX2ray🔥36",
+      "source": {
+        "channel": "",
+        "post": "https://t.me/configx2ray/42847",
+        "file": "ALL+NET+🔥_5823162418498381112.npvt",
+        "date": "2026-12-09T20:35:55.000Z"
+      },
+      "addedAt": "2026-12-17T22:05:36.387Z",
+      "alive": true,
+      "latencyMs": 147,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
+      "country": "FR",
+      "realDelay": {
+        "ms": null,
+        "attempts": 2,
+        "hits": 0,
+        "jitterMs": 0,
+        "at": "2026-12-17T22:06:05.123Z",
+        "reliability": 0
+      }
+    },
+    {
+      "key": "647e89f7e028",
+      "link": "vless://9dfb1a39-3466-488e-a037-33904322cbc3@141.11.18.7:20643?type=tcp&encryption=none&security=none&allowInsecure=1#ConfigX2ray%F0%9F%94%A536",
+      "proto": "vless",
+      "name": "ConfigX2ray🔥36",
+      "source": {
+        "channel": "",
+        "post": "https://t.me/configx2ray/42847",
+        "file": "ALL+NET+🔥_5823162418498381112.npvt",
+        "date": "2026-12-09T20:35:55.000Z"
+      },
+      "addedAt": "2026-12-17T22:05:36.387Z",
+      "alive": true,
+      "latencyMs": 147,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
+      "country": "FR",
+      "realDelay": {
+        "ms": null,
+        "attempts": 2,
+        "hits": 0,
+        "jitterMs": 0,
+        "at": "2026-12-17T22:06:05.123Z",
+        "reliability": 0
+      }
+    },
+    {
+      "key": "3e565b627a6b",
+      "link": "vmess://eyJ2IjoiMiIsInBzIjoiQ29uZmlnWDJyYXnwn5SlMzciLCJhZGQiOiI2Mi42MC4yMTcuMTc5IiwicG9ydCI6Ijg4ODkiLCJpZCI6IjI3ODQ4NzM5LTdlNjItNDEzOC05ZmQzLTkzOGE2Mzk2NGI2YiIsImFpZCI6IjAiLCJzY3kiOiJhdXRvIiwibmV0IjoidGNwIiwidHlwZSI6Im5vbmUiLCJob3N0IjoiIiwicGF0aCI6IiIsInRscyI6IiIsInNuaSI6IiIsImZwIjoiIiwiYWxwbiI6IiIsImluc2VjdXJlIjoiMCJ9",
+      "proto": "vmess",
+      "name": "",
+      "source": {
+        "channel": "",
+        "post": "https://t.me/configx2ray/42847",
+        "file": "ALL+NET+🔥_5823162418498381112.npvt",
+        "date": "2026-12-09T20:35:55.000Z"
+      },
+      "addedAt": "2026-12-17T22:05:36.387Z",
+      "alive": false,
+      "latencyMs": null,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
+      "country": "DE"
+    },
+    {
+      "key": "d96e4dfe67bc",
+      "link": "vmess://eyJ2IjoiMiIsInBzIjoiQ29uZmlnWDJyYXnwn5SlMzciLCJhZGQiOiI2Mi42MC4yMTcuMTc5IiwicG9ydCI6Ijg4ODkiLCJpZCI6IjI3ODQ4NzM5LTdlNjItNDEzOC05ZmQzLTkzOGE2Mzk2NGI2YiIsImFpZCI6IjAiLCJzY3kiOiJhdXRvIiwibmV0IjoidGNwIiwidHlwZSI6Im5vbmUiLCJob3N0IjoiIiwicGF0aCI6IiIsInRscyI6IiIsInNuaSI6IiIsImZwIjoiIiwiYWxwbiI6IiIsImluc2VjdXJlIjoiMSJ9",
+      "proto": "vmess",
+      "name": "",
+      "source": {
+        "channel": "",
+        "post": "https://t.me/configx2ray/42847",
+        "file": "ALL+NET+🔥_5823162418498381112.npvt",
+        "date": "2026-12-09T20:35:55.000Z"
+      },
+      "addedAt": "2026-12-17T22:05:36.387Z",
+      "alive": false,
+      "latencyMs": null,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
+      "country": "DE"
+    },
+    {
+      "key": "aaba2c38427e",
+      "link": "vless://9e42c913-9d18-46ba-8017-93bcd6fce6c2@leviko-de2021.shopingggg.ir:8443?type=tcp&encryption=none&security=reality&flow=xtls-rprx-vision&sni=www.github.com&pbk=KUQhgWGcF7u_dkKk4O4gULb6yydXNfooDq13yiTtbFU&sid=10e6b484e4ec&allowInsecure=1#ConfigX2ray%F0%9F%94%A540",
+      "proto": "vless",
+      "name": "ConfigX2ray🔥40",
+      "source": {
+        "channel": "",
+        "post": "https://t.me/configx2ray/42847",
+        "file": "ALL+NET+🔥_5823162418498381112.npvt",
+        "date": "2026-12-09T20:35:55.000Z"
+      },
+      "addedAt": "2026-12-17T22:05:36.387Z",
+      "alive": false,
+      "latencyMs": null,
+      "checkedAt": "2026-12-17T22:06:04.575Z"
+    },
+    {
+      "key": "ed18fdbb79c0",
+      "link": "wireguard://kJ7upJ94CKOBPXBEiadGy8kngKtId1zoa%2FQoB8DCrXE%3D@162.159.195.6:942?address=172.16.0.2%2F32&reserved=167%2C85%2C181&publickey=bmXOC%2BF1FxEMF9dyiK2H5%2F1SUtzH0JuVo51h2wPfgyo%3D&mtu=1280&keepalive=5&wnoise=random&wnoisecount=5&wnoisedelay=2-5&wpayloadsize=5-10#MTB",
+      "proto": "wireguard",
+      "name": "MTB",
+      "source": {
+        "channel": "",
+        "post": "https://t.me/freewireguard/3393",
+        "file": "",
+        "date": "2026-12-17T17:35:35.000Z"
+      },
+      "addedAt": "2026-12-17T22:00:35.870Z",
+      "country": "CA",
+      "realDelay": {
+        "ms": 366,
+        "attempts": 3,
+        "hits": 3,
+        "jitterMs": 422,
+        "at": "2026-12-17T22:06:05.123Z",
+        "reliability": 1
+      },
+      "speed": {
+        "mbps": 22.18,
+        "at": "2026-12-17T22:07:17.509Z"
+      }
+    },
     {
       "key": "f16532961a8c",
       "link": "vless://adef9c8a-7d40-45c6-86a5-83aa26990e25@196.198.111.230:8443?type=tcp&encryption=none&security=tls&flow=xtls-rprx-vision&sni=6b128932-v4.cervantes.org.uk&fp=firefox#ConfigX2ray%E2%9D%84%EF%B8%8F10",
       "proto": "vless",
       "name": "ConfigX2ray❄️10",
       "source": {
-        "channel": "",
+        "channel": "ConfigX2ray",
         "post": "https://t.me/configx2ray/42835",
         "file": "IRX2RAY+❄️_5823162418498380985.npvt",
         "date": "2026-12-09T15:23:43.000Z"
       },
       "addedAt": "2026-12-17T17:12:51.760Z",
       "alive": true,
-      "latencyMs": 148,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 163,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "KZ",
       "realDelay": {
         "ms": null,
         "attempts": 2,
         "hits": 0,
         "jitterMs": 0,
-        "at": "2026-12-17T17:12:57.970Z",
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 0
       }
     },
@@ -461,22 +1554,22 @@
       "proto": "ss",
       "name": "ConfigX2ray❄️14",
       "source": {
-        "channel": "",
+        "channel": "ConfigX2ray",
         "post": "https://t.me/configx2ray/42835",
         "file": "IRX2RAY+❄️_5823162418498380985.npvt",
         "date": "2026-12-09T15:23:43.000Z"
       },
       "addedAt": "2026-12-17T17:12:51.760Z",
       "alive": true,
-      "latencyMs": 47,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 63,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "US",
       "realDelay": {
-        "ms": 121,
+        "ms": 149,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 28,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 31,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -490,7 +1583,7 @@
       "proto": "wireguard",
       "name": "MTB",
       "source": {
-        "channel": "",
+        "channel": "freewireguard",
         "post": "https://t.me/freewireguard/3332",
         "file": "",
         "date": "2026-11-29T19:54:49.000Z"
@@ -498,12 +1591,12 @@
       "addedAt": "2026-12-17T17:11:11.037Z",
       "country": "US",
       "realDelay": {
-        "ms": 73,
-        "attempts": 3,
-        "hits": 3,
-        "jitterMs": 60,
-        "at": "2026-12-17T17:12:57.970Z",
-        "reliability": 1
+        "ms": null,
+        "attempts": 2,
+        "hits": 0,
+        "jitterMs": 0,
+        "at": "2026-12-17T22:06:05.123Z",
+        "reliability": 0.35
       },
       "speed": {
         "mbps": 13.29,
@@ -516,7 +1609,7 @@
       "proto": "wireguard",
       "name": "MTB",
       "source": {
-        "channel": "",
+        "channel": "freewireguard",
         "post": "https://t.me/freewireguard/3333",
         "file": "",
         "date": "2026-11-29T19:54:46.000Z"
@@ -524,11 +1617,11 @@
       "addedAt": "2026-12-17T17:11:11.037Z",
       "country": "US",
       "realDelay": {
-        "ms": 59,
+        "ms": 43,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 125,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 17,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -542,7 +1635,7 @@
       "proto": "wireguard",
       "name": "MTB",
       "source": {
-        "channel": "",
+        "channel": "freewireguard",
         "post": "https://t.me/freewireguard/3334",
         "file": "",
         "date": "2026-11-30T08:35:14.000Z"
@@ -550,11 +1643,11 @@
       "addedAt": "2026-12-17T17:11:11.037Z",
       "country": "CA",
       "realDelay": {
-        "ms": 75,
+        "ms": 51,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 41,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 9,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -568,7 +1661,7 @@
       "proto": "wireguard",
       "name": "MTB",
       "source": {
-        "channel": "",
+        "channel": "freewireguard",
         "post": "https://t.me/freewireguard/3335",
         "file": "",
         "date": "2026-11-30T14:58:52.000Z"
@@ -576,11 +1669,11 @@
       "addedAt": "2026-12-17T17:11:11.037Z",
       "country": "CA",
       "realDelay": {
-        "ms": 63,
+        "ms": 505,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 73,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 617,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -594,7 +1687,7 @@
       "proto": "wireguard",
       "name": "MTB",
       "source": {
-        "channel": "",
+        "channel": "freewireguard",
         "post": "https://t.me/freewireguard/3336",
         "file": "",
         "date": "2026-11-30T21:35:13.000Z"
@@ -602,11 +1695,11 @@
       "addedAt": "2026-12-17T17:11:11.037Z",
       "country": "US",
       "realDelay": {
-        "ms": 62,
+        "ms": 42,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 76,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 26,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -620,7 +1713,7 @@
       "proto": "wireguard",
       "name": "MTB",
       "source": {
-        "channel": "",
+        "channel": "freewireguard",
         "post": "https://t.me/freewireguard/3337",
         "file": "",
         "date": "2026-12-01T08:27:05.000Z"
@@ -628,11 +1721,11 @@
       "addedAt": "2026-12-17T17:11:11.037Z",
       "country": "US",
       "realDelay": {
-        "ms": 77,
+        "ms": 47,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 92,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 25,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -646,7 +1739,7 @@
       "proto": "wireguard",
       "name": "MTB",
       "source": {
-        "channel": "",
+        "channel": "freewireguard",
         "post": "https://t.me/freewireguard/3338",
         "file": "",
         "date": "2026-12-01T18:54:52.000Z"
@@ -654,12 +1747,12 @@
       "addedAt": "2026-12-17T17:11:11.037Z",
       "country": "US",
       "realDelay": {
-        "ms": 63,
-        "attempts": 3,
-        "hits": 3,
-        "jitterMs": 42,
-        "at": "2026-12-17T17:12:57.970Z",
-        "reliability": 1
+        "ms": null,
+        "attempts": 2,
+        "hits": 0,
+        "jitterMs": 0,
+        "at": "2026-12-17T22:06:05.123Z",
+        "reliability": 0.35
       },
       "speed": {
         "mbps": 22.81,
@@ -672,7 +1765,7 @@
       "proto": "wireguard",
       "name": "MTB",
       "source": {
-        "channel": "",
+        "channel": "freewireguard",
         "post": "https://t.me/freewireguard/3339",
         "file": "",
         "date": "2026-12-01T18:54:53.000Z"
@@ -680,11 +1773,11 @@
       "addedAt": "2026-12-17T17:11:11.037Z",
       "country": "US",
       "realDelay": {
-        "ms": 119,
+        "ms": 45,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 92,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 17,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -698,7 +1791,7 @@
       "proto": "wireguard",
       "name": "MTB",
       "source": {
-        "channel": "",
+        "channel": "freewireguard",
         "post": "https://t.me/freewireguard/3340",
         "file": "",
         "date": "2026-12-02T08:52:42.000Z"
@@ -706,11 +1799,11 @@
       "addedAt": "2026-12-17T17:11:11.037Z",
       "country": "CA",
       "realDelay": {
-        "ms": 68,
+        "ms": 498,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 63,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 471,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -724,7 +1817,7 @@
       "proto": "wireguard",
       "name": "MTB",
       "source": {
-        "channel": "",
+        "channel": "freewireguard",
         "post": "https://t.me/freewireguard/3341",
         "file": "",
         "date": "2026-12-02T16:44:24.000Z"
@@ -732,11 +1825,11 @@
       "addedAt": "2026-12-17T17:11:11.037Z",
       "country": "CA",
       "realDelay": {
-        "ms": 66,
+        "ms": 52,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 50,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 17,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -750,7 +1843,7 @@
       "proto": "wireguard",
       "name": "MTB",
       "source": {
-        "channel": "",
+        "channel": "freewireguard",
         "post": "https://t.me/freewireguard/3343",
         "file": "",
         "date": "2026-12-02T19:02:03.000Z"
@@ -758,11 +1851,11 @@
       "addedAt": "2026-12-17T17:11:11.037Z",
       "country": "US",
       "realDelay": {
-        "ms": 65,
+        "ms": 43,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 111,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 4,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -776,7 +1869,7 @@
       "proto": "wireguard",
       "name": "MTB",
       "source": {
-        "channel": "",
+        "channel": "freewireguard",
         "post": "https://t.me/freewireguard/3344",
         "file": "",
         "date": "2026-12-03T06:40:23.000Z"
@@ -784,11 +1877,11 @@
       "addedAt": "2026-12-17T17:11:11.037Z",
       "country": "US",
       "realDelay": {
-        "ms": 71,
+        "ms": 45,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 107,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 21,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -802,7 +1895,7 @@
       "proto": "wireguard",
       "name": "MTB",
       "source": {
-        "channel": "",
+        "channel": "freewireguard",
         "post": "https://t.me/freewireguard/3345",
         "file": "",
         "date": "2026-12-03T15:16:48.000Z"
@@ -810,11 +1903,11 @@
       "addedAt": "2026-12-17T17:11:11.037Z",
       "country": "CA",
       "realDelay": {
-        "ms": 61,
+        "ms": 47,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 27,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 21,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -828,7 +1921,7 @@
       "proto": "wireguard",
       "name": "MTB",
       "source": {
-        "channel": "",
+        "channel": "freewireguard",
         "post": "https://t.me/freewireguard/3346",
         "file": "",
         "date": "2026-12-04T06:41:26.000Z"
@@ -836,12 +1929,12 @@
       "addedAt": "2026-12-17T17:11:11.037Z",
       "country": "US",
       "realDelay": {
-        "ms": 69,
-        "attempts": 3,
-        "hits": 3,
-        "jitterMs": 42,
-        "at": "2026-12-17T17:12:57.970Z",
-        "reliability": 1
+        "ms": null,
+        "attempts": 2,
+        "hits": 0,
+        "jitterMs": 0,
+        "at": "2026-12-17T22:06:05.123Z",
+        "reliability": 0.35
       },
       "speed": {
         "mbps": 19.05,
@@ -854,7 +1947,7 @@
       "proto": "wireguard",
       "name": "MTB",
       "source": {
-        "channel": "",
+        "channel": "freewireguard",
         "post": "https://t.me/freewireguard/3347",
         "file": "",
         "date": "2026-12-04T06:41:24.000Z"
@@ -862,11 +1955,11 @@
       "addedAt": "2026-12-17T17:11:11.037Z",
       "country": "CA",
       "realDelay": {
-        "ms": 57,
+        "ms": 55,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 42,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 24,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -880,7 +1973,7 @@
       "proto": "wireguard",
       "name": "MTB",
       "source": {
-        "channel": "",
+        "channel": "freewireguard",
         "post": "https://t.me/freewireguard/3348",
         "file": "",
         "date": "2026-12-04T18:03:06.000Z"
@@ -888,12 +1981,12 @@
       "addedAt": "2026-12-17T17:11:11.037Z",
       "country": "US",
       "realDelay": {
-        "ms": 81,
-        "attempts": 3,
-        "hits": 3,
-        "jitterMs": 56,
-        "at": "2026-12-17T17:12:57.970Z",
-        "reliability": 1
+        "ms": null,
+        "attempts": 2,
+        "hits": 0,
+        "jitterMs": 0,
+        "at": "2026-12-17T22:06:05.123Z",
+        "reliability": 0.35
       },
       "speed": {
         "mbps": 24.48,
@@ -906,7 +1999,7 @@
       "proto": "wireguard",
       "name": "MTB",
       "source": {
-        "channel": "",
+        "channel": "freewireguard",
         "post": "https://t.me/freewireguard/3349",
         "file": "",
         "date": "2026-12-04T18:03:03.000Z"
@@ -914,11 +2007,11 @@
       "addedAt": "2026-12-17T17:11:11.037Z",
       "country": "US",
       "realDelay": {
-        "ms": 72,
+        "ms": 48,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 89,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 23,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -932,7 +2025,7 @@
       "proto": "wireguard",
       "name": "MTB",
       "source": {
-        "channel": "",
+        "channel": "freewireguard",
         "post": "https://t.me/freewireguard/3350",
         "file": "",
         "date": "2026-12-05T07:06:48.000Z"
@@ -940,12 +2033,12 @@
       "addedAt": "2026-12-17T17:11:11.037Z",
       "country": "CA",
       "realDelay": {
-        "ms": 73,
-        "attempts": 3,
-        "hits": 3,
-        "jitterMs": 1045,
-        "at": "2026-12-17T17:12:57.970Z",
-        "reliability": 1
+        "ms": null,
+        "attempts": 2,
+        "hits": 0,
+        "jitterMs": 0,
+        "at": "2026-12-17T22:06:05.123Z",
+        "reliability": 0.35
       },
       "speed": {
         "mbps": 19.9,
@@ -958,7 +2051,7 @@
       "proto": "wireguard",
       "name": "MTB",
       "source": {
-        "channel": "",
+        "channel": "freewireguard",
         "post": "https://t.me/freewireguard/3351",
         "file": "",
         "date": "2026-12-05T15:45:56.000Z"
@@ -966,11 +2059,11 @@
       "addedAt": "2026-12-17T17:11:11.037Z",
       "country": "US",
       "realDelay": {
-        "ms": 59,
+        "ms": 44,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 38,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 10,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -984,7 +2077,7 @@
       "proto": "wireguard",
       "name": "MTB",
       "source": {
-        "channel": "",
+        "channel": "freewireguard",
         "post": "https://t.me/freewireguard/3352",
         "file": "",
         "date": "2026-12-05T17:42:50.000Z"
@@ -992,11 +2085,11 @@
       "addedAt": "2026-12-17T17:11:11.037Z",
       "country": "CA",
       "realDelay": {
-        "ms": 64,
+        "ms": 557,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 74,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 712,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -1010,7 +2103,7 @@
       "proto": "wireguard",
       "name": "MTB",
       "source": {
-        "channel": "",
+        "channel": "freewireguard",
         "post": "https://t.me/freewireguard/3353",
         "file": "",
         "date": "2026-12-06T06:40:59.000Z"
@@ -1018,11 +2111,11 @@
       "addedAt": "2026-12-17T17:11:11.037Z",
       "country": "US",
       "realDelay": {
-        "ms": 88,
+        "ms": 369,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 87,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 335,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -1036,7 +2129,7 @@
       "proto": "wireguard",
       "name": "MTB",
       "source": {
-        "channel": "",
+        "channel": "freewireguard",
         "post": "https://t.me/freewireguard/3354",
         "file": "",
         "date": "2026-12-06T18:28:07.000Z"
@@ -1044,12 +2137,12 @@
       "addedAt": "2026-12-17T17:11:11.037Z",
       "country": "US",
       "realDelay": {
-        "ms": 61,
-        "attempts": 3,
-        "hits": 3,
-        "jitterMs": 65,
-        "at": "2026-12-17T17:12:57.970Z",
-        "reliability": 1
+        "ms": null,
+        "attempts": 2,
+        "hits": 0,
+        "jitterMs": 0,
+        "at": "2026-12-17T22:06:05.123Z",
+        "reliability": 0.35
       },
       "speed": {
         "mbps": 2.89,
@@ -1062,7 +2155,7 @@
       "proto": "wireguard",
       "name": "MTB",
       "source": {
-        "channel": "",
+        "channel": "freewireguard",
         "post": "https://t.me/freewireguard/3355",
         "file": "",
         "date": "2026-12-06T18:28:03.000Z"
@@ -1070,12 +2163,12 @@
       "addedAt": "2026-12-17T17:11:11.037Z",
       "country": "US",
       "realDelay": {
-        "ms": 60,
-        "attempts": 3,
-        "hits": 3,
-        "jitterMs": 77,
-        "at": "2026-12-17T17:12:57.970Z",
-        "reliability": 1
+        "ms": null,
+        "attempts": 2,
+        "hits": 0,
+        "jitterMs": 0,
+        "at": "2026-12-17T22:06:05.123Z",
+        "reliability": 0.35
       },
       "speed": {
         "mbps": 2.96,
@@ -1088,7 +2181,7 @@
       "proto": "wireguard",
       "name": "MTB",
       "source": {
-        "channel": "",
+        "channel": "freewireguard",
         "post": "https://t.me/freewireguard/3356",
         "file": "",
         "date": "2026-12-07T06:46:44.000Z"
@@ -1096,11 +2189,11 @@
       "addedAt": "2026-12-17T17:11:11.037Z",
       "country": "US",
       "realDelay": {
-        "ms": 67,
+        "ms": 48,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 38,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 19,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -1114,7 +2207,7 @@
       "proto": "wireguard",
       "name": "MTB",
       "source": {
-        "channel": "",
+        "channel": "freewireguard",
         "post": "https://t.me/freewireguard/3357",
         "file": "",
         "date": "2026-12-07T14:58:37.000Z"
@@ -1122,11 +2215,11 @@
       "addedAt": "2026-12-17T17:11:11.037Z",
       "country": "US",
       "realDelay": {
-        "ms": 58,
+        "ms": 46,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 28,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 27,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -1140,7 +2233,7 @@
       "proto": "wireguard",
       "name": "MTB",
       "source": {
-        "channel": "",
+        "channel": "freewireguard",
         "post": "https://t.me/freewireguard/3358",
         "file": "",
         "date": "2026-12-07T18:42:42.000Z"
@@ -1148,11 +2241,11 @@
       "addedAt": "2026-12-17T17:11:11.037Z",
       "country": "CA",
       "realDelay": {
-        "ms": 113,
+        "ms": 42,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 117,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 15,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -1166,7 +2259,7 @@
       "proto": "wireguard",
       "name": "MTB",
       "source": {
-        "channel": "",
+        "channel": "freewireguard",
         "post": "https://t.me/freewireguard/3359",
         "file": "",
         "date": "2026-12-08T07:41:32.000Z"
@@ -1174,11 +2267,11 @@
       "addedAt": "2026-12-17T17:11:11.037Z",
       "country": "US",
       "realDelay": {
-        "ms": 75,
+        "ms": 370,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 49,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 426,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -1192,7 +2285,7 @@
       "proto": "wireguard",
       "name": "MTB",
       "source": {
-        "channel": "",
+        "channel": "freewireguard",
         "post": "https://t.me/freewireguard/3360",
         "file": "",
         "date": "2026-12-08T14:38:42.000Z"
@@ -1200,11 +2293,11 @@
       "addedAt": "2026-12-17T17:11:11.037Z",
       "country": "US",
       "realDelay": {
-        "ms": 61,
+        "ms": 40,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 31,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 24,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -1218,7 +2311,7 @@
       "proto": "wireguard",
       "name": "MTB",
       "source": {
-        "channel": "",
+        "channel": "freewireguard",
         "post": "https://t.me/freewireguard/3361",
         "file": "",
         "date": "2026-12-08T21:01:30.000Z"
@@ -1226,11 +2319,11 @@
       "addedAt": "2026-12-17T17:11:11.037Z",
       "country": "US",
       "realDelay": {
-        "ms": 94,
+        "ms": 46,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 102,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 9,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -1244,7 +2337,7 @@
       "proto": "wireguard",
       "name": "MTB",
       "source": {
-        "channel": "",
+        "channel": "freewireguard",
         "post": "https://t.me/freewireguard/3362",
         "file": "",
         "date": "2026-12-09T06:42:38.000Z"
@@ -1252,11 +2345,11 @@
       "addedAt": "2026-12-17T17:11:11.037Z",
       "country": "US",
       "realDelay": {
-        "ms": 77,
+        "ms": 45,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 48,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 16,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -1270,7 +2363,7 @@
       "proto": "wireguard",
       "name": "MTB",
       "source": {
-        "channel": "",
+        "channel": "freewireguard",
         "post": "https://t.me/freewireguard/3363",
         "file": "",
         "date": "2026-12-09T15:24:42.000Z"
@@ -1278,12 +2371,12 @@
       "addedAt": "2026-12-17T17:11:11.037Z",
       "country": "CA",
       "realDelay": {
-        "ms": 67,
-        "attempts": 3,
-        "hits": 3,
-        "jitterMs": 81,
-        "at": "2026-12-17T17:12:57.970Z",
-        "reliability": 1
+        "ms": null,
+        "attempts": 2,
+        "hits": 0,
+        "jitterMs": 0,
+        "at": "2026-12-17T22:06:05.123Z",
+        "reliability": 0.35
       },
       "speed": {
         "mbps": 20.49,
@@ -1296,7 +2389,7 @@
       "proto": "wireguard",
       "name": "MTB",
       "source": {
-        "channel": "",
+        "channel": "freewireguard",
         "post": "https://t.me/freewireguard/3364",
         "file": "",
         "date": "2026-12-09T18:12:01.000Z"
@@ -1304,11 +2397,11 @@
       "addedAt": "2026-12-17T17:11:11.037Z",
       "country": "CA",
       "realDelay": {
-        "ms": 69,
+        "ms": 77,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 55,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 53,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -1322,7 +2415,7 @@
       "proto": "wireguard",
       "name": "MTB",
       "source": {
-        "channel": "",
+        "channel": "freewireguard",
         "post": "https://t.me/freewireguard/3365",
         "file": "",
         "date": "2026-12-10T07:28:04.000Z"
@@ -1330,11 +2423,11 @@
       "addedAt": "2026-12-17T17:11:11.037Z",
       "country": "CA",
       "realDelay": {
-        "ms": 63,
+        "ms": 47,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 55,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 19,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -1348,7 +2441,7 @@
       "proto": "wireguard",
       "name": "MTB",
       "source": {
-        "channel": "",
+        "channel": "freewireguard",
         "post": "https://t.me/freewireguard/3380",
         "file": "",
         "date": "2026-12-14T06:41:36.000Z"
@@ -1356,11 +2449,11 @@
       "addedAt": "2026-12-17T17:11:11.037Z",
       "country": "US",
       "realDelay": {
-        "ms": 68,
+        "ms": 558,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 29,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 532,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -1374,7 +2467,7 @@
       "proto": "wireguard",
       "name": "MTB",
       "source": {
-        "channel": "",
+        "channel": "freewireguard",
         "post": "https://t.me/freewireguard/3392",
         "file": "",
         "date": "2026-12-17T17:01:48.000Z"
@@ -1382,11 +2475,11 @@
       "addedAt": "2026-12-17T17:11:11.037Z",
       "country": "CA",
       "realDelay": {
-        "ms": 78,
+        "ms": 47,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 75,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 13,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -1400,7 +2493,7 @@
       "proto": "wireguard",
       "name": "MTB",
       "source": {
-        "channel": "",
+        "channel": "freewireguard",
         "post": "https://t.me/freewireguard/3309",
         "file": "",
         "date": "2026-11-22T07:04:32.000Z"
@@ -1408,11 +2501,11 @@
       "addedAt": "2026-12-17T17:11:11.036Z",
       "country": "US",
       "realDelay": {
-        "ms": 61,
+        "ms": 56,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 45,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 19,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -1426,7 +2519,7 @@
       "proto": "wireguard",
       "name": "MTB",
       "source": {
-        "channel": "",
+        "channel": "freewireguard",
         "post": "https://t.me/freewireguard/3310",
         "file": "",
         "date": "2026-11-23T17:59:07.000Z"
@@ -1434,11 +2527,11 @@
       "addedAt": "2026-12-17T17:11:11.036Z",
       "country": "CA",
       "realDelay": {
-        "ms": 72,
+        "ms": 45,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 48,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 21,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -1452,7 +2545,7 @@
       "proto": "wireguard",
       "name": "MTB",
       "source": {
-        "channel": "",
+        "channel": "freewireguard",
         "post": "https://t.me/freewireguard/3311",
         "file": "",
         "date": "2026-11-23T17:59:06.000Z"
@@ -1460,12 +2553,12 @@
       "addedAt": "2026-12-17T17:11:11.036Z",
       "country": "US",
       "realDelay": {
-        "ms": 85,
-        "attempts": 3,
-        "hits": 3,
-        "jitterMs": 74,
-        "at": "2026-12-17T17:12:57.970Z",
-        "reliability": 1
+        "ms": null,
+        "attempts": 2,
+        "hits": 0,
+        "jitterMs": 0,
+        "at": "2026-12-17T22:06:05.123Z",
+        "reliability": 0.35
       },
       "speed": {
         "mbps": 7.23,
@@ -1478,7 +2571,7 @@
       "proto": "wireguard",
       "name": "MTB",
       "source": {
-        "channel": "",
+        "channel": "freewireguard",
         "post": "https://t.me/freewireguard/3312",
         "file": "",
         "date": "2026-11-23T17:59:05.000Z"
@@ -1486,12 +2579,12 @@
       "addedAt": "2026-12-17T17:11:11.036Z",
       "country": "US",
       "realDelay": {
-        "ms": 89,
-        "attempts": 3,
-        "hits": 3,
-        "jitterMs": 80,
-        "at": "2026-12-17T17:12:57.970Z",
-        "reliability": 1
+        "ms": null,
+        "attempts": 2,
+        "hits": 0,
+        "jitterMs": 0,
+        "at": "2026-12-17T22:06:05.123Z",
+        "reliability": 0.35
       },
       "speed": {
         "mbps": 6.15,
@@ -1504,7 +2597,7 @@
       "proto": "wireguard",
       "name": "MTB",
       "source": {
-        "channel": "",
+        "channel": "freewireguard",
         "post": "https://t.me/freewireguard/3313",
         "file": "",
         "date": "2026-11-23T17:59:04.000Z"
@@ -1512,11 +2605,11 @@
       "addedAt": "2026-12-17T17:11:11.036Z",
       "country": "CA",
       "realDelay": {
-        "ms": 65,
+        "ms": 46,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 73,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 13,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -1530,7 +2623,7 @@
       "proto": "wireguard",
       "name": "MTB",
       "source": {
-        "channel": "",
+        "channel": "freewireguard",
         "post": "https://t.me/freewireguard/3314",
         "file": "",
         "date": "2026-11-23T17:59:02.000Z"
@@ -1538,11 +2631,11 @@
       "addedAt": "2026-12-17T17:11:11.036Z",
       "country": "US",
       "realDelay": {
-        "ms": 62,
+        "ms": 41,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 42,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 7,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -1556,7 +2649,7 @@
       "proto": "wireguard",
       "name": "MTB",
       "source": {
-        "channel": "",
+        "channel": "freewireguard",
         "post": "https://t.me/freewireguard/3315",
         "file": "",
         "date": "2026-11-24T21:09:58.000Z"
@@ -1564,11 +2657,11 @@
       "addedAt": "2026-12-17T17:11:11.036Z",
       "country": "CA",
       "realDelay": {
-        "ms": 68,
+        "ms": 58,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 19,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 25,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -1582,7 +2675,7 @@
       "proto": "wireguard",
       "name": "MTB",
       "source": {
-        "channel": "",
+        "channel": "freewireguard",
         "post": "https://t.me/freewireguard/3316",
         "file": "",
         "date": "2026-11-24T21:09:59.000Z"
@@ -1590,12 +2683,12 @@
       "addedAt": "2026-12-17T17:11:11.036Z",
       "country": "CA",
       "realDelay": {
-        "ms": 59,
-        "attempts": 3,
-        "hits": 3,
-        "jitterMs": 29,
-        "at": "2026-12-17T17:12:57.970Z",
-        "reliability": 1
+        "ms": null,
+        "attempts": 2,
+        "hits": 0,
+        "jitterMs": 0,
+        "at": "2026-12-17T22:06:05.123Z",
+        "reliability": 0.35
       },
       "speed": {
         "mbps": 24.79,
@@ -1608,7 +2701,7 @@
       "proto": "wireguard",
       "name": "MTB",
       "source": {
-        "channel": "",
+        "channel": "freewireguard",
         "post": "https://t.me/freewireguard/3317",
         "file": "",
         "date": "2026-11-24T21:10:12.000Z"
@@ -1616,11 +2709,11 @@
       "addedAt": "2026-12-17T17:11:11.036Z",
       "country": "CA",
       "realDelay": {
-        "ms": 68,
+        "ms": 63,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 34,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 33,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -1634,7 +2727,7 @@
       "proto": "wireguard",
       "name": "MTB",
       "source": {
-        "channel": "",
+        "channel": "freewireguard",
         "post": "https://t.me/freewireguard/3318",
         "file": "",
         "date": "2026-11-25T08:22:09.000Z"
@@ -1642,11 +2735,11 @@
       "addedAt": "2026-12-17T17:11:11.036Z",
       "country": "US",
       "realDelay": {
-        "ms": 60,
+        "ms": 49,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 110,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 19,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -1660,7 +2753,7 @@
       "proto": "wireguard",
       "name": "MTB",
       "source": {
-        "channel": "",
+        "channel": "freewireguard",
         "post": "https://t.me/freewireguard/3319",
         "file": "",
         "date": "2026-11-25T15:39:51.000Z"
@@ -1668,12 +2761,12 @@
       "addedAt": "2026-12-17T17:11:11.036Z",
       "country": "US",
       "realDelay": {
-        "ms": 60,
-        "attempts": 3,
-        "hits": 3,
-        "jitterMs": 132,
-        "at": "2026-12-17T17:12:57.970Z",
-        "reliability": 1
+        "ms": null,
+        "attempts": 2,
+        "hits": 0,
+        "jitterMs": 0,
+        "at": "2026-12-17T22:06:05.123Z",
+        "reliability": 0.35
       },
       "speed": {
         "mbps": 31.62,
@@ -1686,7 +2779,7 @@
       "proto": "wireguard",
       "name": "MTB",
       "source": {
-        "channel": "",
+        "channel": "freewireguard",
         "post": "https://t.me/freewireguard/3321",
         "file": "",
         "date": "2026-11-26T15:58:09.000Z"
@@ -1694,12 +2787,12 @@
       "addedAt": "2026-12-17T17:11:11.036Z",
       "country": "CA",
       "realDelay": {
-        "ms": 61,
-        "attempts": 3,
-        "hits": 3,
-        "jitterMs": 77,
-        "at": "2026-12-17T17:12:57.970Z",
-        "reliability": 1
+        "ms": null,
+        "attempts": 2,
+        "hits": 0,
+        "jitterMs": 0,
+        "at": "2026-12-17T22:06:05.123Z",
+        "reliability": 0.35
       },
       "speed": {
         "mbps": 6.53,
@@ -1712,7 +2805,7 @@
       "proto": "wireguard",
       "name": "MTB",
       "source": {
-        "channel": "",
+        "channel": "freewireguard",
         "post": "https://t.me/freewireguard/3322",
         "file": "",
         "date": "2026-11-26T07:30:22.000Z"
@@ -1720,12 +2813,12 @@
       "addedAt": "2026-12-17T17:11:11.036Z",
       "country": "US",
       "realDelay": {
-        "ms": 83,
-        "attempts": 3,
-        "hits": 3,
-        "jitterMs": 116,
-        "at": "2026-12-17T17:12:57.970Z",
-        "reliability": 1
+        "ms": null,
+        "attempts": 2,
+        "hits": 0,
+        "jitterMs": 0,
+        "at": "2026-12-17T22:06:05.123Z",
+        "reliability": 0.35
       },
       "speed": {
         "mbps": 20.04,
@@ -1738,7 +2831,7 @@
       "proto": "wireguard",
       "name": "MTB",
       "source": {
-        "channel": "",
+        "channel": "freewireguard",
         "post": "https://t.me/freewireguard/3323",
         "file": "",
         "date": "2026-11-26T14:43:27.000Z"
@@ -1746,11 +2839,11 @@
       "addedAt": "2026-12-17T17:11:11.036Z",
       "country": "US",
       "realDelay": {
-        "ms": 69,
+        "ms": 44,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 70,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 24,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -1764,7 +2857,7 @@
       "proto": "wireguard",
       "name": "MTB",
       "source": {
-        "channel": "",
+        "channel": "freewireguard",
         "post": "https://t.me/freewireguard/3324",
         "file": "",
         "date": "2026-11-27T00:02:53.000Z"
@@ -1772,11 +2865,11 @@
       "addedAt": "2026-12-17T17:11:11.036Z",
       "country": "US",
       "realDelay": {
-        "ms": 64,
+        "ms": 40,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 38,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 7,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -1790,7 +2883,7 @@
       "proto": "wireguard",
       "name": "MTB",
       "source": {
-        "channel": "",
+        "channel": "freewireguard",
         "post": "https://t.me/freewireguard/3325",
         "file": "",
         "date": "2026-11-27T07:41:17.000Z"
@@ -1798,12 +2891,12 @@
       "addedAt": "2026-12-17T17:11:11.036Z",
       "country": "US",
       "realDelay": {
-        "ms": 61,
-        "attempts": 3,
-        "hits": 3,
-        "jitterMs": 104,
-        "at": "2026-12-17T17:12:57.970Z",
-        "reliability": 1
+        "ms": null,
+        "attempts": 2,
+        "hits": 0,
+        "jitterMs": 0,
+        "at": "2026-12-17T22:06:05.123Z",
+        "reliability": 0.35
       },
       "speed": {
         "mbps": 24.75,
@@ -1816,7 +2909,7 @@
       "proto": "wireguard",
       "name": "MTB",
       "source": {
-        "channel": "",
+        "channel": "freewireguard",
         "post": "https://t.me/freewireguard/3326",
         "file": "",
         "date": "2026-11-27T16:58:24.000Z"
@@ -1824,11 +2917,11 @@
       "addedAt": "2026-12-17T17:11:11.036Z",
       "country": "US",
       "realDelay": {
-        "ms": 64,
+        "ms": 536,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 40,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 508,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -1842,7 +2935,7 @@
       "proto": "wireguard",
       "name": "MTB",
       "source": {
-        "channel": "",
+        "channel": "freewireguard",
         "post": "https://t.me/freewireguard/3327",
         "file": "",
         "date": "2026-11-28T03:18:03.000Z"
@@ -1850,12 +2943,12 @@
       "addedAt": "2026-12-17T17:11:11.036Z",
       "country": "US",
       "realDelay": {
-        "ms": 70,
-        "attempts": 3,
-        "hits": 3,
-        "jitterMs": 40,
-        "at": "2026-12-17T17:12:57.970Z",
-        "reliability": 1
+        "ms": null,
+        "attempts": 2,
+        "hits": 0,
+        "jitterMs": 0,
+        "at": "2026-12-17T22:06:05.123Z",
+        "reliability": 0.35
       },
       "speed": {
         "mbps": 3,
@@ -1868,7 +2961,7 @@
       "proto": "wireguard",
       "name": "MTB",
       "source": {
-        "channel": "",
+        "channel": "freewireguard",
         "post": "https://t.me/freewireguard/3328",
         "file": "",
         "date": "2026-11-28T12:15:57.000Z"
@@ -1876,11 +2969,11 @@
       "addedAt": "2026-12-17T17:11:11.036Z",
       "country": "US",
       "realDelay": {
-        "ms": 65,
+        "ms": 491,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 28,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 461,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -1894,7 +2987,7 @@
       "proto": "wireguard",
       "name": "MTB",
       "source": {
-        "channel": "",
+        "channel": "freewireguard",
         "post": "https://t.me/freewireguard/3329",
         "file": "",
         "date": "2026-11-28T14:44:13.000Z"
@@ -1902,11 +2995,11 @@
       "addedAt": "2026-12-17T17:11:11.036Z",
       "country": "US",
       "realDelay": {
-        "ms": 73,
+        "ms": 56,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 46,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 26,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -1920,7 +3013,7 @@
       "proto": "wireguard",
       "name": "MTB",
       "source": {
-        "channel": "",
+        "channel": "freewireguard",
         "post": "https://t.me/freewireguard/3330",
         "file": "",
         "date": "2026-11-28T18:42:11.000Z"
@@ -1928,11 +3021,11 @@
       "addedAt": "2026-12-17T17:11:11.036Z",
       "country": "CA",
       "realDelay": {
-        "ms": 69,
+        "ms": 52,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 43,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 12,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -1946,7 +3039,7 @@
       "proto": "wireguard",
       "name": "MTB",
       "source": {
-        "channel": "",
+        "channel": "freewireguard",
         "post": "https://t.me/freewireguard/3331",
         "file": "",
         "date": "2026-11-29T07:01:54.000Z"
@@ -1954,11 +3047,11 @@
       "addedAt": "2026-12-17T17:11:11.036Z",
       "country": "US",
       "realDelay": {
-        "ms": 71,
+        "ms": 46,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 36,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 19,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -1972,7 +3065,7 @@
       "proto": "wireguard",
       "name": "MTB",
       "source": {
-        "channel": "",
+        "channel": "freewireguard",
         "post": "https://t.me/freewireguard/3294",
         "file": "",
         "date": "2026-11-18T21:44:49.000Z"
@@ -1980,11 +3073,11 @@
       "addedAt": "2026-12-17T17:11:11.035Z",
       "country": "CA",
       "realDelay": {
-        "ms": 67,
+        "ms": 57,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 30,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 12,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -1998,7 +3091,7 @@
       "proto": "wireguard",
       "name": "MTB",
       "source": {
-        "channel": "",
+        "channel": "freewireguard",
         "post": "https://t.me/freewireguard/3295",
         "file": "",
         "date": "2026-11-18T21:44:46.000Z"
@@ -2006,11 +3099,11 @@
       "addedAt": "2026-12-17T17:11:11.035Z",
       "country": "US",
       "realDelay": {
-        "ms": 61,
+        "ms": 56,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 46,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 17,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -2024,7 +3117,7 @@
       "proto": "wireguard",
       "name": "MTB",
       "source": {
-        "channel": "",
+        "channel": "freewireguard",
         "post": "https://t.me/freewireguard/3296",
         "file": "",
         "date": "2026-11-19T07:08:15.000Z"
@@ -2032,11 +3125,11 @@
       "addedAt": "2026-12-17T17:11:11.035Z",
       "country": "CA",
       "realDelay": {
-        "ms": 74,
+        "ms": 55,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 86,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 22,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -2050,7 +3143,7 @@
       "proto": "wireguard",
       "name": "MTB",
       "source": {
-        "channel": "",
+        "channel": "freewireguard",
         "post": "https://t.me/freewireguard/3297",
         "file": "",
         "date": "2026-11-20T00:28:53.000Z"
@@ -2058,11 +3151,11 @@
       "addedAt": "2026-12-17T17:11:11.035Z",
       "country": "US",
       "realDelay": {
-        "ms": 58,
+        "ms": 42,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 113,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 16,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -2076,7 +3169,7 @@
       "proto": "wireguard",
       "name": "MTB",
       "source": {
-        "channel": "",
+        "channel": "freewireguard",
         "post": "https://t.me/freewireguard/3298",
         "file": "",
         "date": "2026-11-19T19:22:48.000Z"
@@ -2084,12 +3177,12 @@
       "addedAt": "2026-12-17T17:11:11.035Z",
       "country": "CA",
       "realDelay": {
-        "ms": 70,
-        "attempts": 3,
-        "hits": 3,
-        "jitterMs": 103,
-        "at": "2026-12-17T17:12:57.970Z",
-        "reliability": 1
+        "ms": null,
+        "attempts": 2,
+        "hits": 0,
+        "jitterMs": 0,
+        "at": "2026-12-17T22:06:05.123Z",
+        "reliability": 0.35
       },
       "speed": {
         "mbps": 7.26,
@@ -2102,7 +3195,7 @@
       "proto": "wireguard",
       "name": "MTB",
       "source": {
-        "channel": "",
+        "channel": "freewireguard",
         "post": "https://t.me/freewireguard/3299",
         "file": "",
         "date": "2026-11-20T08:29:21.000Z"
@@ -2110,12 +3203,12 @@
       "addedAt": "2026-12-17T17:11:11.035Z",
       "country": "US",
       "realDelay": {
-        "ms": 69,
-        "attempts": 3,
-        "hits": 3,
-        "jitterMs": 48,
-        "at": "2026-12-17T17:12:57.970Z",
-        "reliability": 1
+        "ms": null,
+        "attempts": 2,
+        "hits": 0,
+        "jitterMs": 0,
+        "at": "2026-12-17T22:06:05.123Z",
+        "reliability": 0.35
       },
       "speed": {
         "mbps": 23.44,
@@ -2128,7 +3221,7 @@
       "proto": "wireguard",
       "name": "MTB",
       "source": {
-        "channel": "",
+        "channel": "freewireguard",
         "post": "https://t.me/freewireguard/3300",
         "file": "",
         "date": "2026-11-20T14:34:03.000Z"
@@ -2136,11 +3229,11 @@
       "addedAt": "2026-12-17T17:11:11.035Z",
       "country": "CA",
       "realDelay": {
-        "ms": 66,
+        "ms": 49,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 46,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 22,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -2154,7 +3247,7 @@
       "proto": "wireguard",
       "name": "MTB",
       "source": {
-        "channel": "",
+        "channel": "freewireguard",
         "post": "https://t.me/freewireguard/3301",
         "file": "",
         "date": "2026-11-20T19:46:44.000Z"
@@ -2162,11 +3255,11 @@
       "addedAt": "2026-12-17T17:11:11.035Z",
       "country": "US",
       "realDelay": {
-        "ms": 96,
+        "ms": 51,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 118,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 17,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -2180,7 +3273,7 @@
       "proto": "wireguard",
       "name": "MTB",
       "source": {
-        "channel": "",
+        "channel": "freewireguard",
         "post": "https://t.me/freewireguard/3306",
         "file": "",
         "date": "2026-11-21T07:05:11.000Z"
@@ -2188,11 +3281,11 @@
       "addedAt": "2026-12-17T17:11:11.035Z",
       "country": "CA",
       "realDelay": {
-        "ms": 66,
+        "ms": 43,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 86,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 19,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -2206,7 +3299,7 @@
       "proto": "wireguard",
       "name": "MTB",
       "source": {
-        "channel": "",
+        "channel": "freewireguard",
         "post": "https://t.me/freewireguard/3307",
         "file": "",
         "date": "2026-11-22T04:29:01.000Z"
@@ -2214,11 +3307,11 @@
       "addedAt": "2026-12-17T17:11:11.035Z",
       "country": "US",
       "realDelay": {
-        "ms": 72,
+        "ms": 51,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 45,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 28,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -2232,7 +3325,7 @@
       "proto": "wireguard",
       "name": "MTB",
       "source": {
-        "channel": "",
+        "channel": "freewireguard",
         "post": "https://t.me/freewireguard/3308",
         "file": "",
         "date": "2026-11-23T17:59:09.000Z"
@@ -2240,11 +3333,11 @@
       "addedAt": "2026-12-17T17:11:11.035Z",
       "country": "US",
       "realDelay": {
-        "ms": 68,
+        "ms": 652,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 35,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 634,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -2265,15 +3358,15 @@
       },
       "addedAt": "2026-12-17T10:54:59.213Z",
       "alive": true,
-      "latencyMs": 53,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 31,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "US",
       "realDelay": {
-        "ms": 147,
+        "ms": 783,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 2711,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 4514,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -2294,15 +3387,15 @@
       },
       "addedAt": "2026-12-17T10:54:59.213Z",
       "alive": true,
-      "latencyMs": 53,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 31,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "US",
       "realDelay": {
-        "ms": 147,
+        "ms": 707,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 2636,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 4551,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -2323,15 +3416,15 @@
       },
       "addedAt": "2026-12-17T10:54:59.213Z",
       "alive": true,
-      "latencyMs": 38,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 64,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "CA",
       "realDelay": {
-        "ms": 3807,
+        "ms": 148,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 2317,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 237,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -2352,15 +3445,15 @@
       },
       "addedAt": "2026-12-17T10:54:59.213Z",
       "alive": true,
-      "latencyMs": 38,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 64,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "CA",
       "realDelay": {
-        "ms": 3791,
+        "ms": 152,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 2298,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 21,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -2381,15 +3474,15 @@
       },
       "addedAt": "2026-12-17T10:54:55.917Z",
       "alive": true,
-      "latencyMs": 111,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 138,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "NL",
       "realDelay": {
-        "ms": 234,
+        "ms": 269,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 24,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 13,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -2410,15 +3503,15 @@
       },
       "addedAt": "2026-12-17T10:54:55.917Z",
       "alive": true,
-      "latencyMs": 523,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 877,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "HK",
       "realDelay": {
         "ms": null,
         "attempts": 2,
         "hits": 0,
         "jitterMs": 0,
-        "at": "2026-12-17T17:12:57.970Z",
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 0
       }
     },
@@ -2449,7 +3542,7 @@
       "addedAt": "2026-12-17T10:54:55.917Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "HK"
     },
     {
@@ -2466,7 +3559,7 @@
       "addedAt": "2026-12-17T10:54:55.917Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "HK"
     },
     {
@@ -2482,15 +3575,15 @@
       },
       "addedAt": "2026-12-17T10:54:55.917Z",
       "alive": true,
-      "latencyMs": 148,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 167,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "KZ",
       "realDelay": {
         "ms": null,
         "attempts": 2,
         "hits": 0,
         "jitterMs": 0,
-        "at": "2026-12-17T17:12:57.970Z",
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 0
       }
     },
@@ -2507,15 +3600,15 @@
       },
       "addedAt": "2026-12-17T10:54:55.917Z",
       "alive": true,
-      "latencyMs": 53,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 31,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "US",
       "realDelay": {
-        "ms": 138,
+        "ms": 82,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 2319,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 57,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -2536,15 +3629,15 @@
       },
       "addedAt": "2026-12-17T10:54:55.917Z",
       "alive": true,
-      "latencyMs": 53,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 31,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "US",
       "realDelay": {
-        "ms": 150,
+        "ms": 146,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 2259,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 287,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -2566,7 +3659,7 @@
       "addedAt": "2026-12-17T10:54:55.917Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "DE"
     },
     {
@@ -2582,15 +3675,15 @@
       },
       "addedAt": "2026-12-17T10:54:55.917Z",
       "alive": true,
-      "latencyMs": 125,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 137,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "DE",
       "realDelay": {
         "ms": null,
         "attempts": 2,
         "hits": 0,
         "jitterMs": 0,
-        "at": "2026-12-17T17:12:57.970Z",
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 0
       }
     },
@@ -2607,15 +3700,15 @@
       },
       "addedAt": "2026-12-17T10:54:55.917Z",
       "alive": true,
-      "latencyMs": 122,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 156,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "GB",
       "realDelay": {
-        "ms": 256,
+        "ms": 301,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 22,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 6,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -2637,7 +3730,7 @@
       "addedAt": "2026-12-17T10:54:55.917Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "DE"
     },
     {
@@ -2653,15 +3746,15 @@
       },
       "addedAt": "2026-12-17T10:54:55.917Z",
       "alive": true,
-      "latencyMs": 156,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 175,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "RU",
       "realDelay": {
         "ms": null,
         "attempts": 2,
         "hits": 0,
         "jitterMs": 0,
-        "at": "2026-12-17T17:12:57.970Z",
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 0
       }
     },
@@ -2678,20 +3771,20 @@
       },
       "addedAt": "2026-12-17T10:54:55.917Z",
       "alive": true,
-      "latencyMs": 121,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 146,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "NL",
       "realDelay": {
-        "ms": null,
-        "attempts": 2,
-        "hits": 0,
-        "jitterMs": 0,
-        "at": "2026-12-17T17:12:57.970Z",
-        "reliability": 0.35
+        "ms": 301,
+        "attempts": 3,
+        "hits": 3,
+        "jitterMs": 4,
+        "at": "2026-12-17T22:06:05.123Z",
+        "reliability": 0.772
       },
       "speed": {
-        "mbps": 3.2,
-        "at": "2026-12-17T10:55:46.457Z"
+        "mbps": 2.16,
+        "at": "2026-12-17T22:07:17.509Z"
       }
     },
     {
@@ -2707,20 +3800,20 @@
       },
       "addedAt": "2026-12-17T10:54:55.917Z",
       "alive": true,
-      "latencyMs": 115,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 133,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "GB",
       "realDelay": {
-        "ms": 264,
+        "ms": 304,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 236,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 16,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
         "mbps": null,
-        "at": "2026-12-17T17:13:29.073Z"
+        "at": "2026-12-17T22:07:17.509Z"
       }
     },
     {
@@ -2736,15 +3829,15 @@
       },
       "addedAt": "2026-12-17T10:54:55.917Z",
       "alive": true,
-      "latencyMs": 127,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 145,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "DE",
       "realDelay": {
-        "ms": 258,
+        "ms": 279,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 36,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 2,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -2766,7 +3859,7 @@
       "addedAt": "2026-12-17T10:54:55.917Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "NL"
     },
     {
@@ -2782,15 +3875,15 @@
       },
       "addedAt": "2026-12-17T10:54:55.917Z",
       "alive": true,
-      "latencyMs": 120,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 150,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "NL",
       "realDelay": {
-        "ms": 250,
+        "ms": 301,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 888,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 12,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -2811,15 +3904,15 @@
       },
       "addedAt": "2026-12-17T10:54:55.917Z",
       "alive": true,
-      "latencyMs": 10,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 12,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "US",
       "realDelay": {
         "ms": null,
         "attempts": 2,
         "hits": 0,
         "jitterMs": 0,
-        "at": "2026-12-17T17:12:57.970Z",
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 0
       }
     },
@@ -2836,16 +3929,16 @@
       },
       "addedAt": "2026-12-17T10:54:55.917Z",
       "alive": true,
-      "latencyMs": 33,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 57,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "US",
       "realDelay": {
-        "ms": 418,
+        "ms": 140,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 2156,
-        "at": "2026-12-17T17:12:57.970Z",
-        "reliability": 0.65
+        "jitterMs": 4531,
+        "at": "2026-12-17T22:06:05.123Z",
+        "reliability": 0.877
       },
       "speed": {
         "mbps": 7.63,
@@ -2865,16 +3958,16 @@
       },
       "addedAt": "2026-12-17T10:54:55.917Z",
       "alive": true,
-      "latencyMs": 33,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 57,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "US",
       "realDelay": {
-        "ms": 111,
+        "ms": 157,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 2051,
-        "at": "2026-12-17T17:12:57.970Z",
-        "reliability": 0.65
+        "jitterMs": 4534,
+        "at": "2026-12-17T22:06:05.123Z",
+        "reliability": 0.877
       },
       "speed": {
         "mbps": 8.58,
@@ -2894,15 +3987,15 @@
       },
       "addedAt": "2026-12-17T10:54:55.917Z",
       "alive": true,
-      "latencyMs": 127,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 128,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "FR",
       "realDelay": {
-        "ms": 261,
+        "ms": 273,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 23,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 6,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -2923,15 +4016,15 @@
       },
       "addedAt": "2026-12-17T10:54:55.917Z",
       "alive": true,
-      "latencyMs": 38,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 64,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "CA",
       "realDelay": {
-        "ms": 3707,
+        "ms": 169,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 1040,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 3304,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -2952,15 +4045,15 @@
       },
       "addedAt": "2026-12-17T10:54:55.917Z",
       "alive": true,
-      "latencyMs": 38,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 64,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "CA",
       "realDelay": {
-        "ms": 3545,
+        "ms": 166,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 1054,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 4332,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -2981,15 +4074,15 @@
       },
       "addedAt": "2026-12-17T10:54:55.917Z",
       "alive": true,
-      "latencyMs": 120,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 151,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "GB",
       "realDelay": {
-        "ms": 467,
+        "ms": 308,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 315,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 26,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -3010,20 +4103,20 @@
       },
       "addedAt": "2026-12-17T10:54:55.917Z",
       "alive": true,
-      "latencyMs": 122,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 160,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "NL",
       "realDelay": {
-        "ms": null,
-        "attempts": 2,
-        "hits": 0,
-        "jitterMs": 0,
-        "at": "2026-12-17T17:12:57.970Z",
-        "reliability": 0.35
+        "ms": 319,
+        "attempts": 3,
+        "hits": 3,
+        "jitterMs": 294,
+        "at": "2026-12-17T22:06:05.123Z",
+        "reliability": 0.772
       },
       "speed": {
-        "mbps": 1.22,
-        "at": "2026-12-17T10:55:46.457Z"
+        "mbps": 2.14,
+        "at": "2026-12-17T22:07:17.509Z"
       }
     },
     {
@@ -3039,15 +4132,15 @@
       },
       "addedAt": "2026-12-17T10:54:55.917Z",
       "alive": true,
-      "latencyMs": 557,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 1060,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "US",
       "realDelay": {
-        "ms": 389,
+        "ms": 382,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 179,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 318,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -3068,15 +4161,15 @@
       },
       "addedAt": "2026-12-17T10:54:55.917Z",
       "alive": true,
-      "latencyMs": 455,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 74,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "US",
       "realDelay": {
         "ms": null,
         "attempts": 2,
         "hits": 0,
         "jitterMs": 0,
-        "at": "2026-12-17T17:12:57.970Z",
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 0
       }
     },
@@ -3093,15 +4186,15 @@
       },
       "addedAt": "2026-12-17T10:54:55.917Z",
       "alive": true,
-      "latencyMs": 455,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 74,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "US",
       "realDelay": {
         "ms": null,
         "attempts": 2,
         "hits": 0,
         "jitterMs": 0,
-        "at": "2026-12-17T17:12:57.970Z",
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 0
       }
     },
@@ -3118,15 +4211,15 @@
       },
       "addedAt": "2026-12-17T10:54:55.917Z",
       "alive": true,
-      "latencyMs": 36,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 13,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "US",
       "realDelay": {
         "ms": null,
         "attempts": 2,
         "hits": 0,
         "jitterMs": 0,
-        "at": "2026-12-17T17:12:57.970Z",
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 0
       }
     },
@@ -3143,15 +4236,15 @@
       },
       "addedAt": "2026-12-17T10:54:55.917Z",
       "alive": true,
-      "latencyMs": 36,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 13,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "US",
       "realDelay": {
         "ms": null,
         "attempts": 2,
         "hits": 0,
         "jitterMs": 0,
-        "at": "2026-12-17T17:12:57.970Z",
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 0
       }
     },
@@ -3168,15 +4261,15 @@
       },
       "addedAt": "2026-12-17T10:54:55.917Z",
       "alive": true,
-      "latencyMs": 111,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 140,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "NL",
       "realDelay": {
-        "ms": 242,
+        "ms": 271,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 85,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 11,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -3197,15 +4290,15 @@
       },
       "addedAt": "2026-12-17T10:54:55.917Z",
       "alive": true,
-      "latencyMs": 500,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 785,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "US",
       "realDelay": {
-        "ms": 407,
+        "ms": 344,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 30,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 4,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -3226,15 +4319,15 @@
       },
       "addedAt": "2026-12-17T10:54:53.181Z",
       "alive": true,
-      "latencyMs": 765,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 1158,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "DE",
       "realDelay": {
         "ms": null,
         "attempts": 2,
         "hits": 0,
         "jitterMs": 0,
-        "at": "2026-12-17T17:12:57.970Z",
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 0
       }
     },
@@ -3251,15 +4344,15 @@
       },
       "addedAt": "2026-12-17T10:54:53.181Z",
       "alive": true,
-      "latencyMs": 121,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 136,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "DE",
       "realDelay": {
-        "ms": 545,
+        "ms": 285,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 530,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 13,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -3280,15 +4373,15 @@
       },
       "addedAt": "2026-12-17T10:54:53.181Z",
       "alive": true,
-      "latencyMs": 765,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 1158,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "DE",
       "realDelay": {
         "ms": null,
         "attempts": 2,
         "hits": 0,
         "jitterMs": 0,
-        "at": "2026-12-17T17:12:57.970Z",
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 0
       }
     },
@@ -3305,15 +4398,15 @@
       },
       "addedAt": "2026-12-17T10:54:53.181Z",
       "alive": true,
-      "latencyMs": 530,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 967,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "US",
       "realDelay": {
         "ms": null,
         "attempts": 2,
         "hits": 0,
         "jitterMs": 0,
-        "at": "2026-12-17T17:12:57.970Z",
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 0
       }
     },
@@ -3330,15 +4423,15 @@
       },
       "addedAt": "2026-12-17T10:54:53.181Z",
       "alive": true,
-      "latencyMs": 29,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 23,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "US",
       "realDelay": {
         "ms": null,
         "attempts": 2,
         "hits": 0,
         "jitterMs": 0,
-        "at": "2026-12-17T17:12:57.970Z",
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 0
       }
     },
@@ -3355,16 +4448,16 @@
       },
       "addedAt": "2026-12-17T10:54:53.181Z",
       "alive": true,
-      "latencyMs": 734,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 1113,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "DE",
       "realDelay": {
-        "ms": 370,
+        "ms": 413,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 177,
-        "at": "2026-12-17T17:12:57.970Z",
-        "reliability": 0.883
+        "jitterMs": 766,
+        "at": "2026-12-17T22:06:05.123Z",
+        "reliability": 0.959
       },
       "speed": {
         "mbps": 1.07,
@@ -3384,15 +4477,15 @@
       },
       "addedAt": "2026-12-17T10:54:53.181Z",
       "alive": true,
-      "latencyMs": 734,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 1113,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "DE",
       "realDelay": {
-        "ms": 423,
+        "ms": 1067,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 284,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 671,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -3452,15 +4545,15 @@
       },
       "addedAt": "2026-12-17T10:54:53.181Z",
       "alive": true,
-      "latencyMs": 43,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 60,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "US",
       "realDelay": {
-        "ms": 120,
+        "ms": 146,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 41,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 50,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -3481,16 +4574,16 @@
       },
       "addedAt": "2026-12-17T10:54:53.181Z",
       "alive": true,
-      "latencyMs": 184,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 220,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "NL",
       "realDelay": {
-        "ms": 1814,
+        "ms": null,
         "attempts": 3,
-        "hits": 3,
-        "jitterMs": 786,
-        "at": "2026-12-17T17:12:57.970Z",
-        "reliability": 1
+        "hits": 1,
+        "jitterMs": 0,
+        "at": "2026-12-17T22:06:05.123Z",
+        "reliability": 0.567
       },
       "speed": {
         "mbps": null,
@@ -3536,15 +4629,15 @@
       },
       "addedAt": "2026-12-17T10:54:53.181Z",
       "alive": true,
-      "latencyMs": 149,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 177,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "BR",
       "realDelay": {
-        "ms": 415,
+        "ms": 451,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 170,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 126,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -3565,15 +4658,15 @@
       },
       "addedAt": "2026-12-17T10:54:53.181Z",
       "alive": true,
-      "latencyMs": 136,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 161,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "SE",
       "realDelay": {
-        "ms": 291,
+        "ms": 338,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 14,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 22,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -3621,12 +4714,12 @@
       "addedAt": "2026-12-17T10:53:28.401Z",
       "country": "CA",
       "realDelay": {
-        "ms": 86,
-        "attempts": 3,
-        "hits": 3,
-        "jitterMs": 76,
-        "at": "2026-12-17T17:12:57.970Z",
-        "reliability": 1
+        "ms": null,
+        "attempts": 2,
+        "hits": 0,
+        "jitterMs": 0,
+        "at": "2026-12-17T22:06:05.123Z",
+        "reliability": 0.35
       },
       "speed": {
         "mbps": 7.71,
@@ -3647,12 +4740,12 @@
       "addedAt": "2026-12-17T03:09:52.670Z",
       "country": "US",
       "realDelay": {
-        "ms": 64,
+        "ms": 52,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 76,
-        "at": "2026-12-17T17:12:57.970Z",
-        "reliability": 0.877
+        "jitterMs": 19,
+        "at": "2026-12-17T22:06:05.123Z",
+        "reliability": 0.957
       },
       "speed": {
         "mbps": 26.64,
@@ -3673,12 +4766,12 @@
       "addedAt": "2026-12-17T03:09:52.670Z",
       "country": "US",
       "realDelay": {
-        "ms": 70,
+        "ms": 369,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 59,
-        "at": "2026-12-17T17:12:57.970Z",
-        "reliability": 0.877
+        "jitterMs": 331,
+        "at": "2026-12-17T22:06:05.123Z",
+        "reliability": 0.957
       },
       "speed": {
         "mbps": 6.35,
@@ -3698,15 +4791,15 @@
       },
       "addedAt": "2026-12-16T22:36:39.198Z",
       "alive": true,
-      "latencyMs": 142,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 153,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "CH",
       "realDelay": {
-        "ms": 292,
+        "ms": 335,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 15,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 422,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -3727,15 +4820,15 @@
       },
       "addedAt": "2026-12-16T22:36:39.198Z",
       "alive": true,
-      "latencyMs": 120,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 134,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "FR",
       "realDelay": {
-        "ms": 520,
+        "ms": 298,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 4787,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 8,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -3756,20 +4849,20 @@
       },
       "addedAt": "2026-12-16T22:36:39.198Z",
       "alive": true,
-      "latencyMs": 116,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 150,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "SC",
       "realDelay": {
-        "ms": 299,
+        "ms": 322,
         "attempts": 3,
-        "hits": 3,
-        "jitterMs": 56,
-        "at": "2026-12-17T17:12:57.970Z",
-        "reliability": 1
+        "hits": 2,
+        "jitterMs": 27,
+        "at": "2026-12-17T22:06:05.123Z",
+        "reliability": 0.783
       },
       "speed": {
-        "mbps": 2.67,
-        "at": "2026-12-17T17:13:29.073Z"
+        "mbps": 1.86,
+        "at": "2026-12-17T22:07:17.509Z"
       }
     },
     {
@@ -3786,7 +4879,7 @@
       "addedAt": "2026-12-16T22:36:39.198Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "DE"
     },
     {
@@ -3803,7 +4896,7 @@
       "addedAt": "2026-12-16T22:36:39.198Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "DE"
     },
     {
@@ -3819,15 +4912,15 @@
       },
       "addedAt": "2026-12-16T22:36:39.198Z",
       "alive": true,
-      "latencyMs": 144,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 148,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "CH",
       "realDelay": {
-        "ms": 264,
+        "ms": 313,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 38,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 12,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -3862,7 +4955,7 @@
       "addedAt": "2026-12-16T22:36:39.198Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "RU"
     },
     {
@@ -3879,7 +4972,7 @@
       "addedAt": "2026-12-16T22:36:39.198Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "RU"
     },
     {
@@ -3895,15 +4988,15 @@
       },
       "addedAt": "2026-12-16T22:36:39.198Z",
       "alive": true,
-      "latencyMs": 122,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 148,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "DE",
       "realDelay": {
-        "ms": 569,
+        "ms": 607,
         "attempts": 3,
         "hits": 3,
         "jitterMs": 29,
-        "at": "2026-12-17T17:12:57.970Z",
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -3924,15 +5017,15 @@
       },
       "addedAt": "2026-12-16T22:36:39.198Z",
       "alive": true,
-      "latencyMs": 46,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 51,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "US",
       "realDelay": {
-        "ms": 75,
+        "ms": 113,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 14,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 7,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -3953,20 +5046,20 @@
       },
       "addedAt": "2026-12-16T22:36:39.198Z",
       "alive": true,
-      "latencyMs": 52,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 80,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "US",
       "realDelay": {
-        "ms": 132,
+        "ms": 218,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 5,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 51,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
-        "mbps": null,
-        "at": "2026-12-17T17:13:29.073Z"
+        "mbps": 2.2,
+        "at": "2026-12-17T22:07:17.509Z"
       }
     },
     {
@@ -3982,15 +5075,15 @@
       },
       "addedAt": "2026-12-16T22:36:39.198Z",
       "alive": true,
-      "latencyMs": 530,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 967,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "US",
       "realDelay": {
         "ms": null,
         "attempts": 2,
         "hits": 0,
         "jitterMs": 0,
-        "at": "2026-12-17T17:12:57.970Z",
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 0
       }
     },
@@ -4007,15 +5100,15 @@
       },
       "addedAt": "2026-12-16T22:36:39.198Z",
       "alive": true,
-      "latencyMs": 34,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 46,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "US",
       "realDelay": {
-        "ms": 70,
+        "ms": 97,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 53,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 51,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -4036,15 +5129,15 @@
       },
       "addedAt": "2026-12-16T22:36:39.198Z",
       "alive": true,
-      "latencyMs": 132,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 152,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "IT",
       "realDelay": {
         "ms": null,
         "attempts": 2,
         "hits": 0,
         "jitterMs": 0,
-        "at": "2026-12-17T17:12:57.970Z",
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 0
       }
     },
@@ -4061,15 +5154,15 @@
       },
       "addedAt": "2026-12-16T22:36:39.198Z",
       "alive": true,
-      "latencyMs": 153,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 169,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "KZ",
       "realDelay": {
         "ms": null,
         "attempts": 2,
         "hits": 0,
         "jitterMs": 0,
-        "at": "2026-12-17T17:12:57.970Z",
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 0
       }
     },
@@ -4086,15 +5179,15 @@
       },
       "addedAt": "2026-12-16T22:36:39.198Z",
       "alive": true,
-      "latencyMs": 150,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 159,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "KZ",
       "realDelay": {
         "ms": null,
         "attempts": 2,
         "hits": 0,
         "jitterMs": 0,
-        "at": "2026-12-17T17:12:57.970Z",
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 0
       }
     },
@@ -4111,15 +5204,15 @@
       },
       "addedAt": "2026-12-16T22:36:39.198Z",
       "alive": true,
-      "latencyMs": 52,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 80,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "US",
       "realDelay": {
-        "ms": 129,
+        "ms": 207,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 4,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 18,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -4141,7 +5234,7 @@
       "addedAt": "2026-12-16T22:36:39.198Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "HK"
     },
     {
@@ -4170,15 +5263,15 @@
       },
       "addedAt": "2026-12-16T22:36:39.198Z",
       "alive": true,
-      "latencyMs": 198,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 177,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "SG",
       "realDelay": {
-        "ms": 404,
+        "ms": 365,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 12,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 14,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -4199,15 +5292,15 @@
       },
       "addedAt": "2026-12-16T22:36:39.198Z",
       "alive": true,
-      "latencyMs": 135,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 163,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "NL",
       "realDelay": {
         "ms": null,
         "attempts": 2,
         "hits": 0,
         "jitterMs": 0,
-        "at": "2026-12-17T17:12:57.970Z",
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 0
       }
     },
@@ -4250,15 +5343,15 @@
       },
       "addedAt": "2026-12-16T22:36:39.198Z",
       "alive": true,
-      "latencyMs": 136,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 161,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "SE",
       "realDelay": {
-        "ms": 305,
+        "ms": 320,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 17,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 20,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -4279,15 +5372,15 @@
       },
       "addedAt": "2026-12-16T22:36:39.198Z",
       "alive": true,
-      "latencyMs": 150,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 170,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "BR",
       "realDelay": {
-        "ms": 352,
+        "ms": 441,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 22,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 205,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -4308,15 +5401,15 @@
       },
       "addedAt": "2026-12-16T22:36:39.198Z",
       "alive": true,
-      "latencyMs": 150,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 170,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "BR",
       "realDelay": {
-        "ms": 376,
+        "ms": 524,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 124,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 247,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -4337,15 +5430,15 @@
       },
       "addedAt": "2026-12-16T22:36:39.198Z",
       "alive": true,
-      "latencyMs": 150,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 170,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "BR",
       "realDelay": {
-        "ms": 422,
+        "ms": 423,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 133,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 226,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -4366,15 +5459,15 @@
       },
       "addedAt": "2026-12-16T22:36:39.198Z",
       "alive": true,
-      "latencyMs": 149,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 177,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "BR",
       "realDelay": {
-        "ms": 350,
+        "ms": 438,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 157,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 96,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -4396,11 +5489,11 @@
       "addedAt": "2026-12-16T22:34:55.155Z",
       "country": "CA",
       "realDelay": {
-        "ms": 62,
+        "ms": 50,
         "attempts": 3,
         "hits": 3,
         "jitterMs": 47,
-        "at": "2026-12-17T17:12:57.970Z",
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -4422,11 +5515,11 @@
       "addedAt": "2026-12-16T22:34:55.155Z",
       "country": "CA",
       "realDelay": {
-        "ms": 71,
+        "ms": 42,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 103,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 13,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -4448,12 +5541,12 @@
       "addedAt": "2026-12-16T22:34:55.155Z",
       "country": "US",
       "realDelay": {
-        "ms": 66,
+        "ms": 51,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 83,
-        "at": "2026-12-17T17:12:57.970Z",
-        "reliability": 0.92
+        "jitterMs": 12,
+        "at": "2026-12-17T22:06:05.123Z",
+        "reliability": 0.972
       },
       "speed": {
         "mbps": 6.31,
@@ -4474,11 +5567,11 @@
       "addedAt": "2026-12-16T22:34:55.155Z",
       "country": "US",
       "realDelay": {
-        "ms": 78,
+        "ms": 63,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 53,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 42,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -4500,7 +5593,7 @@
       "addedAt": "2026-12-16T22:34:55.155Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "DE"
     },
     {
@@ -4517,7 +5610,7 @@
       "addedAt": "2026-12-16T22:34:55.155Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "DE"
     },
     {
@@ -4534,7 +5627,7 @@
       "addedAt": "2026-12-16T22:34:55.155Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "DE"
     },
     {
@@ -4551,14 +5644,14 @@
       "addedAt": "2026-12-16T22:34:55.155Z",
       "alive": true,
       "latencyMs": 8,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "US",
       "realDelay": {
         "ms": null,
         "attempts": 2,
         "hits": 0,
         "jitterMs": 0,
-        "at": "2026-12-17T17:12:57.970Z",
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 0
       }
     },
@@ -4576,7 +5669,7 @@
       "addedAt": "2026-12-16T22:34:55.155Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "RU"
     },
     {
@@ -4592,15 +5685,15 @@
       },
       "addedAt": "2026-12-16T22:34:55.155Z",
       "alive": true,
-      "latencyMs": 51,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 11,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "US",
       "realDelay": {
         "ms": null,
         "attempts": 2,
         "hits": 0,
         "jitterMs": 0,
-        "at": "2026-12-17T17:12:57.970Z",
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 0
       }
     },
@@ -4617,15 +5710,15 @@
       },
       "addedAt": "2026-12-16T22:34:55.155Z",
       "alive": true,
-      "latencyMs": 922,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 1138,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "KZ",
       "realDelay": {
         "ms": null,
         "attempts": 2,
         "hits": 0,
         "jitterMs": 0,
-        "at": "2026-12-17T17:12:57.970Z",
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 0
       }
     },
@@ -4643,7 +5736,7 @@
       "addedAt": "2026-12-16T22:34:55.155Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "DE"
     },
     {
@@ -4659,15 +5752,15 @@
       },
       "addedAt": "2026-12-16T22:34:55.155Z",
       "alive": true,
-      "latencyMs": 143,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 163,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "RU",
       "realDelay": {
         "ms": null,
         "attempts": 2,
         "hits": 0,
         "jitterMs": 0,
-        "at": "2026-12-17T17:12:57.970Z",
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 0
       }
     },
@@ -4685,7 +5778,7 @@
       "addedAt": "2026-12-16T22:34:55.155Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "CA"
     },
     {
@@ -4715,7 +5808,7 @@
       "addedAt": "2026-12-16T22:34:55.155Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "DE"
     },
     {
@@ -4732,7 +5825,7 @@
       "addedAt": "2026-12-16T22:34:55.155Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "NL"
     },
     {
@@ -4748,15 +5841,15 @@
       },
       "addedAt": "2026-12-16T22:34:55.155Z",
       "alive": true,
-      "latencyMs": 156,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 150,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "CH",
       "realDelay": {
-        "ms": 404,
+        "ms": 321,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 52,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 11,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -4778,7 +5871,7 @@
       "addedAt": "2026-12-16T22:34:55.155Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "DE"
     },
     {
@@ -4795,7 +5888,7 @@
       "addedAt": "2026-12-16T22:34:55.155Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "DE"
     },
     {
@@ -4812,7 +5905,7 @@
       "addedAt": "2026-12-16T22:34:55.155Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "US"
     },
     {
@@ -4828,15 +5921,15 @@
       },
       "addedAt": "2026-12-16T22:34:55.155Z",
       "alive": true,
-      "latencyMs": 1139,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 150,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "PL",
       "realDelay": {
-        "ms": 305,
+        "ms": 334,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 1008,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 122,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -4857,16 +5950,16 @@
       },
       "addedAt": "2026-12-16T22:34:55.155Z",
       "alive": true,
-      "latencyMs": 188,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 202,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "DE",
       "realDelay": {
-        "ms": 1353,
+        "ms": null,
         "attempts": 3,
-        "hits": 2,
-        "jitterMs": 165,
-        "at": "2026-12-17T17:12:57.970Z",
-        "reliability": 0.757
+        "hits": 1,
+        "jitterMs": 0,
+        "at": "2026-12-17T22:06:05.123Z",
+        "reliability": 0.482
       },
       "speed": {
         "mbps": null,
@@ -4886,15 +5979,15 @@
       },
       "addedAt": "2026-12-16T22:34:55.155Z",
       "alive": true,
-      "latencyMs": 155,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 181,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "NL",
       "realDelay": {
         "ms": null,
         "attempts": 2,
         "hits": 0,
         "jitterMs": 0,
-        "at": "2026-12-17T17:12:57.970Z",
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 0
       }
     },
@@ -4912,7 +6005,7 @@
       "addedAt": "2026-12-16T22:34:55.155Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "DE"
     },
     {
@@ -4928,20 +6021,20 @@
       },
       "addedAt": "2026-12-16T22:34:55.155Z",
       "alive": true,
-      "latencyMs": 125,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 132,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "NL",
       "realDelay": {
-        "ms": 1145,
+        "ms": 319,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 762,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 61,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
         "mbps": null,
-        "at": "2026-12-17T17:13:29.073Z"
+        "at": "2026-12-17T22:07:17.509Z"
       }
     },
     {
@@ -4957,20 +6050,20 @@
       },
       "addedAt": "2026-12-16T22:34:55.155Z",
       "alive": true,
-      "latencyMs": 131,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 150,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "US",
       "realDelay": {
-        "ms": null,
-        "attempts": 2,
-        "hits": 0,
-        "jitterMs": 0,
-        "at": "2026-12-17T17:12:57.970Z",
-        "reliability": 0.233
+        "ms": 325,
+        "attempts": 3,
+        "hits": 3,
+        "jitterMs": 21,
+        "at": "2026-12-17T22:06:05.123Z",
+        "reliability": 0.732
       },
       "speed": {
-        "mbps": 3.03,
-        "at": "2026-12-17T10:55:46.457Z"
+        "mbps": 1.41,
+        "at": "2026-12-17T22:07:17.509Z"
       }
     },
     {
@@ -4986,15 +6079,15 @@
       },
       "addedAt": "2026-12-16T22:34:55.155Z",
       "alive": true,
-      "latencyMs": 133,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 150,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "CH",
       "realDelay": {
-        "ms": 294,
+        "ms": 318,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 11,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 24,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -5015,20 +6108,20 @@
       },
       "addedAt": "2026-12-16T22:34:55.155Z",
       "alive": true,
-      "latencyMs": 112,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 130,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "GB",
       "realDelay": {
-        "ms": 263,
+        "ms": 296,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 6,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 1,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
         "mbps": null,
-        "at": "2026-12-17T17:13:29.073Z"
+        "at": "2026-12-17T22:07:17.509Z"
       }
     },
     {
@@ -5045,7 +6138,7 @@
       "addedAt": "2026-12-16T22:34:55.155Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "DE"
     },
     {
@@ -5062,7 +6155,7 @@
       "addedAt": "2026-12-16T22:34:55.155Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "JP"
     },
     {
@@ -5078,15 +6171,15 @@
       },
       "addedAt": "2026-12-16T22:34:55.155Z",
       "alive": true,
-      "latencyMs": 118,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 150,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "DE",
       "realDelay": {
-        "ms": 269,
+        "ms": 327,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 37,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 24,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -5107,15 +6200,15 @@
       },
       "addedAt": "2026-12-16T22:34:55.155Z",
       "alive": true,
-      "latencyMs": 141,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 151,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "FR",
       "realDelay": {
         "ms": null,
         "attempts": 2,
         "hits": 0,
         "jitterMs": 0,
-        "at": "2026-12-17T17:12:57.970Z",
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 0
       }
     },
@@ -5132,15 +6225,15 @@
       },
       "addedAt": "2026-12-16T22:34:55.155Z",
       "alive": true,
-      "latencyMs": 32,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 72,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "CA",
       "realDelay": {
         "ms": null,
         "attempts": 2,
         "hits": 0,
         "jitterMs": 0,
-        "at": "2026-12-17T17:12:57.970Z",
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 0
       }
     },
@@ -5157,15 +6250,15 @@
       },
       "addedAt": "2026-12-16T22:34:55.155Z",
       "alive": true,
-      "latencyMs": 135,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 163,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "NL",
       "realDelay": {
         "ms": null,
         "attempts": 2,
         "hits": 0,
         "jitterMs": 0,
-        "at": "2026-12-17T17:12:57.970Z",
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 0
       }
     },
@@ -5182,15 +6275,15 @@
       },
       "addedAt": "2026-12-16T22:34:55.155Z",
       "alive": true,
-      "latencyMs": 117,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 147,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "IT",
       "realDelay": {
         "ms": null,
         "attempts": 2,
         "hits": 0,
         "jitterMs": 0,
-        "at": "2026-12-17T17:12:57.970Z",
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 0
       }
     },
@@ -5208,7 +6301,7 @@
       "addedAt": "2026-12-16T22:34:55.155Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "IE"
     },
     {
@@ -5224,15 +6317,15 @@
       },
       "addedAt": "2026-12-16T22:34:55.155Z",
       "alive": true,
-      "latencyMs": 32,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 72,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "CA",
       "realDelay": {
         "ms": null,
         "attempts": 2,
         "hits": 0,
         "jitterMs": 0,
-        "at": "2026-12-17T17:12:57.970Z",
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 0
       }
     },
@@ -5262,15 +6355,15 @@
       },
       "addedAt": "2026-12-16T22:34:55.155Z",
       "alive": true,
-      "latencyMs": 810,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 433,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "DE",
       "realDelay": {
         "ms": null,
         "attempts": 2,
         "hits": 0,
         "jitterMs": 0,
-        "at": "2026-12-17T17:12:57.970Z",
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 0
       }
     },
@@ -5287,20 +6380,20 @@
       },
       "addedAt": "2026-12-16T22:34:55.155Z",
       "alive": true,
-      "latencyMs": 116,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 150,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "SC",
       "realDelay": {
-        "ms": 330,
+        "ms": 323,
         "attempts": 3,
-        "hits": 3,
-        "jitterMs": 158,
-        "at": "2026-12-17T17:12:57.970Z",
-        "reliability": 1
+        "hits": 2,
+        "jitterMs": 9,
+        "at": "2026-12-17T22:06:05.123Z",
+        "reliability": 0.783
       },
       "speed": {
-        "mbps": 1.72,
-        "at": "2026-12-17T17:13:29.073Z"
+        "mbps": 3.5,
+        "at": "2026-12-17T22:07:17.509Z"
       }
     },
     {
@@ -5316,15 +6409,15 @@
       },
       "addedAt": "2026-12-16T22:34:55.155Z",
       "alive": true,
-      "latencyMs": 144,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 159,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "CH",
       "realDelay": {
-        "ms": 405,
+        "ms": 336,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 34,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 31,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -5345,16 +6438,16 @@
       },
       "addedAt": "2026-12-16T22:34:55.155Z",
       "alive": true,
-      "latencyMs": 121,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 143,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "CH",
       "realDelay": {
-        "ms": 299,
+        "ms": 336,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 36,
-        "at": "2026-12-17T17:12:57.970Z",
-        "reliability": 0.924
+        "jitterMs": 25,
+        "at": "2026-12-17T22:06:05.123Z",
+        "reliability": 0.973
       },
       "speed": {
         "mbps": 3.11,
@@ -5374,15 +6467,15 @@
       },
       "addedAt": "2026-12-16T22:34:55.155Z",
       "alive": true,
-      "latencyMs": 131,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 168,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "SE",
       "realDelay": {
         "ms": null,
         "attempts": 2,
         "hits": 0,
         "jitterMs": 0,
-        "at": "2026-12-17T17:12:57.970Z",
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 0
       }
     },
@@ -5399,15 +6492,15 @@
       },
       "addedAt": "2026-12-16T22:34:55.155Z",
       "alive": true,
-      "latencyMs": 124,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 150,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "NL",
       "realDelay": {
-        "ms": 269,
+        "ms": 312,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 756,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 210,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -5428,15 +6521,15 @@
       },
       "addedAt": "2026-12-16T22:34:55.155Z",
       "alive": true,
-      "latencyMs": 132,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 152,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "IT",
       "realDelay": {
         "ms": null,
         "attempts": 2,
         "hits": 0,
         "jitterMs": 0,
-        "at": "2026-12-17T17:12:57.970Z",
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 0
       }
     },
@@ -5453,20 +6546,20 @@
       },
       "addedAt": "2026-12-16T22:34:55.155Z",
       "alive": true,
-      "latencyMs": 112,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "latencyMs": 130,
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "GB",
       "realDelay": {
-        "ms": 268,
+        "ms": 299,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 232,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 8,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
         "mbps": null,
-        "at": "2026-12-17T17:13:29.073Z"
+        "at": "2026-12-17T22:07:17.509Z"
       }
     },
     {
@@ -5483,7 +6576,7 @@
       "addedAt": "2026-12-16T22:34:55.155Z",
       "alive": false,
       "latencyMs": null,
-      "checkedAt": "2026-12-17T17:12:57.871Z",
+      "checkedAt": "2026-12-17T22:06:04.575Z",
       "country": "TR"
     },
     {
@@ -5565,12 +6658,12 @@
       "addedAt": "2026-12-16T22:34:55.154Z",
       "country": "CA",
       "realDelay": {
-        "ms": 75,
-        "attempts": 3,
-        "hits": 3,
-        "jitterMs": 63,
-        "at": "2026-12-17T17:12:57.970Z",
-        "reliability": 0.729
+        "ms": null,
+        "attempts": 2,
+        "hits": 0,
+        "jitterMs": 0,
+        "at": "2026-12-17T22:06:05.123Z",
+        "reliability": 0.255
       },
       "speed": {
         "mbps": 26.35,
@@ -5591,12 +6684,12 @@
       "addedAt": "2026-12-16T14:11:01.418Z",
       "country": "CA",
       "realDelay": {
-        "ms": 72,
+        "ms": 54,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 34,
-        "at": "2026-12-17T17:12:57.970Z",
-        "reliability": 0.772
+        "jitterMs": 24,
+        "at": "2026-12-17T22:06:05.123Z",
+        "reliability": 0.92
       },
       "speed": {
         "mbps": 6.21,
@@ -5617,12 +6710,12 @@
       "addedAt": "2026-12-16T14:11:01.418Z",
       "country": "CA",
       "realDelay": {
-        "ms": 91,
-        "attempts": 3,
-        "hits": 3,
-        "jitterMs": 98,
-        "at": "2026-12-17T17:12:57.970Z",
-        "reliability": 1
+        "ms": null,
+        "attempts": 2,
+        "hits": 0,
+        "jitterMs": 0,
+        "at": "2026-12-17T22:06:05.123Z",
+        "reliability": 0.35
       },
       "speed": {
         "mbps": 11.27,
@@ -5773,12 +6866,12 @@
       "addedAt": "2026-12-16T02:53:57.080Z",
       "country": "US",
       "realDelay": {
-        "ms": 84,
+        "ms": 47,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 56,
-        "at": "2026-12-17T17:12:57.970Z",
-        "reliability": 0.915
+        "jitterMs": 39,
+        "at": "2026-12-17T22:06:05.123Z",
+        "reliability": 0.97
       },
       "speed": {
         "mbps": 6.64,
@@ -5799,11 +6892,11 @@
       "addedAt": "2026-12-16T02:53:57.080Z",
       "country": "CA",
       "realDelay": {
-        "ms": 62,
+        "ms": 42,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 48,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 34,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -5825,12 +6918,12 @@
       "addedAt": "2026-12-16T02:53:57.080Z",
       "country": "US",
       "realDelay": {
-        "ms": 63,
-        "attempts": 3,
-        "hits": 3,
-        "jitterMs": 34,
-        "at": "2026-12-17T17:12:57.970Z",
-        "reliability": 1
+        "ms": null,
+        "attempts": 2,
+        "hits": 0,
+        "jitterMs": 0,
+        "at": "2026-12-17T22:06:05.123Z",
+        "reliability": 0.35
       },
       "speed": {
         "mbps": 9.61,
@@ -5851,11 +6944,11 @@
       "addedAt": "2026-12-16T02:53:57.080Z",
       "country": "CA",
       "realDelay": {
-        "ms": 75,
+        "ms": 63,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 47,
-        "at": "2026-12-17T17:12:57.970Z",
+        "jitterMs": 32,
+        "at": "2026-12-17T22:06:05.123Z",
         "reliability": 1
       },
       "speed": {
@@ -5877,12 +6970,12 @@
       "addedAt": "2026-12-16T02:53:57.080Z",
       "country": "CA",
       "realDelay": {
-        "ms": 75,
+        "ms": 43,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 76,
-        "at": "2026-12-17T17:12:57.970Z",
-        "reliability": 0.963
+        "jitterMs": 17,
+        "at": "2026-12-17T22:06:05.123Z",
+        "reliability": 0.987
       },
       "speed": {
         "mbps": 3.34,
@@ -5903,12 +6996,12 @@
       "addedAt": "2026-12-16T02:53:57.079Z",
       "country": "US",
       "realDelay": {
-        "ms": 119,
-        "attempts": 3,
-        "hits": 3,
-        "jitterMs": 72,
-        "at": "2026-12-17T17:12:57.970Z",
-        "reliability": 0.745
+        "ms": null,
+        "attempts": 2,
+        "hits": 0,
+        "jitterMs": 0,
+        "at": "2026-12-17T22:06:05.123Z",
+        "reliability": 0.261
       },
       "speed": {
         "mbps": 2.94,
@@ -5929,12 +7022,12 @@
       "addedAt": "2026-12-15T06:30:39.782Z",
       "country": "US",
       "realDelay": {
-        "ms": 68,
+        "ms": 51,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 101,
-        "at": "2026-12-17T17:12:57.970Z",
-        "reliability": 0.772
+        "jitterMs": 44,
+        "at": "2026-12-17T22:06:05.123Z",
+        "reliability": 0.92
       },
       "speed": {
         "mbps": 7.61,
@@ -5955,12 +7048,12 @@
       "addedAt": "2026-12-15T06:30:39.782Z",
       "country": "CA",
       "realDelay": {
-        "ms": 82,
+        "ms": 369,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 64,
-        "at": "2026-12-17T17:12:57.970Z",
-        "reliability": 0.996
+        "jitterMs": 336,
+        "at": "2026-12-17T22:06:05.123Z",
+        "reliability": 0.999
       },
       "speed": {
         "mbps": 24.75,
@@ -5981,12 +7074,12 @@
       "addedAt": "2026-12-15T06:30:39.781Z",
       "country": "US",
       "realDelay": {
-        "ms": 78,
-        "attempts": 3,
-        "hits": 3,
-        "jitterMs": 63,
-        "at": "2026-12-17T17:12:57.970Z",
-        "reliability": 0.68
+        "ms": null,
+        "attempts": 2,
+        "hits": 0,
+        "jitterMs": 0,
+        "at": "2026-12-17T22:06:05.123Z",
+        "reliability": 0.238
       },
       "speed": {
         "mbps": 23.59,
@@ -6007,12 +7100,12 @@
       "addedAt": "2026-12-15T06:30:39.781Z",
       "country": "CA",
       "realDelay": {
-        "ms": 82,
+        "ms": 501,
         "attempts": 3,
         "hits": 3,
-        "jitterMs": 42,
-        "at": "2026-12-17T17:12:57.970Z",
-        "reliability": 0.662
+        "jitterMs": 470,
+        "at": "2026-12-17T22:06:05.123Z",
+        "reliability": 0.882
       },
       "speed": {
         "mbps": 29.16,
