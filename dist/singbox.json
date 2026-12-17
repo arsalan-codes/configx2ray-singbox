@@ -46,100 +46,52 @@
         "auto",
         "fast",
         "gemini",
-        "US-27",
-        "US-28",
-        "US-30",
-        "US-31",
-        "US-35",
-        "US-36",
-        "US-38",
-        "CH-01",
-        "SC-01",
-        "SC-02",
-        "PL-01",
-        "FR-01",
-        "DE-01",
-        "DE-02",
-        "CH-02",
-        "CH-03",
-        "CH-04",
-        "CH-05",
-        "CH-06",
-        "IT-01",
-        "SE-01",
-        "BR-01",
-        "US-42",
-        "BR-02",
-        "NL-01",
-        "SG-01",
-        "DE-03",
-        "NL-02",
-        "GB-01",
-        "CA-01",
-        "CA-02",
         "US-01",
-        "CA-03",
         "US-02",
         "US-03",
         "US-04",
-        "CA-04",
+        "PL-01",
+        "SC-01",
+        "US-08",
+        "DE-01",
+        "NL-01",
         "CA-05",
+        "FR-01",
+        "NL-02",
+        "CH-01",
+        "DE-02",
+        "DE-03",
+        "NL-03",
+        "NL-04",
+        "CH-02",
+        "CH-03",
+        "FR-02",
+        "NL-05",
+        "SE-01",
+        "BR-01",
+        "BR-02",
+        "CH-04",
+        "SC-02",
+        "DE-04",
+        "US-11",
+        "SG-01",
+        "GB-01",
+        "CH-05",
+        "CH-06",
+        "GB-02",
+        "US-12",
+        "US-13",
+        "NL-06",
+        "DE-05",
+        "CA-01",
+        "CA-02",
+        "CA-03",
+        "CA-04",
         "US-05",
-        "CA-06",
-        "CA-07",
-        "CA-08",
         "US-06",
         "US-07",
-        "CA-09",
-        "CA-10",
-        "US-08",
-        "CA-11",
-        "CA-12",
         "US-09",
-        "CA-13",
-        "CA-14",
-        "CA-15",
-        "CA-16",
-        "US-10",
-        "CA-17",
-        "CA-18",
-        "US-11",
-        "US-12",
-        "CA-19",
-        "US-13",
-        "US-14",
-        "US-15",
-        "US-16",
-        "US-17",
-        "CA-20",
-        "US-18",
-        "US-19",
-        "US-20",
-        "CA-21",
-        "CA-22",
-        "CA-23",
-        "US-21",
-        "US-22",
-        "US-23",
-        "US-24",
-        "US-25",
-        "CA-24",
-        "US-26",
-        "US-29",
-        "US-32",
-        "US-33",
-        "CA-25",
-        "US-34",
-        "CA-26",
-        "CA-27",
-        "US-37",
-        "US-39",
-        "CA-28",
-        "CA-29",
-        "CA-30",
-        "US-40",
-        "US-41",
-        "CA-31"
+        "US-10"
       ],
       "default": "fast"
     },
@@ -149,98 +101,50 @@
       "outbounds": [
         "CA-01",
         "CA-02",
-        "US-01",
         "CA-03",
+        "US-01",
+        "CA-04",
         "US-02",
         "US-03",
         "US-04",
-        "CA-04",
-        "CA-05",
         "US-05",
-        "CA-06",
-        "CA-07",
-        "CA-08",
         "US-06",
-        "US-07",
-        "CA-09",
-        "CA-10",
-        "US-08",
-        "CA-11",
-        "CA-12",
-        "US-09",
-        "CA-13",
-        "CA-14",
-        "CA-15",
-        "CA-16",
-        "US-10",
-        "CA-17",
-        "CA-18",
-        "US-11",
-        "US-12",
-        "CA-19",
-        "US-13",
-        "US-14",
-        "US-15",
-        "US-16",
-        "US-17",
-        "CA-20",
-        "US-18",
-        "US-19",
-        "US-20",
-        "CA-21",
-        "CA-22",
-        "CA-23",
-        "US-21",
-        "US-22",
-        "US-23",
-        "US-24",
-        "US-25",
-        "CA-24",
-        "US-26",
-        "US-27",
-        "US-28",
-        "US-29",
-        "US-30",
-        "US-31",
-        "US-32",
-        "US-33",
-        "CA-25",
-        "US-34",
-        "US-35",
-        "CA-26",
-        "CA-27",
-        "US-36",
-        "US-37",
-        "US-38",
-        "US-39",
-        "CA-28",
-        "CA-29",
-        "CA-30",
-        "US-40",
-        "US-41",
-        "CA-31",
-        "CH-01",
-        "SC-01",
-        "SC-02",
         "PL-01",
-        "FR-01",
+        "SC-01",
+        "US-07",
+        "US-08",
         "DE-01",
+        "US-09",
+        "NL-01",
+        "CA-05",
+        "FR-01",
+        "NL-02",
+        "CH-01",
         "DE-02",
+        "DE-03",
+        "NL-03",
+        "NL-04",
         "CH-02",
         "CH-03",
-        "CH-04",
-        "CH-05",
-        "CH-06",
-        "IT-01",
+        "FR-02",
+        "NL-05",
         "SE-01",
         "BR-01",
-        "US-42",
         "BR-02",
-        "NL-01",
+        "CH-04",
+        "SC-02",
+        "DE-04",
+        "US-10",
+        "US-11",
         "SG-01",
-        "DE-03",
-        "NL-02",
-        "GB-01"
+        "GB-01",
+        "CH-05",
+        "CH-06",
+        "GB-02",
+        "US-12",
+        "US-13",
+        "NL-06",
+        "DE-05"
       ],
       "url": "https://cp.cloudflare.com/generate_204",
       "interval": "5m",
@@ -252,67 +156,26 @@
       "outbounds": [
         "CA-01",
         "CA-02",
-        "US-01",
         "CA-03",
+        "US-01",
+        "CA-04",
         "US-02",
         "US-03",
         "US-04",
-        "CA-04",
-        "CA-05",
-        "US-05",
-        "CA-06",
-        "CA-07",
-        "CA-08",
-        "US-06",
-        "US-07",
-        "CA-09",
-        "CA-10",
-        "US-08",
-        "CA-11",
-        "CA-12",
-        "US-09",
-        "CA-13",
-        "CA-14",
-        "CA-15",
-        "CA-16",
-        "US-10",
-        "CA-17",
-        "CA-18",
-        "US-11",
-        "US-12",
-        "CA-19",
-        "US-13",
-        "US-14",
-        "US-15",
-        "US-16",
-        "US-17",
-        "CA-20",
-        "US-18",
-        "US-19",
-        "US-20",
-        "CA-21",
-        "CA-22",
-        "CA-23",
-        "US-21",
-        "US-22",
-        "US-23",
-        "US-24",
-        "US-25",
-        "CA-24",
-        "US-26",
-        "US-27",
-        "US-28",
-        "US-29",
-        "US-30",
-        "US-31",
-        "US-35",
-        "US-36",
-        "US-38",
-        "CA-30",
-        "CH-01",
+        "PL-01",
         "SC-01",
-        "SC-02",
-        "PL-01"
+        "US-08",
+        "DE-01",
+        "NL-01",
+        "FR-01",
+        "NL-02",
+        "CH-01",
+        "DE-02",
+        "DE-03",
+        "NL-03",
+        "NL-04",
+        "CH-02",
+        "CH-03"
       ],
       "url": "https://cp.cloudflare.com/generate_204",
       "interval": "5m",
@@ -324,98 +187,50 @@
       "outbounds": [
         "CA-01",
         "CA-02",
-        "US-01",
         "CA-03",
+        "US-01",
+        "CA-04",
         "US-02",
         "US-03",
         "US-04",
-        "CA-04",
-        "CA-05",
         "US-05",
-        "CA-06",
-        "CA-07",
-        "CA-08",
         "US-06",
-        "US-07",
-        "CA-09",
-        "CA-10",
-        "US-08",
-        "CA-11",
-        "CA-12",
-        "US-09",
-        "CA-13",
-        "CA-14",
-        "CA-15",
-        "CA-16",
-        "US-10",
-        "CA-17",
-        "CA-18",
-        "US-11",
-        "US-12",
-        "CA-19",
-        "US-13",
-        "US-14",
-        "US-15",
-        "US-16",
-        "US-17",
-        "CA-20",
-        "US-18",
-        "US-19",
-        "US-20",
-        "CA-21",
-        "CA-22",
-        "CA-23",
-        "US-21",
-        "US-22",
-        "US-23",
-        "US-24",
-        "US-25",
-        "CA-24",
-        "US-26",
-        "US-27",
-        "US-28",
-        "US-29",
-        "US-30",
-        "US-31",
-        "US-32",
-        "US-33",
-        "CA-25",
-        "US-34",
-        "US-35",
-        "CA-26",
-        "CA-27",
-        "US-36",
-        "US-37",
-        "US-38",
-        "US-39",
-        "CA-28",
-        "CA-29",
-        "CA-30",
-        "US-40",
-        "US-41",
-        "CA-31",
-        "CH-01",
-        "SC-01",
-        "SC-02",
         "PL-01",
-        "FR-01",
+        "SC-01",
+        "US-07",
+        "US-08",
         "DE-01",
+        "US-09",
+        "NL-01",
+        "CA-05",
+        "FR-01",
+        "NL-02",
+        "CH-01",
         "DE-02",
+        "DE-03",
+        "NL-03",
+        "NL-04",
         "CH-02",
         "CH-03",
-        "CH-04",
-        "CH-05",
-        "CH-06",
-        "IT-01",
+        "FR-02",
+        "NL-05",
         "SE-01",
         "BR-01",
-        "US-42",
         "BR-02",
-        "NL-01",
+        "CH-04",
+        "SC-02",
+        "DE-04",
+        "US-10",
+        "US-11",
         "SG-01",
-        "DE-03",
-        "NL-02",
-        "GB-01"
+        "GB-01",
+        "CH-05",
+        "CH-06",
+        "GB-02",
+        "US-12",
+        "US-13",
+        "NL-06",
+        "DE-05"
       ],
       "url": "https://www.gstatic.com/generate_204",
       "interval": "5m",
@@ -423,68 +238,20 @@
     },
     {
       "type": "shadowsocks",
-      "server": "67.220.73.247",
-      "server_port": 443,
-      "method": "chacha20-ietf-poly1305",
-      "password": "DGjtV63aPW3E",
-      "tag": "US-27"
-    },
-    {
-      "type": "shadowsocks",
       "server": "38.107.226.140",
       "server_port": 19999,
       "method": "aes-256-gcm",
       "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=",
-      "tag": "US-28"
-    },
-    {
-      "type": "shadowsocks",
-      "server": "185.215.132.9",
-      "server_port": 19999,
-      "method": "aes-256-gcm",
-      "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=",
-      "tag": "US-30"
-    },
-    {
-      "type": "shadowsocks",
-      "server": "15.204.247.244",
-      "server_port": 443,
-      "method": "aes-256-gcm",
-      "password": "pKEW8JPByTVTLtM",
-      "tag": "US-31"
-    },
-    {
-      "type": "shadowsocks",
-      "server": "200.102.179.179",
-      "server_port": 8388,
-      "method": "aes-256-gcm",
-      "password": "itzvpn@321",
-      "tag": "US-35"
-    },
-    {
-      "type": "shadowsocks",
-      "server": "149.40.57.133",
-      "server_port": 19999,
-      "method": "aes-256-gcm",
-      "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=",
-      "tag": "US-36"
-    },
-    {
-      "type": "shadowsocks",
-      "server": "149.40.57.135",
-      "server_port": 19999,
-      "method": "aes-256-gcm",
-      "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=",
-      "tag": "US-38"
+      "tag": "US-01"
     },
     {
       "type": "vless",
-      "server": "185.103.164.69",
-      "server_port": 8443,
-      "uuid": "43875cea-4940-4e9c-8362-b3858171968f",
+      "server": "149.40.57.135",
+      "server_port": 52014,
+      "uuid": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
       "tls": {
         "enabled": true,
-        "server_name": "ch3.skskks.top",
+        "server_name": "cloudflare.com",
         "insecure": true,
         "utls": {
           "enabled": true,
@@ -492,58 +259,40 @@
         },
         "reality": {
           "enabled": true,
-          "public_key": "M3x6rOCRV1qFgISa8a5Y6mozNUqya0Spy83yQGfStkY",
-          "short_id": "81628ceb"
+          "public_key": "JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s",
+          "short_id": "d4b7e8c1a9f2b3e5"
         }
       },
-      "transport": {
-        "type": "grpc",
-        "service_name": ""
-      },
-      "tag": "CH-01"
+      "flow": "xtls-rprx-vision",
+      "tag": "US-02"
     },
     {
-      "type": "vless",
-      "server": "45.145.56.45",
+      "type": "shadowsocks",
+      "server": "185.215.132.9",
+      "server_port": 19999,
+      "method": "aes-256-gcm",
+      "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=",
+      "tag": "US-03"
+    },
+    {
+      "type": "vmess",
+      "server": "169.197.141.159",
       "server_port": 443,
-      "uuid": "c23c9520-ae93-4380-8328-921fd7bedc5f",
+      "uuid": "ee716238-0808-4db5-a6be-145dab475114",
+      "security": "auto",
       "tls": {
         "enabled": true,
-        "server_name": "45.145.56.78",
-        "alpn": [
-          "http/1.1"
-        ],
-        "utls": {
-          "enabled": true,
-          "fingerprint": "edge"
-        },
+        "server_name": "avgobeat.org",
         "insecure": true
       },
       "transport": {
-        "type": "grpc",
-        "service_name": ""
+        "type": "ws",
+        "path": "/linkvws",
+        "headers": {
+          "Host": "avgobeat.org"
+        }
       },
-      "tag": "SC-01"
-    },
-    {
-      "type": "vless",
-      "server": "45.145.56.45",
-      "server_port": 443,
-      "uuid": "c23c9520-ae93-4380-8328-921fd7bedc5f",
-      "tls": {
-        "enabled": true,
-        "server_name": "45.145.56.78",
-        "utls": {
-          "enabled": true,
-          "fingerprint": "chrome"
-        },
-        "insecure": true
-      },
-      "transport": {
-        "type": "grpc",
-        "service_name": ""
-      },
-      "tag": "SC-02"
+      "tag": "US-04"
     },
     {
       "type": "vless",
@@ -570,6 +319,75 @@
       "tag": "PL-01"
     },
     {
+      "type": "vless",
+      "server": "45.145.56.45",
+      "server_port": 443,
+      "uuid": "c23c9520-ae93-4380-8328-921fd7bedc5f",
+      "tls": {
+        "enabled": true,
+        "server_name": "45.145.56.78",
+        "alpn": [
+          "http/1.1"
+        ],
+        "utls": {
+          "enabled": true,
+          "fingerprint": "edge"
+        },
+        "insecure": true
+      },
+      "transport": {
+        "type": "grpc",
+        "service_name": ""
+      },
+      "tag": "SC-01"
+    },
+    {
+      "type": "vmess",
+      "server": "169.197.142.22",
+      "server_port": 18000,
+      "uuid": "f8c8dc3d-0d37-46b0-8b34-a7232882fcfe",
+      "security": "auto",
+      "tag": "US-08"
+    },
+    {
+      "type": "shadowsocks",
+      "server": "185.176.204.18",
+      "server_port": 19999,
+      "method": "aes-256-gcm",
+      "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=",
+      "tag": "DE-01"
+    },
+    {
+      "type": "vless",
+      "server": "51.158.206.34",
+      "server_port": 23576,
+      "uuid": "48ff2b70-e180-582f-8866-d9a2edeed5f5",
+      "tls": {
+        "enabled": true,
+        "server_name": "fuck.rkn",
+        "insecure": true,
+        "utls": {
+          "enabled": true,
+          "fingerprint": "chrome"
+        },
+        "reality": {
+          "enabled": true,
+          "public_key": "1y5h2FGWKXTJ9xLPCqPo6Mw7RxoZzh6fGkEQKNxpZ3s",
+          "short_id": "01"
+        }
+      },
+      "flow": "xtls-rprx-vision",
+      "tag": "NL-01"
+    },
+    {
+      "type": "vmess",
+      "server": "134.195.196.211",
+      "server_port": 18000,
+      "uuid": "f8c8dc3d-0d37-46b0-8b34-a7232882fcfe",
+      "security": "auto",
+      "tag": "CA-05"
+    },
+    {
       "type": "shadowsocks",
       "server": "167.17.64.22",
       "server_port": 19999,
@@ -578,33 +396,26 @@
       "tag": "FR-01"
     },
     {
-      "type": "shadowsocks",
-      "server": "57.129.113.16",
-      "server_port": 8388,
-      "method": "chacha20-ietf-poly1305",
-      "password": "NcAXc0UZI6yQJE1p8QmOv8",
-      "tag": "DE-01"
-    },
-    {
       "type": "vless",
-      "server": "92.118.206.218",
-      "server_port": 8443,
-      "uuid": "c53ea5e9-ed8b-4990-805d-7f1d6451426c",
+      "server": "51.158.206.26",
+      "server_port": 23576,
+      "uuid": "48ff2b70-e180-582f-8866-d9a2edeed5f5",
       "tls": {
         "enabled": true,
-        "server_name": "dur.sky-vault.top",
+        "server_name": "fuck.rkn",
+        "insecure": true,
         "utls": {
           "enabled": true,
-          "fingerprint": "firefox"
+          "fingerprint": "chrome"
         },
         "reality": {
           "enabled": true,
-          "public_key": "fSVfR9NB-6J6smrZlavi0GWd8JfDh0aXuEkKbtuFzUI",
-          "short_id": "3cbc3d737fb9c4af"
+          "public_key": "1y5h2FGWKXTJ9xLPCqPo6Mw7RxoZzh6fGkEQKNxpZ3s",
+          "short_id": "01"
         }
       },
       "flow": "xtls-rprx-vision",
-      "tag": "DE-02"
+      "tag": "NL-02"
     },
     {
       "type": "shadowsocks",
@@ -612,23 +423,47 @@
       "server_port": 19999,
       "method": "aes-256-gcm",
       "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=",
-      "tag": "CH-02"
+      "tag": "CH-01"
     },
     {
       "type": "shadowsocks",
-      "server": "79.127.184.104",
-      "server_port": 19999,
-      "method": "aes-256-gcm",
-      "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=",
-      "tag": "CH-03"
-    },
-    {
-      "type": "shadowsocks",
-      "server": "208.69.78.133",
-      "server_port": 443,
+      "server": "57.129.113.16",
+      "server_port": 8388,
       "method": "chacha20-ietf-poly1305",
-      "password": "ncIkubmoDGslAA",
-      "tag": "CH-04"
+      "password": "NcAXc0UZI6yQJE1p8QmOv8",
+      "tag": "DE-02"
+    },
+    {
+      "type": "vless",
+      "server": "216.106.187.170",
+      "server_port": 443,
+      "uuid": "03fcc618-b93d-6796-6aed-8a38c975d581",
+      "tls": {
+        "enabled": true,
+        "server_name": "kuruish.org",
+        "utls": {
+          "enabled": true,
+          "fingerprint": "chrome"
+        },
+        "insecure": true
+      },
+      "tag": "DE-03"
+    },
+    {
+      "type": "shadowsocks",
+      "server": "82.38.31.211",
+      "server_port": 8080,
+      "method": "chacha20-ietf-poly1305",
+      "password": "k1dBOmOB4oqi7Ump37a1bQ",
+      "tag": "NL-03"
+    },
+    {
+      "type": "shadowsocks",
+      "server": "82.38.31.199",
+      "server_port": 8080,
+      "method": "chacha20-ietf-poly1305",
+      "password": "k1dBOmOB4oqi7Ump37a1bQ",
+      "tag": "NL-04"
     },
     {
       "type": "shadowsocks",
@@ -636,23 +471,45 @@
       "server_port": 19999,
       "method": "aes-256-gcm",
       "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=",
-      "tag": "CH-05"
+      "tag": "CH-02"
     },
     {
       "type": "shadowsocks",
-      "server": "23.166.88.189",
-      "server_port": 19999,
-      "method": "aes-256-gcm",
-      "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=",
-      "tag": "CH-06"
+      "server": "208.69.78.133",
+      "server_port": 443,
+      "method": "chacha20-ietf-poly1305",
+      "password": "ncIkubmoDGslAA",
+      "tag": "CH-03"
+    },
+    {
+      "type": "vless",
+      "server": "62.210.91.2",
+      "server_port": 23576,
+      "uuid": "48ff2b70-e180-582f-8866-d9a2edeed5f5",
+      "tls": {
+        "enabled": true,
+        "server_name": "fuck.rkn",
+        "utls": {
+          "enabled": true,
+          "fingerprint": "firefox"
+        },
+        "insecure": true,
+        "reality": {
+          "enabled": true,
+          "public_key": "1y5h2FGWKXTJ9xLPCqPo6Mw7RxoZzh6fGkEQKNxpZ3s",
+          "short_id": "01"
+        }
+      },
+      "flow": "xtls-rprx-vision",
+      "tag": "FR-02"
     },
     {
       "type": "shadowsocks",
-      "server": "185.164.175.81",
-      "server_port": 19999,
-      "method": "aes-256-gcm",
-      "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=",
-      "tag": "IT-01"
+      "server": "193.29.139.234",
+      "server_port": 8080,
+      "method": "chacha20-ietf-poly1305",
+      "password": "4a2rfixophdjffa8KVA4Aa",
+      "tag": "NL-05"
     },
     {
       "type": "vmess",
@@ -681,28 +538,6 @@
       "tag": "BR-01"
     },
     {
-      "type": "vless",
-      "server": "149.40.57.135",
-      "server_port": 52014,
-      "uuid": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
-      "tls": {
-        "enabled": true,
-        "server_name": "cloudflare.com",
-        "utls": {
-          "enabled": true,
-          "fingerprint": "chrome"
-        },
-        "insecure": true,
-        "reality": {
-          "enabled": true,
-          "public_key": "JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s",
-          "short_id": "d4b7e8c1a9f2b3e5"
-        }
-      },
-      "flow": "xtls-rprx-vision",
-      "tag": "US-42"
-    },
-    {
       "type": "vmess",
       "server": "103.88.232.55",
       "server_port": 1270,
@@ -717,19 +552,31 @@
     },
     {
       "type": "shadowsocks",
-      "server": "193.29.139.234",
-      "server_port": 8080,
-      "method": "chacha20-ietf-poly1305",
-      "password": "4a2rfixophdjffa8KVA4Aa",
-      "tag": "NL-01"
-    },
-    {
-      "type": "shadowsocks",
-      "server": "149.88.106.73",
+      "server": "79.127.184.104",
       "server_port": 19999,
       "method": "aes-256-gcm",
       "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=",
-      "tag": "SG-01"
+      "tag": "CH-04"
+    },
+    {
+      "type": "vless",
+      "server": "45.145.56.45",
+      "server_port": 443,
+      "uuid": "c23c9520-ae93-4380-8328-921fd7bedc5f",
+      "tls": {
+        "enabled": true,
+        "server_name": "45.145.56.78",
+        "utls": {
+          "enabled": true,
+          "fingerprint": "chrome"
+        },
+        "insecure": true
+      },
+      "transport": {
+        "type": "grpc",
+        "service_name": ""
+      },
+      "tag": "SC-02"
     },
     {
       "type": "vless",
@@ -751,36 +598,139 @@
         }
       },
       "flow": "xtls-rprx-vision",
-      "tag": "DE-03"
+      "tag": "DE-04"
     },
     {
       "type": "vless",
-      "server": "147.45.61.144",
+      "server": "8d3887t.nl25.h1clayd.shop",
       "server_port": 443,
-      "uuid": "04812b68-47ad-48ee-b96d-ab9127679634",
+      "uuid": "2d6b68d0-8376-4338-8225-db1c8226a6eb",
       "tls": {
         "enabled": true,
-        "server_name": "s2.frenchymyrsep.click",
+        "server_name": "8d3887t.nl25.h1clayd.shop",
+        "insecure": true,
         "utls": {
           "enabled": true,
           "fingerprint": "chrome"
         },
         "reality": {
           "enabled": true,
-          "public_key": "tmiOsPsVgiWU7usQWetCpVdEp3ZTWl9tPY-r399JdCs",
-          "short_id": "b725584749527b07"
+          "public_key": "U7ImjCYEBT1tWOuNwz06qezlLVXsXDkcwVUKfIwV6BM",
+          "short_id": "3c32e1d148f1b29c"
         }
       },
-      "flow": "xtls-rprx-vision",
-      "tag": "NL-02"
+      "tag": "US-11"
     },
     {
       "type": "shadowsocks",
-      "server": "141.98.101.178",
-      "server_port": 443,
-      "method": "aes-128-gcm",
-      "password": "shadowsocks",
+      "server": "149.88.106.73",
+      "server_port": 19999,
+      "method": "aes-256-gcm",
+      "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=",
+      "tag": "SG-01"
+    },
+    {
+      "type": "shadowsocks",
+      "server": "82.38.31.205",
+      "server_port": 8080,
+      "method": "chacha20-ietf-poly1305",
+      "password": "k1dBOmOB4oqi7Ump37a1bQ",
       "tag": "GB-01"
+    },
+    {
+      "type": "vless",
+      "server": "185.103.164.69",
+      "server_port": 8443,
+      "uuid": "43875cea-4940-4e9c-8362-b3858171968f",
+      "tls": {
+        "enabled": true,
+        "server_name": "ch3.skskks.top",
+        "insecure": true,
+        "utls": {
+          "enabled": true,
+          "fingerprint": "chrome"
+        },
+        "reality": {
+          "enabled": true,
+          "public_key": "M3x6rOCRV1qFgISa8a5Y6mozNUqya0Spy83yQGfStkY",
+          "short_id": "81628ceb"
+        }
+      },
+      "transport": {
+        "type": "grpc",
+        "service_name": ""
+      },
+      "tag": "CH-05"
+    },
+    {
+      "type": "shadowsocks",
+      "server": "23.166.88.189",
+      "server_port": 19999,
+      "method": "aes-256-gcm",
+      "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=",
+      "tag": "CH-06"
+    },
+    {
+      "type": "shadowsocks",
+      "server": "82.38.31.180",
+      "server_port": 8080,
+      "method": "chacha20-ietf-poly1305",
+      "password": "k1dBOmOB4oqi7Ump37a1bQ",
+      "tag": "GB-02"
+    },
+    {
+      "type": "vless",
+      "server": "150.241.87.52",
+      "server_port": 443,
+      "uuid": "ecc0e60a-f2cc-4266-8353-b228df89730a",
+      "tls": {
+        "enabled": true,
+        "server_name": "pl.galacticworld.online",
+        "utls": {
+          "enabled": true,
+          "fingerprint": "chrome"
+        },
+        "reality": {
+          "enabled": true,
+          "public_key": "GBO_paFyK9FihgPMH8r_vHa4IKMkSGfvAQ2fhPK_1H4",
+          "short_id": ""
+        }
+      },
+      "flow": "xtls-rprx-vision",
+      "tag": "US-12"
+    },
+    {
+      "type": "trojan",
+      "server": "sclass-c2.catcat321.com",
+      "server_port": 20003,
+      "password": "ca71cf46-cebd-42f1-8c1f-42f60dac6246",
+      "tls": {
+        "enabled": true,
+        "server_name": "hk.catxstar.com"
+      },
+      "tag": "US-13"
+    },
+    {
+      "type": "shadowsocks",
+      "server": "82.38.31.218",
+      "server_port": 8080,
+      "method": "chacha20-ietf-poly1305",
+      "password": "k1dBOmOB4oqi7Ump37a1bQ",
+      "tag": "NL-06"
+    },
+    {
+      "type": "vless",
+      "server": "london1.herfeishoo20.com",
+      "server_port": 443,
+      "uuid": "05c1e0ae-20b2-497e-b3fb-4ec61d80c005",
+      "transport": {
+        "type": "ws",
+        "path": "/",
+        "headers": {
+          "Host": "varzesh3.com"
+        }
+      },
+      "tag": "DE-05"
     },
     {
       "type": "direct",
@@ -788,87 +738,6 @@
     }
   ],
   "endpoints": [
-    {
-      "type": "wireguard",
-      "system": false,
-      "mtu": 1280,
-      "address": [
-        "172.16.0.2/32"
-      ],
-      "private_key": "8N6EmOH5dY/oFAd60pv3oH9EtyPcwPyR5WEYMsbdem0=",
-      "peers": [
-        {
-          "address": "162.159.195.8",
-          "port": 2408,
-          "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
-          "allowed_ips": [
-            "0.0.0.0/0",
-            "::/0"
-          ],
-          "persistent_keepalive_interval": 5,
-          "reserved": [
-            231,
-            208,
-            103
-          ]
-        }
-      ],
-      "tag": "CA-01"
-    },
-    {
-      "type": "wireguard",
-      "system": false,
-      "mtu": 1280,
-      "address": [
-        "172.16.0.2/32"
-      ],
-      "private_key": "EFU5OqkeE/Mo+hSRtNVz6pAEbVtHEkkK565tM2T5/Gc=",
-      "peers": [
-        {
-          "address": "162.159.195.12",
-          "port": 4500,
-          "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
-          "allowed_ips": [
-            "0.0.0.0/0",
-            "::/0"
-          ],
-          "persistent_keepalive_interval": 5,
-          "reserved": [
-            26,
-            244,
-            48
-          ]
-        }
-      ],
-      "tag": "CA-02"
-    },
-    {
-      "type": "wireguard",
-      "system": false,
-      "mtu": 1280,
-      "address": [
-        "172.16.0.2/32"
-      ],
-      "private_key": "ELiLDM+/Hblp3kx46FeqfmvyTYwXal5jCVNcFHcu/Es=",
-      "peers": [
-        {
-          "address": "162.159.195.2",
-          "port": 500,
-          "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
-          "allowed_ips": [
-            "0.0.0.0/0",
-            "::/0"
-          ],
-          "persistent_keepalive_interval": 5,
-          "reserved": [
-            254,
-            142,
-            197
-          ]
-        }
-      ],
-      "tag": "US-01"
-    },
     {
       "type": "wireguard",
       "system": false,
@@ -894,7 +763,7 @@
           ]
         }
       ],
-      "tag": "CA-03"
+      "tag": "CA-01"
     },
     {
       "type": "wireguard",
@@ -903,415 +772,10 @@
       "address": [
         "172.16.0.2/32"
       ],
-      "private_key": "CGgs6pdeVMB3HNF0WGbR8J9UcfapQehUuV6BQzkk/14=",
-      "peers": [
-        {
-          "address": "162.159.192.12",
-          "port": 942,
-          "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
-          "allowed_ips": [
-            "0.0.0.0/0",
-            "::/0"
-          ],
-          "persistent_keepalive_interval": 5,
-          "reserved": [
-            78,
-            30,
-            169
-          ]
-        }
-      ],
-      "tag": "US-02"
-    },
-    {
-      "type": "wireguard",
-      "system": false,
-      "mtu": 1280,
-      "address": [
-        "172.16.0.2/32"
-      ],
-      "private_key": "YJUKsRJ8YK6faBvAdsPO0n8Snd29/izaPULLFu3xik4=",
-      "peers": [
-        {
-          "address": "162.159.195.11",
-          "port": 500,
-          "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
-          "allowed_ips": [
-            "0.0.0.0/0",
-            "::/0"
-          ],
-          "persistent_keepalive_interval": 5,
-          "reserved": [
-            41,
-            205,
-            228
-          ]
-        }
-      ],
-      "tag": "US-03"
-    },
-    {
-      "type": "wireguard",
-      "system": false,
-      "mtu": 1280,
-      "address": [
-        "172.16.0.2/32"
-      ],
-      "private_key": "AHg8pBxXFgMvKp5lVxxFqBA+o1zpV6ujC88RNtHyamc=",
-      "peers": [
-        {
-          "address": "162.159.195.2",
-          "port": 908,
-          "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
-          "allowed_ips": [
-            "0.0.0.0/0",
-            "::/0"
-          ],
-          "persistent_keepalive_interval": 5,
-          "reserved": [
-            155,
-            159,
-            45
-          ]
-        }
-      ],
-      "tag": "US-04"
-    },
-    {
-      "type": "wireguard",
-      "system": false,
-      "mtu": 1280,
-      "address": [
-        "172.16.0.2/32"
-      ],
-      "private_key": "IMYTUBIRuhhYtnzS0beHuKLElTShIos4EooFWfqVzmc=",
-      "peers": [
-        {
-          "address": "162.159.192.5",
-          "port": 2408,
-          "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
-          "allowed_ips": [
-            "0.0.0.0/0",
-            "::/0"
-          ],
-          "persistent_keepalive_interval": 5,
-          "reserved": [
-            167,
-            96,
-            127
-          ]
-        }
-      ],
-      "tag": "CA-04"
-    },
-    {
-      "type": "wireguard",
-      "system": false,
-      "mtu": 1280,
-      "address": [
-        "172.16.0.2/32"
-      ],
-      "private_key": "4IyqHnLNMjXkN4bpMopPHUxotbhXbKPetIE5Oy8f3H0=",
-      "peers": [
-        {
-          "address": "162.159.192.8",
-          "port": 908,
-          "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
-          "allowed_ips": [
-            "0.0.0.0/0",
-            "::/0"
-          ],
-          "persistent_keepalive_interval": 5,
-          "reserved": [
-            71,
-            164,
-            232
-          ]
-        }
-      ],
-      "tag": "CA-05"
-    },
-    {
-      "type": "wireguard",
-      "system": false,
-      "mtu": 1280,
-      "address": [
-        "172.16.0.2/32"
-      ],
-      "private_key": "uFhmnGoZYOLxZRtDJEl9Pb/rIRsZ8S2TkiiPPzXfOl4=",
-      "peers": [
-        {
-          "address": "162.159.195.16",
-          "port": 942,
-          "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
-          "allowed_ips": [
-            "0.0.0.0/0",
-            "::/0"
-          ],
-          "persistent_keepalive_interval": 5,
-          "reserved": [
-            121,
-            236,
-            193
-          ]
-        }
-      ],
-      "tag": "US-05"
-    },
-    {
-      "type": "wireguard",
-      "system": false,
-      "mtu": 1280,
-      "address": [
-        "172.16.0.2/32"
-      ],
-      "private_key": "GKT3qqq0oV+BEvFl2CDgpEnicaGH4tMAucdnTQmEjms=",
-      "peers": [
-        {
-          "address": "162.159.192.8",
-          "port": 908,
-          "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
-          "allowed_ips": [
-            "0.0.0.0/0",
-            "::/0"
-          ],
-          "persistent_keepalive_interval": 5,
-          "reserved": [
-            241,
-            106,
-            165
-          ]
-        }
-      ],
-      "tag": "CA-06"
-    },
-    {
-      "type": "wireguard",
-      "system": false,
-      "mtu": 1280,
-      "address": [
-        "172.16.0.2/32"
-      ],
-      "private_key": "YIxJVw2+ax7l1gSpwP7FlwC237fulaLJLx+VcLirw0g=",
-      "peers": [
-        {
-          "address": "162.159.192.11",
-          "port": 942,
-          "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
-          "allowed_ips": [
-            "0.0.0.0/0",
-            "::/0"
-          ],
-          "persistent_keepalive_interval": 5,
-          "reserved": [
-            72,
-            196,
-            198
-          ]
-        }
-      ],
-      "tag": "CA-07"
-    },
-    {
-      "type": "wireguard",
-      "system": false,
-      "mtu": 1280,
-      "address": [
-        "172.16.0.2/32"
-      ],
-      "private_key": "GAqnZP7Tx7AruM0XhMgVP90h+kVvctO8wCySTsk+bXI=",
-      "peers": [
-        {
-          "address": "162.159.192.8",
-          "port": 4500,
-          "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
-          "allowed_ips": [
-            "0.0.0.0/0",
-            "::/0"
-          ],
-          "persistent_keepalive_interval": 5,
-          "reserved": [
-            224,
-            160,
-            86
-          ]
-        }
-      ],
-      "tag": "CA-08"
-    },
-    {
-      "type": "wireguard",
-      "system": false,
-      "mtu": 1280,
-      "address": [
-        "172.16.0.2/32"
-      ],
-      "private_key": "wJKOWqh5zWauMAQys8oPu07nbYWump2mFwU7zfEqQko=",
-      "peers": [
-        {
-          "address": "162.159.195.7",
-          "port": 942,
-          "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
-          "allowed_ips": [
-            "0.0.0.0/0",
-            "::/0"
-          ],
-          "persistent_keepalive_interval": 5,
-          "reserved": [
-            193,
-            72,
-            160
-          ]
-        }
-      ],
-      "tag": "US-06"
-    },
-    {
-      "type": "wireguard",
-      "system": false,
-      "mtu": 1280,
-      "address": [
-        "172.16.0.2/32"
-      ],
-      "private_key": "uOVnszmzpK30aUY8+2r5Uf63kQgEH59WbXDCey5IL0Y=",
-      "peers": [
-        {
-          "address": "162.159.192.14",
-          "port": 2408,
-          "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
-          "allowed_ips": [
-            "0.0.0.0/0",
-            "::/0"
-          ],
-          "persistent_keepalive_interval": 5,
-          "reserved": [
-            154,
-            131,
-            88
-          ]
-        }
-      ],
-      "tag": "US-07"
-    },
-    {
-      "type": "wireguard",
-      "system": false,
-      "mtu": 1280,
-      "address": [
-        "172.16.0.2/32"
-      ],
-      "private_key": "KDpmwU/59N1w5XUUPB93w1BteTQuhfnw2uQ0pE8S1lM=",
-      "peers": [
-        {
-          "address": "162.159.192.6",
-          "port": 2408,
-          "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
-          "allowed_ips": [
-            "0.0.0.0/0",
-            "::/0"
-          ],
-          "persistent_keepalive_interval": 5,
-          "reserved": [
-            87,
-            237,
-            144
-          ]
-        }
-      ],
-      "tag": "CA-09"
-    },
-    {
-      "type": "wireguard",
-      "system": false,
-      "mtu": 1280,
-      "address": [
-        "172.16.0.2/32"
-      ],
-      "private_key": "YEur87XvqznnFirF/hn02cSRP9DQvP0o50txsMFacWw=",
-      "peers": [
-        {
-          "address": "162.159.192.2",
-          "port": 4500,
-          "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
-          "allowed_ips": [
-            "0.0.0.0/0",
-            "::/0"
-          ],
-          "persistent_keepalive_interval": 5,
-          "reserved": [
-            158,
-            252,
-            123
-          ]
-        }
-      ],
-      "tag": "CA-10"
-    },
-    {
-      "type": "wireguard",
-      "system": false,
-      "mtu": 1280,
-      "address": [
-        "172.16.0.2/32"
-      ],
-      "private_key": "SJLa0pqqXPcyF7uVxDaavgiW0WEZWd9tSJ5uZQyhR2c=",
-      "peers": [
-        {
-          "address": "162.159.195.17",
-          "port": 942,
-          "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
-          "allowed_ips": [
-            "0.0.0.0/0",
-            "::/0"
-          ],
-          "persistent_keepalive_interval": 5,
-          "reserved": [
-            75,
-            223,
-            234
-          ]
-        }
-      ],
-      "tag": "US-08"
-    },
-    {
-      "type": "wireguard",
-      "system": false,
-      "mtu": 1280,
-      "address": [
-        "172.16.0.2/32"
-      ],
-      "private_key": "qLEnDt5SivVTIZ306hhqlIcHXabJ5q2wBSWtGNlUzFc=",
+      "private_key": "sMR/oaTXfUJLp8BGTG2UokHVw0YKPbJu6KPo+oj29kY=",
       "peers": [
         {
           "address": "162.159.195.8",
-          "port": 908,
-          "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
-          "allowed_ips": [
-            "0.0.0.0/0",
-            "::/0"
-          ],
-          "persistent_keepalive_interval": 5,
-          "reserved": [
-            53,
-            210,
-            162
-          ]
-        }
-      ],
-      "tag": "CA-11"
-    },
-    {
-      "type": "wireguard",
-      "system": false,
-      "mtu": 1280,
-      "address": [
-        "172.16.0.2/32"
-      ],
-      "private_key": "eBW8lbrmKg/E0WE710yDZTGKqsD4aCGqloiJBiy9m1g=",
-      "peers": [
-        {
-          "address": "162.159.195.12",
           "port": 942,
           "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
           "allowed_ips": [
@@ -1320,283 +784,13 @@
           ],
           "persistent_keepalive_interval": 5,
           "reserved": [
-            236,
-            245,
-            227
-          ]
-        }
-      ],
-      "tag": "CA-12"
-    },
-    {
-      "type": "wireguard",
-      "system": false,
-      "mtu": 1280,
-      "address": [
-        "172.16.0.2/32"
-      ],
-      "private_key": "QHpc7qYDyQPNf9a/LhNoFsrrsuTpvfND/9M/rrQALGA=",
-      "peers": [
-        {
-          "address": "162.159.192.7",
-          "port": 2408,
-          "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
-          "allowed_ips": [
-            "0.0.0.0/0",
-            "::/0"
-          ],
-          "persistent_keepalive_interval": 5,
-          "reserved": [
-            131,
-            117,
-            122
-          ]
-        }
-      ],
-      "tag": "US-09"
-    },
-    {
-      "type": "wireguard",
-      "system": false,
-      "mtu": 1280,
-      "address": [
-        "172.16.0.2/32"
-      ],
-      "private_key": "APt/xtPGr0dUGKlrdlLuEK5DYrbr0jPIeULPaEQOdVs=",
-      "peers": [
-        {
-          "address": "162.159.192.5",
-          "port": 2408,
-          "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
-          "allowed_ips": [
-            "0.0.0.0/0",
-            "::/0"
-          ],
-          "persistent_keepalive_interval": 5,
-          "reserved": [
-            74,
-            128,
-            69
-          ]
-        }
-      ],
-      "tag": "CA-13"
-    },
-    {
-      "type": "wireguard",
-      "system": false,
-      "mtu": 1280,
-      "address": [
-        "172.16.0.2/32"
-      ],
-      "private_key": "aLyoPadvL5wqwF8z7wYoqimo2my8G+XJFUIedOo9olI=",
-      "peers": [
-        {
-          "address": "162.159.195.6",
-          "port": 942,
-          "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
-          "allowed_ips": [
-            "0.0.0.0/0",
-            "::/0"
-          ],
-          "persistent_keepalive_interval": 5,
-          "reserved": [
-            30,
-            13,
-            254
-          ]
-        }
-      ],
-      "tag": "CA-14"
-    },
-    {
-      "type": "wireguard",
-      "system": false,
-      "mtu": 1280,
-      "address": [
-        "172.16.0.2/32"
-      ],
-      "private_key": "6NbkwvilV1nueGkAyELC7dR6W+whWznKcudjCsNi9Vk=",
-      "peers": [
-        {
-          "address": "162.159.195.5",
-          "port": 4500,
-          "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
-          "allowed_ips": [
-            "0.0.0.0/0",
-            "::/0"
-          ],
-          "persistent_keepalive_interval": 5,
-          "reserved": [
-            43,
-            37,
-            208
-          ]
-        }
-      ],
-      "tag": "CA-15"
-    },
-    {
-      "type": "wireguard",
-      "system": false,
-      "mtu": 1280,
-      "address": [
-        "172.16.0.2/32"
-      ],
-      "private_key": "sEj6djZGpQ4o1HO/yhiMG7s5bsEyw4adGheZTKb7l0Q=",
-      "peers": [
-        {
-          "address": "162.159.195.5",
-          "port": 2408,
-          "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
-          "allowed_ips": [
-            "0.0.0.0/0",
-            "::/0"
-          ],
-          "persistent_keepalive_interval": 5,
-          "reserved": [
-            117,
-            47,
-            110
-          ]
-        }
-      ],
-      "tag": "CA-16"
-    },
-    {
-      "type": "wireguard",
-      "system": false,
-      "mtu": 1280,
-      "address": [
-        "172.16.0.2/32"
-      ],
-      "private_key": "cBehZ6foqrcHJ0oeSs9coUAon59SHdM+y8vREW9KMUU=",
-      "peers": [
-        {
-          "address": "162.159.195.18",
-          "port": 942,
-          "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
-          "allowed_ips": [
-            "0.0.0.0/0",
-            "::/0"
-          ],
-          "persistent_keepalive_interval": 5,
-          "reserved": [
-            56,
-            164,
-            60
-          ]
-        }
-      ],
-      "tag": "US-10"
-    },
-    {
-      "type": "wireguard",
-      "system": false,
-      "mtu": 1280,
-      "address": [
-        "172.16.0.2/32"
-      ],
-      "private_key": "2PlLHLKdZJilwavokZvvhvya57km3BVPt1XmaPngmk8=",
-      "peers": [
-        {
-          "address": "162.159.195.6",
-          "port": 908,
-          "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
-          "allowed_ips": [
-            "0.0.0.0/0",
-            "::/0"
-          ],
-          "persistent_keepalive_interval": 5,
-          "reserved": [
-            22,
-            217,
-            241
-          ]
-        }
-      ],
-      "tag": "CA-17"
-    },
-    {
-      "type": "wireguard",
-      "system": false,
-      "mtu": 1280,
-      "address": [
-        "172.16.0.2/32"
-      ],
-      "private_key": "aJejjXYyndaykhN/RV9cS30ZejAEMgS9k43hGOX46H0=",
-      "peers": [
-        {
-          "address": "162.159.192.6",
-          "port": 4500,
-          "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
-          "allowed_ips": [
-            "0.0.0.0/0",
-            "::/0"
-          ],
-          "persistent_keepalive_interval": 5,
-          "reserved": [
-            209,
-            53,
-            43
-          ]
-        }
-      ],
-      "tag": "CA-18"
-    },
-    {
-      "type": "wireguard",
-      "system": false,
-      "mtu": 1280,
-      "address": [
-        "172.16.0.2/32"
-      ],
-      "private_key": "iDYdECrrhDg0fpY088hlSFzYG5GccVnI9D9J+vQzoWc=",
-      "peers": [
-        {
-          "address": "162.159.192.7",
-          "port": 500,
-          "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
-          "allowed_ips": [
-            "0.0.0.0/0",
-            "::/0"
-          ],
-          "persistent_keepalive_interval": 5,
-          "reserved": [
-            239,
-            143,
+            24,
+            191,
             98
           ]
         }
       ],
-      "tag": "US-11"
-    },
-    {
-      "type": "wireguard",
-      "system": false,
-      "mtu": 1280,
-      "address": [
-        "172.16.0.2/32"
-      ],
-      "private_key": "WIRsMNck/qtJvxFmfghsZUKfoNN+ThC9J+3MEXDOy1o=",
-      "peers": [
-        {
-          "address": "162.159.195.13",
-          "port": 500,
-          "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
-          "allowed_ips": [
-            "0.0.0.0/0",
-            "::/0"
-          ],
-          "persistent_keepalive_interval": 5,
-          "reserved": [
-            230,
-            145,
-            133
-          ]
-        }
-      ],
-      "tag": "US-12"
+      "tag": "CA-02"
     },
     {
       "type": "wireguard",
@@ -1623,7 +817,7 @@
           ]
         }
       ],
-      "tag": "CA-19"
+      "tag": "CA-03"
     },
     {
       "type": "wireguard",
@@ -1632,307 +826,10 @@
       "address": [
         "172.16.0.2/32"
       ],
-      "private_key": "SILktQSyE5hqI5iemkNMFCFpIAwYLz2B33ZLWzrp0Xc=",
-      "peers": [
-        {
-          "address": "162.159.195.11",
-          "port": 500,
-          "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
-          "allowed_ips": [
-            "0.0.0.0/0",
-            "::/0"
-          ],
-          "persistent_keepalive_interval": 5,
-          "reserved": [
-            175,
-            183,
-            222
-          ]
-        }
-      ],
-      "tag": "US-13"
-    },
-    {
-      "type": "wireguard",
-      "system": false,
-      "mtu": 1280,
-      "address": [
-        "172.16.0.2/32"
-      ],
-      "private_key": "mCwBW4zsy6t70K0Hdy8g2j40b2JeQOi2H1xKk8u28m4=",
-      "peers": [
-        {
-          "address": "162.159.192.14",
-          "port": 500,
-          "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
-          "allowed_ips": [
-            "0.0.0.0/0",
-            "::/0"
-          ],
-          "persistent_keepalive_interval": 5,
-          "reserved": [
-            101,
-            97,
-            198
-          ]
-        }
-      ],
-      "tag": "US-14"
-    },
-    {
-      "type": "wireguard",
-      "system": false,
-      "mtu": 1280,
-      "address": [
-        "172.16.0.2/32"
-      ],
-      "private_key": "0ECha8S3dwBG/D31scmB+xlA9ruYBngvMflx3AEKo28=",
-      "peers": [
-        {
-          "address": "162.159.192.16",
-          "port": 500,
-          "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
-          "allowed_ips": [
-            "0.0.0.0/0",
-            "::/0"
-          ],
-          "persistent_keepalive_interval": 5,
-          "reserved": [
-            219,
-            195,
-            193
-          ]
-        }
-      ],
-      "tag": "US-15"
-    },
-    {
-      "type": "wireguard",
-      "system": false,
-      "mtu": 1280,
-      "address": [
-        "172.16.0.2/32"
-      ],
-      "private_key": "oD+kV99vAXO0WuMobhUOaOxAIDlhOeF3GYeV2K/E/FM=",
-      "peers": [
-        {
-          "address": "162.159.195.2",
-          "port": 942,
-          "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
-          "allowed_ips": [
-            "0.0.0.0/0",
-            "::/0"
-          ],
-          "persistent_keepalive_interval": 5,
-          "reserved": [
-            41,
-            247,
-            50
-          ]
-        }
-      ],
-      "tag": "US-16"
-    },
-    {
-      "type": "wireguard",
-      "system": false,
-      "mtu": 1280,
-      "address": [
-        "172.16.0.2/32"
-      ],
-      "private_key": "IExJOArRLu9clV3dG52GMwn2suQqoJmliw803195oFI=",
-      "peers": [
-        {
-          "address": "162.159.195.16",
-          "port": 2408,
-          "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
-          "allowed_ips": [
-            "0.0.0.0/0",
-            "::/0"
-          ],
-          "persistent_keepalive_interval": 5,
-          "reserved": [
-            206,
-            75,
-            223
-          ]
-        }
-      ],
-      "tag": "US-17"
-    },
-    {
-      "type": "wireguard",
-      "system": false,
-      "mtu": 1280,
-      "address": [
-        "172.16.0.2/32"
-      ],
-      "private_key": "qDqZgJFCsEEKxal8lZ7K8qeuC/RIw/OGpP4OzClQxnM=",
-      "peers": [
-        {
-          "address": "162.159.192.8",
-          "port": 942,
-          "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
-          "allowed_ips": [
-            "0.0.0.0/0",
-            "::/0"
-          ],
-          "persistent_keepalive_interval": 5,
-          "reserved": [
-            171,
-            55,
-            151
-          ]
-        }
-      ],
-      "tag": "CA-20"
-    },
-    {
-      "type": "wireguard",
-      "system": false,
-      "mtu": 1280,
-      "address": [
-        "172.16.0.2/32"
-      ],
-      "private_key": "0P5xcthtoZ1HaTD1gewOsc5OLscnSHLhtwk9pAeyMUg=",
-      "peers": [
-        {
-          "address": "162.159.195.7",
-          "port": 500,
-          "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
-          "allowed_ips": [
-            "0.0.0.0/0",
-            "::/0"
-          ],
-          "persistent_keepalive_interval": 5,
-          "reserved": [
-            10,
-            129,
-            159
-          ]
-        }
-      ],
-      "tag": "US-18"
-    },
-    {
-      "type": "wireguard",
-      "system": false,
-      "mtu": 1280,
-      "address": [
-        "172.16.0.2/32"
-      ],
-      "private_key": "oLvirXew2X2GNVsqRH3UvsuHM0Z1D+HAqN3maNziR3k=",
-      "peers": [
-        {
-          "address": "162.159.192.16",
-          "port": 2408,
-          "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
-          "allowed_ips": [
-            "0.0.0.0/0",
-            "::/0"
-          ],
-          "persistent_keepalive_interval": 5,
-          "reserved": [
-            241,
-            64,
-            177
-          ]
-        }
-      ],
-      "tag": "US-19"
-    },
-    {
-      "type": "wireguard",
-      "system": false,
-      "mtu": 1280,
-      "address": [
-        "172.16.0.2/32"
-      ],
-      "private_key": "GPFkRWsvvSQYNNm8Sp3yWuzgEQ06d21JNIx9D4gZ+24=",
-      "peers": [
-        {
-          "address": "162.159.195.18",
-          "port": 4500,
-          "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
-          "allowed_ips": [
-            "0.0.0.0/0",
-            "::/0"
-          ],
-          "persistent_keepalive_interval": 5,
-          "reserved": [
-            227,
-            228,
-            209
-          ]
-        }
-      ],
-      "tag": "US-20"
-    },
-    {
-      "type": "wireguard",
-      "system": false,
-      "mtu": 1280,
-      "address": [
-        "172.16.0.2/32"
-      ],
-      "private_key": "+IqTZiAvtU1j37YE7IFHH0mkgLIf7vmvXD5R1cz1pW4=",
-      "peers": [
-        {
-          "address": "162.159.192.5",
-          "port": 2408,
-          "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
-          "allowed_ips": [
-            "0.0.0.0/0",
-            "::/0"
-          ],
-          "persistent_keepalive_interval": 5,
-          "reserved": [
-            170,
-            2,
-            29
-          ]
-        }
-      ],
-      "tag": "CA-21"
-    },
-    {
-      "type": "wireguard",
-      "system": false,
-      "mtu": 1280,
-      "address": [
-        "172.16.0.2/32"
-      ],
-      "private_key": "AGytmMh4cjuMXW5X6u79/3rhoc/8mrsGIfK0qBx9fHM=",
+      "private_key": "2PlLHLKdZJilwavokZvvhvya57km3BVPt1XmaPngmk8=",
       "peers": [
         {
           "address": "162.159.195.6",
-          "port": 4500,
-          "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
-          "allowed_ips": [
-            "0.0.0.0/0",
-            "::/0"
-          ],
-          "persistent_keepalive_interval": 5,
-          "reserved": [
-            167,
-            245,
-            29
-          ]
-        }
-      ],
-      "tag": "CA-22"
-    },
-    {
-      "type": "wireguard",
-      "system": false,
-      "mtu": 1280,
-      "address": [
-        "172.16.0.2/32"
-      ],
-      "private_key": "GLQN+7tr7KOghU1v4tBhIyBwLwRzJy2C0qQ+BwxfAG0=",
-      "peers": [
-        {
-          "address": "162.159.195.8",
           "port": 908,
           "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
           "allowed_ips": [
@@ -1941,13 +838,13 @@
           ],
           "persistent_keepalive_interval": 5,
           "reserved": [
-            213,
-            65,
-            234
+            22,
+            217,
+            241
           ]
         }
       ],
-      "tag": "CA-23"
+      "tag": "CA-04"
     },
     {
       "type": "wireguard",
@@ -1956,11 +853,11 @@
       "address": [
         "172.16.0.2/32"
       ],
-      "private_key": "SDt4RfvHVp+NVwzbkNGZV5+x/41ZY4EEsswRTFXi614=",
+      "private_key": "sHxo44a0yJaw4EyxWnNkX/3iAoMiAaXRB1eR/nZC43o=",
       "peers": [
         {
-          "address": "162.159.195.18",
-          "port": 500,
+          "address": "162.159.192.17",
+          "port": 908,
           "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
           "allowed_ips": [
             "0.0.0.0/0",
@@ -1968,13 +865,94 @@
           ],
           "persistent_keepalive_interval": 5,
           "reserved": [
-            11,
-            210,
-            235
+            129,
+            208,
+            126
           ]
         }
       ],
-      "tag": "US-21"
+      "tag": "US-05"
+    },
+    {
+      "type": "wireguard",
+      "system": false,
+      "mtu": 1280,
+      "address": [
+        "172.16.0.2/32"
+      ],
+      "private_key": "aNWalVDCc2pZsK4Y6e0xgK46sCMhW0KMo21fc6qhiEE=",
+      "peers": [
+        {
+          "address": "162.159.192.9",
+          "port": 4500,
+          "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
+          "allowed_ips": [
+            "0.0.0.0/0",
+            "::/0"
+          ],
+          "persistent_keepalive_interval": 5,
+          "reserved": [
+            132,
+            176,
+            92
+          ]
+        }
+      ],
+      "tag": "US-06"
+    },
+    {
+      "type": "wireguard",
+      "system": false,
+      "mtu": 1280,
+      "address": [
+        "172.16.0.2/32"
+      ],
+      "private_key": "SIi+aHWubougt5XNYszxjGo54E4MzRop/XtEIfkVrlg=",
+      "peers": [
+        {
+          "address": "162.159.195.18",
+          "port": 942,
+          "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
+          "allowed_ips": [
+            "0.0.0.0/0",
+            "::/0"
+          ],
+          "persistent_keepalive_interval": 5,
+          "reserved": [
+            210,
+            161,
+            187
+          ]
+        }
+      ],
+      "tag": "US-07"
+    },
+    {
+      "type": "wireguard",
+      "system": false,
+      "mtu": 1280,
+      "address": [
+        "172.16.0.2/32"
+      ],
+      "private_key": "YC3ocIluabaeK882d8OhCkvd5YQScv/2CcV/OZzEmEs=",
+      "peers": [
+        {
+          "address": "162.159.192.9",
+          "port": 942,
+          "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
+          "allowed_ips": [
+            "0.0.0.0/0",
+            "::/0"
+          ],
+          "persistent_keepalive_interval": 5,
+          "reserved": [
+            130,
+            135,
+            147
+          ]
+        }
+      ],
+      "tag": "US-09"
     },
     {
       "type": "wireguard",
@@ -2001,546 +979,7 @@
           ]
         }
       ],
-      "tag": "US-22"
-    },
-    {
-      "type": "wireguard",
-      "system": false,
-      "mtu": 1280,
-      "address": [
-        "172.16.0.2/32"
-      ],
-      "private_key": "ACJvkBCYr5ojqSAjs49Nt6PQB/K+eusSIHoUJHA6Xms=",
-      "peers": [
-        {
-          "address": "162.159.192.18",
-          "port": 2408,
-          "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
-          "allowed_ips": [
-            "0.0.0.0/0",
-            "::/0"
-          ],
-          "persistent_keepalive_interval": 5,
-          "reserved": [
-            87,
-            234,
-            167
-          ]
-        }
-      ],
-      "tag": "US-23"
-    },
-    {
-      "type": "wireguard",
-      "system": false,
-      "mtu": 1280,
-      "address": [
-        "172.16.0.2/32"
-      ],
-      "private_key": "CPb+qDJRID8rTlIOKewJNxsnCSyv5GdFzXTwb1nLIkQ=",
-      "peers": [
-        {
-          "address": "162.159.195.2",
-          "port": 942,
-          "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
-          "allowed_ips": [
-            "0.0.0.0/0",
-            "::/0"
-          ],
-          "persistent_keepalive_interval": 5,
-          "reserved": [
-            159,
-            114,
-            61
-          ]
-        }
-      ],
-      "tag": "US-24"
-    },
-    {
-      "type": "wireguard",
-      "system": false,
-      "mtu": 1280,
-      "address": [
-        "172.16.0.2/32"
-      ],
-      "private_key": "iGUS/Ixm5sKcIA3NZToN+4WNLHTRDOUpTcS3dcw2PEc=",
-      "peers": [
-        {
-          "address": "162.159.195.14",
-          "port": 2408,
-          "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
-          "allowed_ips": [
-            "0.0.0.0/0",
-            "::/0"
-          ],
-          "persistent_keepalive_interval": 5,
-          "reserved": [
-            31,
-            139,
-            88
-          ]
-        }
-      ],
-      "tag": "US-25"
-    },
-    {
-      "type": "wireguard",
-      "system": false,
-      "mtu": 1280,
-      "address": [
-        "172.16.0.2/32"
-      ],
-      "private_key": "SHzEgUKSzKi5josIOHhpXZibpFCkJdHNZ8Rnm9Bn408=",
-      "peers": [
-        {
-          "address": "162.159.195.5",
-          "port": 908,
-          "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
-          "allowed_ips": [
-            "0.0.0.0/0",
-            "::/0"
-          ],
-          "persistent_keepalive_interval": 5,
-          "reserved": [
-            103,
-            103,
-            244
-          ]
-        }
-      ],
-      "tag": "CA-24"
-    },
-    {
-      "type": "wireguard",
-      "system": false,
-      "mtu": 1280,
-      "address": [
-        "172.16.0.2/32"
-      ],
-      "private_key": "UOhU5hFjY1mQGYDa19exzp/W1n2hcpPUO7zVv/bng20=",
-      "peers": [
-        {
-          "address": "162.159.195.17",
-          "port": 942,
-          "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
-          "allowed_ips": [
-            "0.0.0.0/0",
-            "::/0"
-          ],
-          "persistent_keepalive_interval": 5,
-          "reserved": [
-            158,
-            88,
-            195
-          ]
-        }
-      ],
-      "tag": "US-26"
-    },
-    {
-      "type": "wireguard",
-      "system": false,
-      "mtu": 1280,
-      "address": [
-        "172.16.0.2/32"
-      ],
-      "private_key": "WNrbWz4WwiawNuNLrfnvQ12YHYYUgmzi5pxpb+j7C2c=",
-      "peers": [
-        {
-          "address": "8.6.112.135",
-          "port": 8319,
-          "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
-          "allowed_ips": [
-            "0.0.0.0/0",
-            "::/0"
-          ],
-          "reserved": [
-            214,
-            88,
-            171
-          ]
-        }
-      ],
-      "tag": "US-29"
-    },
-    {
-      "type": "wireguard",
-      "system": false,
-      "mtu": 1280,
-      "address": [
-        "172.16.0.2/32"
-      ],
-      "private_key": "uAs36pL9Zfs/rhaap6Pp8jE5/6yoEg7TF03TUechokw=",
-      "peers": [
-        {
-          "address": "162.159.195.7",
-          "port": 942,
-          "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
-          "allowed_ips": [
-            "0.0.0.0/0",
-            "::/0"
-          ],
-          "persistent_keepalive_interval": 5,
-          "reserved": [
-            138,
-            109,
-            74
-          ]
-        }
-      ],
-      "tag": "US-32"
-    },
-    {
-      "type": "wireguard",
-      "system": false,
-      "mtu": 1280,
-      "address": [
-        "172.16.0.2/32"
-      ],
-      "private_key": "kCWvEghGm+xXsAbeScqgAO/VuTiXTLD/qk8A0TfE4mM=",
-      "peers": [
-        {
-          "address": "162.159.195.11",
-          "port": 908,
-          "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
-          "allowed_ips": [
-            "0.0.0.0/0",
-            "::/0"
-          ],
-          "persistent_keepalive_interval": 5,
-          "reserved": [
-            155,
-            106,
-            117
-          ]
-        }
-      ],
-      "tag": "US-33"
-    },
-    {
-      "type": "wireguard",
-      "system": false,
-      "mtu": 1280,
-      "address": [
-        "172.16.0.2/32"
-      ],
-      "private_key": "MOu/ikJC0V1O+k/IKIiidztLz3/joS6AFG6Z/UiGgFM=",
-      "peers": [
-        {
-          "address": "162.159.192.5",
-          "port": 908,
-          "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
-          "allowed_ips": [
-            "0.0.0.0/0",
-            "::/0"
-          ],
-          "persistent_keepalive_interval": 5,
-          "reserved": [
-            157,
-            87,
-            132
-          ]
-        }
-      ],
-      "tag": "CA-25"
-    },
-    {
-      "type": "wireguard",
-      "system": false,
-      "mtu": 1280,
-      "address": [
-        "172.16.0.2/32"
-      ],
-      "private_key": "OFCARkoCF+GbB3DY7E9GGlehDsig7aahcYmpyBWYOnI=",
-      "peers": [
-        {
-          "address": "162.159.195.13",
-          "port": 942,
-          "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
-          "allowed_ips": [
-            "0.0.0.0/0",
-            "::/0"
-          ],
-          "persistent_keepalive_interval": 5,
-          "reserved": [
-            143,
-            150,
-            157
-          ]
-        }
-      ],
-      "tag": "US-34"
-    },
-    {
-      "type": "wireguard",
-      "system": false,
-      "mtu": 1280,
-      "address": [
-        "172.16.0.2/32"
-      ],
-      "private_key": "0I6o4hML1HhwM96Yq8V7bUZ9VM6Br/9YyM8NOQxs/lk=",
-      "peers": [
-        {
-          "address": "162.159.192.8",
-          "port": 500,
-          "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
-          "allowed_ips": [
-            "0.0.0.0/0",
-            "::/0"
-          ],
-          "persistent_keepalive_interval": 5,
-          "reserved": [
-            11,
-            217,
-            77
-          ]
-        }
-      ],
-      "tag": "CA-26"
-    },
-    {
-      "type": "wireguard",
-      "system": false,
-      "mtu": 1280,
-      "address": [
-        "172.16.0.2/32"
-      ],
-      "private_key": "kI9arfJGLtvFcwkwfsYJld7hAuILEPVunX0OEojY1EM=",
-      "peers": [
-        {
-          "address": "162.159.192.11",
-          "port": 2408,
-          "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
-          "allowed_ips": [
-            "0.0.0.0/0",
-            "::/0"
-          ],
-          "persistent_keepalive_interval": 5,
-          "reserved": [
-            108,
-            225,
-            8
-          ]
-        }
-      ],
-      "tag": "CA-27"
-    },
-    {
-      "type": "wireguard",
-      "system": false,
-      "mtu": 1280,
-      "address": [
-        "172.16.0.2/32"
-      ],
-      "private_key": "ePkGBf0r2btcDi8+JvDZtVVzxBi4YxHdjzTaUQvZDWA=",
-      "peers": [
-        {
-          "address": "162.159.192.9",
-          "port": 942,
-          "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
-          "allowed_ips": [
-            "0.0.0.0/0",
-            "::/0"
-          ],
-          "persistent_keepalive_interval": 5,
-          "reserved": [
-            58,
-            167,
-            154
-          ]
-        }
-      ],
-      "tag": "US-37"
-    },
-    {
-      "type": "wireguard",
-      "system": false,
-      "mtu": 1280,
-      "address": [
-        "172.16.0.2/32"
-      ],
-      "private_key": "oEsO5+YRMj/MUYL4Kb26Wld7S6fV6VewCNi0Cy5+skc=",
-      "peers": [
-        {
-          "address": "162.159.195.2",
-          "port": 500,
-          "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
-          "allowed_ips": [
-            "0.0.0.0/0",
-            "::/0"
-          ],
-          "persistent_keepalive_interval": 5,
-          "reserved": [
-            136,
-            117,
-            184
-          ]
-        }
-      ],
-      "tag": "US-39"
-    },
-    {
-      "type": "wireguard",
-      "system": false,
-      "mtu": 1280,
-      "address": [
-        "172.16.0.2/32"
-      ],
-      "private_key": "oP8UXMJS3XRSFkQ2RlaejsAuc3AodxWSEsKPF6mKjks=",
-      "peers": [
-        {
-          "address": "162.159.192.8",
-          "port": 4500,
-          "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
-          "allowed_ips": [
-            "0.0.0.0/0",
-            "::/0"
-          ],
-          "persistent_keepalive_interval": 5,
-          "reserved": [
-            51,
-            47,
-            7
-          ]
-        }
-      ],
-      "tag": "CA-28"
-    },
-    {
-      "type": "wireguard",
-      "system": false,
-      "mtu": 1280,
-      "address": [
-        "172.16.0.2/32"
-      ],
-      "private_key": "KG9yvHm9RoluLhMXGi56cayM9X8IS47xHmeVyhtveVI=",
-      "peers": [
-        {
-          "address": "162.159.192.2",
-          "port": 908,
-          "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
-          "allowed_ips": [
-            "0.0.0.0/0",
-            "::/0"
-          ],
-          "persistent_keepalive_interval": 5,
-          "reserved": [
-            102,
-            134,
-            209
-          ]
-        }
-      ],
-      "tag": "CA-29"
-    },
-    {
-      "type": "wireguard",
-      "system": false,
-      "mtu": 1280,
-      "address": [
-        "172.16.0.2/32"
-      ],
-      "private_key": "2G41EwZEv2m/3LuIh2IkL/whlfh4JchE6BBFKgvdHls=",
-      "peers": [
-        {
-          "address": "162.159.195.6",
-          "port": 908,
-          "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
-          "allowed_ips": [
-            "0.0.0.0/0",
-            "::/0"
-          ],
-          "persistent_keepalive_interval": 5,
-          "reserved": [
-            119,
-            106,
-            98
-          ]
-        }
-      ],
-      "tag": "CA-30"
-    },
-    {
-      "type": "wireguard",
-      "system": false,
-      "mtu": 1280,
-      "address": [
-        "172.16.0.2/32"
-      ],
-      "private_key": "gILT74zapV4yvbZj9QbHEfyo6ERpedwmFgjNmaNauWY=",
-      "peers": [
-        {
-          "address": "162.159.195.18",
-          "port": 908,
-          "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
-          "allowed_ips": [
-            "0.0.0.0/0",
-            "::/0"
-          ],
-          "persistent_keepalive_interval": 5,
-          "reserved": [
-            198,
-            22,
-            110
-          ]
-        }
-      ],
-      "tag": "US-40"
-    },
-    {
-      "type": "wireguard",
-      "system": false,
-      "mtu": 1280,
-      "address": [
-        "172.16.0.2/32"
-      ],
-      "private_key": "CJXdewXC3nGq4m7pLyh9iaKd1PUf3bvZz+3erBvkfFk=",
-      "peers": [
-        {
-          "address": "162.159.195.14",
-          "port": 942,
-          "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
-          "allowed_ips": [
-            "0.0.0.0/0",
-            "::/0"
-          ],
-          "persistent_keepalive_interval": 5,
-          "reserved": [
-            226,
-            38,
-            50
-          ]
-        }
-      ],
-      "tag": "US-41"
-    },
-    {
-      "type": "wireguard",
-      "system": false,
-      "mtu": 1280,
-      "address": [
-        "172.16.0.2/32"
-      ],
-      "private_key": "AG0BpPD0N8elRKC4DmRU9li3dlA+ZJIhdhUAO6Vdr0I=",
-      "peers": [
-        {
-          "address": "162.159.192.6",
-          "port": 942,
-          "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
-          "allowed_ips": [
-            "0.0.0.0/0",
-            "::/0"
-          ],
-          "persistent_keepalive_interval": 5,
-          "reserved": [
-            168,
-            220,
-            0
-          ]
-        }
-      ],
-      "tag": "CA-31"
+      "tag": "US-10"
     }
   ],
   "route": {
