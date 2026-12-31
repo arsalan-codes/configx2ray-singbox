@@ -17,6 +17,16 @@
     "subscription": "arsalanConfs.txt",
     "links": "links.txt"
   },
+  "duru": {
+    "enabled": true,
+    "file": "duruConfs.json",
+    "metaFile": "duruConfs.meta.json",
+    "linksFile": "duruConfs.txt",
+    "maxNodes": 40,
+    "maxPerCountry": 4,
+    "minMbps": 0.4,
+    "tagPrefix": "Duru"
+  },
   "naming": {
     "scheme": "country-index",
     "prefix": "arsalanConfs",

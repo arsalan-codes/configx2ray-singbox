@@ -132,3 +132,10 @@ test("reality without an explicit fingerprint falls back to chrome uTLS", () => 
   const { outbound } = linkToSingboxOutbound(link);
   assert.deepEqual(outbound.tls.utls, { enabled: true, fingerprint: "chrome" });
 });
+
+test("shadowsocks legacy method rejected by sing-box is skipped", () => {
+  const body = Buffer.from("chacha20-poly1305:pw@198.51.100.6:8389", "utf8").toString("base64");
+  assert.throws(() => linkToSingboxOutbound(`ss://${body}#legacy`), /unsupported shadowsocks method: chacha20-poly1305/);
+  const ok = Buffer.from("2022-blake3-chacha20-poly1305:cw==@198.51.100.6:8389", "utf8").toString("base64");
+  assert.equal(linkToSingboxOutbound(`ss://${ok}#ss2022`).outbound.method, "2022-blake3-chacha20-poly1305");
+});

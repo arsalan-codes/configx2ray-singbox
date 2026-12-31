@@ -1,0 +1,71 @@
+{
+  "outbounds": [
+    {
+      "type": "vless",
+      "server": "3.97.54.16",
+      "server_port": 443,
+      "uuid": "f08dd7d5-13d4-4bfa-9796-248feb4d1796",
+      "tls": {
+        "enabled": true,
+        "server_name": "aws21-d83b.ir-learn.com",
+        "alpn": [
+          "http/1.1"
+        ],
+        "utls": {
+          "enabled": true,
+          "fingerprint": "chrome"
+        }
+      },
+      "transport": {
+        "type": "ws",
+        "path": "/Cpanel/Api/Logs/key=42hmzzz2v1kyfm8bfyhl8vmo8g4969y3upt3qkqvxzbv7lots91lap980apo24b2"
+      },
+      "tag": "Duru-CA-01"
+    },
+    {
+      "type": "shadowsocks",
+      "server": "15.204.109.149",
+      "server_port": 19999,
+      "method": "aes-256-gcm",
+      "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=",
+      "tag": "Duru-US-01"
+    },
+    {
+      "type": "shadowsocks",
+      "server": "91.134.35.106",
+      "server_port": 19999,
+      "method": "aes-256-gcm",
+      "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=",
+      "tag": "Duru-FR-01"
+    },
+    {
+      "type": "vless",
+      "server": "31.56.214.236",
+      "server_port": 443,
+      "uuid": "0139a115-6885-4a78-85f4-cca41306b416",
+      "tls": {
+        "enabled": true,
+        "server_name": "de.autoparts244.net",
+        "utls": {
+          "enabled": true,
+          "fingerprint": "firefox"
+        },
+        "reality": {
+          "enabled": true,
+          "public_key": "TDYUzMjtAUkbHkTYQr2hBZ9CBrf2hRhRmkC1mDNlWQg",
+          "short_id": "e6ca1c6d68a99ce6"
+        }
+      },
+      "flow": "xtls-rprx-vision",
+      "tag": "Duru-DE-02"
+    },
+    {
+      "type": "shadowsocks",
+      "server": "57.129.138.142",
+      "server_port": 8080,
+      "method": "chacha20-ietf-poly1305",
+      "password": "3trhawxytex6gj93",
+      "tag": "Duru-GB-01"
+    }
+  ]
+}

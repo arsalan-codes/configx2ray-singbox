@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T03:27:20.915Z",
+  "generatedAt": "2026-12-31T22:26:33.030Z",
   "channel": "https://t.me/ConfigX2ray",
   "channels": [
     "ConfigX2ray",
@@ -11,74 +11,63 @@
     "order": "quality",
     "customNames": 0
   },
-  "totalOutbounds": 145,
-  "totalEndpoints": 48,
+  "totalOutbounds": 6,
+  "totalEndpoints": 0,
   "byProtocol": {
-    "vless": 25,
-    "shadowsocks": 62,
-    "vmess": 10,
-    "wireguard": 48
+    "vless": 3,
+    "shadowsocks": 3
   },
   "byCountry": {
-    "CA": 26,
-    "US": 43,
-    "IE": 10,
-    "FR": 4,
-    "EE": 1,
-    "NL": 8,
-    "GB": 14,
-    "DE": 14,
-    "CH": 7,
-    "MD": 1,
-    "TM": 1,
-    "LU": 1,
-    "KR": 1,
-    "IT": 1,
-    "SE": 3,
-    "FI": 2,
-    "CZ": 1,
-    "RO": 1,
-    "UA": 2,
-    "PT": 2,
-    "RU": 1,
-    "AT": 1
+    "CA": 1,
+    "DE": 2,
+    "US": 1,
+    "FR": 1,
+    "GB": 1
   },
   "bySource": {
-    "unattributed": 27,
-    "freewireguard": 39,
-    "ConfigX2ray": 79
+    "ConfigX2ray": 3,
+    "unattributed": 3
   },
-  "geminiGroup": 143,
-  "fastGroup": 64,
+  "geminiGroup": 6,
+  "fastGroup": 0,
   "fastFloorMbps": 3,
-  "autoGroup": 143,
-  "skipped": 36,
+  "autoGroup": 6,
+  "skipped": 35,
   "skippedReasons": {
-    "vless post-quantum encryption is not supported by sing-box": 19,
-    "unsupported transport: xhttp": 17
+    "vless post-quantum encryption is not supported by sing-box": 14,
+    "reality link without public key (pbk)": 1,
+    "unsupported shadowsocks method: chacha20-poly1305": 1,
+    "unsupported transport: xhttp": 19
   },
-  "unreachable": 86,
-  "realDelayFailed": 73,
-  "duplicates": 52,
-  "tooSlow": 8,
-  "probedAlive": 206,
-  "probedDead": 86,
-  "realDelayPassed": 205,
-  "verifiedTunnels": 143,
-  "medianJitterMs": 11,
-  "realDelayFailedTotal": 74,
-  "speedMeasured": 145,
-  "speedMedianMbps": 3.18,
-  "oldestEntry": "2026-12-29T08:04:10.502Z",
-  "newestEntry": "2026-12-30T03:25:32.088Z",
+  "unreachable": 61,
+  "realDelayFailed": 256,
+  "duplicates": 0,
+  "tooSlow": 42,
+  "probedAlive": 269,
+  "probedDead": 61,
+  "realDelayPassed": 48,
+  "verifiedTunnels": 6,
+  "medianJitterMs": 1509,
+  "realDelayFailedTotal": 256,
+  "speedMeasured": 6,
+  "speedMedianMbps": 0.94,
+  "oldestEntry": "2026-12-29T22:40:06.862Z",
+  "newestEntry": "2026-12-31T22:21:20.268Z",
   "files": {
     "singbox": "arsalanConfs.json",
     "subscription": "arsalanConfs.txt",
     "links": "links.txt"
   },
+  "duru": {
+    "count": 5,
+    "outbounds": 5,
+    "endpoints": 0,
+    "url": "https://raw.githubusercontent.com/arsalan-codes/configx2ray-singbox/main/dist/duruConfs.json"
+  },
   "urls": {
     "singbox": "https://raw.githubusercontent.com/arsalan-codes/configx2ray-singbox/main/dist/arsalanConfs.json",
     "subscription": "https://raw.githubusercontent.com/arsalan-codes/configx2ray-singbox/main/dist/arsalanConfs.txt",
-    "links": "https://raw.githubusercontent.com/arsalan-codes/configx2ray-singbox/main/dist/links.txt"
+    "links": "https://raw.githubusercontent.com/arsalan-codes/configx2ray-singbox/main/dist/links.txt",
+    "duru": "https://raw.githubusercontent.com/arsalan-codes/configx2ray-singbox/main/dist/duruConfs.json"
   }
 }

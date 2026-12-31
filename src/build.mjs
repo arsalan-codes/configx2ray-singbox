@@ -531,6 +531,151 @@ function loadNameOverrides(config) {
   }
 }
 
+const DURU_UNSAFE_KEYS = [
+  "file",
+  "pathfile",
+  "plugin",
+  "certificate",
+  "keylog",
+  "detour",
+  "proxysettings",
+  "sockopt",
+  "dialerproxy",
+  "routingmark",
+  "bindinterface",
+  "resolver",
+  "sendthrough",
+  "dialeroptions",
+  "downloadsettings",
+  "echconfigpath",
+  "privatekey",
+  "realitykey",
+  "brutal",
+  "packetaddr",
+  "fragment",
+  "addressresolver",
+  "interface",
+  "reuseaddr",
+  "tlsfragment",
+];
+const DURU_TYPES = ["vless", "vmess", "trojan", "shadowsocks", "socks", "http", "wireguard"];
+const DURU_DEFAULTS = {
+  enabled: true,
+  file: "duruConfs.json",
+  metaFile: "duruConfs.meta.json",
+  linksFile: "duruConfs.txt",
+  maxNodes: 40,
+  maxPerCountry: 4,
+  minMbps: 0.4,
+  tagPrefix: "Duru",
+};
+
+/**
+ * Mirrors Duru VPN's import sanitizer (src/engine/proxy/import.rs safe_inner):
+ * subscriptions with path/plugin/detour fields or `insecure: true` are rejected
+ * per node, so the dedicated Duru feed must only contain nodes that pass.
+ */
+export function isDuruSafe(value, wireguard = false) {
+  if (Array.isArray(value)) return value.every((item) => isDuruSafe(item, wireguard));
+  if (value && typeof value === "object") {
+    for (const [key, nested] of Object.entries(value)) {
+      const normalized = key.toLowerCase().replace(/[-_]/g, "");
+      if (DURU_UNSAFE_KEYS.some((unsafe) => normalized.includes(unsafe) && !(wireguard && unsafe === "privatekey"))) {
+        return false;
+      }
+      if (normalized.includes("insecure") && nested !== false) return false;
+      if (!isDuruSafe(nested, wireguard)) return false;
+    }
+  }
+  return true;
+}
+
+/**
+ * Curated, Duru-compatible subscription: only nodes whose real-delay and speed
+ * measurements are fresh (i.e. actually carried traffic in this run), safe for
+ * Duru's parser, outside domestic/sanctioned countries and capped per country.
+ */
+export function buildDuruSubscription(items, { config = {}, generatedAt = new Date().toISOString() } = {}) {
+  const options = { ...DURU_DEFAULTS, ...(config.duru ?? {}) };
+  if (options.enabled === false) return null;
+  const domestic = new Set(config.geo?.domesticCountries ?? []);
+  const blocked = new Set(config.geo?.blockedCountries ?? []);
+  const minMbps = options.minMbps ?? config.speed?.minMbps ?? 0;
+  const maxNodes = Math.max(1, options.maxNodes ?? 40);
+  const maxPerCountry = Math.max(1, options.maxPerCountry ?? 4);
+  const chosen = [];
+  const perCountry = new Map();
+
+  for (const item of items) {
+    if (chosen.length >= maxNodes) break;
+    const outbound = item.outbound;
+    if (!DURU_TYPES.includes(outbound?.type)) continue;
+    const entry = item.entry ?? {};
+    if (entry.alive === false) continue;
+    const delay = freshRealDelay(entry);
+    const speed = freshSpeed(entry);
+    // Only nodes that proved a real tunnel and a usable throughput right now.
+    if (typeof delay !== "number" || typeof speed !== "number" || speed < minMbps) continue;
+    const country = item.country ?? entry.country ?? "XX";
+    if (domestic.has(country) || blocked.has(country)) continue;
+    if (!isDuruSafe(outbound, outbound.type === "wireguard")) continue;
+    const count = perCountry.get(country) ?? 0;
+    if (count >= maxPerCountry) continue;
+    perCountry.set(country, count + 1);
+    chosen.push({ ...item, country });
+  }
+
+  const used = new Set();
+  const prefix = options.tagPrefix ? `${options.tagPrefix}-` : "";
+  const nodes = chosen.map((item, index) => {
+    const baseTag = String(item.outbound.tag ?? item.entry.key ?? `node-${index + 1}`);
+    let tag = `${prefix}${baseTag}`;
+    let suffix = 2;
+    while (used.has(tag)) tag = `${prefix}${baseTag}-${suffix++}`;
+    used.add(tag);
+    const outbound = { ...item.outbound, tag };
+    const isEndpoint = item.kind === "endpoint" || outbound.type === "wireguard";
+    const server = outbound.server ?? outbound.peers?.[0]?.address ?? outbound.peers?.[0]?.server ?? "";
+    const port = outbound.server_port ?? outbound.peers?.[0]?.port ?? null;
+    return {
+      kind: isEndpoint ? "endpoint" : "outbound",
+      outbound,
+      meta: {
+        tag,
+        protocol: outbound.type,
+        country: item.country,
+        server,
+        port,
+        link: item.entry.link,
+        realDelayMs: freshRealDelay(item.entry),
+        jitterMs: item.entry.realDelay?.jitterMs ?? null,
+        reliability: item.entry.realDelay?.reliability ?? null,
+        speedMbps: freshSpeed(item.entry),
+        testedAt: item.entry.realDelay?.at ?? null,
+        source: item.entry.source?.post || null,
+      },
+    };
+  });
+
+  const outboundNodes = nodes.filter((node) => node.kind !== "endpoint");
+  const endpointNodes = nodes.filter((node) => node.kind === "endpoint");
+  const ordered = [...outboundNodes, ...endpointNodes];
+  return {
+    file: options.file,
+    metaFile: options.metaFile,
+    linksFile: options.linksFile,
+    outbounds: outboundNodes.map((node) => node.outbound),
+    endpoints: endpointNodes.map((node) => node.outbound),
+    links: ordered.map((node) => node.meta.link).filter(Boolean),
+    meta: {
+      generatedAt,
+      profileName: options.tagPrefix ? `${options.tagPrefix}VPN` : "duru",
+      count: ordered.length,
+      nodes: ordered.map((node) => node.meta),
+    },
+  };
+}
+
 export function writeOutputs(config, entries) {
   const profileName = config.profileName || "proxy";
   const naming = { ...NAMING_DEFAULTS, ...(config.naming ?? {}) };
@@ -594,6 +739,10 @@ export function writeOutputs(config, entries) {
   const files = config.files;
   const generatedAt = new Date().toISOString();
   const subUrlBase = config.subUrlBase || "";
+  const duru = buildDuruSubscription(items, { config, generatedAt });
+  const duruUrl = subUrlBase && duru && duru.meta.count
+    ? `${subUrlBase}/${config.outputDir}/${duru.file}`
+    : null;
 
   const stats = {
     generatedAt,
@@ -628,11 +777,22 @@ export function writeOutputs(config, entries) {
     oldestEntry: entries.length ? entries[entries.length - 1].addedAt : null,
     newestEntry: entries.length ? entries[0].addedAt : null,
     files,
+    ...(duru
+      ? {
+          duru: {
+            count: duru.meta.count,
+            outbounds: duru.outbounds.length,
+            endpoints: duru.endpoints.length,
+            url: duruUrl,
+          },
+        }
+      : {}),
     urls: subUrlBase
       ? {
           singbox: `${subUrlBase}/${config.outputDir}/${files.singbox}`,
           subscription: `${subUrlBase}/${config.outputDir}/${files.subscription}`,
           links: `${subUrlBase}/${config.outputDir}/${files.links}`,
+          ...(duruUrl ? { duru: duruUrl } : {}),
         }
       : null,
   };
@@ -651,6 +811,19 @@ export function writeOutputs(config, entries) {
   }
   writeFileSync(join(config.outputPath, files.links), `${links.join("\n")}\n`, "utf8");
   writeFileSync(join(config.outputPath, "stats.json"), `${JSON.stringify(stats, null, 2)}\n`, "utf8");
+
+  if (duru && duru.meta.count) {
+    const duruProfile = {
+      outbounds: duru.outbounds,
+      ...(duru.endpoints.length ? { endpoints: duru.endpoints } : {}),
+    };
+    writeFileSync(join(config.outputPath, duru.file), `${JSON.stringify(duruProfile, null, 2)}\n`, "utf8");
+    writeFileSync(join(config.outputPath, duru.linksFile), `${encodeBase64(duru.links.join("\n"))}\n`, "utf8");
+    writeFileSync(join(config.outputPath, duru.metaFile), `${JSON.stringify(duru.meta, null, 2)}\n`, "utf8");
+    log.info(`Duru exclusive subscription: ${duru.meta.count} freshly tested node(s) -> ${duru.file}`);
+  } else if (duru) {
+    log.warn("no freshly tested Duru-compatible nodes; keeping previous Duru subscription files");
+  }
 
   if (skipped.length) {
     log.debug(`skipped ${skipped.length} links (${JSON.stringify(stats.skippedReasons)})`);

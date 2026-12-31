@@ -1,7 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { decodeEntities, extractShareLinks } from "../src/source.mjs";
-import { buildOutbounds, buildSingboxConfig, freshSpeed, validateSingboxConfig } from "../src/build.mjs";
+import {
+  buildDuruSubscription,
+  buildOutbounds,
+  buildSingboxConfig,
+  freshSpeed,
+  isDuruSafe,
+  validateSingboxConfig,
+} from "../src/build.mjs";
 import { applySpeed } from "../src/speed.mjs";
 import { linkKey, pruneStore } from "../src/store.mjs";
 
@@ -321,6 +328,85 @@ test("dns and route references point at real outbounds", () => {
   config.dns.servers[0].detour = undefined;
   config.route.final = "gone";
   assert.match(validateSingboxConfig(config).join("\n"), /route final: unknown outbound gone/);
+});
+
+test("isDuruSafe mirrors Duru's import sanitizer", () => {
+  assert.equal(isDuruSafe({ type: "vless", server: "a.com", tls: { enabled: true, insecure: false } }), true);
+  assert.equal(isDuruSafe({ type: "vless", server: "a.com", tls: { enabled: true, insecure: true } }), false);
+  assert.equal(isDuruSafe({ type: "shadowsocks", plugin: "obfs-local" }), false);
+  assert.equal(isDuruSafe({ type: "vless", detour: "other" }), false);
+  const wg = { type: "wireguard", private_key: "k", peers: [{ address: "1.2.3.4" }] };
+  assert.equal(isDuruSafe(wg, true), true);
+  assert.equal(isDuruSafe(wg, false), false);
+});
+
+test("buildDuruSubscription keeps only fresh, safe, allowed nodes with caps", () => {
+  const now = new Date().toISOString();
+  const measured = { realDelay: { ms: 180, at: now, jitterMs: 12, reliability: 1 }, speed: { mbps: 8, at: now } };
+  const base = { proto: "vless", addedAt: now, ...measured };
+  const entries = [
+    {
+      ...base,
+      key: "us-ok",
+      country: "US",
+      link: "vless://11111111-2222-3333-4444-555555555555@203.0.113.5:443?security=tls&sni=x.com#us",
+    },
+    {
+      ...base,
+      key: "de-ok",
+      proto: "ss",
+      country: "DE",
+      link: `ss://${Buffer.from("aes-256-gcm:pw").toString("base64")}@203.0.113.6:8388#de`,
+    },
+    {
+      ...base,
+      key: "de-insecure",
+      country: "DE",
+      link: "vless://11111111-2222-3333-4444-666666666666@203.0.113.7:443?security=tls&sni=x.com&allowInsecure=1#de2",
+    },
+    {
+      ...base,
+      key: "ir-blocked",
+      country: "IR",
+      link: "vless://11111111-2222-3333-4444-777777777777@203.0.113.8:443?security=tls&sni=x.com#ir",
+    },
+    {
+      ...base,
+      key: "us-no-speed",
+      country: "US",
+      link: "vless://11111111-2222-3333-4444-888888888888@203.0.113.9:443?security=tls&sni=x.com#slow",
+      speed: undefined,
+    },
+    {
+      ...base,
+      key: "us-ok2",
+      country: "US",
+      link: "vless://11111111-2222-3333-4444-999999999999@203.0.113.10:443?security=tls&sni=x.com#us2",
+    },
+  ];
+  const { items } = buildOutbounds(entries, { naming: { scheme: "country-index", order: "quality" } });
+  const duru = buildDuruSubscription(items, {
+    config: {
+      geo: { domesticCountries: ["IR"], blockedCountries: ["RU"] },
+      duru: { maxNodes: 4, maxPerCountry: 1, minMbps: 0.4, tagPrefix: "Duru" },
+    },
+  });
+  assert.equal(duru.meta.count, 2);
+  assert.equal(duru.outbounds.length, 2);
+  assert.equal(duru.endpoints.length, 0);
+  assert.ok(duru.outbounds.every((out) => out.tag.startsWith("Duru-")));
+  assert.deepEqual(new Set(duru.outbounds.map((out) => out.type)), new Set(["vless", "shadowsocks"]));
+  assert.ok(duru.outbounds.every((out) => isDuruSafe(out)));
+  assert.equal(duru.links.length, 2);
+  assert.ok(duru.meta.nodes.every((node) => typeof node.realDelayMs === "number" && node.source === null));
+
+  const stale = buildDuruSubscription(items, {
+    config: {
+      geo: { domesticCountries: ["IR"], blockedCountries: ["RU"] },
+      duru: { minMbps: 50 },
+    },
+  });
+  assert.equal(stale.meta.count, 0);
 });
 
 test("pruneStore drops stale entries and caps the list", () => {

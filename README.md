@@ -140,6 +140,9 @@ npm run update -- "--import=C:\Users\me\Downloads\NEW.npvt"
 | `dist/arsalanConfs.json` | **کانفیگ واحد sing-box** (نام پروفایل: `arsalanConfs`) — شامل `outbounds` و `endpoints` |
 | `dist/arsalanConfs.txt` | اشتراک عمومی Base64 از همان لینک‌های سالم |
 | `dist/links.txt` | لینک‌های خام و سالم |
+| `dist/duruConfs.json` | **اشتراک اختصاصی Duru VPN** — فقط نودهای تازه‌تست‌شده و سازگار با پارسر Duru (بدون گروه) |
+| `dist/duruConfs.txt` | همان نودهای Duru به‌صورت Base64 لینک |
+| `dist/duruConfs.meta.json` | متادیتای نودهای Duru (کشور، پروتکل، پینگ واقعی، سرعت، زمان تست) برای پست کانال |
 | `dist/stats.json` | آمار: تعداد سالم، تفکیک پروتکل و کشور، اندازهٔ گروه‌ها، آدرس اشتراک |
 | `data/configs.json` | لیست روزانهٔ کانفیگ‌ها + کشور و وضعیت زندهٔ هر سرور |
 | `data/geo-cache.json` | کش IP→کشور تا هر ساعت جست‌وجوی تکراری انجام نشود |
@@ -148,6 +151,16 @@ npm run update -- "--import=C:\Users\me\Downloads\NEW.npvt"
 سرعت پایین‌تر باشد، هم از `arsalanConfs.json` و هم از `links.txt` و `arsalanConfs.txt` حذف می‌شود. پس تعداد
 نودهای داخل کانفیگ و تعداد لینک‌های اشتراک همیشه یکی است.
 فایل‌های قدیمی `dist/singbox.json` و `dist/subscription.txt` هم به‌عنوان alias باقی می‌مانند.
+
+### اشتراک اختصاصی Duru VPN
+
+علاوه بر پروفایل عمومی، هر اجرا یک اشتراک جداگانه برای Duru VPN می‌سازد (`duru` در `config.json`):
+
+- فقط نودهایی انتخاب می‌شوند که **در همین اجرا** هم تست Real Delay و هم تست سرعت را با موفقیت گذرانده باشند (دادهٔ کهنه قبول نیست) و سرعتشان از `duru.minMbps` کمتر نباشد.
+- کشورهای داخلی/تحریم‌شده (`geo.domesticCountries` و `geo.blockedCountries`) حذف می‌شوند.
+- نودهایی که پارسر Duru آن‌ها را رد می‌کند (فیلدهایی مثل `plugin`، `detour`، `sockopt`، `fragment`، `interface`، `private_key` غیر وایرگارد، یا هر `insecure` غیر از `false`) کنار گذاشته می‌شوند.
+- حداکثر `duru.maxNodes` نود (پیش‌فرض ۴۰) با سقف `duru.maxPerCountry` نود برای هر کشور (پیش‌فرض ۴) انتخاب و نام‌ها با پیشوند `Duru-` بازنویسی می‌شوند.
+- اگر هیچ نود واجدی شرط نباشد، فایل‌های قبلی Duru دست‌نخورده می‌مانند تا اشتراک خالی نشود.
 
 ### گروه‌های داخل کانفیگ
 

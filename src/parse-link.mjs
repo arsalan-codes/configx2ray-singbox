@@ -2,6 +2,20 @@ import { decodeBase64, isTruthyFlag, safeDecodeUri } from "./util.mjs";
 
 export const SUPPORTED_PROTOCOLS = ["vless", "vmess", "trojan", "ss", "socks", "wireguard"];
 
+// Methods sing-box actually implements. Legacy names such as "chacha20-poly1305"
+// are emitted by some channels but rejected by sing-box check, which used to
+// break the whole update workflow once one such link entered the profile.
+export const SUPPORTED_SHADOWSOCKS_METHODS = [
+  "aes-128-gcm",
+  "aes-192-gcm",
+  "aes-256-gcm",
+  "chacha20-ietf-poly1305",
+  "xchacha20-ietf-poly1305",
+  "2022-blake3-aes-128-gcm",
+  "2022-blake3-aes-256-gcm",
+  "2022-blake3-chacha20-poly1305",
+];
+
 function parseHostPort(authority) {
   if (!authority) throw new Error("missing host");
   if (authority.startsWith("[")) {
@@ -237,6 +251,10 @@ function parseShadowsocks(api, rawLink) {
   }
 
   if (!method || !server) throw new Error("ss link is missing method/server");
+  method = method.trim().toLowerCase();
+  if (!SUPPORTED_SHADOWSOCKS_METHODS.includes(method)) {
+    throw new Error(`unsupported shadowsocks method: ${method}`);
+  }
   const outbound = { type: "shadowsocks", server, server_port: port, method, password };
 
   if (query) {

@@ -90,6 +90,7 @@ jobs:
                 "| --- | --- |",
                 `| profile | **${s.profileName}** |`,
                 `| working nodes | **${s.totalOutbounds}** (endpoints: ${s.totalEndpoints ?? 0}) |`,
+                `| Duru exclusive subscription | **${s.duru?.count ?? 0}** freshly tested nodes |`,
                 `| default group (auto) | ${s.autoGroup} |`,
                 `| fast group (>= ${s.fastFloorMbps ?? 3} Mbps) | ${s.fastGroup ?? 0} |`,
                 `| gemini group | ${s.geminiGroup} |`,
@@ -102,7 +103,7 @@ jobs:
                 `| real-delay passed | ${s.realDelayPassed ?? 0} |`,
                 `| generated | ${s.generatedAt} |`,
               ];
-              if (s.urls) lines.push("", "```", s.urls.singbox, s.urls.subscription, "```");
+              if (s.urls) lines.push("", "```", s.urls.singbox, s.urls.subscription, ...(s.urls.duru ? [s.urls.duru] : []), "```");
               console.log(lines.join("\n"));
             ' >> "$GITHUB_STEP_SUMMARY"
           fi

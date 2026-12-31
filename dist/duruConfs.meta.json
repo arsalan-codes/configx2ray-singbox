@@ -1,0 +1,77 @@
+{
+  "generatedAt": "2026-12-31T22:26:33.030Z",
+  "profileName": "DuruVPN",
+  "count": 5,
+  "nodes": [
+    {
+      "tag": "Duru-CA-01",
+      "protocol": "vless",
+      "country": "CA",
+      "server": "3.97.54.16",
+      "port": 443,
+      "link": "vless://f08dd7d5-13d4-4bfa-9796-248feb4d1796@3.97.54.16:443?encryption=none&type=ws&security=tls&path=%2FCpanel%2FApi%2FLogs%2Fkey%3D42hmzzz2v1kyfm8bfyhl8vmo8g4969y3upt3qkqvxzbv7lots91lap980apo24b2&sni=aws21-d83b.ir-learn.com&alpn=http%2F1.1&fp=chrome#https://t.me/ConfigX2ray",
+      "realDelayMs": 912,
+      "jitterMs": 56,
+      "reliability": 1,
+      "speedMbps": 1.03,
+      "testedAt": "2026-12-31T22:21:40.742Z",
+      "source": "https://t.me/configx2ray/43158"
+    },
+    {
+      "tag": "Duru-US-01",
+      "protocol": "shadowsocks",
+      "country": "US",
+      "server": "15.204.109.149",
+      "port": 19999,
+      "link": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0@15.204.109.149:19999#ConfigX2ray%F0%9F%8C%9F11",
+      "realDelayMs": 604,
+      "jitterMs": 967,
+      "reliability": 1,
+      "speedMbps": 0.91,
+      "testedAt": "2026-12-31T22:21:40.742Z",
+      "source": "https://t.me/configx2ray/43220"
+    },
+    {
+      "tag": "Duru-FR-01",
+      "protocol": "shadowsocks",
+      "country": "FR",
+      "server": "91.134.35.106",
+      "port": 19999,
+      "link": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0@91.134.35.106:19999#https://t.me/ConfigX2ray",
+      "realDelayMs": 565,
+      "jitterMs": 4451,
+      "reliability": 1,
+      "speedMbps": 0.96,
+      "testedAt": "2026-12-31T22:21:40.742Z",
+      "source": "https://t.me/configx2ray/43158"
+    },
+    {
+      "tag": "Duru-DE-02",
+      "protocol": "vless",
+      "country": "DE",
+      "server": "31.56.214.236",
+      "port": 443,
+      "link": "vless://0139a115-6885-4a78-85f4-cca41306b416@31.56.214.236:443?encryption=none&type=tcp&security=reality&headerType=none&host=%2F%3FTelegram---PLANB_NET---PLANB_NET---PLANB_NET---PLANB_NET&sni=de.autoparts244.net&fp=firefox&pbk=TDYUzMjtAUkbHkTYQr2hBZ9CBrf2hRhRmkC1mDNlWQg&sid=e6ca1c6d68a99ce6&flow=xtls-rprx-vision#ConfigX2ray❄️5",
+      "realDelayMs": 2314,
+      "jitterMs": 1897,
+      "reliability": 1,
+      "speedMbps": 0.74,
+      "testedAt": "2026-12-31T22:21:40.742Z",
+      "source": "https://t.me/configx2ray/43321"
+    },
+    {
+      "tag": "Duru-GB-01",
+      "protocol": "shadowsocks",
+      "country": "GB",
+      "server": "57.129.138.142",
+      "port": 8080,
+      "link": "ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTozdHJoYXd4eXRleDZnajkz@57.129.138.142:8080#https://t.me/ConfigX2ray",
+      "realDelayMs": 1736,
+      "jitterMs": 1404,
+      "reliability": 1,
+      "speedMbps": 0.55,
+      "testedAt": "2026-12-31T22:21:40.742Z",
+      "source": "https://t.me/configx2ray/43072"
+    }
+  ]
+}
