@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-31T22:26:33.030Z",
+  "generatedAt": "2026-12-31T22:36:24.451Z",
   "channel": "https://t.me/ConfigX2ray",
   "channels": [
     "ConfigX2ray",
@@ -11,57 +11,71 @@
     "order": "quality",
     "customNames": 0
   },
-  "totalOutbounds": 6,
-  "totalEndpoints": 0,
+  "totalOutbounds": 111,
+  "totalEndpoints": 53,
   "byProtocol": {
-    "vless": 3,
-    "shadowsocks": 3
+    "shadowsocks": 32,
+    "vmess": 7,
+    "vless": 18,
+    "socks": 1,
+    "wireguard": 53
   },
   "byCountry": {
-    "CA": 1,
-    "DE": 2,
-    "US": 1,
-    "FR": 1,
-    "GB": 1
+    "US": 50,
+    "CA": 22,
+    "LU": 1,
+    "MX": 1,
+    "GB": 8,
+    "NL": 10,
+    "IT": 1,
+    "DE": 6,
+    "SE": 2,
+    "RO": 1,
+    "UA": 1,
+    "FR": 3,
+    "AT": 1,
+    "AL": 2,
+    "BR": 1,
+    "PL": 1
   },
   "bySource": {
-    "ConfigX2ray": 3,
-    "unattributed": 3
+    "unattributed": 70,
+    "ConfigX2ray": 41
   },
-  "geminiGroup": 6,
-  "fastGroup": 0,
+  "geminiGroup": 111,
+  "fastGroup": 56,
   "fastFloorMbps": 3,
-  "autoGroup": 6,
-  "skipped": 35,
+  "autoGroup": 111,
+  "skipped": 26,
   "skippedReasons": {
-    "vless post-quantum encryption is not supported by sing-box": 14,
+    "unsupported transport: xhttp": 9,
+    "vless post-quantum encryption is not supported by sing-box": 15,
     "reality link without public key (pbk)": 1,
-    "unsupported shadowsocks method: chacha20-poly1305": 1,
-    "unsupported transport: xhttp": 19
+    "unsupported shadowsocks method: chacha20-poly1305": 1
   },
-  "unreachable": 61,
-  "realDelayFailed": 256,
-  "duplicates": 0,
-  "tooSlow": 42,
-  "probedAlive": 269,
-  "probedDead": 61,
-  "realDelayPassed": 48,
-  "verifiedTunnels": 6,
-  "medianJitterMs": 1509,
-  "realDelayFailedTotal": 256,
-  "speedMeasured": 6,
-  "speedMedianMbps": 0.94,
-  "oldestEntry": "2026-12-29T22:40:06.862Z",
-  "newestEntry": "2026-12-31T22:21:20.268Z",
+  "unreachable": 118,
+  "realDelayFailed": 93,
+  "duplicates": 38,
+  "tooSlow": 14,
+  "probedAlive": 203,
+  "probedDead": 118,
+  "realDelayPassed": 163,
+  "verifiedTunnels": 111,
+  "medianJitterMs": 43,
+  "realDelayFailedTotal": 143,
+  "speedMeasured": 111,
+  "speedMedianMbps": 5.28,
+  "oldestEntry": "2026-12-31T22:20:45.382Z",
+  "newestEntry": "2026-12-31T22:33:59.336Z",
   "files": {
     "singbox": "arsalanConfs.json",
     "subscription": "arsalanConfs.txt",
     "links": "links.txt"
   },
   "duru": {
-    "count": 5,
-    "outbounds": 5,
-    "endpoints": 0,
+    "count": 28,
+    "outbounds": 20,
+    "endpoints": 8,
     "url": "https://raw.githubusercontent.com/arsalan-codes/configx2ray-singbox/main/dist/duruConfs.json"
   },
   "urls": {
