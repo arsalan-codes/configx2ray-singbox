@@ -2,73 +2,11 @@
   "outbounds": [
     {
       "type": "shadowsocks",
-      "server": "198.244.213.46",
-      "server_port": 19999,
-      "method": "aes-256-gcm",
-      "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=",
-      "tag": "Duru-GB-01"
-    },
-    {
-      "type": "shadowsocks",
-      "server": "95.155.131.99",
-      "server_port": 19999,
-      "method": "aes-256-gcm",
-      "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=",
-      "tag": "Duru-NL-01"
-    },
-    {
-      "type": "shadowsocks",
-      "server": "38.114.120.177",
-      "server_port": 19999,
-      "method": "aes-256-gcm",
-      "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=",
-      "tag": "Duru-GB-02"
-    },
-    {
-      "type": "vless",
-      "server": "51.24.252.205",
-      "server_port": 443,
-      "uuid": "1d00151e-a3c7-479a-877a-0aac4011c6cb",
-      "tls": {
-        "enabled": true,
-        "server_name": "aws94-bffb.ir-learn.com",
-        "alpn": [
-          "http/1.1"
-        ],
-        "utls": {
-          "enabled": true,
-          "fingerprint": "chrome"
-        }
-      },
-      "transport": {
-        "type": "ws",
-        "path": "/Cpanel/Api/Logs/key=sizj2d94osy1kus5vapiph9bfy63clwxsri3zj23dsowmruep9scpmv2qeuofikw"
-      },
-      "tag": "Duru-GB-03"
-    },
-    {
-      "type": "shadowsocks",
-      "server": "95.155.131.54",
-      "server_port": 19999,
-      "method": "aes-256-gcm",
-      "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=",
-      "tag": "Duru-NL-02"
-    },
-    {
-      "type": "shadowsocks",
       "server": "158.173.197.18",
       "server_port": 19999,
       "method": "aes-256-gcm",
       "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=",
       "tag": "Duru-EE-01"
-    },
-    {
-      "type": "shadowsocks",
-      "server": "89.222.112.206",
-      "server_port": 19999,
-      "method": "aes-256-gcm",
-      "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=",
-      "tag": "Duru-NL-03"
     },
     {
       "type": "vless",
@@ -89,7 +27,23 @@
         }
       },
       "flow": "xtls-rprx-vision",
-      "tag": "Duru-GB-04"
+      "tag": "Duru-GB-01"
+    },
+    {
+      "type": "shadowsocks",
+      "server": "89.222.112.210",
+      "server_port": 19999,
+      "method": "aes-256-gcm",
+      "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=",
+      "tag": "Duru-NL-01"
+    },
+    {
+      "type": "shadowsocks",
+      "server": "95.155.131.54",
+      "server_port": 19999,
+      "method": "aes-256-gcm",
+      "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=",
+      "tag": "Duru-NL-02"
     },
     {
       "type": "shadowsocks",
@@ -97,31 +51,7 @@
       "server_port": 19999,
       "method": "aes-256-gcm",
       "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=",
-      "tag": "Duru-DE-02"
-    },
-    {
-      "type": "shadowsocks",
-      "server": "38.109.228.76",
-      "server_port": 19999,
-      "method": "aes-256-gcm",
-      "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=",
-      "tag": "Duru-FR-02"
-    },
-    {
-      "type": "shadowsocks",
-      "server": "158.173.196.73",
-      "server_port": 19999,
-      "method": "aes-256-gcm",
-      "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=",
-      "tag": "Duru-MD-01"
-    },
-    {
-      "type": "shadowsocks",
-      "server": "45.159.13.9",
-      "server_port": 19999,
-      "method": "aes-256-gcm",
-      "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=",
-      "tag": "Duru-SE-01"
+      "tag": "Duru-DE-01"
     },
     {
       "type": "vless",
@@ -146,15 +76,15 @@
     },
     {
       "type": "shadowsocks",
-      "server": "193.29.139.168",
-      "server_port": 8080,
-      "method": "chacha20-ietf-poly1305",
-      "password": "QCXDxuDlTTMD7jtgHUjIoj",
-      "tag": "Duru-NL-04"
+      "server": "158.173.196.73",
+      "server_port": 19999,
+      "method": "aes-256-gcm",
+      "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=",
+      "tag": "Duru-MD-01"
     },
     {
       "type": "shadowsocks",
-      "server": "91.134.35.106",
+      "server": "38.109.228.76",
       "server_port": 19999,
       "method": "aes-256-gcm",
       "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=",
@@ -162,7 +92,7 @@
     },
     {
       "type": "shadowsocks",
-      "server": "178.83.209.171",
+      "server": "178.83.209.36",
       "server_port": 19999,
       "method": "aes-256-gcm",
       "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=",
@@ -170,20 +100,36 @@
     },
     {
       "type": "shadowsocks",
-      "server": "leviko-ch8688.shopingggg.ir",
+      "server": "198.244.213.46",
+      "server_port": 19999,
+      "method": "aes-256-gcm",
+      "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=",
+      "tag": "Duru-GB-02"
+    },
+    {
+      "type": "shadowsocks",
+      "server": "178.83.209.171",
       "server_port": 19999,
       "method": "aes-256-gcm",
       "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=",
       "tag": "Duru-CH-02"
     },
     {
+      "type": "shadowsocks",
+      "server": "45.159.13.9",
+      "server_port": 19999,
+      "method": "aes-256-gcm",
+      "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=",
+      "tag": "Duru-SE-01"
+    },
+    {
       "type": "vless",
-      "server": "aws20-a6b4.ir-learn.com",
+      "server": "51.24.252.205",
       "server_port": 443,
-      "uuid": "39934ef3-de9f-479f-870e-17a5bb1d6080",
+      "uuid": "1d00151e-a3c7-479a-877a-0aac4011c6cb",
       "tls": {
         "enabled": true,
-        "server_name": "aws20-a6b4.ir-learn.com",
+        "server_name": "aws94-bffb.ir-learn.com",
         "alpn": [
           "http/1.1"
         ],
@@ -194,17 +140,9 @@
       },
       "transport": {
         "type": "ws",
-        "path": "/Cpanel/Api/Logs/key=82588yow2evvxufkicgqw2jt2rylkrayw6d8rfn0nec8vl2vorhvhktq750adlqf"
+        "path": "/Cpanel/Api/Logs/key=sizj2d94osy1kus5vapiph9bfy63clwxsri3zj23dsowmruep9scpmv2qeuofikw"
       },
-      "tag": "Duru-SE-03"
-    },
-    {
-      "type": "shadowsocks",
-      "server": "149.102.239.195",
-      "server_port": 19999,
-      "method": "aes-256-gcm",
-      "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=",
-      "tag": "Duru-RO-01"
+      "tag": "Duru-GB-03"
     },
     {
       "type": "vless",
@@ -229,11 +167,41 @@
     },
     {
       "type": "shadowsocks",
-      "server": "178.83.209.36",
+      "server": "103.14.27.239",
       "server_port": 19999,
       "method": "aes-256-gcm",
       "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=",
-      "tag": "Duru-CH-03"
+      "tag": "Duru-BR-01"
+    },
+    {
+      "type": "shadowsocks",
+      "server": "82.38.31.202",
+      "server_port": 8080,
+      "method": "chacha20-ietf-poly1305",
+      "password": "k1dBOmOB4oqi7Ump37a1bQ",
+      "tag": "Duru-NL-03"
+    },
+    {
+      "type": "vless",
+      "server": "aws20-a6b4.ir-learn.com",
+      "server_port": 443,
+      "uuid": "39934ef3-de9f-479f-870e-17a5bb1d6080",
+      "tls": {
+        "enabled": true,
+        "server_name": "aws20-a6b4.ir-learn.com",
+        "alpn": [
+          "http/1.1"
+        ],
+        "utls": {
+          "enabled": true,
+          "fingerprint": "chrome"
+        }
+      },
+      "transport": {
+        "type": "ws",
+        "path": "/Cpanel/Api/Logs/key=82588yow2evvxufkicgqw2jt2rylkrayw6d8rfn0nec8vl2vorhvhktq750adlqf"
+      },
+      "tag": "Duru-SE-02"
     },
     {
       "type": "shadowsocks",
@@ -242,6 +210,30 @@
       "method": "aes-256-gcm",
       "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=",
       "tag": "Duru-UA-01"
+    },
+    {
+      "type": "shadowsocks",
+      "server": "82.38.31.180",
+      "server_port": 8080,
+      "method": "chacha20-ietf-poly1305",
+      "password": "52oj7TfWwYIH7IhsS5TR8b",
+      "tag": "Duru-GB-04"
+    },
+    {
+      "type": "shadowsocks",
+      "server": "149.102.239.195",
+      "server_port": 19999,
+      "method": "aes-256-gcm",
+      "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=",
+      "tag": "Duru-RO-01"
+    },
+    {
+      "type": "shadowsocks",
+      "server": "leviko-ch8688.shopingggg.ir",
+      "server_port": 19999,
+      "method": "aes-256-gcm",
+      "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=",
+      "tag": "Duru-CH-03"
     },
     {
       "type": "vless",
@@ -266,11 +258,48 @@
     },
     {
       "type": "shadowsocks",
-      "server": "47.91.73.73",
+      "server": "95.155.131.99",
+      "server_port": 19999,
+      "method": "aes-256-gcm",
+      "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=",
+      "tag": "Duru-NL-04"
+    },
+    {
+      "type": "vless",
+      "server": "177.202.71.170",
+      "server_port": 443,
+      "uuid": "06285b43-b428-4512-9e49-715154406d4a",
+      "tls": {
+        "enabled": true,
+        "server_name": "plcdn-a1.msemse.ru",
+        "utls": {
+          "enabled": true,
+          "fingerprint": "firefox"
+        },
+        "reality": {
+          "enabled": true,
+          "public_key": "0pHfu_qLUW9ZwWoc-XD86zA3eunem5_xCptVmBs3lTA",
+          "short_id": "58b281371fb21d07"
+        }
+      },
+      "flow": "xtls-rprx-vision",
+      "tag": "Duru-PL-01"
+    },
+    {
+      "type": "shadowsocks",
+      "server": "47.87.184.147",
       "server_port": 443,
       "method": "2022-blake3-chacha20-poly1305",
-      "password": "8yO3ANWefuuGs1lRKXECQA1FEhxlWFV2ppQMcBaZo5Y=",
-      "tag": "Duru-DE-07"
+      "password": "qwIky5VjCT9N0Kg0XC2SV/oE4LLmoj2JgA679xSahxI=",
+      "tag": "Duru-DE-05"
+    },
+    {
+      "type": "shadowsocks",
+      "server": "91.134.35.106",
+      "server_port": 19999,
+      "method": "aes-256-gcm",
+      "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=",
+      "tag": "Duru-FR-04"
     },
     {
       "type": "vless",
@@ -286,7 +315,31 @@
         }
       },
       "flow": "xtls-rprx-vision",
-      "tag": "Duru-DE-08"
+      "tag": "Duru-DE-06"
+    },
+    {
+      "type": "vless",
+      "server": "5.180.52.135",
+      "server_port": 443,
+      "uuid": "b7ee2aa5-f439-4de9-8cda-17bf5c01155d",
+      "tls": {
+        "enabled": true,
+        "server_name": "kz1.yndx-game.com",
+        "utls": {
+          "enabled": true,
+          "fingerprint": "chrome"
+        }
+      },
+      "flow": "xtls-rprx-vision",
+      "tag": "Duru-KZ-01"
+    },
+    {
+      "type": "shadowsocks",
+      "server": "47.91.73.73",
+      "server_port": 443,
+      "method": "2022-blake3-chacha20-poly1305",
+      "password": "8yO3ANWefuuGs1lRKXECQA1FEhxlWFV2ppQMcBaZo5Y=",
+      "tag": "Duru-DE-07"
     }
   ],
   "endpoints": [
@@ -297,37 +350,10 @@
       "address": [
         "172.16.0.2/32"
       ],
-      "private_key": "WP/ekP+HqMWFaL3Y1fd9ebFZHasWTFUMrr4gYzkGSEM=",
+      "private_key": "oPpLNq9Zmy1uXrJy6+UibSYhWdprWg9a172vGui0DFc=",
       "peers": [
         {
-          "address": "162.159.195.5",
-          "port": 908,
-          "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
-          "allowed_ips": [
-            "0.0.0.0/0",
-            "::/0"
-          ],
-          "persistent_keepalive_interval": 5,
-          "reserved": [
-            120,
-            94,
-            86
-          ]
-        }
-      ],
-      "tag": "Duru-CA-01"
-    },
-    {
-      "type": "wireguard",
-      "system": false,
-      "mtu": 1280,
-      "address": [
-        "172.16.0.2/32"
-      ],
-      "private_key": "+LNrOzGNUzl5+72oJaIp2Zzm/YHXqlPbV/0cICXVX1I=",
-      "peers": [
-        {
-          "address": "162.159.192.7",
+          "address": "162.159.192.9",
           "port": 500,
           "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
           "allowed_ips": [
@@ -336,9 +362,9 @@
           ],
           "persistent_keepalive_interval": 5,
           "reserved": [
-            90,
-            228,
-            114
+            196,
+            84,
+            29
           ]
         }
       ],
@@ -351,10 +377,10 @@
       "address": [
         "172.16.0.2/32"
       ],
-      "private_key": "qO5qtnrumpdZApmmE/ior3zlOkc8Epar1WdQO/qpRlY=",
+      "private_key": "cGflAF7IJIzKKwqPwxgzGmhS6suY95D6WU7KX1gHolA=",
       "peers": [
         {
-          "address": "162.159.192.5",
+          "address": "162.159.192.12",
           "port": 942,
           "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
           "allowed_ips": [
@@ -363,36 +389,9 @@
           ],
           "persistent_keepalive_interval": 5,
           "reserved": [
-            158,
-            219,
-            215
-          ]
-        }
-      ],
-      "tag": "Duru-CA-02"
-    },
-    {
-      "type": "wireguard",
-      "system": false,
-      "mtu": 1280,
-      "address": [
-        "172.16.0.2/32"
-      ],
-      "private_key": "sHdFqbWjSsy07aaRLCm8F3QIJE58ruglY9jOglQkRGA=",
-      "peers": [
-        {
-          "address": "162.159.195.14",
-          "port": 500,
-          "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
-          "allowed_ips": [
-            "0.0.0.0/0",
-            "::/0"
-          ],
-          "persistent_keepalive_interval": 5,
-          "reserved": [
-            192,
-            200,
-            29
+            210,
+            17,
+            118
           ]
         }
       ],
@@ -405,7 +404,7 @@
       "address": [
         "172.16.0.2/32"
       ],
-      "private_key": "8HWugwdwM7RfdejNCNrFnQx6fsMhTvfQMCpnzog75Ew=",
+      "private_key": "MC+IlaY4A3R8YuW3acN1T/0bnjgft/ruuSs63LRcuH4=",
       "peers": [
         {
           "address": "162.159.192.11",
@@ -417,13 +416,13 @@
           ],
           "persistent_keepalive_interval": 5,
           "reserved": [
-            41,
-            161,
-            82
+            23,
+            0,
+            153
           ]
         }
       ],
-      "tag": "Duru-CA-03"
+      "tag": "Duru-CA-01"
     },
     {
       "type": "wireguard",
@@ -432,37 +431,10 @@
       "address": [
         "172.16.0.2/32"
       ],
-      "private_key": "OLFa7CwI0VetDxvy1Ln1p3CArn13R4GsGFXd3888AEs=",
+      "private_key": "kFrxkp97Yf+ylxAMeIcRZtZrTiu8LuXJkT6CRnR7t1M=",
       "peers": [
         {
-          "address": "162.159.192.11",
-          "port": 942,
-          "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
-          "allowed_ips": [
-            "0.0.0.0/0",
-            "::/0"
-          ],
-          "persistent_keepalive_interval": 5,
-          "reserved": [
-            75,
-            168,
-            87
-          ]
-        }
-      ],
-      "tag": "Duru-CA-04"
-    },
-    {
-      "type": "wireguard",
-      "system": false,
-      "mtu": 1280,
-      "address": [
-        "172.16.0.2/32"
-      ],
-      "private_key": "AHAkwYmG2dZdzU0Ls6MKadupX9UuvpU0amjlUxlqRlc=",
-      "peers": [
-        {
-          "address": "162.159.195.17",
+          "address": "162.159.195.16",
           "port": 500,
           "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
           "allowed_ips": [
@@ -471,9 +443,9 @@
           ],
           "persistent_keepalive_interval": 5,
           "reserved": [
-            173,
-            250,
-            244
+            145,
+            44,
+            236
           ]
         }
       ],
@@ -486,10 +458,37 @@
       "address": [
         "172.16.0.2/32"
       ],
-      "private_key": "mCwBW4zsy6t70K0Hdy8g2j40b2JeQOi2H1xKk8u28m4=",
+      "private_key": "uPyEaMkoeboy5X74pXDRWg4Z1dkRZxEbAQAwQZG2ymw=",
       "peers": [
         {
-          "address": "162.159.192.14",
+          "address": "162.159.192.2",
+          "port": 2408,
+          "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
+          "allowed_ips": [
+            "0.0.0.0/0",
+            "::/0"
+          ],
+          "persistent_keepalive_interval": 5,
+          "reserved": [
+            89,
+            13,
+            241
+          ]
+        }
+      ],
+      "tag": "Duru-CA-02"
+    },
+    {
+      "type": "wireguard",
+      "system": false,
+      "mtu": 1280,
+      "address": [
+        "172.16.0.2/32"
+      ],
+      "private_key": "4B1FO424o9ZrSqjtv3hHvV24OY+/cgYLdFH0HSN0ZXQ=",
+      "peers": [
+        {
+          "address": "162.159.192.11",
           "port": 500,
           "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
           "allowed_ips": [
@@ -498,9 +497,63 @@
           ],
           "persistent_keepalive_interval": 5,
           "reserved": [
-            101,
-            97,
-            198
+            177,
+            35,
+            203
+          ]
+        }
+      ],
+      "tag": "Duru-CA-03"
+    },
+    {
+      "type": "wireguard",
+      "system": false,
+      "mtu": 1280,
+      "address": [
+        "172.16.0.2/32"
+      ],
+      "private_key": "aLyoPadvL5wqwF8z7wYoqimo2my8G+XJFUIedOo9olI=",
+      "peers": [
+        {
+          "address": "162.159.195.6",
+          "port": 942,
+          "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
+          "allowed_ips": [
+            "0.0.0.0/0",
+            "::/0"
+          ],
+          "persistent_keepalive_interval": 5,
+          "reserved": [
+            30,
+            13,
+            254
+          ]
+        }
+      ],
+      "tag": "Duru-CA-04"
+    },
+    {
+      "type": "wireguard",
+      "system": false,
+      "mtu": 1280,
+      "address": [
+        "172.16.0.2/32"
+      ],
+      "private_key": "uAOzsVaYMz6RUS5Z6RqZgFFZ/HNj2QwH+6b0BWmAxmg=",
+      "peers": [
+        {
+          "address": "162.159.195.14",
+          "port": 500,
+          "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
+          "allowed_ips": [
+            "0.0.0.0/0",
+            "::/0"
+          ],
+          "persistent_keepalive_interval": 5,
+          "reserved": [
+            128,
+            0,
+            37
           ]
         }
       ],
